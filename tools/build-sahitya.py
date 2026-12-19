@@ -148,7 +148,7 @@ def translit_sa(text):
         from indic_transliteration import sanscript
         from indic_transliteration.sanscript import transliterate
     except Exception:
-        return ''
+        sys.exit('the Sanskrit works carry IAST made by indic_transliteration: pip install indic_transliteration')
     return transliterate(text, sanscript.DEVANAGARI, sanscript.IAST)
 
 def trim(text, o):

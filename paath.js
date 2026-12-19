@@ -824,7 +824,12 @@
   var USE_VIEW  = { st: 'story', sh: 'shlok', ge: 'song', ut: 'festival', ri: 'rishtey',
                     it: 'era', va: 'value', dh: 'faith', mb: 'epic' };
 
+  /* THE TWO LITERATURE COURSES' SHELVES (kv a work, lk a writer) are read by their own module,
+     sahitya.js, which ships with its data in the `sahitya` group; everything else is the host's. */
+  var OWN = { kv: 1, lk: 1 };
+  function shelf() { return W.IND_SAHITYA_UI || null; }
   function look(kind, id) {
+    if (OWN[kind]) return shelf() ? shelf().look(kind, id) : null;
     return (api.look ? api.look(kind, id) : null) || null;
   }
 
@@ -1492,7 +1497,7 @@
       v.forEach(function (id) {
         if (seen[k + ':' + id]) return;
         seen[k + ':' + id] = 1;
-        var card = api.card ? api.card(k, id) : null;
+        var card = OWN[k] ? (shelf() ? shelf().card(k, id) : null) : api.card ? api.card(k, id) : null;
         if (card) out.push(card);
       });
     });
@@ -1510,7 +1515,8 @@
 
   var KIND_LABEL = { st: 'A story', it: 'History', mb: 'The Mahabharata', ra: 'The Ramayana',
                      sh: 'A verse', ge: 'A song', ut: 'A festival', va: 'A value', dh: 'A faith',
-                     ri: 'A family word', bg: 'A place', state: 'A state', na: 'Ask at home', gv: 'The Gita' };
+                     ri: 'A family word', bg: 'A place', state: 'A state', na: 'Ask at home', gv: 'The Gita',
+                     kv: 'A work', lk: 'A writer' };
 
   function cardHTML(cd, c) {
     if (cd.kind === 'bh') {
@@ -1537,9 +1543,9 @@
     }
     var plate = plateOf(cd);
     var showScript = cd.script && (cd.art || cd.face || cd.plate) && cd.script !== cd.title;
-    return '<div class="pl-card">' + plate +
+    return '<div class="pl-card' + (cd.cls ? ' ' + esc(cd.cls) : '') + '">' + plate +
       '<div class="pl-body">' +
-        '<p class="pl-kind">' + esc(KIND_LABEL[cd.kind] || '') + (cd.sub ? ' · ' + esc(cd.sub) : '') + '</p>' +
+        '<p class="pl-kind">' + esc(cd.kindLabel || KIND_LABEL[cd.kind] || '') + (cd.sub ? ' · ' + esc(cd.sub) : '') + '</p>' +
         /* a Gita verse's name IS its opening words, and the whole verse is right under it */
         (cd.kind === 'gv' ? '' : '<h3>' + esc(cd.title) + '</h3>') +
         (showScript || (cd.kind === 'sh' && cd.script)
@@ -1593,7 +1599,7 @@
   var ASK = { st: 'Which story is this?', it: 'Which is this?', mb: 'Which episode is this?',
               ra: 'Which episode is this?', ge: 'Which song is this?', ut: 'Which festival is this?',
               bg: 'Which place is this?', state: 'Which state is this?', sh: 'Which verse is this?',
-              gv: 'Which verse says this?',
+              gv: 'Which verse says this?', kv: 'Which work is this?', lk: 'Who is this?',
               dh: 'Which faith is this?', va: 'Which value is this?', ri: 'Who is this?' };
   var PLAIN = /^(the|and|of|at|in|on|river|lake|falls|national|park|hills|range|valley|plateau|desert|coast|delta|source|glacier|who|a|an|to)$/i;
   function hashOf(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -1606,7 +1612,9 @@
     return nameWords(title).some(function (w) { return low.indexOf(w) >= 0; });
   }
   /* a card can be asked about only if its picture is a picture */
-  function askable(cd) { return cd && cd.title && (cd.art || cd.face) && ASK[cd.kind]; }
+  /* a work with no painting is still a question: its opening words, in its own script, and a line of
+     its English as the clue (the clue is dropped if it holds a word of the title) */
+  function askable(cd) { return cd && cd.title && (cd.art || cd.face || (cd.kind === 'kv' && cd.plate && cd.clue)) && ASK[cd.kind]; }
   function clueOf(cd) {
     var c = cd.clue || (cd.kind === 'state' ? cd.sub : cd.kind === 'bg' ? cd.sub : (cd.sub || ''));
     return c && !leaks(c, cd.title) ? c : '';
@@ -1642,7 +1650,7 @@
     var pk = key + '#' + i, got = picked[pk];
     var cd = q.card, clue = clueOf(cd);
     if (got === undefined) {
-      return '<div class="pl-card ask">' + plateOf(cd) +
+      return '<div class="pl-card ask' + (cd.cls ? ' ' + esc(cd.cls) : '') + '">' + plateOf(cd) +
         '<div class="pl-body"><p class="pl-kind">Practise · ' + (i + 1) + '</p>' +
         '<h3>' + esc(ASK[cd.kind]) + '</h3>' +
         (clue ? '<p class="pl-clue">' + esc(clue) + '</p>' + (cd.clueNote && clue === cd.clue ? '<p class="pl-note">' + esc(cd.clueNote) + '</p>' : '') : '') +
@@ -1654,7 +1662,7 @@
         '</div></div></div>';
     }
     var ok = got === q.right;
-    return '<div class="pl-card ask ' + (ok ? 'right' : 'wrong') + '">' + plateOf(cd) +
+    return '<div class="pl-card ask ' + (ok ? 'right' : 'wrong') + (cd.cls ? ' ' + esc(cd.cls) : '') + '">' + plateOf(cd) +
       '<div class="pl-body"><p class="pl-verdict">' + (ok ? '✓ Yes' : 'Not that one — it is') + '</p>' +
       '<h3>' + esc(cd.title) + '</h3>' +
       (cd.body ? '<p class="pl-text">' + esc(cd.body) + '</p>' : '') +
@@ -1861,9 +1869,18 @@
      traditions is the lesson. The lang attribute is derived from the collection, and the
      app's own :lang() rules then pick the right face, size and line-height. */
   var LANG = { Sanskrit: 'sa', Tamil: 'ta', Pali: null, Hindi: 'hi' };
+  /* the works a course cites (kv), in the order it meets them — each one a card in the pack */
+  function workIds(c) {
+    var ids = [];
+    c.modules.forEach(function (m) { m.lessons.forEach(function (l) {
+      ((l.use || {}).kv || []).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
+    }); });
+    return ids;
+  }
   function verseCards(c) {
+    var kvs = workIds(c), kvHTML = kvs.length && shelf() ? shelf().packCards(kvs) : '';
     var SH = W.IND_SHLOK;
-    if (!SH || !SH.verses) return '';
+    if (!SH || !SH.verses) return kvHTML ? '<h2>Poem and passage cards</h2>' + kvHTML : '';
     var langOf = {};
     (SH.collections || []).forEach(function (x) { langOf[x.id] = LANG[x.language] || null; });
     var want = [];
@@ -1885,9 +1902,9 @@
         (v.translit ? '<p class="pk-tr">' + esc(v.translit) + '</p>' : '') +
         '<p>' + esc(v.meaning_kid || '') + '</p>' +
         '<p class="pk-at">' + esc(v.source || '') + '</p></div>';
-    }).filter(Boolean).join('');
+    }).filter(Boolean).join('') + kvHTML;
     if (!cards) return '';
-    return '<h2>Verse cards</h2>' +
+    return '<h2>' + (kvHTML ? 'Poem, passage and verse cards' : 'Verse cards') + '</h2>' +
       '<p class="pk-lead">Cut these out. Every one carries where it comes from, because a ' +
       'sheet of paper cannot be tapped for a source. Nothing is printed here that this app ' +
       'cannot attribute.</p>' + cards;
@@ -1896,7 +1913,7 @@
   /* the pack counts its own cards, so the sentence describing it cannot drift from it */
   function nCards(c) {
     var SH = W.IND_SHLOK; if (!SH || !SH.verses) return '';
-    var ids = [];
+    var ids = shelf() ? workIds(c).filter(function (id) { return !!shelf().work(id); }) : [];
     c.modules.forEach(function (m) { m.lessons.forEach(function (l) {
       ((l.use || {}).sh || []).forEach(function (id) {
         if (ids.indexOf(id) < 0 && SH.verses.some(function (v) { return v.id === id; })) ids.push(id);

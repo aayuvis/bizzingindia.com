@@ -8957,8 +8957,8 @@
     map: MAPG, state: MAPG, learn: MAPG, itihaas: MAPG, era: MAPG,
     bhasha: LANGG, pack: LANGG, chart: LANGG, vyakaran: LANGG, progress: LANGG, kosh: LANGG, wordcard: LANGG,
     tongue: LANGG, aaj: ['content', 'voice', 'bhasha'],
-    paath: ['paath', 'content', 'voice', 'map', 'bhasha'], paathl: ['paath', 'content', 'voice', 'map', 'bhasha'],
-    paathk: ['paath', 'content', 'voice', 'map', 'bhasha'], paathp: ['paath', 'content', 'voice', 'map', 'bhasha'],
+    paath: ['paath', 'content', 'voice', 'map', 'bhasha', 'sahitya'], paathl: ['paath', 'content', 'voice', 'map', 'bhasha', 'sahitya'],
+    paathk: ['paath', 'content', 'voice', 'map', 'bhasha', 'sahitya'], paathp: ['paath', 'content', 'voice', 'map', 'bhasha', 'sahitya'],
     grown: ['paath', 'content', 'voice', 'map', 'bhasha', 'packs'],
     /* the family layer: the collection, the shop and settings draw only the shell */
     collection: [], avprint: [], shop: [], medals: [], settings: [], privacy: [], help: [], lost: [],

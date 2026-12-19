@@ -179,9 +179,16 @@ The short version:
 
 ## Courses (Paathshala)
 
-Eleven courses, 420 hours, laid over the corpus rather than written from scratch — see
+Thirteen courses, 468 hours, laid over the corpus rather than written from scratch — see
 [docs/20-courses.md](docs/20-courses.md), and [docs/21-gita.md](docs/21-gita.md) for the
-Gita module specifically. Four rules bind anyone touching them:
+Gita module specifically. **Indian Poetry (Kavita) and Indian Literature (Sahitya)** (owner, 19 Dec
+2026; courses 12 and 13, 24 h each, docs/20 §12) quote only what `tools/build-sahitya.py` cuts from a
+fetched page between markers — never typed — and only public domain (writer dead before 1965; a
+translation's translator too, and pre-1930): a writer still in copyright is met with sourced facts and
+no line. Every work is set in its own script; where no free English exists the card shows the app's
+plain words, labelled as such and as unchecked; Sanskrit says it is Wikisource's, letter for letter,
+and unchecked. Paintings wait for `tools/gen-sahitya-art.py` (needs the Gemini key; prompts only).
+`check-paath kavya` holds it. Four rules bind anyone touching them:
 
 - **A check on the same day as its teaching is practice, not learning.** `ledger()` in
   `app/paath.js` is the only door into the mastery record, and it writes only when the

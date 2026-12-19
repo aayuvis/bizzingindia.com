@@ -9,7 +9,8 @@
    attention, not learning.
 
    THE ECONOMICS, STATED PLAINLY. Ten courses here at 21-42 hours is 264 hours of child time,
-   and the advanced Gita year (data-paath-gita-year.js, generated) adds 156. It is NOT 420
+   the advanced Gita year (data-paath-gita-year.js, generated) adds 156, and Kavita and Sahitya
+   (data-paath-sahitya.js, 19 Dec 2026) add 48 — 468 in all. It is NOT 468
    hours of authoring, and if anyone tries to make it so the project dies —
    that failure is already written down in the sibling repo. The hours come from:
 

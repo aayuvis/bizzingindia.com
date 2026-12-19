@@ -96,6 +96,9 @@
       c.note = x.en ? enCredit(x, a)
         : 'In plain words — written for this app from the ' + x.language + ', not a translation, and not yet ' +
           'checked by somebody who reads ' + x.language + '. Ask somebody at home who does.';
+      /* the Sanskrit is Wikisource's, letter for letter, typos and all — and no Sanskrit reader has
+         checked it yet; the card says so, as every Gita page does (19 Dec 2026) */
+      if (x.lang === 'sa') c.note += ' The Sanskrit is copied exactly as Wikisource prints it, and a Sanskrit reader has not checked it yet.';
       if (x.story) c.deep = { v: 'story', arg: x.story, label: 'Read the story the app tells about this' };
       return c;
     }

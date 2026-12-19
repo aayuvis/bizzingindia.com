@@ -1434,6 +1434,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border-radius: var(--radius-md); cursor: pointer; box-shadow: var(--shadow);
 }
 .glyph:hover { border-color: var(--accent); color: var(--accent); }
+/* a vowel sign on its dotted circle: a touch smaller, so Tamil's two-part signs (◌ொ ◌ௌ) stay inside */
+.glyph .mk { font-size: .8em; }
 .glyph.right { border-color: var(--good); background: #e7f6ef; }
 .glyph.wrong { border-color: var(--bad); background: #fdeceb; }
 .glyph small { display: block; font-family: var(--body); font-size: 10.5px; color: var(--muted); margin-top: 2px; }

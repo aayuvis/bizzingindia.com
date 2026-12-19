@@ -242,6 +242,21 @@ WORKS = [
                 'elephant up in the sky sprays water out of its trunk.'),
          clue='Ramdayal the doorkeeper calls a crow by the wrong word', needs_review=True),
 
+    dict(shelf='sahitya', id='gandhi-kettle', author='gandhi', form='memoir', badge='katha', age=8,
+         title='The word was kettle', titleOrig='બચપણ', lang='gu', language='Gujarati',
+         orig=dict(src=ws('gu', 'સત્યના પ્રયોગો અથવા આત્મકથા/ભાગ પહેલો:૨. બચપણ'),
+                   title='સત્યના પ્રયોગો અથવા આત્મકથા — ભાગ પહેલો, ૨. બચપણ (Part I, chapter 2, Childhood)',
+                   edition='Gujarati Wikisource', start='હાઇસ્‍કૂલના પહેલા જ વર્ષનો, પરીક્ષા વખતનો એક બનાવ',
+                   end='મને બીજા છોકરાઓમાંથી ચોરી કરતાં કદી ન આવડ્યું.', prose=True),
+         gloss=('In my first year at high school something happened at examination time that is worth writing down. '
+                'Mr Giles, the inspector of education, came to inspect the school, and he dictated five words to the boys '
+                'of the first class. One of them was kettle, and I spelt it wrong. The teacher nudged me with the tip of '
+                'his boot to warn me — but I did not take the hint. It never occurred to me that he wanted me to copy the '
+                'spelling from the slate of the boy next to me: I had thought the teacher was there to make sure we did '
+                'not copy. Every other boy got all five words right, and I alone was the dunce! Afterwards the teacher '
+                'explained my foolishness to me, but it made no difference. I never learned how to copy from other boys.'),
+         clue='I never learned how to copy from other boys', needs_review=True),
+
     dict(shelf='sahitya', id='premchand-idgah', author='premchand', form='story', badge='katha', age=8,
          title='Idgah', titleOrig='ईदगाह', lang='hi', language='Hindi',
          orig=dict(src=ws('hi', 'मानसरोवर १/ईदगाह'), title='मानसरोवर १ (1947) — ईदगाह', edition='Hindi Wikisource',

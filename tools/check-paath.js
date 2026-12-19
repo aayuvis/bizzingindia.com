@@ -252,9 +252,15 @@ check('review', 'nothing sensitive claims to be finished', async ({ C }) => {
 const SCRIPT = { ta: /[\u0B80-\u0BFF]/, te: /[\u0C00-\u0C7F]/, kn: /[\u0C80-\u0CFF]/, ml: /[\u0D00-\u0D7F]/,
   bn: /[\u0980-\u09FF]/, as: /[\u0980-\u09FF]/, gu: /[\u0A80-\u0AFF]/, pa: /[\u0A00-\u0A7F]/, or: /[\u0B00-\u0B7F]/,
   hi: /[\u0900-\u097F]/, mr: /[\u0900-\u097F]/, sa: /[\u0900-\u097F]/, ur: /[\u0600-\u06FF]/, en: /^[\x00-\u024F\u2010-\u203A]+$/ };
-const inScript = (t, lang) => !!SCRIPT[lang] && (lang === 'en' ? SCRIPT.en.test(t) :
-  /* most of the letters are the script's own — a stray Latin word in a header would not pass */
-  [...t].filter(ch => /\p{L}/u.test(ch)).every(ch => SCRIPT[lang].test(ch) || /[\u200c\u200d]/.test(ch)));
+const inScript = (t, lang) => {
+  if (!SCRIPT[lang]) return false;
+  if (lang === 'en') return SCRIPT.en.test(t);
+  /* the letters are the script's own — a word the writer himself put in English, like Gandhi's "(kettle)", is
+     allowed; a passage in some other script, or tagged with the wrong language, is not */
+  const L = [...t].filter(ch => /\p{L}/u.test(ch));
+  const own = L.filter(ch => SCRIPT[lang].test(ch)).length, latin = L.filter(ch => /[A-Za-z]/.test(ch)).length;
+  return L.length > 0 && own + latin === L.length && latin <= L.length * 0.05;
+};
 const PD_DIED = 1965, PD_PUBLISHED = 1930;
 check('kavya', 'every work on the literature shelves is fetched, public domain, in its own script, and cited', async ({ C }) => {
   const bad = [];
@@ -662,6 +668,32 @@ check('script', 'every verse is set in its own script', async ({ p }) => {
     });
     return out;
   });
+  /* AND THE POEM CARDS. Indian Poetry's pack carries Telugu, Sanskrit, Tamil, Gujarati, Kannada, Marathi,
+     Urdu, Bengali, Malayalam and English: each card's lang is its own work's, so its own face sets it, and
+     Urdu runs right to left. */
+  await p.evaluate(() => { const b = document.querySelector('.pk-tools .backlink'); if (b) b.click(); });
+  await p.waitForTimeout(300);
+  await p.evaluate(() => { const el = document.createElement('button'); el.setAttribute('data-id', 'kavita-course');
+    window.IND_PAATH_UI.act('pack', el); });
+  await p.waitForSelector('.pk-kv', { timeout: 15000 });
+  const kv = await p.evaluate(() => {
+    const out = [], seen = new Set();
+    const works = [].concat((window.IND_KAVITA || {}).works || [], (window.IND_SAHITYA || {}).works || []);
+    document.querySelectorAll('.pk-kv').forEach(card => {
+      const w = works.find(x => x.id === card.getAttribute('data-kv'));
+      const sa = card.querySelector('.pk-sa'), lang = sa ? sa.getAttribute('lang') : null;
+      if (!w) { out.push('a poem card matches no work on the shelf'); return; }
+      seen.add(w.lang);
+      if (sa.textContent !== w.original) out.push(`${w.id}'s card is not its original, word for word`);
+      if (lang !== w.lang) out.push(`${w.id} is ${w.language} but its card is tagged lang="${lang}"`);
+      if (w.lang === 'ur' && getComputedStyle(sa).direction !== 'rtl') out.push(`${w.id} is Urdu but does not run right to left`);
+      if (!/\S/.test((card.querySelector('.pk-at') || {}).textContent || '')) out.push(`${w.id}'s card has no attribution`);
+    });
+    return { out, langs: seen.size, n: document.querySelectorAll('.pk-kv').length };
+  });
+  if (kv.n < 10) bad.push(`only ${kv.n} poem cards in the Indian Poetry pack`);
+  if (kv.langs < 8) bad.push(`the poem cards carry ${kv.langs} scripts, not the eight-plus the course reads`);
+  bad.push(...kv.out);
   if (bad.length) throw new Error(bad.join('; '));
 });
 

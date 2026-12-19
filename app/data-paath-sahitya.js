@@ -32,16 +32,17 @@
    banner is its work's own opening words in their own script. */
 (function () {
   var P = window.IND_PAATH; if (!P) return;
-  var ART = window.IND_SAHITYA_ART || [];
+  var ART = window.IND_SAHITYA_ART || [], CREDIT = window.IND_SAHITYA_ART_CREDIT || {};
   function art(id, fallback) { return ART.indexOf(id) >= 0 ? 'art/sahitya/' + id + '.jpg' : fallback; }
+  /* a painted cover's alt line names its tradition and region, from the generator's own record */
+  function alt(id, painted, fallback) { return ART.indexOf(id) >= 0 ? painted + ', painted in the ' + CREDIT[id] + ' style' : fallback; }
 
   var KAVITA = {
     id: 'kavita-course', name: 'Indian Poetry', sub: 'Kavita · poets of many languages, in their own words',
     hours: 24, ages: [8, 12], badge: 'katha', icon: 'script', colour: '#B5476B',
     cover: art('kavita-cover', 'art/story/fk-ghalib-mangoes.jpg'),
-    coverAlt: ART.indexOf('kavita-cover') >= 0
-      ? 'A courtyard where a family reads poems aloud, in the Madhubani style of Mithila, Bihar'
-      : 'Mirza Ghalib in his Delhi courtyard, from the story of Ghalib and the mangoes',
+    coverAlt: alt('kavita-cover', 'A family reading poems aloud in a moonlit courtyard',
+                  'Mirza Ghalib in his Delhi courtyard, from the story of Ghalib and the mangoes'),
     premium: false, ready: 70,
     blurb: 'A couplet in Telugu, a cloud carrying a letter in Sanskrit, a dawn song in Tamil, a child’s prayer in ' +
            'Urdu, a fallen flower in Malayalam — every poem in its own script, with the English beside it.',
@@ -210,9 +211,8 @@
     id: 'sahitya-course', name: 'Indian Literature', sub: 'Sahitya · stories, plays and books by India’s great writers',
     hours: 24, ages: [8, 12], badge: 'katha', icon: 'script', colour: '#3E6FB0',
     cover: art('sahitya-cover', 'art/story/pt-four-friends.jpg'),
-    coverAlt: ART.indexOf('sahitya-cover') >= 0
-      ? 'Children reading together under a banyan tree, in the Pattachitra style of Odisha'
-      : 'The four friends of the Panchatantra’s second book, painted for the app’s own telling',
+    coverAlt: alt('sahitya-cover', 'Children reading under a banyan tree among the Panchatantra’s animals',
+                  'The four friends of the Panchatantra’s second book, painted for the app’s own telling'),
     premium: false, ready: 65,
     blurb: 'The oldest book ever written for children, a play in seven acts, a little girl who never stops talking ' +
            'and a boy who spends his Eid money on tongs — India’s great books, read in their own languages.',
@@ -295,7 +295,7 @@
         talk: 'Would you tell the truth about a mistake you made, in a book everyone could read?',
         home: 'Ask somebody at home about a mistake they made as a child that they are not ashamed to tell now.',
         lessons: [
-          { k: 't', n: 'A life written down', m: 25, o: 'say what kind of book Gandhi wrote about his own life', use: { it: ['gandhi'], lk: ['gandhi'] } },
+          { k: 't', n: 'A life written down', m: 25, o: 'say what kind of book Gandhi wrote about his own life, and what happened with the word kettle', use: { it: ['gandhi'], lk: ['gandhi'], kv: ['gandhi-kettle'] } },
           { k: 't', n: 'Stories of ordinary people', m: 25, o: 'say whom Premchand wrote about', use: { lk: ['premchand'], kv: ['premchand-idgah'] } },
           { k: 'p', n: 'Who is this?', m: 20, o: 'know four writers on this course by their pictures and their books', use: { it: ['gandhi', 'sarojini'], lk: ['tagore'], st: ['fk.ghalib-mangoes'] } },
           { k: 'c', n: 'Their own words', m: 15, o: 'say what a memoir is and name one', use: {} } ],
@@ -363,7 +363,7 @@
       { id: 'sa1', name: 'One chapter a week, aloud', family: true,
         brief: 'Once a week, read one chapter of any book aloud together — taking turns, a page each.' }
     ],
-    sources: ['Every passage’s original from Wikisource (Sanskrit, Bengali, Hindi), cited on its card',
+    sources: ['Every passage’s original from Wikisource (Sanskrit, Bengali, Hindi, Gujarati), cited on its card',
               'English: Arthur W. Ryder, The Panchatantra (1925) and Kalidasa: Shakuntala and Other Works (1912)',
               'Where no English is public domain, the plain words on the card are the app’s own and say so',
               'Writers’ lives from the encyclopedia pages named on each card']

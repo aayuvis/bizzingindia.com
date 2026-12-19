@@ -34,6 +34,8 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
+  /* a painting names its tradition and region wherever it is captioned (docs/05) */
+  function credit(id) { var c = (W.IND_SAHITYA_ART_CREDIT || {})[id]; return c ? ' — painted in the ' + c + ' style' : ''; }
   function painted(id) {
     return (W.IND_SAHITYA_ART || []).indexOf(id) >= 0 ? 'art/sahitya/' + id + '.jpg' : null;
   }
@@ -70,7 +72,7 @@
       var x = work(id); if (!x) return null;
       var a = author(x.author), art = painted(x.id);
       return { name: x.title, sub: byline(x, a), art: art, face: '', alts: [],
-               script: opening(x.original), lang: x.lang || '', cap: art ? x.title : '' };
+               script: opening(x.original), lang: x.lang || '', cap: art ? x.title + credit(x.id) : '' };
     }
     if (kind === 'lk') {
       var y = author(id); if (!y) return null;
@@ -94,16 +96,16 @@
       c.note = x.en ? enCredit(x, a)
         : 'In plain words — written for this app from the ' + x.language + ', not a translation, and not yet ' +
           'checked by somebody who reads ' + x.language + '. Ask somebody at home who does.';
-      if (x.titleOrig) c.extra = (x.titleOrig + (c.extra ? '\n' + c.extra : ''));
       if (x.story) c.deep = { v: 'story', arg: x.story, label: 'Read the story the app tells about this' };
       return c;
     }
     if (kind === 'lk') {
       var y = author(id); if (!y) return null;
       var art = painted(y.id);
-      var d = { kind: 'lk', kindLabel: y.copyright ? 'A writer still in copyright' : 'A writer', cls: 'kv lk',
+      /* the name in its own script is the plate; it is not printed a second time under the heading */
+      var d = { kind: 'lk', kindLabel: 'A writer', cls: 'kv lk',
                 title: y.name, sub: (y.language || '') + (y.when ? ' · ' + y.when : ''), art: art,
-                face: art ? '' : face(y.avatar, 140), script: y.nameOrig || '', lang: y.lang || '',
+                face: art ? '' : face(y.avatar, 140), script: '', lang: y.lang || '',
                 plate: y.nameOrig ? { t: y.nameOrig, lang: y.lang || '' } : null,
                 extra: '', body: y.life || '', audio: '', deep: null, clue: '' };
       d.note = y.copyright
@@ -135,7 +137,9 @@
   var CSS = '.pl-card.kv .pl-script{font-size:19px;line-height:1.8;margin:2px 0 10px}' +
     '.pl-card.kv .pl-text{white-space:pre-line}' +
     '.pl-card.kv .pl-plate.words span{font-size:clamp(26px,5.2vw,40px)}' +
-    '.pl-card.kv .pl-script:lang(ur){text-align:right}' +
+    /* Nastaliq stacks its letters down and to the left: it needs far more line than Devanagari does */
+    '.pl-card.kv .pl-script:lang(ur){text-align:right;line-height:2.6}' +
+    '.pk-kv .pk-sa:lang(ur){line-height:2.6;text-align:right}' +
     '.pk-kv .pk-sa{white-space:pre-line}.pk-kv .pk-en{white-space:pre-line}';
   function styles() {
     if (!D || D.getElementById('kv-css')) return;

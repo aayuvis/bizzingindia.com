@@ -514,6 +514,35 @@ window.IND_SAHITYA = {
    ]
   },
   {
+   "id": "gandhi-kettle",
+   "author": "gandhi",
+   "form": "memoir",
+   "badge": "katha",
+   "age": 8,
+   "title": "The word was kettle",
+   "titleOrig": "બચપણ",
+   "lang": "gu",
+   "language": "Gujarati",
+   "gloss": "In my first year at high school something happened at examination time that is worth writing down. Mr Giles, the inspector of education, came to inspect the school, and he dictated five words to the boys of the first class. One of them was kettle, and I spelt it wrong. The teacher nudged me with the tip of his boot to warn me — but I did not take the hint. It never occurred to me that he wanted me to copy the spelling from the slate of the boy next to me: I had thought the teacher was there to make sure we did not copy. Every other boy got all five words right, and I alone was the dunce! Afterwards the teacher explained my foolishness to me, but it made no difference. I never learned how to copy from other boys.",
+   "clue": "I never learned how to copy from other boys",
+   "needs_review": true,
+   "original": "હાઇસ્‍કૂલના પહેલા જ વર્ષનો, પરીક્ષા વખતનો એક બનાવ નોંધવા યોગ્‍ય છે. કેળવણી ખાતાના ઇન્‍સ્‍પેકટર જાઇલ્‍સ નિશાળ તપાસવા આવ્‍યા હતા. તેમણે પહેલા ધોરણના છોકરાઓને પાંચ શબ્‍દ લખાવ્‍યા. તેમાં એક શબ્‍દ ‘કેટલ’ (kettle) હતો. તેની જોડણી મેં ખોટી લખી. માસ્‍તરે મને પોતાના બૂટની અણી મારી ચેતવ્‍યો. પણ હું શાનો ચેતું ? મને એમ ભાસી ન શક્યું કે માસ્‍તર મને સામેના છોકરાની પાટીમાં જોઇ લઈ જોડણી સુધારવાનું કહે. માસ્‍તર તો અમે એકબીજામાંથી ચોરી ન કરીએ એ જોતા હતા એવું મેં માનેલું. બધા છોકરાના પાંચે શબ્‍દ ખરા પડ્યા ને એકલો હું ઠોઠ ઠર્યો ! મારી ‘મૂર્ખાઈ’ મને માસ્‍તરે પાછળથી સમજાવી પણ મારા મન ઉપર તે સમજૂતીની કશી અસર ન થઈ. મને બીજા છોકરાઓમાંથી ચોરી કરતાં કદી ન આવડ્યું.",
+   "originalSource": {
+    "title": "સત્યના પ્રયોગો અથવા આત્મકથા — ભાગ પહેલો, ૨. બચપણ (Part I, chapter 2, Childhood)",
+    "url": "https://gu.wikisource.org/wiki/%E0%AA%B8%E0%AA%A4%E0%AB%8D%E0%AA%AF%E0%AA%A8%E0%AA%BE_%E0%AA%AA%E0%AB%8D%E0%AA%B0%E0%AA%AF%E0%AB%8B%E0%AA%97%E0%AB%8B_%E0%AA%85%E0%AA%A5%E0%AA%B5%E0%AA%BE_%E0%AA%86%E0%AA%A4%E0%AB%8D%E0%AA%AE%E0%AA%95%E0%AA%A5%E0%AA%BE/%E0%AA%AD%E0%AA%BE%E0%AA%97_%E0%AA%AA%E0%AA%B9%E0%AB%87%E0%AA%B2%E0%AB%8B%3A%E0%AB%A8._%E0%AA%AC%E0%AA%9A%E0%AA%AA%E0%AA%A3",
+    "edition": "Gujarati Wikisource",
+    "accessed": "2026-12-19"
+   },
+   "sources": [
+    {
+     "title": "સત્યના પ્રયોગો અથવા આત્મકથા — ભાગ પહેલો, ૨. બચપણ (Part I, chapter 2, Childhood)",
+     "url": "https://gu.wikisource.org/wiki/%E0%AA%B8%E0%AA%A4%E0%AB%8D%E0%AA%AF%E0%AA%A8%E0%AA%BE_%E0%AA%AA%E0%AB%8D%E0%AA%B0%E0%AA%AF%E0%AB%8B%E0%AA%97%E0%AB%8B_%E0%AA%85%E0%AA%A5%E0%AA%B5%E0%AA%BE_%E0%AA%86%E0%AA%A4%E0%AB%8D%E0%AA%AE%E0%AA%95%E0%AA%A5%E0%AA%BE/%E0%AA%AD%E0%AA%BE%E0%AA%97_%E0%AA%AA%E0%AA%B9%E0%AB%87%E0%AA%B2%E0%AB%8B%3A%E0%AB%A8._%E0%AA%AC%E0%AA%9A%E0%AA%AA%E0%AA%A3",
+     "edition": "Gujarati Wikisource",
+     "accessed": "2026-12-19"
+    }
+   ]
+  },
+  {
    "id": "premchand-idgah",
    "author": "premchand",
    "form": "story",

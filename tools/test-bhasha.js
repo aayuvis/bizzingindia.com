@@ -304,6 +304,37 @@ function hdr(t) { console.log('\n--- ' + t + ' ' + new Array(Math.max(2, 60 - t.
   console.log('  seed 42 twice: identical = ' + (a === b));
 });
 
+/* ============ 2a. HOW A MATRA DRILL SPELLS A SOUND, AND WHAT IT BUILDS ON (19 Dec 2026) ============
+   The owner: "Matras in devnagri Hindi language section are not correct". The drills spelled a
+   syllable in the scholar's transliteration the consonant data keeps (चि "ci", णि "ṇi", ञु "ñu")
+   while the chart names the same letters cha, nna, nya — and built syllables on ङ and ञ, which no
+   Hindi or Marathi word carries a matra on. Every Indic script's drills now spell a sound in the
+   chart's plain letters, and a script may name the consonants its drills skip. */
+hdr('matra drills: plain spelling, real syllables');
+(function () {
+  var SCHOLAR = /[ṅñṭḍṇśṣḷḻṟṉāīūṛṁḥ]/;
+  Object.keys(S).forEach(function (sid) {
+    var sc = S[sid];
+    if (!sc.matras || !sc.matras.length || !(sc.consonants || []).some(function (c) { return c.r === 'c'; })) return;
+    var bad = [], skipped = sc.matraBaseSkip || [], hit = [];
+    sc.consonants.forEach(function (c) {
+      B.barakhadi(sid, c.char).cells.forEach(function (x) { if (SCHOLAR.test(x.roman) || /^c[^h]|^c$/.test(x.roman)) bad.push(x.syllable + '=' + x.roman); });
+    });
+    for (var i = 0; i < 400; i++) {
+      var ma = B.matraAttach(sid, { seed: 'sp' + i }), bk = B.barakhadi(sid, null, { seed: 'sb' + i }), sm = B.soundMatch(sid, { kind: 'syllable', seed: 'ss' + i });
+      if (SCHOLAR.test(ma.promptRoman)) bad.push(ma.target + '=' + ma.promptRoman);
+      [ma.base, bk.base].concat(sm.options.map(function (o) { return o.char.charAt(0); })).forEach(function (b) { if (skipped.indexOf(b) >= 0) hit.push(b); });
+    }
+    ok(sid + ' matra drills spell sounds in plain letters (चि chi, never ci or ṇi)', !bad.length, bad.slice(0, 6).join(' '));
+    ok(sid + ' matra drills never build on a letter the script says carries no matra', !hit.length, hit.slice(0, 6).join(' '));
+  });
+  var dv = S.devanagari;
+  ok('devanagari names ङ and ञ as letters no matra drill builds on', JSON.stringify(dv.matraBaseSkip) === JSON.stringify(['ङ', 'ञ']));
+  ok('चि is "chi", छि "chhi", णि "nni", शी "shii", षु "shhu"',
+    ['च|i|chi', 'छ|i|chhi', 'ण|i|nni', 'श|ii|shii', 'ष|u|shhu', 'ट|o|tto', 'क|ri|kri'].every(function (t) {
+      var x = t.split('|'); return B.syllableRoman(dv, dv.consonants.filter(function (c) { return c.char === x[0]; })[0], x[1]) === x[2]; }));
+})();
+
 /* ============ 2b. EVERY PACK REGISTERED SINCE, generically ============ */
 /* The founding pair is walked in depth above; every pack a data file has
    registered gets the same sweep, feature-gated on what its script has —

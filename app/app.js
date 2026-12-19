@@ -5879,13 +5879,18 @@
     var sc = window.IND_SCRIPTS[p.script];
     var grid = function (list) {
       return '<div class="gridscript">' + (list || []).map(function (v) {
+        /* A MATRA IS NEVER ALONE: it has a sign, not a letter, and drawn bare it was nothing at all — a
+           row of empty tiles (owner, 19 Dec 2026). It sits on its carrier (markOn), the way every chart
+           writes a mark by itself, with the syllable it makes on क beneath its name. */
+        var ch = v.char || (v.sign ? markOn(v.sign, (sc || {}).direction === 'rtl') : '');
         return '<button class="glyph" data-act="say" data-k="' + esc(v.audio || '') +
           /* the synthesis fallback must speak the pack's own language, not Hindi */
-          '" data-t="' + esc(v.char) + '" data-l="' + esc((p.id || 'hi') + '-IN') + '">' +
+          '" data-t="' + esc(v.char || v.example || '') + '" data-l="' + esc((p.id || 'hi') + '-IN') + '">' +
           /* EVERY CHART IN ITS OWN FACE (FIX-INDIA §1; standard §9): the letter carries its
              pack's language, so Urdu lands in Nastaliq and Tamil in Mukta Malar — never in
              Mukta or a system fallback. check-standard "scripts" reads the font Chrome used. */
-          '<span lang="' + esc(p.id || 'hi') + '">' + esc(v.char) + '</span><small>' + esc(v.name) + '</small></button>';
+          '<span lang="' + esc(p.id || 'hi') + '"' + (v.char ? '' : ' class="mk"') + '>' + esc(ch) + '</span><small>' + esc(v.name) +
+          (!v.char && v.example ? ' · <span lang="' + esc(p.id || 'hi') + '">' + esc(v.example) + '</span>' : '') + '</small></button>';
       }).join('') + '</div>';
     };
     var fch = view.name === 'chart' ? view.focus : null, fcard = '';
@@ -6102,7 +6107,11 @@
       }).join('');
   };
 
-  function optLabel(o) { if (o == null) return ''; if (typeof o === 'string') return o; return o.char || o.word || o.sign || o.syllable || o.en || o.roman || ''; }
+  /* A MARK SHOWN BY ITSELF sits on a carrier: the dotted circle every Indic chart uses — or, for a script
+     written right to left, the tatweel (ـ), because the Nastaliq face has no dotted circle and a mark must
+     come from the same face as what it sits on (19 Dec 2026) */
+  function markOn(sign, rtl) { return (rtl ? '\u0640' : '\u25CC') + sign; }
+  function optLabel(o, rtl) { if (o == null) return ''; if (typeof o === 'string') return o; return o.char || o.word || (o.sign ? markOn(o.sign, rtl) : '') || o.syllable || o.en || o.roman || ''; }
 
   /* THE QUESTION RENDERER — Phase 0 rebuild. Three families (choice, build,
      trace), and one rule above all of them, from CLAUDE.md: never leak the
@@ -6237,7 +6246,7 @@
         return '<div class="pkrow ' + cls + '" role="group" aria-label="' + lbl + '">' +
           (list || []).map(function (c) {
             return '<button class="pkey deva" data-act="ptype" data-c="' + esc(c) + '"' +
-              (quiz.lock ? ' disabled' : '') + '>' + esc(c) + '</button>';
+              (quiz.lock ? ' disabled' : '') + '>' + esc(cls === 'pm' ? markOn(c, q.direction === 'rtl') : c) + '</button>';
           }).join('') + '</div>';
       };
       return '<div class="card qcard">' + arcStrip() +
@@ -6408,7 +6417,9 @@
         break;
     }
     var choices = opts.map(function (o, i) {
-      var l = esc(optLabel(o)), s = subFor ? esc(subFor(o) || '') : '';
+      var l = esc(optLabel(o, q.direction === 'rtl')), s = subFor ? esc(subFor(o) || '') : '';
+      /* a vowel sign and its dotted circle must come from ONE face, the pack's own, or it will not sit on it */
+      if (o && o.sign && !o.char) l = '<span lang="' + esc(packLang()) + '">' + l + '</span>';
       var ak = optAudio ? optAudio(o) : null;
       /* the listen button sits OUTSIDE the answer button — nesting one button in
          another is invalid and makes the whole option unclickable on iOS */

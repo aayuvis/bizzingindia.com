@@ -152,6 +152,10 @@ var DEVANAGARI = {
   languages: ['hi', 'mr', 'ne', 'kok', 'sa'],
   font: { family: 'Noto Sans Devanagari', fallback: 'Mukta', minSize: 17, lineHeight: 1.75, scale: 1.12 },
   notes: 'Devanagari is set correctly or not at all: real face, unbroken shirorekha, never letter-spaced.',
+  /* ङ and ञ are on the chart and in conjuncts (अङ्ग, चञ्चल), but neither carries a matra in a Hindi or
+     Marathi word — a drill that asks for ञु or ङी teaches a syllable nobody writes. The matra drills
+     (barakhadi, matraAttach, syllable sound-match) build on the other consonants. */
+  matraBaseSkip: ['ङ', 'ञ'],
 
   /* 13 svar. अं and अः are the anusvara/visarga forms taught with the
      vowels in every Hindi varnamala chart, written as अ + the sign. */
@@ -2097,6 +2101,27 @@ function consonantByChar(script, ch) {
   var i; for (i = 0; i < script.consonants.length; i++) { if (script.consonants[i].char === ch) return script.consonants[i]; }
   return null;
 }
+/* the consonants a matra drill may build on: every one, less any the script says never carries a matra */
+function matraBases(script) {
+  var skip = script.matraBaseSkip || [], i, o = [];
+  for (i = 0; i < script.consonants.length; i++) { if (skip.indexOf(script.consonants[i].char) < 0) o.push(script.consonants[i]); }
+  return o.length ? o : script.consonants;
+}
+/* A SYLLABLE'S SOUND IN THE APP'S OWN SPELLING — the plain letters the Devanagari chart and every
+   vowel name use (cha, chha, tta, nna, sha, shha), never the scholar's transliteration the consonant
+   data keeps in `r` (c, ch, ṭ, ṇ, ś, ṣ). चि is "chi", not "ci"; छि "chhi"; णि "nni", not "ṇi". The same
+   map for every Indic script, because they all keep `r` the same way (a letter's NAME is no guide:
+   Gurmukhi's ਘ is called ghagga). Urdu keeps its own `r` (its ch is already the च sound). */
+var KID_ROMAN = { c: 'ch', ch: 'chh', 'ṭ': 'tt', 'ṭh': 'tth', 'ḍ': 'dd', 'ḍh': 'ddh', 'ṇ': 'nn', 'ñ': 'ny', 'ṅ': 'ng',
+                  'ś': 'sh', 'ṣ': 'shh', 'ḷ': 'll', 'ḻ': 'zh', 'ṟ': 'rr', 'ṉ': 'n', 'ṛ': 'rr', 'ṛh': 'rrh' };
+function syllableRoman(script, cons, vowel) {
+  var r = cons.r == null ? '' : String(cons.r), iast = false, i;
+  for (i = 0; i < script.consonants.length; i++) { if (script.consonants[i].r === 'c') { iast = true; break; } }
+  var stem = iast && Object.prototype.hasOwnProperty.call(KID_ROMAN, r) ? KID_ROMAN[r] : r;
+  /* and the vowel the same way: Bengali keeps its long vowels as ī ū, the chart says ii uu */
+  var v = vowel == null ? (script.inherent || '') : String(vowel);
+  return stem + (iast ? v.replace(/ā/g, 'aa').replace(/ī/g, 'ii').replace(/ū/g, 'uu') : v);
+}
 /* Compose a syllable. Storage order is always base-then-sign, even for the
    left-rendering signs (Devanagari ि, Gurmukhi ਿ) — the shaper moves them. */
 function syllable(base, sign) { return base + (sign || ''); }
@@ -2119,17 +2144,17 @@ function barakhadi(script, consonant, opts) {
   opts = opts || {};
   var rng = opts.rng || rngFrom(opts.seed);
   var cons = typeof consonant === 'string' ? (consonantByChar(script, consonant) || null) : consonant;
-  if (!cons) cons = pick(rng, script.consonants);
+  if (!cons) cons = pick(rng, matraBases(script));
   var cells = [{
     syllable: cons.char, matra: null, matraName: null, vowel: script.inherent,
-    roman: cons.r + script.inherent, position: 'inherent', audio: cons.audio, inherent: true
+    roman: syllableRoman(script, cons, script.inherent), position: 'inherent', audio: cons.audio, inherent: true
   }];
   var ms = gridMatras(script), i, m;
   for (i = 0; i < ms.length; i++) {
     m = ms[i];
     cells.push({
       syllable: syllable(cons.char, m.sign), matra: m.sign, matraName: m.name, vowel: m.vowel,
-      roman: cons.r + m.vowel, position: m.position,
+      roman: syllableRoman(script, cons, m.vowel), position: m.position,
       audio: script.audioNs + '/bk-' + cons.name + '-' + m.name
     });
   }
@@ -2171,7 +2196,7 @@ function matraAttach(script, opts) {
   var rng = opts.rng || rngFrom(opts.seed);
   var n = opts.options || 4;
   var ms = gridMatras(script);
-  var cons = opts.consonant ? (consonantByChar(script, opts.consonant) || pick(rng, script.consonants)) : pick(rng, script.consonants);
+  var cons = opts.consonant ? (consonantByChar(script, opts.consonant) || pick(rng, matraBases(script))) : pick(rng, matraBases(script));
   /* A pinned matra is looked up in the FULL matra list, not just the grid —
      ृ is taught (it is a stage 2 item) even though it is not a barakhadi
      column, and the planner must be able to drill it. */
@@ -2190,9 +2215,9 @@ function matraAttach(script, opts) {
     audio: script.audioNs + '/bk-' + cons.name + '-' + m.name,
     say: syllable(cons.char, m.sign),           /* TTS fallback for the prompt sound; spoken, never shown */
     itemKey: 'matra:' + m.sign,
-    promptRoman: cons.r + m.vowel,
+    promptRoman: syllableRoman(script, cons, m.vowel),
     target: syllable(cons.char, m.sign),        /* reveal only after answering */
-    targetName: cons.r + m.vowel,
+    targetName: syllableRoman(script, cons, m.vowel),
     prompt: 'Drag the matra onto the letter to make this sound.'
   };
 }
@@ -2221,10 +2246,10 @@ function soundMatch(script, opts) {
     pool = [];
     var pinnedM = null;
     if (wantItem) { for (i = 0; i < script.matras.length; i++) { if (script.matras[i].sign === wantItem) { pinnedM = script.matras[i]; break; } } }
-    var cons = sample(rng, script.consonants, 6), ms = gridMatras(script), c, m;
+    var cons = sample(rng, matraBases(script), 6), ms = gridMatras(script), c, m;
     for (i = 0; i < cons.length; i++) {
       c = cons[i]; m = (i === 0 && pinnedM) ? pinnedM : pick(rng, ms);
-      pool.push({ char: syllable(c.char, m.sign), name: c.r + m.vowel, matra: m.sign, audio: script.audioNs + '/bk-' + c.name + '-' + m.name, group: 'syllable' });
+      pool.push({ char: syllable(c.char, m.sign), name: syllableRoman(script, c, m.vowel), matra: m.sign, audio: script.audioNs + '/bk-' + c.name + '-' + m.name, group: 'syllable' });
     }
     if (pinnedM) wantItem = pool[0].char;   /* the pin now names a pool member */
   } else {
@@ -3815,7 +3840,7 @@ W.IND_BHASHA = {
   gradeWritten: gradeWritten,    /* script-aware near-miss grading */
   pickReply: pickReply,
   barakhadi: barakhadi,
-  matraAttach: matraAttach,
+  matraAttach: matraAttach, syllableRoman: syllableRoman, matraBases: matraBases,
   soundMatch: soundMatch,
   wordBuild: wordBuild,
   oddOneOut: oddOneOut,

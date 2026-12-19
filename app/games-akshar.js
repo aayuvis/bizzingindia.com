@@ -204,12 +204,15 @@
         out.push({ kind: 'hear', target: t, options: o, answer: o.indexOf(t), id: 'ak1:' + p.id + ':' + t.char });
       });
     } else if (L === 2) {
-      var cs = consonantsFor(s).slice(0, 25), ms = matrasFor(s);
+      /* the bhasha engine's own rules (19 Dec 2026): never a letter that carries no matra in a word
+         (Devanagari ङ ञ), and the sound spelled as the chart spells it — चि "chi", never "ci" */
+      var BH = W.IND_BHASHA, skip = s.matraBaseSkip || [];
+      var cs = consonantsFor(s).filter(function (c) { return skip.indexOf(c.char) < 0; }).slice(0, 25), ms = matrasFor(s);
       if (ms.length < 3) return out;
       for (i = 0; i < n; i++) {
         var c = cs[Math.floor(Math.random() * cs.length)], m = ms[Math.floor(Math.random() * ms.length)];
         var tiles = shuffle([m].concat(shuffle(ms.filter(function (x) { return x.sign !== m.sign; })).slice(0, Math.min(3, ms.length - 1))));
-        out.push({ kind: 'matra', cons: c, target: m, tiles: tiles, roman: c.r + m.vowel,
+        out.push({ kind: 'matra', cons: c, target: m, tiles: tiles, roman: BH && BH.syllableRoman ? BH.syllableRoman(s, c, m.vowel) : c.r + m.vowel,
           audio: s.audioNs + '/bk-' + c.name + '-' + m.name, syll: c.char + m.sign, id: 'ak2:' + p.id + ':' + c.char + m.sign });
       }
     } else if (L === 3) {

@@ -103,7 +103,7 @@ def verse(lines, drop=()):
     while out and out[-1] == '': out.pop()
     return '\n'.join(out)
 
-def prose(lines, drop=(), ocr=False):
+def prose(lines, drop=(), ocr=False, whole=''):
     """prose: hard-wrapped lines joined into paragraphs. For OCR, a word broken across a line with a
        hyphen is joined again (`Vishnu-` + `sharman`) and doubled spaces are single — reflow, never a
        change of word."""
@@ -119,7 +119,15 @@ def prose(lines, drop=(), ocr=False):
     for p in paras:
         t = ''
         for l in p:
-            if ocr and t.endswith('-') and l[:1].islower(): t = t[:-1] + l
+            if ocr and t.endswith('-') and l[:1].islower():
+                # a hyphen at a line's end is the printer's unless the book spells the word with one
+                # somewhere it is not broken across a line ("Ill-considered" stays; "Vishnu-sharman" joins)
+                left = re.findall(r'(\w+)-$', t)[0] if re.search(r'\w+-$', t) else ''
+                right = re.findall(r'^(\w+)', l)[0] if re.match(r'\w+', l) else ''
+                if left and right and re.search(r'(?i)\b' + re.escape(left + '-' + right) + r'\b', whole):
+                    t = t + l
+                else:
+                    t = t[:-1] + l
             else: t = (t + ' ' + l) if t else l
         t = re.sub(r' +', ' ', t)
         if ocr: t = re.sub(r' ([;:,.!?])', r'\1', t)
@@ -163,20 +171,21 @@ def passage(raw, kind, o):
     L = normal(kind, raw)
     seg = cut(L, o['start'], o['end'], o.get('nth', 1), o.get('end_nth', 1))
     if o.get('tight'): seg = [l for l in seg if l]
-    if o.get('prose'): text = prose(seg, o.get('drop', ()), kind == 'ocr')
+    if o.get('prose'): text = prose(seg, o.get('drop', ()), kind == 'ocr', raw)
     else: text = verse(seg, o.get('drop', ()))
     if o.get('sentences'): text = first_sentences(text, o['sentences'])
     return trim(text, o)
 
 def build(cache, offline):
-    from sahitya_works import AUTHORS, WORKS   # the hand-written half: titles, facts, markers, plain words
+    from sahitya_works import WORKS        # the hand-written half: titles, markers, plain words
+    from sahitya_authors import AUTHORS    # writers' lives, each with the page it came from
     shelves = {'kavita': {'authors': [], 'works': []}, 'sahitya': {'authors': [], 'works': []}}
     seen_authors = set()
     for a in AUTHORS:
         shelves[a['shelf']]['authors'].append({k: v for k, v in a.items() if k != 'shelf'})
         seen_authors.add(a['id'])
     for w in WORKS:
-        rec = {k: v for k, v in w.items() if k not in ('shelf', 'orig', 'eng')}
+        rec = {k: v for k, v in w.items() if k not in ('shelf', 'orig', 'eng', 'routeFrom')}
         if w['author'] not in seen_authors: sys.exit('%s: no author record %s' % (w['id'], w['author']))
         o = w['orig']
         raw = cached(cache, o['src'], offline)
@@ -196,6 +205,17 @@ def build(cache, offline):
             rec['enSource'] = {k: v for k, v in e.items() if k in ('title', 'translator', 'translatorDied', 'published', 'edition', 'ownEnglish')}
             rec['enSource'].update({'url': e['src']['url'], 'accessed': ACCESSED})
         rec['sources'] = [rec['originalSource']] + ([rec['enSource']] if e else [])
+        if w.get('routeFrom'):                 # a list the order task uses: each item must be in the cited text
+            r = w['routeFrom']
+            rtext = passage(cached(cache, r['src'], offline), r['src']['kind'], r)
+            for item in w['route']:
+                if item not in rtext: sys.exit('%s: route item %r is not in the cited passage' % (w['id'], item))
+            rec['routeText'] = rtext
+            rec['routeSource'] = {'title': r['title'], 'url': r['src']['url'], 'edition': r['edition'], 'accessed': ACCESSED}
+            rec['sources'].append(rec['routeSource'])
+        if w.get('books'):
+            for b in w['books']:
+                if b not in rec.get('en', ''): sys.exit('%s: book %r is not in the quoted English' % (w['id'], b))
         shelves[w['shelf']]['works'].append(rec)
 
     HEAD = {

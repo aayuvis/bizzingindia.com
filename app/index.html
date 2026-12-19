@@ -162,8 +162,17 @@
 <template id="lazy-paath">
 <script src="data-paath.js"></script>
 <script src="data-paath-gita-year.js"></script>
+<script src="sahitya-art-manifest.js"></script>
+<script src="data-paath-sahitya.js"></script>
 <script src="paath.js"></script>
 <script src="karya.js"></script>
+</template>
+<!-- THE LITERATURE COURSES' SHELVES (Indian Poetry, Indian Literature): every work cut from its fetched
+     source by tools/build-sahitya.py, and the module that turns one into a card. Course screens only. -->
+<template id="lazy-sahitya">
+<script src="data-kavita.js"></script>
+<script src="data-sahitya.js"></script>
+<script src="sahitya.js"></script>
 </template>
 <!-- THE GITA (docs/21): the index, the chant manifest and the module, then each chapter's verses in a
      group of its own — a verse screen loads the one chapter it shows. Built by tools/build-gita.js. -->

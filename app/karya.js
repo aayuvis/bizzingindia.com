@@ -243,7 +243,8 @@
             var got = made[k];
             return '<li><button class="kyp' + (sel === k ? ' on' : '') + (got != null ? ' set' : '') +
               '" data-ka="pickleft" data-i="' + k + '">' +
-              '<span class="kypq">' + esc(x[0]) + '</span>' +
+              /* a prompt in another script carries its language, so its own face sets it (docs/05) */
+              '<span class="kypq"' + (x[2] ? ' lang="' + esc(x[2]) + '"' : '') + '>' + esc(x[0]) + '</span>' +
               (got != null ? '<span class="kypa">' + esc(t.pairs[got][1]) + '</span>'
                            : '<span class="kypa dim">tap, then tap its pair</span>') +
               '</button></li>';

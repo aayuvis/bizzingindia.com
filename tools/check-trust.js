@@ -5,6 +5,8 @@
 
      back      browser Back from inside the app never leaves it (the audit's map →
                about:blank), and a shared #/<view> link opens that view
+     wayback   every screen opened by a door from another part of the app has a Back that names
+               where the child came from and returns there — after a detour too (19 Dec 2026)
      deadends  a screen that names one thing, opened on nothing, is its shelf; opened on a thing
                that is not there, it shows the peacock and a door to the shelf — never a bare line
      continue  #/continue — the Hive's door — opens the one next thing
@@ -89,6 +91,69 @@ check('back', 'Back never leaves the app, and a shared link opens its screen', a
     if (!h.url.startsWith(base) || h.hash !== '#/home' || h.view !== 'home')
       throw new Error(`Back ${i + 1} from Home landed on ${h.url} (tab ${h.view})`);
   }
+});
+
+/* THE WAY BACK IS THE WAY YOU CAME (owner, 19 Dec 2026: "when the courses section take the student to
+   a story or other part of the app there is no way back to that part of the course… check all back
+   navigations and ensure this is implemented"). Every screen the app has, opened by a door inside
+   another part of the app, carries a Back that names where the child came from and goes back there.
+   The routes are read off render() in app.js, so a screen added tomorrow is walked too. */
+const APPJS_SRC = fs.readFileSync(path.join(APP, 'app.js'), 'utf8');
+const ALL_ROUTES = [...new Set((APPJS_SRC.slice(APPJS_SRC.indexOf('  function render() {')).match(/case '([a-z0-9]+)'/g) || []).map(m => m.slice(6, -1)))];
+check('wayback', 'a door into another part: its Back names where you came from and returns there — every screen, after a detour too; within a part, and from the tabs, nothing changes', async ({ p }) => {
+  await p.evaluate(() => window.IND_LOAD(window.IND_GROUPS()));
+  const NOT_A_DOOR = ['home', 'feed', 'lost', 'onboard', 'continue', 'grown'];
+  const sample = await p.evaluate(() => {
+    const W = window, first = (l, k) => ((l || [])[0] || {})[k || 'id'];
+    return { story: W.BI.allStories()[0].id, epic: 'ramayana', era: first(W.IND_ITIHAAS.eras), state: 'KL',
+      festival: first(W.IND_UTSAV.festivals), gullygame: first(W.IND_GULLY.games), value: first(W.IND_NEETI.values),
+      wordcard: 'hi:' + W.IND_PACKS.hi.lexicon[0].word, chart: 'hi', pack: 'hi', vyakaran: 'hi', kosh: 'hi', progress: 'hi',
+      avcard: 'kalam', game: 'gyanpati', gitav: '2.47', gitach: '2', verses: 'kural', paath: 'hindi-zero',
+      paathl: 'hindi-zero|h8|A story in Hindi', search: 'lion', faith: first((W.IND_DHARMA || {}).faiths), song: first((W.IND_GEET || {}).songs) };
+  });
+  const bad = [];
+  const door = (n, a) => p.evaluate(([n, a]) => {
+    const b = document.createElement('button'); b.setAttribute('data-act', 'go'); b.setAttribute('data-v', n);
+    if (a != null) b.setAttribute('data-arg', a);
+    document.getElementById('main').appendChild(b); b.click();
+  }, [n, a]);
+  const look = () => p.evaluate(() => { const b = document.querySelector('#main .backlink');
+    return { hash: location.hash, act: b && b.getAttribute('data-act'), text: b ? b.innerText.replace(/\s+/g, ' ').trim() : null, seen: !!(b && b.offsetParent !== null) }; });
+  const routes = ALL_ROUTES.filter(n => NOT_A_DOOR.indexOf(n) < 0);
+  if (routes.length < 50) throw new Error('only ' + routes.length + ' routes read off render()');
+  for (const n of routes) {
+    await p.evaluate(async () => { location.hash = '#/feed'; await window.BI.ready(); }); await p.waitForTimeout(150);
+    await door(n, sample[n]); await p.evaluate(() => window.BI.ready()); await p.waitForTimeout(250);
+    const r = await look();
+    if (r.hash === '#/feed') continue;                       /* a door that opens nothing new (a redirect home or to the feed) */
+    if (r.act !== 'backfrom' || r.text !== 'My Feed' || !r.seen) { bad.push(n + ' (' + r.hash + '): Back is ' + JSON.stringify(r.text) + (r.seen ? '' : ', hidden')); continue; }
+    await p.evaluate(() => document.querySelector('#main .backlink').click()); await p.waitForTimeout(400);
+    const h = await p.evaluate(() => location.hash);
+    if (h !== '#/feed') bad.push(n + ': its Back went to ' + h + ', not My Feed');
+  }
+  if (bad.length) throw new Error(bad.length + ' of ' + routes.length + ' screens have no way back to where they were opened from: ' + bad.slice(0, 5).join(' · '));
+  /* the owner's case, with a detour: a course lesson → its story → the map → the phone's Back → the
+     story still names the lesson, and its Back is the lesson */
+  await p.evaluate(async l => { location.hash = '#/paathl/' + encodeURIComponent(l); await window.BI.ready(); }, sample.paathl); await p.waitForTimeout(500);
+  const lesson = await p.evaluate(() => location.hash);
+  const deep = await p.$('#main .pl-deep[data-v="story"]');
+  if (!deep) throw new Error('the lesson ' + sample.paathl + ' has no door to its story');
+  await deep.click(); await p.waitForTimeout(600);
+  await p.evaluate(() => window.BI.go('map')); await p.waitForTimeout(400);
+  await p.goBack(); await p.waitForTimeout(600);
+  const st = await look();
+  if (!/^#\/story\//.test(st.hash) || st.act !== 'backfrom' || !/Hindi, from Zero/.test(st.text || '')) throw new Error('after a detour, the story\'s Back is ' + JSON.stringify(st));
+  await p.evaluate(() => document.querySelector('#main .backlink').click()); await p.waitForTimeout(600);
+  if ((await p.evaluate(() => location.hash)) !== lesson) throw new Error('the story\'s Back did not return to the lesson');
+  /* within one part the part's own Back stays: the story shelf → a story says Stories */
+  await p.evaluate(async () => { location.hash = '#/stories'; await window.BI.ready(); }); await p.waitForTimeout(300);
+  await door('story', sample.story); await p.waitForTimeout(500);
+  const inPart = await look();
+  if (inPart.act === 'backfrom') throw new Error('a story opened from the story shelf points its Back at the shelf\'s door: ' + JSON.stringify(inPart));
+  /* and the tab bar is not a door: a tab's screen keeps its own */
+  await p.evaluate(async () => { location.hash = '#/feed'; await window.BI.ready(); }); await p.waitForTimeout(300);
+  await p.evaluate(() => document.querySelector('[data-bz=tab][data-v="map"]').click()); await p.waitForTimeout(400);
+  if ((await look()).act === 'backfrom') throw new Error('a tab recorded itself as a door');
 });
 
 /* NO DEAD ENDS (audit, 3 Oct 2026): #/value and #/verses with nothing after them showed the error

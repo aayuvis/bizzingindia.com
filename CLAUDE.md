@@ -57,7 +57,12 @@ The short version:
 - **Entitlements are server-authoritative** — read from the DB via RLS, never a client flag.
 - **Back never leaves the app.** Every screen is a route, `#/<view>/<arg>`, written by `go()`;
   `#/continue` opens the one next thing (the Hive's door). A new screen is routable by being
-  a `case` in `render()` — there is no second list. `tools/check-trust.js` holds it.
+  a `case` in `render()` — there is no second list. **The way back is the way you came** (owner, 19 Dec
+  2026): a door inside the page that crosses into another part of the app (a course lesson → a story, a
+  state → a story, a feed card → anything) records its source (`view.from`, carried in the history entry),
+  and the screen's own Back pill then names that source and returns there (`wireBack`, `backfrom`); moving
+  within one part (`FAMILY`) or by the tab bar keeps the part's own Back. `tools/check-trust.js` holds it
+  (`back`, `wayback` — every route read off `render()`).
 - **Coins are for learning, in the family's one wallet** (`app/family/bizzing-wallet.js`, docs/23):
   `earn('answer'|'stop'|'contest'|'mastery')` at 1 · 5 · 10 · 20, ≤ 100 a day. Never for
   time, taps, self-report, dice or luck; only a game in `TEACHES` pays. Rank counts mastery

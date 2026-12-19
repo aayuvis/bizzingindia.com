@@ -30,6 +30,23 @@ no peacock, no way on. Every screen that names one thing has the shelf it sits o
 app.js): opened on nothing it **is** that shelf (the address is replaced, so Back is not a trap);
 opened on a thing that is not there it says so with the peacock and a door to the shelf, and Home.
 
+### The way back is the way you came (owner, 19 Dec 2026)
+
+> "The courses section is well done but when the courses section take the student to a story or other
+> part of the app there is no way back to that part of the course… check all back navigations and
+> ensure this is implemented."
+
+Every screen's own Back pill named its section's parent: a story opened from a course lesson said
+"← Stories", and the lesson was only reachable by the phone's Back. Now a door **inside the page**
+that crosses into another part of the app records its source — the screen, its own heading (a course
+names itself "Hindi, from Zero · part 8 · Learn", a Gita page "Gita 2.47"), and its place in the trail —
+as `view.from`, carried in the history entry so a detour and the phone's Back cannot lose it. The
+opened screen's Back pill then says that name and returns there (`history.back()` when the source is
+the entry just behind, else the source again with its own way back). A screen with no Back of its own
+gets one. A shelf a door redirects to keeps the way back. Moving within one part (`FAMILY` in app.js: a
+course's own pages, the story shelf to a story, the map to a state) and the tab bar, ☰ and kid menu are
+not doors into another part, so they keep the part's own Back.
+
 ## 2. The grown-ups' door
 
 The Me page used to carry *Start again* (wipes the child), a *Developer unlock* (opens every
@@ -68,6 +85,7 @@ lit, and the way into Bhasha's own progress page. It reports learning, never min
 | check | holds | broken to prove it |
 |---|---|---|
 | `back` | Back from inside the app stays inside; a linked screen opens and Back stays in | `go()` without `route()` |
+| `wayback` | every route read off `render()` (64), opened by a door from My Feed, has a visible Back that says "My Feed" and returns there; a course lesson → its story → a detour → the phone's Back → the story still names the lesson and returns to it; the story shelf → a story and a tab keep their own Back | `wireBack` disabled (64 of 64 fail) |
 | `deadends` | every screen in `HUB_OF`, opened on nothing, is its shelf; on a thing not there, the peacock and a door that is not Home; every `render()` case that reads its arg has a shelf | the redirect removed and *Pack not found.* put back (14 dead ends) |
 | `price` | the family plan's price ($59 / ₹1,999 a year) is on the grown-ups' page, from `IND_ENT.plan()`; no screen a child can reach shows a ₹ or $ amount | the price taken off the grown-ups' card; *($59 a year)* put in the worlds' lock line (Shop, Settings) |
 | `continue` | `#/continue` resolves to a real next step | `continueTarget()` returning home |

@@ -173,7 +173,22 @@ check('scripts', 'every script chart is set in its own face — Urdu in Nastaliq
     const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
     const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: '#main .glyph > span' });
     if (nodeIds.length < 10) { bad.push(id + ': the chart has ' + nodeIds.length + ' letters'); continue; }
-    for (const n of nodeIds.slice(0, 24)) {
+    /* NO BLANK TILE (owner, 19 Dec 2026: "Matras … are not correct" — the Matras row drew nothing, in
+       every script): every tile shows something, and every vowel sign sits on its carrier — the
+       dotted circle, or for a right-to-left script the tatweel — with its example beneath */
+    const mk = await p.evaluate(sid => {
+      const g = [...document.querySelectorAll('#main .glyph > span')];
+      const want = ((window.IND_SCRIPTS[window.IND_PACKS[sid].script] || {}).matras || []).length;
+      const marks = g.filter(s => s.classList.contains('mk'));
+      const rtl = ((window.IND_SCRIPTS[window.IND_PACKS[sid].script] || {}).direction) === 'rtl';
+      /* a right-to-left script shows the mark on its example letter (Nastaliq has no circle, and draws a tatweel as nothing) */
+      return { blank: g.filter(s => !s.textContent.trim() || s.getBoundingClientRect().width < 4).length, want, got: marks.length,
+               bare: marks.filter(s => rtl ? [...s.textContent].length < 2 : !/^\u25CC./.test(s.textContent)).map(s => s.textContent),
+               noEg: rtl ? 0 : marks.filter(s => !(s.parentNode.querySelector('small [lang]'))).length };
+    }, id);
+    if (mk.blank) bad.push(id + ': ' + mk.blank + ' chart tiles show nothing');
+    if (mk.got !== mk.want || mk.bare.length || mk.noEg) bad.push(id + ': vowel signs ' + mk.got + '/' + mk.want + (mk.bare.length ? ', bare: ' + mk.bare.join(' ') : '') + (mk.noEg ? ', ' + mk.noEg + ' without an example' : ''));
+    for (const n of nodeIds.slice(0, 24).concat(nodeIds.slice(-4))) {
       const r = await cdp.send('CSS.getPlatformFontsForNode', { nodeId: n });
       const wrong = r.fonts.filter(f => !FACE[id].test(f.familyName));
       if (wrong.length) { bad.push(id + ': set in ' + wrong.map(f => f.familyName).join(', ')); break; }

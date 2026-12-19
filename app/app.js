@@ -1874,97 +1874,14 @@
      handler died on the second press, silently, every time. It has always
      been broken. Declared here with the rest of the timeline's state. */
   var timeZone = null;   /* the highlighted zone on an era map */
-  /* which Sabhyata sites stand on each age's map (same 1000x1100 frame), and
-     which Sabhyata era index to use so a city wears its name OF THAT AGE —
-     Kashi is Banaras under the sultans and Varanasi today; Bombay only
-     becomes Mumbai in the takeoff. The facts behind every pin are the
-     sites' own, already written and sourced in data-sabhyata. */
-  var TIME_SITES = {
-    harappa: ['dholavira', 'lothal', 'rakhigarhi', 'kalibangan'],
-    vedic: ['hastinapura', 'kashi', 'ujjain', 'vaishali'],
-    'buddha-age': ['vaishali', 'kashi', 'pataliputra', 'sanchi'],
-    maurya: ['pataliputra', 'sanchi', 'dhauli', 'ujjain', 'sopara'],
-    gupta: ['pataliputra', 'nalanda', 'mathura', 'ujjain', 'ajanta'],
-    souths: ['madurai', 'muziris', 'sopara', 'ajanta'],
-    chola: ['thanjavur', 'mamallapuram', 'madurai'],
-    'temple-builders': ['konark', 'thanjavur', 'mamallapuram', 'madurai'],
-    'sultanate-mughal': ['delhi', 'agra', 'hampi'],
-    'marathas-sikhs': ['amritsar', 'surat', 'delhi'],
-    colonial: ['mumbai', 'kolkata', 'surat', 'delhi'],
-    freedom: ['ahmedabad', 'delhi', 'amritsar', 'kolkata'],
-    modern: ['chandigarh', 'delhi', 'mumbai', 'kolkata'],
-    'naya-bharat': ['bengaluru', 'sriharikota', 'mumbai', 'ahmedabad']
-  };
-  /* cities of the story that stand BEYOND today's outline, on the soft
-     wider-subcontinent wash — the ages spilled past every modern border,
-     and the First Cities map without Harappa and Mohenjo-daro is a hole.
-     Facts are sourced here directly (they have no Sabhyata site to lean
-     on, because the game keeps to today's India); a pin is a place and a
-     telling, never a boundary. */
-  var TIME_XSITES = {
-    harappa: [
-      { id: 'x-harappa', x: 95, y: 250, name: 'Harappa',
-        fact: 'The city on the old Ravi that gave the whole civilization its name — excavated from 1921 under Daya Ram Sahni, the first of the great Indus cities to be dug.',
-        more: ['In the 1850s railway builders crushed thousands of its ancient bricks for track ballast — walls that had stood four thousand years went under the Lahore–Multan line.',
-               'Its little carved seals carry a script no one alive can read — the writing of the first cities is still a locked door.'],
-        sources: ['Possehl, The Indus Civilization: A Contemporary Perspective (2002)', 'Cunningham’s 1872 ASI report (the ballast loss); the undeciphered Indus script'] },
-      { id: 'x-mohenjo', x: -35, y: 440, name: 'Mohenjo-daro',
-        fact: 'The largest city of the Indus world, on the lower Indus in Sindh — home of the Great Bath, dug from 1922 and a UNESCO World Heritage Site since 1980.',
-        more: ['Its streets run in a neat grid, with brick-covered drains beneath them — careful town planning, four and a half thousand years ago.',
-               'The little bronze “Dancing Girl”, hand on hip, was found here — one of the oldest cast-bronze figures anywhere, and still full of attitude.'],
-        sources: ['UNESCO World Heritage listing: Archaeological Ruins at Moenjodaro (1980)', 'Marshall, Mohenjo-daro and the Indus Civilization (1931); the Dancing Girl (National Museum, New Delhi)'] }
-    ],
-    'buddha-age': [
-      { id: 'x-taxila', x: 60, y: 165, name: 'Takshashila',
-        fact: 'The great crossroads city of Gandhara on the Uttarapatha road, remembered as a centre of learning — its mounds, dug by John Marshall over two decades, are a UNESCO World Heritage Site.',
-        more: ['The Jataka tales are full of princes and students sent off to Takshashila to study — it is the boarding school of the old stories.',
-               'Tradition also places Panini here — the grammarian whose rulebook of Sanskrit is still studied with awe.'],
-        sources: ['Marshall, Taxila (1951); UNESCO World Heritage listing: Taxila (1980)', 'Jataka tales (Takkasila as the seat of learning); the Panini tradition (Katha frame)'] }
-    ],
-    'marathas-sikhs': [
-      { id: 'x-lahore', x: 165, y: 228, name: 'Lahore',
-        fact: 'Maharaja Ranjit Singh took Lahore in 1799 and made it the capital of the Sikh Empire — the court that held the Punjab together for half a century.',
-        more: ['For a time the Koh-i-noor diamond sat in Ranjit Singh’s treasury at Lahore, worn on his arm on the greatest days.',
-               'The Mughals loved this city too — Lahore’s great fort and the Shalimar Gardens are a World Heritage Site today.'],
-        sources: ['Khushwant Singh, A History of the Sikhs, Vol. 1 (2004)', 'UNESCO World Heritage listing: Fort and Shalamar Gardens in Lahore (1981)'] }
-    ]
-  };
-  TIME_XSITES.maurya = TIME_XSITES['buddha-age'];
+
+
   var TIME_SAB_ERA = { harappa: 0, vedic: 1, 'buddha-age': 2, maurya: 2, gupta: 3, souths: 3,
     chola: 4, 'temple-builders': 4, 'sultanate-mughal': 6, 'marathas-sikhs': 7,
     colonial: 9, freedom: 10, modern: 11, 'naya-bharat': 12 };
-  /* every zone carries a NAME a child can tap for — broad-strokes labels
-     (a river country, a heartland, a coast), never a border and never a
-     claim of one: the callout says so in words every time */
-  var TIME_ZONES = {
-    harappa: [[150, 480, 130, 'Around Dholavira and Lothal'], [275, 300, 140, 'Around Rakhigarhi and Kalibangan'],
-      [40, 380, 150, 'Towards Harappa and Mohenjo-daro']],
-    vedic: [[240, 280, 150, 'The Sapta Sindhu country'], [420, 400, 160, 'The Ganga\u2013Yamuna doab'],
-      [60, 300, 120, 'Towards the northwest passes']],
-    'buddha-age': [[576, 457, 150, 'Magadha'], [460, 430, 130, 'Kashi and Kosala']],
-    maurya: [[576, 457, 190, 'Magadha, the heart'], [360, 400, 190, 'The northern plains'],
-      [280, 570, 180, 'Malwa and the west'], [350, 760, 150, 'The southern reaches'],
-      [60, 300, 150, 'Towards Gandhara']],
-    gupta: [[576, 457, 170, 'The Gupta heartland'], [400, 410, 170, 'The northern plains'], [300, 550, 120, 'Malwa']],
-    souths: [[360, 970, 120, 'The Tamil country'], [302, 807, 130, 'The southern Deccan'],
-      [210, 730, 120, 'The Konkan coast'], [420, 700, 120, 'The eastern Deccan']],
-    chola: [[390, 950, 140, 'The Kaveri delta \u2014 the Chola heart'], [430, 860, 120, 'The coast the ships knew'],
-      [340, 1000, 100, 'The Pandya south']],
-    'temple-builders': [[387, 956, 110, 'The Kaveri delta'], [302, 807, 120, 'The Deccan of the Chalukyas'],
-      [500, 610, 110, 'Kalinga, of Konark'], [190, 560, 110, 'The western kingdoms'], [680, 560, 110, 'Bengal']],
-    'sultanate-mughal': [[326, 347, 180, 'Delhi, the seat'], [460, 450, 190, 'The Gangetic plain'],
-      [300, 610, 160, 'Malwa and the Deccan edge'], [620, 480, 150, 'Bengal']],
-    'marathas-sikhs': [[215, 690, 170, 'The Maratha country'], [252, 237, 130, 'The Sikh Punjab'],
-      [330, 560, 140, 'Malwa and the trade routes']],
-    colonial: [[400, 550, 300, 'Under colonial rule'], [620, 450, 240, 'Under colonial rule'],
-      [250, 750, 200, 'Under colonial rule']],
-    freedom: [[400, 550, 300, 'The freedom movement, everywhere'], [620, 450, 240, 'The freedom movement, everywhere'],
-      [250, 750, 200, 'The freedom movement, everywhere']],
-    modern: [[400, 550, 300, 'The young Republic'], [620, 450, 240, 'The young Republic'],
-      [250, 750, 200, 'The young Republic']],
-    'naya-bharat': [[400, 550, 300, 'India in the takeoff'], [620, 450, 240, 'India in the takeoff'],
-      [421, 860, 110, 'To the stars from Sriharikota']]
-  };
+  /* the age maps' places and zones live in data-time-map.js (the map group), read through TM() */
+  function TM() { return window.IND_TIME_MAP || { sites: {}, xsites: {}, zones: {} }; }
+
   /* one anchor year per age, monotonic in the book's own order, so the
      timeline can place its bubbles proportionally from 3300 BCE to today */
   var TIME_YEARS = { harappa: -3300, vedic: -1500, 'buddha-age': -600, maurya: -322, gupta: 320,
@@ -2281,7 +2198,7 @@
     var I = window.IND_ITIHAAS, M = window.IND_MAP;
     var e = I && I.eras.filter(function (x) { return x.id === id; })[0];
     if (!e || !M) return '<div class="card">This stretch of the river is still being written.</div>';
-    var z = TIME_ZONES[id] || [];
+    var z = TM().zones[id] || [];
     var figs = (e.figures || []).filter(function (f) { return f.id; }).slice(0, 4);
     /* THE AGE'S MAP IS A LIVING BOARD, like Aaj's: the rivers run (a child
        who follows the Ganga still finds Kashi), the age's own cities stand
@@ -2311,11 +2228,11 @@
       return nm;
     };
     var xsiteOf = function (sid) {
-      var ls = TIME_XSITES[id] || [];
+      var ls = TM().xsites[id] || [];
       for (var xi = 0; xi < ls.length; xi++) if (ls[xi].id === sid) return ls[xi];
       return null;
     };
-    var xpins = (TIME_XSITES[id] || []).map(function (s2) {
+    var xpins = (TM().xsites[id] || []).map(function (s2) {
       return '<g class="tm-city' + (timeSite === s2.id ? ' on' : '') + '" data-act="tsite" data-id="' + s2.id +
         '" role="button" tabindex="0" aria-label="' + esc(s2.name) + ' \u2014 beyond today\u2019s outline; tap for its telling">' +
         '<circle class="tm-hit" cx="' + s2.x + '" cy="' + (s2.y - 8) + '" r="46" fill="transparent"/>' +
@@ -2324,7 +2241,7 @@
         '<circle class="tm-lamp" cx="' + s2.x + '" cy="' + (s2.y + 7) + '" r="7"/>' +
         '<text class="tm-name" x="' + s2.x + '" y="' + (s2.y + 34) + '" text-anchor="middle">' + esc(s2.name) + '</text></g>';
     }).join('');
-    var pins = xpins + (TIME_SITES[id] || []).map(function (sid) {
+    var pins = xpins + (TM().sites[id] || []).map(function (sid) {
       var s2 = siteOf(sid); if (!s2) return '';
       var nm = nameInAge(s2);
       return '<g class="tm-city' + (timeSite === sid ? ' on' : '') + '" data-act="tsite" data-id="' + sid +
@@ -5882,7 +5799,8 @@
         /* A MATRA IS NEVER ALONE: it has a sign, not a letter, and drawn bare it was nothing at all — a
            row of empty tiles (owner, 19 Dec 2026). It sits on its carrier (markOn), the way every chart
            writes a mark by itself, with the syllable it makes on क beneath its name. */
-        var ch = v.char || (v.sign ? markOn(v.sign, (sc || {}).direction === 'rtl') : '');
+        var rtl = (sc || {}).direction === 'rtl';
+        var ch = v.char || (v.sign ? (rtl && v.example ? v.example : markOn(v.sign)) : '');
         return '<button class="glyph" data-act="say" data-k="' + esc(v.audio || '') +
           /* the synthesis fallback must speak the pack's own language, not Hindi */
           '" data-t="' + esc(v.char || v.example || '') + '" data-l="' + esc((p.id || 'hi') + '-IN') + '">' +
@@ -5890,7 +5808,7 @@
              pack's language, so Urdu lands in Nastaliq and Tamil in Mukta Malar — never in
              Mukta or a system fallback. check-standard "scripts" reads the font Chrome used. */
           '<span lang="' + esc(p.id || 'hi') + '"' + (v.char ? '' : ' class="mk"') + '>' + esc(ch) + '</span><small>' + esc(v.name) +
-          (!v.char && v.example ? ' · <span lang="' + esc(p.id || 'hi') + '">' + esc(v.example) + '</span>' : '') + '</small></button>';
+          (!v.char && v.example && ch !== v.example ? ' · <span lang="' + esc(p.id || 'hi') + '">' + esc(v.example) + '</span>' : '') + '</small></button>';
       }).join('') + '</div>';
     };
     var fch = view.name === 'chart' ? view.focus : null, fcard = '';
@@ -6108,10 +6026,10 @@
   };
 
   /* A MARK SHOWN BY ITSELF sits on a carrier: the dotted circle every Indic chart uses — or, for a script
-     written right to left, the tatweel (ـ), because the Nastaliq face has no dotted circle and a mark must
-     come from the same face as what it sits on (19 Dec 2026) */
-  function markOn(sign, rtl) { return (rtl ? '\u0640' : '\u25CC') + sign; }
-  function optLabel(o, rtl) { if (o == null) return ''; if (typeof o === 'string') return o; return o.char || o.word || (o.sign ? markOn(o.sign, rtl) : '') || o.syllable || o.en || o.roman || ''; }
+     written right to left, a real letter, because the Nastaliq face has no dotted circle and draws a
+     tatweel as nothing, and a mark must come from the same face as what it sits on (19 Dec 2026) */
+  function markOn(sign, carrier) { return (carrier || '\u25CC') + sign; }
+  function optLabel(o, carrier) { if (o == null) return ''; if (typeof o === 'string') return o; return o.char || o.word || (o.sign ? markOn(o.sign, carrier) : '') || o.syllable || o.en || o.roman || ''; }
 
   /* THE QUESTION RENDERER — Phase 0 rebuild. Three families (choice, build,
      trace), and one rule above all of them, from CLAUDE.md: never leak the
@@ -6246,7 +6164,7 @@
         return '<div class="pkrow ' + cls + '" role="group" aria-label="' + lbl + '">' +
           (list || []).map(function (c) {
             return '<button class="pkey deva" data-act="ptype" data-c="' + esc(c) + '"' +
-              (quiz.lock ? ' disabled' : '') + '>' + esc(cls === 'pm' ? markOn(c, q.direction === 'rtl') : c) + '</button>';
+              (quiz.lock ? ' disabled' : '') + '>' + esc(cls === 'pm' ? markOn(c, q.direction === 'rtl' ? '\u0628' : null) : c) + '</button>';
           }).join('') + '</div>';
       };
       return '<div class="card qcard">' + arcStrip() +
@@ -6417,7 +6335,7 @@
         break;
     }
     var choices = opts.map(function (o, i) {
-      var l = esc(optLabel(o, q.direction === 'rtl')), s = subFor ? esc(subFor(o) || '') : '';
+      var l = esc(optLabel(o, q.direction === 'rtl' ? (q.base || '\u0628') : null)), s = subFor ? esc(subFor(o) || '') : '';
       /* a vowel sign and its dotted circle must come from ONE face, the pack's own, or it will not sit on it */
       if (o && o.sign && !o.char) l = '<span lang="' + esc(packLang()) + '">' + l + '</span>';
       var ak = optAudio ? optAudio(o) : null;
@@ -8705,9 +8623,11 @@
     }
     /* named nothing: this screen is its shelf (HUB_OF, by errorState) */
     if (oopsed && HUB_OF[view.name] && (view.arg == null || view.arg === '') && !view.focus) {
-      view = mkView(HUB_OF[view.name][0], null); route(false); return render();
+      var hubFrom = view.from;      /* the shelf keeps the way back the door gave the screen it stands in for */
+      view = mkView(HUB_OF[view.name][0], null); view.from = hubFrom || null; route(false); return render();
     }
     m.innerHTML = aajBar() + h + deckModal();
+    wireBack(m);
     /* Home's Continue is the one next step, played (narration and all), not just a link */
     if (view.name === 'home') { var cb = m.querySelector('[data-bz=continue]'); if (cb) cb.setAttribute('data-act', 'cont'); }
     /* Stepping with the arrows walks across pack boundaries, and the pill row is
@@ -8845,6 +8765,68 @@
     try { if (typeof gameTeardown === 'function') gameTeardown(); else if (gameTeardown.destroy) gameTeardown.destroy(); } catch (e) {}
     gameTeardown = null;
   }
+  /* ===================================================== THE WAY BACK IS THE WAY YOU CAME
+     (owner, 19 Dec 2026: "when the courses section take the student to a story or other part of the
+     app there is no way back to that part of the course… ensure the navigation pathway is captured
+     and links back to the source"). Every screen's own Back button named its section's parent — a
+     story said "← Stories" even when a course lesson had sent the child there. Now a door inside the
+     page that crosses into ANOTHER part of the app records where it came from (the screen, its own
+     heading, its place in the trail), the history entry carries it, and the Back button of the screen
+     it opened goes back THERE and says so. Moving within one part (a course's own pages, the story
+     shelf to a story, the map to a state) keeps that part's own Back. The tab bar, the ☰ drawer and the
+     kid menu are not doors inside a page, so they never record a source. */
+  var FAMILY = {
+    paath: 'course', paathl: 'course', paathk: 'course', paathp: 'course',
+    stories: 'story', story: 'story', kahani: 'story', shelf: 'story', invite: 'story', nani: 'story',
+    epics: 'epic', epic: 'epic', episode: 'epic', gita: 'gita', gitach: 'gita', gitav: 'gita',
+    shlok: 'verse', verses: 'verse', neeti: 'neeti', value: 'neeti', dvandva: 'neeti', ghar: 'neeti', cards: 'neeti',
+    dharma: 'dharma', faith: 'dharma', utsav: 'utsav', festival: 'utsav', gully: 'gully', gullygame: 'gully',
+    geet: 'geet', song: 'geet', map: 'map', state: 'map', learn: 'map', mon: 'map',
+    itihaas: 'itihaas', era: 'itihaas', people: 'itihaas',
+    bhasha: 'bhasha', pack: 'bhasha', chart: 'bhasha', kosh: 'bhasha', wordcard: 'bhasha', vyakaran: 'bhasha',
+    progress: 'bhasha', trace: 'bhasha', barakhadi: 'bhasha', tongue: 'bhasha',
+    khel: 'play', play: 'play', mela: 'play', game: 'play', rishtey: 'rishtey', rishquiz: 'rishtey',
+    me: 'me', collection: 'me', medals: 'me', avprint: 'me', shop: 'me', worlds: 'me', settings: 'me'
+  };
+  function famOf(n) { return FAMILY[n] || n; }
+  var navFrom = null, navAt = 0;
+  var SCREEN_NAME = { home: 'Home', feed: 'My Feed', search: 'Search', map: 'The map', khel: 'Play', play: 'Play',
+                      paath: 'Paathshala', bhasha: 'Bhasha', stories: 'Stories', me: 'My progress' };
+  /* the screen as a child would name it: its own heading, short enough for the Back pill */
+  function screenLabel() {
+    if (SCREEN_NAME[view.name] && (view.arg == null || view.arg === '' || view.name === 'search')) return SCREEN_NAME[view.name];
+    if (view.name === 'gitav' && view.arg) return 'Gita ' + view.arg;
+    if (view.name === 'gitach' && view.arg) return 'Gita, chapter ' + view.arg;
+    /* a course page names itself in its head line ("Hindi, from Zero · part 8 · Learn") */
+    var h = (/^paath[lkp]$/.test(view.name) && $('#main .pl-head')) || $('#main h1') || $('#main h2'),
+        t = h ? h.textContent.replace(/\s+/g, ' ').trim() : '';
+    if (!t) return SCREEN_NAME[view.name] || 'Back';
+    return t.length > 36 ? t.slice(0, 34).replace(/\s+\S*$/, '') + '…' : t;
+  }
+  function sourceOf() {
+    var a = view.arg != null && view.arg !== '' ? String(view.arg) : '';
+    if (view.focus) a = FOCUS_ONLY[view.name] ? view.focus : a + '|' + view.focus;
+    /* the source's own way back rides along, so a chain of doors unwinds one door at a time (kept short) */
+    var up = view.from ? { n: view.from.n, a: view.from.a, label: view.from.label, d: view.from.d,
+                           from: view.from.from ? { n: view.from.from.n, a: view.from.from.a, label: view.from.from.label, d: view.from.from.d } : null } : null;
+    return { n: view.name, a: a || null, label: screenLabel(), d: depth, from: up };
+  }
+  /* the screen's own Back pill, pointed at the source */
+  function wireBack(m) {
+    var f = view.from;
+    if (!f || !m) return;
+    var b = m.querySelector('.backlink');
+    /* a pill that closes something on THIS screen (a running lesson's "← Hindi") is not the way back */
+    if (b && ((view.name === 'pack' && b.getAttribute('data-act') === 'pack') || b.getAttribute('data-v') === view.name)) return;
+    /* a screen with no Back of its own (a tab's front page, a lesson) still gets the way back */
+    if (!b) { m.insertAdjacentHTML('afterbegin', '<button class="backlink" data-act="go">.</button>'); b = m.querySelector('.backlink'); }
+    var nb = document.createElement('button');
+    nb.className = b.className; nb.setAttribute('data-act', 'backfrom');
+    if (b.getAttribute('style')) nb.setAttribute('style', b.getAttribute('style'));
+    nb.setAttribute('aria-label', 'Back to ' + f.label);
+    nb.innerHTML = icon('back', 18) + ' ' + esc(f.label);
+    b.parentNode.replaceChild(nb, b);
+  }
   function go(n, a) {
     /* A NEWER BUILD IS TAKEN AT THE NEXT DOOR. A tab left open served the build it was
        born with until somebody pressed the update bar — so a parent opened a course a day
@@ -8861,7 +8843,11 @@
       S.resume = S.resume || {};
       S.resume.paath = { id: String(a).split('|')[0], at: Date.now() }; save();
     }
-    stopAudio(); killGame(); view = mkView(n, a); render();
+    var src = navFrom && Date.now() - navAt < 2500 ? navFrom : null, prev = view; navFrom = null;
+    stopAudio(); killGame(); view = mkView(n, a);
+    if (src && n !== 'home' && famOf(src.n) !== famOf(n)) view.from = src;      /* a door into another part */
+    else if (prev.name === n && prev.from && n !== 'home') view.from = prev.from;  /* the next story: the same way back */
+    render();
     /* HOME IS THE ROOT (FIX-INDIA §1: "repeated Back from Home landed on #/neeti"). Going
        Home does not push a new entry on top of the trail; it walks back to the root entry,
        so the trail behind Home is empty and Back from Home has nowhere else to go. */
@@ -8895,7 +8881,7 @@
     var h = hashOf(view);
     if (push && location.hash === h) return;
     if (push) depth++;
-    try { history[push ? 'pushState' : 'replaceState']({ n: view.name, a: view.arg, d: depth }, '', h); } catch (e) {}
+    try { history[push ? 'pushState' : 'replaceState']({ n: view.name, a: view.arg, d: depth, from: view.from || null }, '', h); } catch (e) {}
   }
   var ROUTES = null;
   function known(n) {
@@ -8936,7 +8922,7 @@
     if (!known(r.n)) r = { n: 'lost', a: r.n };
     var nv = mkView(r.n, r.a);
     if (!cont) prepView(nv.name, nv.arg);
-    stopAudio(); killGame(); view = nv; render();
+    stopAudio(); killGame(); view = nv; view.from = (fromState && e.state.from) || null; render();
     /* a link typed or followed (no state of its own) takes its proper name in history */
     if (!fromState) route(false);
   });
@@ -9385,6 +9371,8 @@
   document.addEventListener('click', function (e) {
     /* THE SHELL'S LINKS ARE THE APP'S ROUTES. A tab, a drawer row or a home tile is an <a href="#/…">;
        taken here and through go(), so it keeps the trail Back walks (Home stays the root). */
+    /* a door inside the page knows where it was opened from; the tab bar, ☰ and the kid menu do not */
+    navFrom = S.started && e.target.closest && e.target.closest('#main') ? sourceOf() : null; navAt = Date.now();
     var ln = e.target.closest && e.target.closest('a[href^="#/"]');
     if (ln) focusFrom = ln.closest('.fd-card') ? 'feed' : '';
     if (ln && !ln.hasAttribute('data-act') && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && S.started) {
@@ -9426,6 +9414,16 @@
     if (a === 'wallet') { openWallet(); return; }
     if (a === 'walletclose') { closeWallet(); return; }
     if (a === 'back') { if (depth > 1) history.back(); else go('home'); return; }
+    /* BACK TO WHERE YOU CAME FROM: the entry just behind this one when it is the source (so the trail
+       stays clean and the phone's Back agrees); otherwise that screen again, with its own way back */
+    if (a === 'backfrom') {
+      var bf = view.from; navFrom = null;
+      if (!bf) { if (depth > 1) history.back(); else go('home'); return; }
+      if (bf.d && depth === bf.d + 1 && depth > 1) { history.back(); return; }
+      go(bf.n, bf.a == null ? undefined : bf.a);
+      view.from = bf.from || null; wireBack($('#main')); route(false);
+      return;
+    }
     /* settings (standard §5): each switch says its new state at once */
     if (a === 'setfx')     { setDev('fx', !dev.fx); if (dev.fx) sfx('tap'); return render(); }
     if (a === 'setmusic')  { setDev('music', !dev.music); musicNow(); return render(); }
@@ -10476,7 +10474,7 @@
     setInterval(checkUpdate, 3 * 60 * 1000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
 
-    window.BI = { go: function (n, a) { go(n, a); return lastLoad || Promise.resolve(); }, soundOn: function () { return soundOn; }, render: render, Store: Store,
+    window.BI = { go: function (n, a) { navFrom = null; go(n, a); return lastLoad || Promise.resolve(); }, soundOn: function () { return soundOn; }, render: render, Store: Store,
                   ready: function () { return lastLoad || Promise.resolve(); },
                   /* test handles for tools/check-rewards.js: the real functions, not copies */
                   earn: earn, mastered: mastered, level: level, coins: coins, goodDays: goodDays,

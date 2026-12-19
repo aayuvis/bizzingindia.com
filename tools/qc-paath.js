@@ -125,7 +125,9 @@ const DEAD = /not found|not loaded|nothing found|no such|has not loaded|did not 
                  recording of it is registered */
               hear: [...w.querySelectorAll('.pl-hear')].map(b => { const k = b.getAttribute('data-k');
                 return { k, human: !!(window.IND_VOICE_HUMAN || {})[k],
-                         listed: (window.IND_VOICE || []).indexOf(k) >= 0 }; }),
+                         listed: (window.IND_VOICE || []).indexOf(k) >= 0,
+                         /* a Gita verse's chant is listed in the Gita's own manifest, not the narration's */
+                         chant: /^gita\/\d+-\d+$/.test(k || '') && !!(window.IND_GITA_VOICE || {})[k.slice(5)] }; }),
               hasNext: !!w.querySelector('[data-pa="pnext"]'),
             };
           });
@@ -134,7 +136,7 @@ const DEAD = /not found|not loaded|nothing found|no such|has not loaded|did not 
           if (st.plain) { empty.push(`${where} (${l.k === 't' ? 'learn' : 'practise'}) — nothing to meet`); break; }
           st.deep.forEach(d => { const k = [d.act, d.v, d.arg, d.id, d.n].join('|');
             if (!targets.has(k)) targets.set(k, Object.assign({ from: where }, d)); });
-          st.hear.forEach(h => { if (!h.human && !(h.listed && fs.existsSync(path.join(VOICE, h.k + '.mp3'))))
+          st.hear.forEach(h => { if (!h.human && !((h.listed || h.chant) && fs.existsSync(path.join(VOICE, h.k + '.mp3'))))
             mute.push(`${where} — "Hear it" plays nothing: ${h.k}`); });
           if (st.done) {
             /* and the way on: the next stop must land somewhere real */
@@ -175,6 +177,9 @@ const DEAD = /not found|not loaded|nothing found|no such|has not loaded|did not 
       b.click();
     }, d);
     await p.waitForTimeout(150);
+    /* a screen whose corpus group is still arriving says "Opening it…" — give it the time a child would */
+    await p.waitForFunction(() => !/Opening it/.test((document.querySelector('#main') || document.body).innerText), null,
+      { timeout: 15000 }).catch(() => {});
     clicks++;
     const S = await screen();
     const lab = `${d.from} → ${d.label} [${d.act}:${d.v || d.id}${d.arg ? ':' + d.arg : ''}${d.n ? ':' + d.n : ''}]`;

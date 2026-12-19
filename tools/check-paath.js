@@ -47,7 +47,9 @@ function corpus() {
   const need = ['data-shlok.js', 'data-neeti.js', 'data-dharma.js', 'data-utsav.js',
                 'data-rishtey.js', 'data-itihaas.js', 'data-geet.js',
                 'data-epic-mahabharata.js', 'data-epic-ramayana.js', 'data-bhugol.js',
-                'data-geo.js', 'data-nani.js', 'data-paath.js', 'data-paath-gita-year.js'];
+                'data-geo.js', 'data-nani.js', 'data-paath.js', 'data-paath-gita-year.js',
+                /* the two literature courses, their pictures, and the shelves they read (the `sahitya` group) */
+                'sahitya-art-manifest.js', 'data-paath-sahitya.js', 'data-kavita.js', 'data-sahitya.js'];
   need.forEach(f => require(path.join(APP, f)));
   /* the whole Gita, chapter by chapter: what the year course's `gv` references must find */
   for (let n = 1; n <= 18; n++) require(path.join(APP, 'data-gita-' + String(n).padStart(2, '0') + '.js'));
@@ -87,6 +89,12 @@ function corpus() {
     /* a verse of the whole Gita, '2.47', out of the built chapter files (tools/build-gita.js) */
     gv: new Set([].concat(...Object.keys(W.IND_GITA_V || {}).map(c => W.IND_GITA_V[c].map(x => c + '.' + x.v)))),
     gvList: [].concat(...Object.keys(W.IND_GITA_V || {}).sort((a, b) => a - b).map(c => W.IND_GITA_V[c].map(x => c + '.' + x.v))),
+    /* a work (kv) and a writer (lk) on the literature shelves, built by tools/build-sahitya.py */
+    works: [...arr(W.IND_KAVITA, 'works'), ...arr(W.IND_SAHITYA, 'works')],
+    writers: [...arr(W.IND_KAVITA, 'authors'), ...arr(W.IND_SAHITYA, 'authors')],
+    kv: new Set([...arr(W.IND_KAVITA, 'works'), ...arr(W.IND_SAHITYA, 'works')].map(x => x.id)),
+    lk: new Set([...arr(W.IND_KAVITA, 'authors'), ...arr(W.IND_SAHITYA, 'authors')].map(x => x.id)),
+    shlok: arr(W.IND_SHLOK, 'verses'),
   };
 }
 
@@ -120,7 +128,10 @@ check('shape', 'a course is what it says it is', async ({ C }) => {
       });
     });
   });
-  if (C.P.courses.length !== 11) bad.push(`there are ${C.P.courses.length} courses, not 11`);
+  if (C.P.courses.length !== 13) bad.push(`there are ${C.P.courses.length} courses, not 13`);
+  /* the two literature courses come after the eleven (owner, 19 Dec 2026) */
+  if (C.P.courses.slice(-2).map(c => c.id).join() !== 'kavita-course,sahitya-course')
+    bad.push('the literature courses are not Courses 12 and 13: ' + C.P.courses.slice(-2).map(c => c.id).join(', '));
   /* the two Gita courses lead (owner, 4 Oct 2026): the basic one first, the advanced year second */
   if (C.P.courses[0].id !== 'gita-course' || C.P.courses[1].id !== 'gita-year')
     bad.push('the Gita courses are not Course 1 (basic) and Course 2 (advanced): ' + C.P.courses.slice(0, 2).map(c => c.id).join(', '));
@@ -230,6 +241,112 @@ check('review', 'nothing sensitive claims to be finished', async ({ C }) => {
     }
   });
   if (bad.length) throw new Error(bad.join('; '));
+});
+
+/* THE LITERATURE SHELVES (Indian Poetry, Indian Literature; owner, 19 Dec 2026). The rules a parent cannot see
+   from the screen, read off the built data: every line of a work was fetched, not typed, and the builder says
+   where from; nothing is quoted that is not public domain; every original is in its own script; and a fact in
+   a workshop task is one the shelf itself holds. Watched to fail six ways: a source with no URL, a writer dying
+   in 1970, a translator dying in 1982, a Telugu verse tagged as Tamil, a task pairing a poem with the wrong
+   language, and a dropped gloss on a work with no free English. */
+const SCRIPT = { ta: /[\u0B80-\u0BFF]/, te: /[\u0C00-\u0C7F]/, kn: /[\u0C80-\u0CFF]/, ml: /[\u0D00-\u0D7F]/,
+  bn: /[\u0980-\u09FF]/, as: /[\u0980-\u09FF]/, gu: /[\u0A80-\u0AFF]/, pa: /[\u0A00-\u0A7F]/, or: /[\u0B00-\u0B7F]/,
+  hi: /[\u0900-\u097F]/, mr: /[\u0900-\u097F]/, sa: /[\u0900-\u097F]/, ur: /[\u0600-\u06FF]/, en: /^[\x00-\u024F\u2010-\u203A]+$/ };
+const inScript = (t, lang) => {
+  if (!SCRIPT[lang]) return false;
+  if (lang === 'en') return SCRIPT.en.test(t);
+  /* the letters are the script's own — a word the writer himself put in English, like Gandhi's "(kettle)", is
+     allowed; a passage in some other script, or tagged with the wrong language, is not */
+  const L = [...t].filter(ch => /\p{L}/u.test(ch));
+  const own = L.filter(ch => SCRIPT[lang].test(ch)).length, latin = L.filter(ch => /[A-Za-z]/.test(ch)).length;
+  return L.length > 0 && own + latin === L.length && latin <= L.length * 0.05;
+};
+const PD_DIED = 1965, PD_PUBLISHED = 1930;
+check('kavya', 'every work on the literature shelves is fetched, public domain, in its own script, and cited', async ({ C }) => {
+  const bad = [];
+  const writer = id => C.writers.find(a => a.id === id);
+  const src = (s, where) => {
+    if (!s || !/^https:\/\/[^ ]+$/.test(s.url || '')) bad.push(`${where} has no source URL`);
+    if (s && s.accessed !== '2026-12-19') bad.push(`${where}'s source has no accessed date`);
+  };
+  if (C.works.length < 15) throw new Error(`only ${C.works.length} works — this check would pass on an empty shelf`);
+  C.works.forEach(w => {
+    const a = writer(w.author), where = 'kv:' + w.id;
+    if (!a) { bad.push(`${where} names writer "${w.author}", who is not on the shelf`); return; }
+    if (!['katha', 'aaj'].includes(w.badge)) bad.push(`${where} has badge "${w.badge}" — a work as told is katha or aaj`);
+    if (!w.age || w.age < 4 || w.age > 12) bad.push(`${where} has no age gate`);
+    /* public domain: the writer died before 1965, or lived long before anyone's copyright */
+    if (a.copyright) bad.push(`${where} quotes ${a.name}, who is still in copyright`);
+    if (!(a.ancient || (a.died && a.died < PD_DIED))) bad.push(`${where}: ${a.name} has no death year before ${PD_DIED}`);
+    /* the original, in its own script, fetched (originalSource), the whole of it cited */
+    if (!w.original || w.original.length < 20) bad.push(`${where} has no original`);
+    else if (!inScript(w.original, w.lang)) bad.push(`${where} is tagged lang="${w.lang}" but its original is not in that script`);
+    src(w.originalSource, where + ' original');
+    if (!(w.sources || []).length || (w.sources || []).some(s => !s.url)) bad.push(`${where} has a source with no URL`);
+    /* the English: the writer's own, or a translation before 1930 by somebody who died before 1965 — or the
+       app's own plain words, which the card labels as the app's (sahitya.js) */
+    if (w.en) {
+      const e = w.enSource || {};
+      src(e, where + ' English');
+      if (!e.ownEnglish) {
+        if (!e.translator) bad.push(`${where}'s English names no translator`);
+        if (!(e.translatorDied < PD_DIED)) bad.push(`${where}'s translator ${e.translator} did not die before ${PD_DIED}`);
+        if (!(e.published < PD_PUBLISHED)) bad.push(`${where}'s translation was published ${e.published}, not before ${PD_PUBLISHED}`);
+      }
+      if (w.gloss) bad.push(`${where} has both a translation and the app's plain words`);
+    } else if (w.lang !== 'en' && !(w.gloss && w.gloss.length > 40)) bad.push(`${where} has no English at all — no translation and no plain words`);
+    if (w.lang !== 'en' && !w.en && !w.needs_review) bad.push(`${where}'s plain words are the app's and not flagged for a reader to check`);
+    if (!w.clue) bad.push(`${where} has no practice clue`);
+    if (w.routeText) (w.route || []).forEach(r => { if (w.routeText.indexOf(r) < 0) bad.push(`${where}: route "${r}" is not in its cited passage`); });
+    (w.books || []).forEach(b => { if ((w.en || '').indexOf(b) < 0) bad.push(`${where}: book "${b}" is not in its English`); });
+  });
+  C.writers.forEach(a => {
+    const where = 'lk:' + a.id;
+    if (a.badge !== 'itihaas') bad.push(`${where}: a writer's life is itihaas, not "${a.badge}"`);
+    if (!a.life || a.life.length < 40) bad.push(`${where} has no life`);
+    if (!a.when) bad.push(`${where} does not say when they lived`);
+    (a.sources || []).forEach(s => src(s, where));
+    if (!(a.sources || []).length) bad.push(`${where} cites nothing`);
+    if (a.nameOrig && !inScript(a.nameOrig, a.lang)) bad.push(`${where}'s name is tagged lang="${a.lang}" but is not in that script`);
+    /* in copyright: the life says so, and there is nothing of theirs */
+    const pd = a.ancient || (a.died && a.died < PD_DIED);
+    if (!pd && !a.copyright) bad.push(`${where}: ${a.name} died ${a.died || '(living)'} and is not marked as in copyright`);
+  });
+  /* a workshop fact is one the shelf holds: a pair's opening words begin a work in that language, a title goes with
+     its writer, a writer with their language; an order is the work's own list, cut from its source */
+  const courses = C.P.courses.filter(c => /^(kavita|sahitya)-course$/.test(c.id));
+  if (courses.length !== 2) bad.push(`${courses.length} literature courses, not 2`);
+  const opens = (t, lang) => C.works.some(w => w.original.startsWith(t) && w.language === lang) ||
+    C.shlok.some(v => (v.text_original || '').startsWith(t) && /^kural/.test(v.id) && lang === 'Tamil');
+  courses.forEach(c => c.modules.forEach(m => {
+    const t = m.project.task, where = `${c.id}/${m.project.id}`;
+    if (!t) return;
+    if (t.k === 'match') t.pairs.forEach(([l, r, lang]) => {
+      const grounded = opens(l, r) ||
+        C.works.some(w => w.title === l && (writer(w.author) || {}).name === r) ||
+        C.writers.some(a => a.name === l && a.language === r);
+      if (!grounded) bad.push(`${where} pairs "${l}" with "${r}", which the shelf does not say`);
+      if (lang && !inScript(l, lang)) bad.push(`${where}: "${l}" is tagged ${lang} but is not in that script`);
+      if (!lang && !/^[\x00-\u024F’ ]+$/.test(l)) bad.push(`${where}: "${l}" is in another script but carries no language`);
+    });
+    if (t.k === 'order' && (t.about || []).some(x => /^kv:/.test(x))) {
+      const w = C.works.find(x => (t.about || []).includes('kv:' + x.id) && (x.route || x.books));
+      const want = w ? (w.route || w.books) : null;
+      if (!want || want.join('|') !== t.answer.join('|')) bad.push(`${where}'s order is not the cited work's own list`);
+    }
+  }));
+  /* never Hindi = Indian: the two courses between them meet all of these, each in its own script */
+  const langs = new Set();
+  courses.forEach(c => c.modules.forEach(m => m.lessons.forEach(l => {
+    ((l.use || {}).kv || []).forEach(id => { const w = C.works.find(x => x.id === id); if (w) langs.add(w.language); });
+    ((l.use || {}).lk || []).forEach(id => { const a = writer(id); if (a) langs.add(a.language); });
+    if ((l.use || {}).sh) langs.add('Tamil');
+  })));
+  ['Tamil', 'Bengali', 'Urdu', 'Kannada', 'Marathi', 'Gujarati', 'Punjabi', 'Odia', 'Malayalam', 'Telugu', 'Sanskrit', 'English', 'Hindi']
+    .forEach(L => { if (!langs.has(L)) bad.push(`the literature courses never meet ${L}`); });
+  /* every work on the shelf is read by a course — a shelf nobody walks is a copy that drifts */
+  C.works.forEach(w => { if (!courses.some(c => JSON.stringify(c).indexOf('"' + w.id + '"') >= 0)) bad.push(`kv:${w.id} is on the shelf but no course reads it`); });
+  if (bad.length) throw new Error(`${bad.length} problems: ` + bad.slice(0, 8).join('; '));
 });
 
 check('projects', 'every part leaves something behind', async ({ C }) => {
@@ -551,6 +668,32 @@ check('script', 'every verse is set in its own script', async ({ p }) => {
     });
     return out;
   });
+  /* AND THE POEM CARDS. Indian Poetry's pack carries Telugu, Sanskrit, Tamil, Gujarati, Kannada, Marathi,
+     Urdu, Bengali, Malayalam and English: each card's lang is its own work's, so its own face sets it, and
+     Urdu runs right to left. */
+  await p.evaluate(() => { const b = document.querySelector('.pk-tools .backlink'); if (b) b.click(); });
+  await p.waitForTimeout(300);
+  await p.evaluate(() => { const el = document.createElement('button'); el.setAttribute('data-id', 'kavita-course');
+    window.IND_PAATH_UI.act('pack', el); });
+  await p.waitForSelector('.pk-kv', { timeout: 15000 });
+  const kv = await p.evaluate(() => {
+    const out = [], seen = new Set();
+    const works = [].concat((window.IND_KAVITA || {}).works || [], (window.IND_SAHITYA || {}).works || []);
+    document.querySelectorAll('.pk-kv').forEach(card => {
+      const w = works.find(x => x.id === card.getAttribute('data-kv'));
+      const sa = card.querySelector('.pk-sa'), lang = sa ? sa.getAttribute('lang') : null;
+      if (!w) { out.push('a poem card matches no work on the shelf'); return; }
+      seen.add(w.lang);
+      if (sa.textContent !== w.original) out.push(`${w.id}'s card is not its original, word for word`);
+      if (lang !== w.lang) out.push(`${w.id} is ${w.language} but its card is tagged lang="${lang}"`);
+      if (w.lang === 'ur' && getComputedStyle(sa).direction !== 'rtl') out.push(`${w.id} is Urdu but does not run right to left`);
+      if (!/\S/.test((card.querySelector('.pk-at') || {}).textContent || '')) out.push(`${w.id}'s card has no attribution`);
+    });
+    return { out, langs: seen.size, n: document.querySelectorAll('.pk-kv').length };
+  });
+  if (kv.n < 10) bad.push(`only ${kv.n} poem cards in the Indian Poetry pack`);
+  if (kv.langs < 8) bad.push(`the poem cards carry ${kv.langs} scripts, not the eight-plus the course reads`);
+  bad.push(...kv.out);
   if (bad.length) throw new Error(bad.join('; '));
 });
 

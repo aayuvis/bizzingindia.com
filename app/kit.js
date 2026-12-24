@@ -753,8 +753,10 @@
         c = K.turn(at[0], at[1], 1, 1, rot || 0, C.gw, C.gh),
         a = K.anchor(c.x, c.y, 1, 1),
         ox = ((rot || 0) % 2 ? C.gw : C.gh) * K.W;
-    box.scrollLeft = Math.max(0, (a.x + ox) * k - box.clientWidth / 2);
-    box.scrollTop = Math.max(0, (a.y + hr * K.RISE) * k - box.clientHeight / 2);
+    /* the board may stand inside land that runs on past it: count from where it stands */
+    var bd = inr.parentNode, bx = bd && bd !== box ? bd.offsetLeft : 0, by = bd && bd !== box ? bd.offsetTop : 0;
+    box.scrollLeft = Math.max(0, bx + (a.x + ox) * k - box.clientWidth / 2);
+    box.scrollTop = Math.max(0, by + (a.y + hr * K.RISE) * k - box.clientHeight / 2);
   };
 
   /* the city repaint replaces the scene, which resets its scroll to zero, so the

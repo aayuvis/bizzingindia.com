@@ -880,8 +880,7 @@
        from the grid, and a max-height cuts the south half of the city off */
     '.sab-scene.iskit .sab-hero{aspect-ratio:auto;max-height:none}',
     '.sab-scene.iskit{background:#e6dbc2}',
-    '.kit-f{position:absolute;display:block;pointer-events:none;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}',
-    '.kit-g{position:absolute;transform:translate(-50%,-100%);pointer-events:none}',
+    '.kit-land{position:absolute;display:block;pointer-events:none;z-index:0}',
     '.kit-p{position:absolute;transform:translate(-50%,-100%);pointer-events:none}',
     '.kit-shadow{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:rgba(20,12,26,.26);pointer-events:none;filter:blur(1.5px)}',
     '.sab-scene .sab-hero{margin:0;border:0;border-radius:0}',
@@ -1635,7 +1634,6 @@
       'filter:drop-shadow(0 0 3px rgba(40,20,0,.8))}',
     '.sab-reachline.grow path{animation:sabreach 2.4s ease-out}',
     '@keyframes sabreach{0%{stroke:#fff;stroke-width:7;filter:drop-shadow(0 0 10px #ffd76e)}100%{stroke:#f3d48c;stroke-width:2.5}}',
-    '.kit-far{background:rgba(22,14,30,.5)!important}',
     '.sab-npgoal{position:absolute;left:50%;top:66px;transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:8px;' +
       'min-height:44px;max-width:min(460px,calc(100% - 300px));padding:4px 14px 4px 6px;border-radius:999px;cursor:pointer;' +
       'background:var(--teak,rgba(40,26,18,.94));border:1px solid var(--brass-soft,#a88);color:var(--hud-tx,#f8f0e1);' +
@@ -1802,6 +1800,153 @@
   function injectCSS() {
     if (cssIn) return; cssIn = true;
     var s = D.createElement('style'); s.textContent = CSS + '\n' + LIVE_CSS; D.head.appendChild(s);
+  }
+
+  /* ==================================================================
+     THE PATCH — a repaint that keeps what is already on the screen
+     ==================================================================
+     "On Sabhyata every action or click refreshes the game to home and then back" (owner). Every
+     tap used to throw the city away and write it again as a string: a thousand pictures re-made,
+     the scroll put back a frame later, every walker sent home, and a finger that came up on a
+     button that no longer existed. Nothing is thrown away any more. The same strings are built —
+     the painters stay as simple as they were — and `patch` walks the new tree beside the live one
+     and touches only what differs: the same <img>, the same button, the same scroll, the same
+     animation mid-step. `check-sabhyata jumps` holds a city's nodes to that through a build, a
+     hire, a turn and a grow.
+
+       - an element is the same one if its tag and its key agree: `data-key`, else its id, else
+         the verb it carries (data-sab-act and its argument), else an image's own address;
+       - an attribute is written only when the SOURCE changed, so what the game set live on the
+         element (the board's scale, the walker's feet) survives;
+       - a style that differs only in `animation-delay` is the same style: those delays carry the
+         wall clock so that a fresh element joins mid-step, and an old one is mid-step already. */
+  var KEYS = ['data-key', 'id', 'data-sab-act', 'data-sab', 'src'], ARGS = ['data-g', 'data-p', 'data-j', 'data-d', 'data-c', 'data-b', 'data-t', 'data-m', 'data-k', 'data-o', 'data-i'];
+  function keyOf(n) {
+    if (n._k !== undefined) return n._k;
+    var k = n.nodeName;
+    if (n.nodeType === 1) for (var i = 0; i < KEYS.length; i++) {
+      var v = n.getAttribute(KEYS[i]);
+      if (v == null || v === '') continue;
+      k += '|' + v;
+      if (KEYS[i] === 'data-sab-act') ARGS.forEach(function (a) { var w = n.getAttribute(a); if (w != null) k += ',' + w; });
+      break;
+    }
+    return (n._k = k);
+  }
+  function noDelay(s) { return String(s || '').replace(/animation-delay:[^;"]*;?/g, ''); }
+  function attrsOf(n) { var o = {}, a = n.attributes, i; for (i = 0; i < a.length; i++) o[a[i].name] = a[i].value; return o; }
+  function sync(o, n) {
+    var was = o._a || attrsOf(o), now = attrsOf(n), k;
+    for (k in was) if (!(k in now)) o.removeAttribute(k);
+    for (k in now) {
+      if (was[k] === now[k]) continue;
+      if (k === 'style' && was.style != null && noDelay(was.style) === noDelay(now.style)) { now.style = was.style; continue; }
+      if (k === 'style') {                      /* only the properties the source names change */
+        var keep = {}, live = o.style;
+        ['transform', 'width', 'height', 'left', 'top'].forEach(function (p) { if (live[p] && !(new RegExp('(^|;)\\s*' + p + '\\s*:').test(now.style)) && !(new RegExp('(^|;)\\s*' + p + '\\s*:').test(was.style || ''))) keep[p] = live[p]; });
+        o.setAttribute('style', now.style);
+        for (var q in keep) live[q] = keep[q];
+      } else o.setAttribute(k, now[k]);
+    }
+    o._a = now;
+  }
+  function mark(n) { if (n.nodeType !== 1) return n; n._a = attrsOf(n); n._once = n.getAttribute('data-once'); keyOf(n); for (var c = n.firstChild; c; c = c.nextSibling) mark(c); return n; }
+  function kids(o, n) {
+    var a = o.firstChild, b = n.firstChild, nx, look, byKey = null;
+    while (b) {
+      nx = b.nextSibling;
+      while (a && a.nodeType === 1 && a.hasAttribute('data-keep')) a = a.nextSibling;
+      if (a && keyOf(a) === keyOf(b)) { one(a, b); a = a.nextSibling; }
+      else {
+        if (!byKey) { byKey = {}; for (look = a; look; look = look.nextSibling) if (!(look.nodeType === 1 && look.hasAttribute('data-keep'))) (byKey[keyOf(look)] = byKey[keyOf(look)] || []).push(look); }
+        var pool = byKey[keyOf(b)] || [], hit = null;
+        while (pool.length && !hit) { hit = pool.shift(); if (hit._used || hit.parentNode !== o) hit = null; }
+        if (hit) { hit._used = 1; if (hit !== a) o.insertBefore(hit, a); else a = a.nextSibling; one(hit, b); }
+        else o.insertBefore(mark(b), a);
+      }
+      b = nx;
+    }
+    while (a) { nx = a.nextSibling; if (!(a.nodeType === 1 && a.hasAttribute('data-keep'))) o.removeChild(a); a = nx; }
+    for (a = o.firstChild; a; a = a.nextSibling) if (a._used) a._used = 0;
+  }
+  function one(o, n) {
+    if (o.nodeType !== 1) { if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; return; }
+    sync(o, n); o._k = undefined; keyOf(o);
+    if (n.hasAttribute('data-once') && o._once === n.getAttribute('data-once')) return;   /* a drawing that is the same drawing */
+    o._once = n.getAttribute('data-once');
+    kids(o, n);
+  }
+  function patch(el, html) {
+    if (!el) return;
+    html = ico(html || '');
+    if (el._h === html && el.firstChild) return;
+    el._h = html;
+    var t = D.createElement(el.nodeName);
+    if (el.namespaceURI === 'http://www.w3.org/2000/svg') { t = D.createElement('div'); t.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg">' + html + '</svg>'; t = t.firstChild; }
+    else { t = D.createElement('template'); t.innerHTML = html; t = t.content; }
+    kids(el, t);
+  }
+
+  /* ==================================================================
+     THE SIGNS — no emoji as pictures
+     ==================================================================
+     The painters write grain, craft and stories as one character each (they are also what a
+     screen reader and every check reads). On its way to the screen the character becomes a drawn
+     coin: one solid disc, one dark shape, the same on every phone, readable on any ground by day
+     and by night. Inside an attribute it becomes the word. */
+  var K0 = '#14161A';
+  function disc(c, d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="' + c + '"/>' + d + '</svg>'; }
+  function flat(d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; }
+  function ln(d, w) { return '<path d="' + d + '" fill="none" stroke="' + K0 + '" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
+  function cu(d, w) { return flat('<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="' + (w || 3) + '" stroke-linecap="round" stroke-linejoin="round"/>'); }
+  function fl(d) { return '<path d="' + d + '" fill="' + K0 + '"/>'; }
+  var SIGN = {
+    '🌾': ['grain', disc('#FFC233', ln('M12 20V10', 1.9) + fl('M12 11c-2.7 0-4-1.7-4-3.8 2.7 0 4 1.7 4 3.8zM12 11c2.7 0 4-1.7 4-3.8-2.7 0-4 1.7-4 3.8zM12 15.6c-2.7 0-4-1.7-4-3.8 2.7 0 4 1.7 4 3.8zM12 15.6c2.7 0 4-1.7 4-3.8-2.7 0-4 1.7-4 3.8zM12 8c-1.5-1.2-1.5-3.3 0-4.6 1.5 1.3 1.5 3.4 0 4.6z'))],
+    '🛠': ['craft', disc('#FF8A5B', '<g transform="rotate(-42 12 12)" fill="' + K0 + '"><rect x="10.7" y="9" width="2.6" height="11" rx="1.3"/><rect x="6.6" y="4.6" width="10.8" height="5.2" rx="1.5"/></g>')],
+    '📜': ['stories', disc('#C9B4FF', fl('M7 5.4h8.2A2.8 2.8 0 0 1 18 8.2v8.2a2.4 2.4 0 0 1-2.4 2.4H9.4A2.4 2.4 0 0 1 7 16.4z') + '<path d="M10 9.4h5M10 12.4h5M10 15.4h3" stroke="#C9B4FF" stroke-width="1.5" stroke-linecap="round"/>')],
+    '🪔': ['lamp', disc('#FFDf9E', fl('M4.8 13h14.4c0 3.6-3.2 5.8-7.2 5.8S4.8 16.6 4.8 13z') + '<path d="M12 3.8c2.6 2.7 3 4.8 1.9 6.4-.9 1.3-2.9 1.3-3.8 0C9 8.6 9.4 6.5 12 3.800z" fill="#D4380D"/>')],
+    '🛤': ['roads', disc('#8FD9C4', ln('M8 19c0-4 8-4 8-8 0-3-4-3-4-6', 3))],
+    '⏳': ['time', disc('#FFC4DA', ln('M8 5.500h8M8 18.500h8', 2) + fl('M8.6 6h6.800c0 3-2.2 4.2-3.4 6 1.2 1.8 3.4 3 3.4 6H8.600c0-3 2.2-4.2 3.4-6-1.2-1.8-3.4-3-3.4-6z'))],
+    '👤': ['people', disc('#A9D3FF', '<circle cx="12" cy="8.8" r="3.6" fill="' + K0 + '"/>' + fl('M5.4 19c.5-3.8 3.2-5.7 6.6-5.700s6.1 1.9 6.6 5.700z'))],
+    '🛡': ['watch', disc('#BFE58A', fl('M12 4l6.5 2.200v4.900c0 4-2.6 7-6.5 8.7-3.9-1.7-6.5-4.7-6.5-8.700V6.200z'))],
+    '🔒': ['locked', disc('#DAD3C2', '<rect x="6.5" y="10.5" width="11" height="8" rx="2" fill="' + K0 + '"/>' + ln('M8.8 10.500V8.600a3.2 3.2 0 0 1 6.4 0v1.9', 2))],
+    '⚠': ['coming', disc('#CFC4F2', ln('M12 6v7', 2.8) + '<circle cx="12" cy="17.3" r="1.7" fill="' + K0 + '"/>')],
+    '⚡': ['quarrel', disc('#FFB08A', fl('M13.6 3.800L6.8 13h4.300l-1 7.200L17.2 11h-4.400z'))],
+    '⚓': ['sea road', disc('#9AD4EC', ln('M12 8.500V19M6 13.500c.4 3.4 2.8 5.5 6 5.500s5.6-2.1 6-5.500M9 11h6', 2) + '<circle cx="12" cy="6.4" r="1.9" fill="none" stroke="' + K0 + '" stroke-width="1.9"/>')],
+    '🌫': ['mist', disc('#D5D8DF', ln('M6 9h9M8.5 12.500H18M6 16h8', 2.2))],
+    '👑': ['capital', disc('#FFC233', fl('M5 8l3.6 3L12 5.6 15.4 11 19 8l-1.5 9h-11z'))],
+    '🔍': ['look', disc('#A9D3FF', '<circle cx="11" cy="11" r="4.2" fill="none" stroke="' + K0 + '" stroke-width="2.2"/>' + ln('M14.3 14.300L18 18', 2.4))],
+    '🔔': ['ready', disc('#FFC233', fl('M12 4.500c3 0 4.6 2.2 4.6 5v3.200l1.6 2.800H5.800l1.6-2.800V9.500c0-2.8 1.6-5 4.6-5z') + '<circle cx="12" cy="17.6" r="1.7" fill="' + K0 + '"/>')],
+    '🪙': ['coins', disc('#FFC233', '<circle cx="12" cy="12" r="7" fill="none" stroke="' + K0 + '" stroke-width="2"/><circle cx="12" cy="12" r="2.2" fill="' + K0 + '"/>')],
+    '🧭': ['today', disc('#8FD9C4', fl('M16.8 7.200l-3 6.6-6.6 3 3-6.600z'))],
+    '🧱': ['brick', disc('#FF9E7A', fl('M5.5 8h6v3.500h-6zM12.5 8h6v3.500h-6zM9 12.500h6V16H9z'))],
+    '🏺': ['pot', disc('#FF9E7A', fl('M9.5 5h5v1.800c2.5 1 3.5 3 3.5 5.2 0 3-2 5.5-3.5 7h-5C8 17.5 6 15 6 12c0-2.2 1-4.2 3.5-5.200z'))],
+    '⚖': ['scales', disc('#C9B4FF', ln('M12 5v13.500M8.5 18.500h7M6 8h12M6 8l-2 5h4zM18 8l-2 5h4z', 1.7))],
+    '💧': ['water', disc('#9AD4EC', fl('M12 4c3.3 4 5 6.6 5 9.200a5 5 0 0 1-10 0C7 10.6 8.7 8 12 4z'))],
+    '🏰': ['fort', disc('#DAD3C2', fl('M5.5 18.500V7h2.600v2h2.600V7h2.600v2h2.600V7h2.600v11.500h-5v-3.500h-3v3.500z'))],
+    '🚪': ['door', disc('#FF9E7A', fl('M8 5h8v14H8z') + '<circle cx="14" cy="12.3" r="1.1" fill="#FF9E7A"/>')],
+    '🏹': ['bow', disc('#BFE58A', ln('M8 5c6 1.5 9.5 5 11 11M8 5l11 11M6 18l7-7', 1.9))],
+    '★': ['', flat('<path d="M12 2.600l2.9 6.1 6.7.8-4.9 4.6 1.3 6.600L12 17.400l-6 3.3 1.3-6.600L2.4 9.500l6.7-.8z" fill="currentColor"/>')],
+    '✓': ['', cu('M5 12.800l4.6 4.600L19.2 7', 3.6)],
+    '✕': ['', cu('M6 6l12 12M18 6L6 18', 3.4)],
+    '⬆': ['', cu('M12 20V5M5.5 11.500L12 5l6.5 6.5', 3.4)],
+    '✚': ['', cu('M12 4.500v15M4.5 12h15', 3.6)],
+    '⟲': ['', cu('M5 5v5.500h5.500M5.5 10a7.5 7.5 0 1 1-.7 5', 2.8)],
+    '⟳': ['', cu('M19 5v5.500h-5.500M18.5 10a7.5 7.5 0 1 0 .7 5', 2.8)],
+    '↺': ['', cu('M5 5v5.500h5.500M5.5 10a7.5 7.5 0 1 1-.7 5', 2.8)],
+    '↶': ['', cu('M9 5L4.5 9.5 9 14M5 9.500h8.500a5.5 5.5 0 0 1 0 11H10', 2.8)],
+    '⏸': ['', cu('M8.5 5.500v13M15.5 5.500v13', 4)],
+    '▶': ['', flat('<path d="M7 4.500l12.5 7.500L7 19.500z" fill="currentColor"/>')],
+    '⚑': ['', flat('<path d="M6 3.500v17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M7 4.500h11.500l-3 4 3 4H7z" fill="currentColor"/>')]
+  };
+  var SIGN_RE = new RegExp('(<style[\\s\\S]*?<\\/style>|<text[\\s\\S]*?<\\/text>|<[^>]*>)|(' + Object.keys(SIGN).join('|') + ')\\uFE0F?', 'g');
+  var WORD_RE = new RegExp('(' + Object.keys(SIGN).filter(function (k) { return SIGN[k][0]; }).join('|') + ')\\uFE0F?', 'g');
+  function words(s) { return String(s).replace(WORD_RE, function (m, k) { return SIGN[k][0]; }); }
+  function ico(html) {
+    return String(html).replace(SIGN_RE, function (m, tag, k) {
+      if (tag) return tag.charAt(1) === '/' ? tag : words(tag);
+      return '<i class="si"><u>' + k + '</u>' + SIGN[k][1] + '</i>';
+    });
   }
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
@@ -4765,7 +4910,8 @@
       }
       var r = W.IND_KIT.city(id, {
         rot: G.kitRot || 0, scale: 1, headroom: KIT_HEAD, pad: 0,
-        built: liveBuilt(id, q.kit), tiles: q.tiles, reach: reachOf(id), ghost: ghost
+        built: liveBuilt(id, q.kit), tiles: q.tiles, reach: reachOf(id), ghost: ghost,
+        inReach: function (x, y) { return W.IND_KIT.reach(id, x, y) <= reachTo(id, x, y); }
       });
       /* PINNED TO THE BOARD, NOT TO THE FRAME.
          The monument, the treasure and the plot markers are placed at a
@@ -6426,11 +6572,11 @@
       var ag = D.getElementById('sab-ages');
       if (ag) {
         var past = G.ages || [];
-        ag.innerHTML = ERAS.map(function (_, i) {
+        patch(ag, ERAS.map(function (_, i) {
           var rec = past.filter(function (a6) { return a6.era === i; })[0];
           var cls = rec ? (rec.good ? 'g' : 'q') : (i === G.era ? 'now' : '');
           return '<i class="' + cls + '"></i>';
-        }).join('');
+        }).join(''));
         ag.setAttribute('aria-label', past.length + ' ages behind you, ' +
           past.filter(function (a7) { return a7.good; }).length + ' of them golden');
         /* and what this age is dedicated to, if anything */
@@ -6445,8 +6591,8 @@
       var tb = D.getElementById('sab-turn');
       if (tb) {
         var waiting = decisionList().length;
-        tb.innerHTML = '<span class="lbl">Agla Saal ▸' +
-          (waiting ? '<em>' + waiting + ' waiting</em>' : '') + '</span>';
+        patch(tb, '<span class="lbl">Agla Saal ▸' +
+          (waiting ? '<em>' + waiting + ' waiting</em>' : '') + '</span>');
         tb.disabled = !!(G.won || overlay);
         tb.title = turnMs() ? 'Take the next turn now' : 'The world waits — press to spend a year';
       }
@@ -6486,13 +6632,13 @@
         });
         items = items.filter(function (i2) { return !(G.hushed || {})[i2.k]; })
                      .sort(function (a9, b9) { return a9.p - b9.p; }).slice(0, 4);
-        rail.innerHTML = items.map(function (i3) {
+        patch(rail, items.map(function (i3) {
           return '<div class="sab-railrow p' + i3.p + '">' +
             '<button class="sab-railgo" data-sab-act="railgo" data-g="' + (i3.go || '') + '">' +
             esc(i3.t) + '</button>' +
             '<button class="sab-railx" data-sab-act="hush" data-k="' + esc(i3.k) + '" aria-label="Dismiss">×</button>' +
             '</div>';
-        }).join('');
+        }).join(''));
         rail.hidden = !items.length;
       }
 
@@ -6511,8 +6657,7 @@
           return (G.sites[b1].lv || 0) - (G.sites[a1].lv || 0);
         });
         var asleep = scoped.length - ids.length;
-        realm.innerHTML =
-          '<p class="sab-realmhd">' + ids.length +
+        patch(realm, '<p class="sab-realmhd">' + ids.length +
             (ids.length === 1 ? ' place awake' : ' places awake') + '</p>' +
           ids.map(function (id4) {
             var q4 = G.sites[id4], doing = '', idle = '';
@@ -6532,20 +6677,20 @@
           }).join('') +
           (asleep ? '<p class="sab-realmasleep">and ' + asleep +
             (asleep === 1 ? ' place still asleep in the mist' :
-                            ' places still asleep in the mist') + '</p>' : '');
+                            ' places still asleep in the mist') + '</p>' : ''));
         realm.hidden = !ids.length;
       }
       var av = D.getElementById('sab-advise');
       if (av) {
         var ad = advise();
-        av.innerHTML = '<em>▸</em><span>' + esc(ad.why) + '<b class="sab-doit">' + esc(ad.label) + ' →</b></span>';
+        patch(av, '<em>▸</em><span>' + esc(ad.why) + '<b class="sab-doit">' + esc(ad.label) + ' →</b></span>');
         av.setAttribute('data-go', ad.go || '');
         av.setAttribute('aria-label', 'Mithu: ' + ad.why + ' Press to ' + ad.label.toLowerCase() + '.');
       }
       var gl = D.getElementById('sab-goal');
-      if (gl) gl.innerHTML = goalHTML();
+      if (gl) patch(gl, goalHTML());
       var rp = D.getElementById('sab-report');
-      if (rp) rp.innerHTML = reportHTML();
+      if (rp) patch(rp, reportHTML());
       /* WHAT THIS GAME HAS ON: the books a band or a chapter has not opened are not on the bar */
       [['[data-sab-act="tabtech"]', 'vidya'], ['#sab-tech', 'vidya'], ['[data-sab-act="world"]', 'sea'], ['#sab-world', 'sea']].forEach(function (pr) {
         D.querySelectorAll('#sabwrap ' + pr[0]).forEach(function (el2) { el2.hidden = !sysOn(pr[1]); });
@@ -6576,7 +6721,7 @@
          cheapest possible version of the thing, and it is the difference between a
          turn landing and a turn being taken on faith. */
       var dl = (G.delta && G.delta.at === G.t) ? G.delta : null;
-      D.getElementById('sab-res').innerHTML = ['anna', 'kala', 'katha'].map(function (k) {
+      patch(D.getElementById('sab-res'), ['anna', 'kala', 'katha'].map(function (k) {
         var d = Math.round(net[k] * 10) / 10;
         var lid = (k === 'anna') ? ' <small class="cap">of ' + storeCap() + '</small>' : '';
         var now = Math.floor(G.res[k]);
@@ -6597,7 +6742,7 @@
         return '<span class="sab-chip' + (r2 ? ' sab-restless' : '') + '"' +
           ' data-sab-act="khushi" title="' + esc(Object.keys(goodsReached()).join(', ') || 'nothing reached yet') + '">' +
           '<i class="sab-ri">' + ic('heart', 15) + '</i>' + h + '/' + w + ' <small>' + (r2 ? 'restless' : 'content') + '</small></span>';
-      })();
+      })());
       var adv = D.getElementById('sab-adv');
       /* SHOWN ONLY WHEN IT CAN BE PRESSED. It used to sit there greyed for most of
          every age — a permanent slot on a one-line bar, spent on something actionable
@@ -6605,12 +6750,12 @@
       if (G.era < ERAS.length - 1 && canAdvance()) {
         adv.hidden = false;
         adv.disabled = false;
-        adv.innerHTML = '<span class="lbl">New era<em>' + ERAS[G.era].katha + ' 📜</em></span>';
+        patch(adv, '<span class="lbl">New era<em>' + ERAS[G.era].katha + ' 📜</em></span>');
       } else adv.hidden = true;
     }
     function paintFeed() {
       var f = D.getElementById('sab-feed');
-      if (f) { f.textContent = feed; f.className = 'sab-feed ' + feedCls; }
+      if (f) { patch(f, esc(feed)); f.className = 'sab-feed ' + feedCls; }
     }
     function paintSite(s) {
       var g = D.getElementById('sab-' + s.id); if (!g) return;
@@ -7177,14 +7322,14 @@
         var waits = cityJobsWaiting(city);
         sh.hidden = false;
         var qc2 = G.sites[city];
-        sh.innerHTML = '<div class="sab-who"><b>' + esc(nameOf(byId[city])) +
+        patch(sh, '<div class="sab-who"><b>' + esc(nameOf(byId[city])) +
           (G.capital === city ? ' ★' : '') + '</b><span>lv ' + qc2.lv +
           (connected(city) ? ' · on the roads' : ' · no road yet') +
           (dusty(city) ? ' · dusty' : '') + '</span></div>' +
           tile('leave', 'back', 'Map', '', { go: true }) +
           waits.map(function (w2) {
             return tile(w2.act, w2.icon, w2.name, '', { attrs: ' data-t="' + w2.t + '"', badge: '!', hot: w2.hot });
-          }).join('');
+          }).join(''));
         return;
       }
 
@@ -7241,13 +7386,13 @@
         }
       }
       b.push('<button class="sab-act sq" data-sab-act="close" aria-label="Close">✕</button>');
-      sh.hidden = false; sh.innerHTML = b.join('');
+      sh.hidden = false; patch(sh, b.join(''));
     }
     /* hint() MERGES INTO MITHU (master C.4 #2): the line under him is no longer a second
        opinion — it says what his tap will do, so the two can never disagree again */
     function paintGuide() {
       var el = D.getElementById('sab-guide');
-      if (el) { var ad = advise(); el.innerHTML = 'Next: <b>' + esc(ad.label) + '</b> — ' + esc(ad.short || ''); }
+      if (el) { var ad = advise(); patch(el, 'Next: <b>' + esc(ad.label) + '</b> — ' + esc(ad.short || '')); }
     }
     function paintAll() {
       paintHud(); SITES.forEach(paintSite); paintRoutes(); paintVillages(); paintFog(); paintExplorers();
@@ -7957,7 +8102,7 @@
          panel at 100%; unusable full-screen at 200%. */
       var vOld = D.getElementById('sab-view');
       var keepV = vOld ? { l: vOld.scrollLeft, t: vOld.scrollTop } : null;
-      hostEl.innerHTML = open ? cityHTML(city) : '';
+      patch(hostEl, open ? cityHTML(city) : '');
       if (keepV) {
         /* AFTER THE BOARD IS SIZED, NOT BEFORE. fit() is what gives the board
            its width and height; until it has run the fresh view has nothing to
@@ -8261,7 +8406,7 @@
       var hostEl = D.getElementById('sab-cityhost');
       var stage = D.getElementById('sab-stage');
       stage.style.display = (techOpen || city) ? 'none' : '';
-      hostEl.innerHTML = techOpen ? techHTML() : (city ? hostEl.innerHTML : '');
+      if (techOpen) patch(hostEl, techHTML()); else if (!city) patch(hostEl, '');
       var tt = D.getElementById('sab-tabtech');
       if (tt) tt.setAttribute('aria-pressed', String(!!techOpen));
       if (techOpen && !techOpened) {

@@ -156,7 +156,7 @@ check('swipe', 'a real touch swipe turns an epic\'s page both ways and a Gita ve
   await openEpisode(p);
   const card = () => p.evaluate(() => (document.querySelector('#main .deckn') || {}).textContent);
   const c0 = await card();
-  await swipe(-200, '#main .gt-sa');
+  await swipe(-200);
   const c1 = await card();
   if (c1 === c0) throw new Error('a left swipe did not turn the epic\'s page (' + c0 + ')');
   await swipe(200);
@@ -172,9 +172,9 @@ check('swipe', 'a real touch swipe turns an epic\'s page both ways and a Gita ve
   const still = await p.evaluate(() => ({ asks: !!document.querySelector('#main .reader.asks'), hash: location.hash }));
   if (!still.asks) throw new Error('a swipe got past scene ' + ask + '\'s question before it was answered');
   await p.evaluate(() => window.BI.go('gitav', '2.47')); await p.waitForTimeout(700);
-  await swipe(-200);
+  await swipe(-200, '#main .gt-sa');
   if (await p.evaluate(() => location.hash) !== '#/gitav/2.48') throw new Error('a left swipe on a Gita verse did not go to the next one');
-  await swipe(200);
+  await swipe(200, '#main .gt-sa');
   if (await p.evaluate(() => location.hash) !== '#/gitav/2.47') throw new Error('a right swipe on a Gita verse did not go back');
 });
 

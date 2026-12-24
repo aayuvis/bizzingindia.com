@@ -542,7 +542,8 @@
           vis.forEach(function (v) { if (v.id !== era.id) (v.moments || []).forEach(function (ow) { if (dated(ow)) mw.push(ow.when); }); });
           add('itihaas', 'hard', 'mom', 'mom:' + era.id + ':' + n, {
             q: 'When did this happen? ' + mo.what, ask: 'When did this happen?', clue: mo.what, a: mo.when, pool: mw,
-            hint: 'It is in the chapter called “' + era.title + '”, ' + era.when + '.', teach: 'It was ' + mo.when + '. The chapter is “' + era.title + '”.',
+            /* the chapter's years are the help, unless this moment is one of them */
+            hint: 'It is in the chapter called “' + era.title + '”' + ((String(mo.when).match(/\d+/g) || []).some(function (y) { return era.when.indexOf(y) >= 0; }) ? '' : ', ' + era.when) + '.', teach: 'It was ' + mo.when + '. The chapter is “' + era.title + '”.',
             fact: firstSentence(era.hook), src: src, label: era.title, door: dr });
         });
         (era.figures || []).forEach(function (fg, n) {
@@ -1075,7 +1076,7 @@
     ask();
     if (sprint) { run(); tick(); }
     showHand();
-    var fn = function () { finished = true; phase = 'end'; hush(); if (clock.raf && W.cancelAnimationFrame) W.cancelAnimationFrame(clock.raf); sc.kill(); };
+    var fn = function () { finished = true; phase = 'end'; hush(); if (!opts.stage && ST.destroy) ST.destroy(); if (clock.raf && W.cancelAnimationFrame) W.cancelAnimationFrame(clock.raf); sc.kill(); };
     fn.destroy = fn;
     return fn;
   }

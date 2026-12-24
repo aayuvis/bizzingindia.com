@@ -102,6 +102,8 @@
     '.sw-wrap.low .sw-card{min-height:96px;padding:6px 14px}.sw-wrap.low .sw-perch{width:56px;height:100px}.sw-wrap.low .sw-card .sw-w{font-size:calc(42px*var(--s,1))}.sw-wrap.low{gap:9px}.sw-wrap.low .sw-opts{gap:9px}.sw-wrap.low .sw-slot{height:76px}.sw-wrap.low .sw-slots{min-height:76px}.sw-wrap.low .sw-pick{grid-auto-rows:60px}.sw-wrap.low .sw-pick .sw-mini{top:8px}',
     '.sw-wrap.held:not(.wide):not(.side) .sw-card{min-height:64px;padding:4px 14px}.sw-wrap.held:not(.wide):not(.side) .sw-perch{width:44px;height:78px}.sw-wrap.held:not(.wide):not(.side) .sw-card .sw-w{font-size:calc(30px*var(--s,1))}.sw-wrap.held:not(.wide):not(.side) .sw-opts .sw-cell.gone{display:none}.sw-wrap.held:not(.wide):not(.side) .sw-opts{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.sw-wrap.held .sw-pairs{gap:6px 12px}.sw-wrap.held .sw-card{align-self:start}.sw-wrap.wide.held .sw-card{max-height:none}.sw-wrap.held:not(.wide) .sw-pick .sw-cell.gone{display:none}.sw-wrap.held .sw-pick .sw-cap{display:none}',
     /* a miss on a small phone: only the person asked for and the one tapped stay, and they stay big */
+    /* a tablet held upright has room for bigger letters */
+    '.sw-wrap.roomy .sw-card .sw-w{font-size:calc(76px*var(--s,1))}.sw-wrap.roomy .sw-card .sw-ro{font-size:26px}.sw-wrap.roomy .sw-opt .sw-w{font-size:calc(62px*var(--s,1))}.sw-wrap.roomy .sw-opt .sw-ro{font-size:21px}.sw-wrap.roomy .sw-opt .sw-m{font-size:calc(28px*var(--s,1))}.sw-wrap.roomy .sw-ak .sw-w,.sw-wrap.roomy .sw-slot .sw-w{font-size:calc(66px*var(--s,1))}.sw-wrap.roomy .sw-all .sw-opt .sw-w{font-size:calc(44px*var(--s,1))}.sw-wrap.roomy .sw-all .sw-opt .sw-ro,.sw-wrap.roomy .sw-all .sw-opt .sw-m{font-size:calc(19px*var(--s,1))}.sw-wrap.roomy .sw-pick .sw-opt .sw-w{font-size:calc(34px*var(--s,1))}.sw-wrap.roomy .sw-pick .sw-opt .sw-ro{font-size:16px}.sw-wrap.roomy .sw-home p{font-size:22px}.sw-wrap.roomy .sw-fc{max-height:172px}.sw-wrap.roomy .sw-pick{grid-auto-rows:98px}.sw-wrap.roomy .sw-pick .sw-mini{top:27px}.sw-wrap.roomy .sw-tray{max-height:620px}.sw-wrap.roomy .sw-slot{height:130px}.sw-wrap.roomy .sw-slots{min-height:130px}.sw-wrap.roomy .sw-half h3{font-size:19px}.sw-wrap.roomy .sw-rel{font-size:15px}.sw-wrap.roomy .sw-per .sw-tag{font-size:19px}',
     '.sw-wrap.fold .sw-tree{display:flex}.sw-wrap.fold .sw-half,.sw-wrap.fold .sw-kids{flex:1;display:flex}.sw-wrap.fold .sw-half{flex-direction:column}.sw-wrap.fold .sw-half:after{display:none}.sw-wrap.fold .sw-row{flex:1}.sw-wrap.fold .sw-kids{padding-top:12px}.sw-wrap.fold .sw-per.dim,.sw-wrap.fold .void{display:none}',
     /* …and on a phone held sideways only a strip is left above the sheet: the right card and the tapped one */
     '.sw-wrap.side.held .sw-ro,.sw-wrap.side.held .sw-cap,.sw-wrap.side.held .sw-home,.sw-wrap.side.held .sw-half h3,.sw-wrap.side.held .sw-cell.gone,.sw-wrap.side.held .sw-pairs .sw-opt:not(.right):not(.wrong),.sw-wrap.side.held .sw-spk,.sw-wrap.side.held .sw-tray{display:none}.sw-wrap.side.held .sw-perch{height:60px;width:34px;min-height:0}.sw-wrap.side.held .sw-top{min-height:0}.sw-wrap.side.held .sw-card{min-height:0;height:100%;max-height:78px;padding:2px 12px}.sw-wrap.side.held .sw-card .sw-m{font-size:calc(24px*var(--s,1))}.sw-wrap.low.held .sw-pick{grid-auto-rows:52px}.sw-wrap.low.held .sw-home p{display:none}.sw-wrap.rtl:not(.wide) .sw-mini{right:auto;left:8px}.sw-wrap.rtl:not(.wide) .sw-pick .sw-cell.hear .sw-opt{padding:2px 10px 2px 50px}.sw-wrap.side.held .sw-card .sw-w{font-size:calc(34px*var(--s,1))}.sw-wrap.side.held .sw-opts{grid-template:minmax(0,1fr)/none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.sw-wrap.side.held .sw-pairs{display:flex}.sw-wrap.side.held .sw-pairs .sw-opt{flex:1}.sw-wrap.side.held .sw-opt{padding:3px 12px}.sw-wrap.side.held .sw-kids{flex-direction:row;padding:3px}.sw-wrap.side.held .sw-half{padding:3px}.sw-wrap.side.held .sw-slots{min-height:0;height:100%}.sw-wrap.side.held .sw-slot{height:min(72px,100%)}.sw-wrap.side.held.w-tree .sw-main{flex-direction:row}.sw-wrap.side.held .sw-pick{flex:1;display:flex}.sw-wrap.side.held .sw-pick .sw-cell{flex:1}',
@@ -385,7 +387,7 @@
   };
   function drawn(h) { return '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g stroke="' + K + '" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">' + DRAW[h]() + '</g></svg>'; }
 
-  /* dots to count, as on a die: never more than four in a row, so they stay big */
+  /* dots to count, as on a die: at most four to a line, so they stay big */
   function dotsSVG(n) {
     var cols = n < 3 ? n : n < 5 ? 2 : n < 10 ? 3 : 4, rows = Math.ceil(n / cols), s = '', k = 0, y, x, inRow, g = cols > 3 ? 24 : 29;
     for (y = 0; y < rows; y++) for (inRow = Math.min(cols, n - k), x = 0; x < inRow; x++, k++)
@@ -652,7 +654,8 @@
       return got.sort(function (a, b) { return (again[a.w.word] ? 0 : 1) - (again[b.w.word] ? 0 : 1) || clustersOf(a.w.word).length - clustersOf(b.w.word).length; }).map(function (q) { return q.w; });
     }
     var pictured = function (q) { return !!q.pic; }, any = function () { return true; };
-    plan.forEach(function (pl) {
+    plan.forEach(deal);
+    function deal(pl) {
       var way = pl[0], n = pl[1], list, wordy = !!pl[2] && !pre;
       if (pre && way === 'khojo') way = fam ? 'tap' : 'suno';
       if (pre && way === 'read') way = 'tap';
@@ -664,7 +667,10 @@
         steps.push({ way: 'jodi', items: list, pics: ps, extra: d || null, quiet: wordy });
         return;
       }
-      if (way === 'banao') list = take(n, function (q) { return buildable(q.w, 2, pre ? 2 : level === 5 ? 5 : 3) && (!pre || fam || q.pic); });
+      if (way === 'banao') {
+        list = take(n, function (q) { return buildable(q.w, 2, pre ? 2 : level === 5 ? 5 : 3) && (!pre || fam || q.pic); });
+        if (list.length < n) deal([fam ? 'tap' : 'suno', n - list.length]);   /* too few short words left: hear one instead */
+      }
       else if (fam || way === 'khojo') list = take(n, any);
       else list = take(n, pre || level <= 2 ? pictured : any);
       list.forEach(function (t, k) {
@@ -684,7 +690,7 @@
         else if (/suno|dekho|khojo|pick/.test(way)) return;
         steps.push(st);
       });
-    });
+    }
     var words = []; steps.forEach(function (s) { words = words.concat(s.items); });
     if (words.length < 4) return null;
     steps.push({ way: fam ? 'allfam' : 'all', items: words });
@@ -711,12 +717,12 @@
     var pid = set.lang && packOf(set.lang) ? set.lang : tonguePackId() || 'hi';
     var kind = (opts.scope && opts.scope.mode === 'parivaar') || set.kind === 'parivaar' ? 'parivaar' : 'words';
     var PK = packOf(pid), RD = PK && (buildRound(PK, level, { kind: kind, pre: pre, again: opts.again }) || (kind = 'words', buildRound(PK, level, { kind: kind, pre: pre, again: opts.again })));
-    var steps = RD ? RD.steps : [], si = -1, st = null, score = 0, asked = 0, wrote = 0, shape = '', fullH = 0, roomH = 0, tags = {}, missed = [], el = {}, atEl = null, cur = null;
+    var steps = RD ? RD.steps : [], si = -1, st = null, score = 0, asked = 0, wrote = 0, shape = '', fullH = 0, fullW = 0, roomH = 0, tags = {}, missed = [], el = {}, atEl = null, cur = null;
     var total = RD ? RD.words.length : 0;
 
     /* the check's seam (tools/check-quiz.js): it holds the answer, which the screen never does */
     var Z = { phase: 'ask', pack: pid, kind: kind, pre: pre, level: level, way: null, ways: steps.map(function (s) { return s.way; }), i: 0, total: total, id: null, right: [], wrong: [],
-              score: 0, asked: 0, wroteBack: 0, final: false, result: null, words: RD ? RD.words.map(function (w) { return w.word; }) : [] };
+              score: 0, asked: 0, wroteBack: 0, final: false, said: [], result: null, words: RD ? RD.words.map(function (w) { return w.word; }) : [] };
     host.__shState = Z; host.__shPicOf = picOf;
 
     host.innerHTML = '<div class="sw-wrap" tabindex="-1"><div class="sw-top"></div><div class="sw-main"></div><div class="sw-mithu" aria-hidden="true"><span><img src="art/mithu-cut.webp" alt="" draggable="false"></span></div></div>';
@@ -732,12 +738,12 @@
     /* ---- the shape of the screen ---- */
     function setClass() {
       var c1 = 'sw-wrap w-' + (st ? /^(tap|read|pick|allfam)$/.test(st.way) ? 'tree' : st.way : 'x') + (shape === 'wide' ? ' wide' : shape === 'side' ? ' side' : '') + (still ? ' still' : '') +
-        (st && st.way === 'jodi' ? ' none' : '') + (st && (st.way === 'dekho' || st.way === 'banao') && el.top.querySelector('.pic') ? ' big' : '') + (shape === 'tall' && fullH < 590 ? ' low' : '') + (el.held ? ' held' + (shape === 'side' || shape === 'tall' && fullH < 590 ? ' fold' : '') : '') + (Z.phase === 'told' || Z.phase === 'miss' ? ' told' : '') + (el.yes ? ' yes' : '') + (packLang(PK) === 'ur' ? ' rtl' : '') + (atEl ? ' away' : '');
+        (st && st.way === 'jodi' ? ' none' : '') + (st && (st.way === 'dekho' || st.way === 'banao') && el.top.querySelector('.pic') ? ' big' : '') + (shape === 'tall' && fullH < 590 ? ' low' : '') + (shape === 'tall' && fullW >= 640 && fullH >= 900 ? ' roomy' : '') + (el.held ? ' held' + (shape === 'side' || shape === 'tall' && fullH < 590 ? ' fold' : '') : '') + (Z.phase === 'told' || Z.phase === 'miss' ? ' told' : '') + (el.yes ? ' yes' : '') + (packLang(PK) === 'ur' ? ' rtl' : '') + (atEl ? ' away' : '');
       if (el.wrap.className !== c1) el.wrap.className = c1;
     }
     function onRoom(r) {
       var held = !!r.sheet;
-      if (!held || !fullH) fullH = r.h;
+      if (!held || !fullH) { fullH = r.h; fullW = r.w; }
       shape = r.w >= 900 && fullH >= 520 ? 'wide' : fullH < 470 && r.w > fullH * 1.4 ? 'side' : 'tall';
       roomH = r.h; el.held = held;
       if (held && shape === 'side') roomH = Math.max(76, W.innerHeight - r.sheet - el.wrap.getBoundingClientRect().top - 10);
@@ -782,7 +788,7 @@
       sc.later(function () { sp.className = ''; void sp.offsetWidth; sp.className = 'say'; }, atEl ? 460 : 0);
       if (wv) { wv.classList.remove('on'); void wv.offsetWidth; wv.classList.add('on'); }
     };
-    function say(x) { sayEntry(x, PK); }
+    function say(x) { Z.said.push(idOf(x)); sayEntry(x, PK); }
 
     /* ---- the card beside him ---- */
     function cardHTML(k, x) {
@@ -854,7 +860,7 @@
     function no(x, node, back, other, then) {
       Z.phase = 'miss'; setClass(); fit(); goTo(node); hook();
       var t = '<b>' + esc(x.roman) + '</b> — ' + esc(gloss(x)) + '.' + (other && other.word !== x.word ? ' You tapped <span' + L() + '>' + esc(other.word) + '</span>, ' + esc(gloss(other)) + '.' : '') +
-        (kind === 'parivaar' ? ' Ask your family what they say.' : back ? ' It is in your Bhasha words, to meet again.' : '');
+        (kind === 'parivaar' ? ' Many families say it this way. Ask yours.' : back ? ' It is in your Bhasha words, to meet again.' : '');
       var show = function () { if (!sc.dead) { say(x); ST.miss({ answerHTML: '<span' + L() + '>' + esc(x.word) + '</span>', teachHTML: t }, function () { if (!sc.dead) (then || next)(); }); } };
       if (still) show(); else sc.later(show, 420);
     }
@@ -1091,11 +1097,12 @@
     function finish() {
       if (Z.phase === 'end') return;
       Z.phase = 'end'; hushAudio();
-      var ratio = asked ? score / asked : 0, n = 0, m = metMap(), k;
-      for (k in m) if (m.hasOwnProperty(k) && k.indexOf(pid + ':') === 0) n++;
+      var ratio = asked ? score / asked : 0, n = 0, more = 0, m = metMap(), k;
+      for (k in m) if (m.hasOwnProperty(k)) { if (k.indexOf(pid + ':') === 0) n++; else more++; }
       Z.result = { win: asked > 0 && ratio >= 0.5, score: score, asked: asked, firstTryRight: score, level: level,
                    levelNext: ratio >= 0.8 ? Math.min(5, level + 1) : ratio < 0.5 ? Math.max(1, level - 1) : level };
-      if (n) Z.result.facts = [{ n: n, t: (n === 1 ? 'word in ' : 'words in ') + packEn(PK) }];
+      /* a child who plays in two languages sees this one's own count too; the host says the whole */
+      if (n && more && missed.length < 3) Z.result.facts = [{ n: n, t: (n === 1 ? 'word in ' : 'words in ') + packEn(PK) }];
       hook(); host.__shDone = Z.result;
       if (finished) return;
       finished = true; sc.kill(); onSay = null;
@@ -1144,7 +1151,7 @@
       if (best) best.focus({ preventScroll: true });
     }
 
-    var stop = function () { finished = true; Z.phase = 'end'; hushAudio(); onSay = null; sc.kill(); };
+    var stop = function () { finished = true; Z.phase = 'end'; hushAudio(); onSay = null; sc.kill(); if (!opts.stage && ST.destroy) ST.destroy(); };
     stop.destroy = stop;
     if (!steps.length) {
       el.main.innerHTML = '<div class="sw-card"><span class="sw-m">These words have not loaded. Go back to Play and open the game again.</span></div>'; el.bird.style.display = 'none';
@@ -1165,7 +1172,7 @@
     return [
       { id: 'lang', ask: 'Which language?', def: tonguePackId() || (ids.indexOf('hi') >= 0 ? 'hi' : ids[0]),
         options: ids.map(function (id) { var p1 = packOf(id); return { id: id, label: packNative(p1), lang: packLang(p1), sub: packEn(p1) }; }) },
-      { id: 'kind', ask: 'Which words?', def: 'words', options: [{ id: 'words', label: 'Everyday words', sub: 'things, food, animals' }, { id: 'parivaar', label: 'Family words', sub: 'who is who at home' }] }
+      { id: 'kind', ask: 'Which words?', def: 'words', options: [{ id: 'words', label: 'Everyday words', sub: 'things, food, animals' }, { id: 'parivaar', label: 'Family words', sub: 'as many families say them' }] }
     ];
   }
 

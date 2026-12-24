@@ -1,55 +1,33 @@
-/* Bizzing India — the board games: LUDO, with SAAP-SIDI inside it (games spec §4.6).
+/* Bizzing India — the family boards: LUDO, with SAAP-SIDI and PACHISI inside it (games spec §4.6),
+   played on the stage (docs/34).
 
-   One card, two boards, both Indian by birth, and both say so on their start screen:
+     ludo     · Ludo — Pachisi in a British suit. The cross-and-circle race is centuries older
+                than the boxed export.
+     saapsidi · Saap-Sidi — began as Gyan Chaupar / Moksha Patam, where every ladder was a virtue
+                and every snake a slip. The ladders have their old names back (Daya, Seva, Satya,
+                Himmat, Vidya) and the snakes are gentle slips (Krodh, Jhooth, Lalach, Aalas,
+                Ghamand): a slide and a smile, never a lecture. It is a choice on Ludo's start
+                page; its own entry stays registered with hide:true, so an old link still opens.
+     pachisi  · six cowries in place of the die, bought once in the Shop ('mode-ludo-pachisi')
+                and switched on Ludo's start page (opts.skin).
 
-     ludo     · Ludo — Pachisi in a British suit. The cross-and-circle race
-                is centuries older than the boxed export.
-     saapsidi · Saap-Sidi — began as Gyan Chaupar / Moksha Patam, where every
-                ladder was a virtue and every snake a slip. Here the ladders
-                get their old names back (Daya, Seva, Satya, Himmat, Vidya)
-                and the snakes are gentle slips (Krodh, Jhooth, Lalach, Aalas,
-                Ghamand) — a slide and a smile, never a lecture. It is the
-                second mode inside Ludo's card now (spec §3.1); its own entry
-                stays registered with hide:true, so an old link still opens —
-                on Ludo's Saap-Sidi tab.
+   WHAT A CHILD SEES. The start page asks which board, who plays, how long and how Gattu plays; the
+   engine opens on the board with the first roll waiting. The board is as big as the screen allows
+   and everyone's face sits in their own corner of it. Beside it is ONE block, in the colour of the
+   player whose turn it is, with their face and the die: when the phone is passed, the whole block
+   changes. Pieces are the characters themselves; they hop square by square. Every legal move is
+   marked on the board and one tap makes it; a lone move makes itself. A catch, a safe star, a token
+   home and the last one in are four different small moments. Gattu is quick, and a tap hurries him.
 
-   Contract (docs/32-games-contract.md): played for fun — teaches:false, no
-   answer() reports (so the host shows no counter), and done({win, score,
-   asked:0, firstTryRight:0}) pays nothing. Extended cover contract for the
-   shelf: each entry also carries
-     tag         — short chip ('Board' / 'Race')
-     c, c2       — two hexes for the cover gradient
-     scene       — a self-animating 48x48 SVG string; all motion lives inside
-                   the SVG via inline animations whose @keyframes are in the
-                   injected CSS below (arc- prefix), so the shelf needs nothing.
+   Contract (docs/32): played for fun — teaches:false, no answer() reports, and done() pays nothing.
+   Everything runs on one requestAnimationFrame clock with delta time (clock(), below): it stops when
+   the page is hidden, and Calm or reduced motion goes straight to where things end.
 
-   THE 2026 REDESIGN. The first build of these two boards was rejected flat,
-   and deservedly: half its CSS pointed at tokens that do not exist in
-   tokens.css (--surface, --bg2), so cells painted transparent and the whole
-   thing read as a spreadsheet. This version draws both boards as crafted
-   objects:
-     · Saap-Sidi is one warm painted board — cream-and-marigold checker in a
-       terracotta frame, tapered patterned snakes with real heads, wooden
-       ladders with perspective rails, a diya glowing on square 100, and the
-       virtue/slip names lettered at each foot and head.
-     · Ludo is the classic four-colour cross, drawn from the app's own tokens:
-       two live quadrants (indigo and marigold), two greyed elegantly, star
-       safe cells, a centre rosette, ringed avatar tokens.
-     · Both boards MEASURE the viewport on mount and scale themselves so the
-       whole board + die + player chips fit without page scroll, phones up.
-     · The die is a real die — pips, a tumble — and the child's own buddy
-       avatar rides in their token.
+   THE DICE ARE FAIR and the same for everyone: rollDie() and throwCowries() are the only two places
+   a number is drawn, and nothing about a player reaches them (check-ludo `dice`).
 
-   House rules honoured throughout:
-     · EVERY game plays fully with keyboard AND with touch/mouse, with no
-       prior click needed (focus lands on the primary control on mount and a
-       document-level Space/Enter catch-all backs it up).
-     · prefers-reduced-motion is respected (walks jump, nothing pulses).
-     · No lives, no shaming. Gattu rolls the same fair die you do.
-     · Teardown removes every document/window listener and timer.
-
-   Registers by PUSHING into window.IND_GAMES — this file loads after games.js
-   and never redefines the array. Plain script, no modules, no build. */
+   Registers by PUSHING into window.IND_GAMES — this file loads after games.js and stage.js and never
+   redefines the array. Plain script, no modules, no build. */
 
 (function () {
   'use strict';
@@ -57,453 +35,203 @@
   var W = typeof window !== 'undefined' ? window : null;
   if (!W) return;
   var D = W.document || null;
-  /* games.js owns the registry; with no array there is nothing to join. */
-  if (!W.IND_GAMES) return;
+  if (!W.IND_GAMES) return;                 /* games.js owns the registry */
+
+  var INK = '#14161A', CREAM = '#FFFDF8';
 
   /* ==================================================================
-     STYLE — injected once, everything scoped under .arc-
-     Only tokens that actually exist in tokens.css are referenced:
-     --ground --card --card2 --line --line2 --text --text2 --muted
-     --accent --accent-soft --accent2 --accent3 --good --mist
-     --display --body --radius-* --space-* --shadow
-     The Saap-Sidi board interior uses literal warm pigments on purpose:
-     it is a painted wooden object and stays the same board in every world
-     and at night, the way a real one on the shelf would.
+     STYLE — injected once, scoped under .lu-. A board is a thing: it keeps its own colours by day
+     and by night, and the turn block is always the player's colour, so ink on it is always ink.
      ================================================================== */
-
   var CSS = [
-    '.arc-wrap{display:flex;flex-direction:column;gap:10px;color:var(--text);font-family:var(--body,system-ui,sans-serif);-webkit-tap-highlight-color:transparent}',
-    '.arc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}',
-    '.arc-top b{display:block;font:800 18px/1.1 var(--display);letter-spacing:-.01em}',
-    '.arc-kicker{display:block;font-size:13px;font-weight:700;color:var(--muted)}',
-    '.arc-leave{flex:none;cursor:pointer;border:0;background:var(--card2);color:var(--text2);border-radius:999px;padding:7px 14px;font:700 13px var(--body)}',
-    '.arc-leave:hover{border-color:var(--accent);color:var(--accent)}',
-    '.arc-leave:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}',
-    '.arc-stage{position:relative}',
+    '.lu-play{position:relative;z-index:0;flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:12px;width:100%;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}',
+    '.lu-play.side{flex-direction:row;justify-content:center;gap:24px}',
+    '.lu-board{position:relative;flex:none;touch-action:manipulation}',
+    '.lu-board>svg{position:absolute;left:0;top:0;display:block;width:100%;height:100%;overflow:visible}',
+    '.lu-on{position:absolute;left:0;top:0;right:0;bottom:0}',
 
-    /* the one calm status line — whose turn, what rolled, what next */
-    '.arc-feed{min-height:40px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font:600 14.5px/1.35 var(--body);color:var(--text2)}',
-    '.arc-feed.good{color:var(--good)}',
-    '.arc-feed.warm{color:var(--accent3)}',
-    '.arc-hint{font-size:13px;color:var(--muted);text-align:center;margin:10px 0 0}',
-    '.arc-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}',
-    '.arc-btn{cursor:pointer;min-height:46px;padding:11px 22px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);font:700 15px var(--body)}',
-    '.arc-btn.ghost{background:var(--card);color:var(--text);border-color:var(--line2)}',
-    '.arc-btn:hover:not(:disabled){filter:brightness(1.06)}',
-    '.arc-btn:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}',
-    '.arc-btn:disabled{opacity:.5;cursor:default}',
+    /* a player's corner: the face, and the name under it */
+    '.lu-seat{position:absolute;box-sizing:border-box;width:calc(var(--u)*2.6);height:calc(var(--u)*2.6);margin:calc(var(--u)*-1.3) 0 0 calc(var(--u)*-1.3);padding:0;border:0;border-radius:50%;background:#FFFDF8;display:grid;place-items:center;font:900 calc(var(--u)*1.5)/1 var(--display);color:#14161A;z-index:2}',
+    'button.lu-seat{cursor:pointer}',
+    '.lu-seat img{width:88%;height:88%;object-fit:contain;display:block;pointer-events:none}',
+    '.lu-seat.now{box-shadow:0 0 0 calc(var(--u)*.16) #FFFDF8,0 0 0 calc(var(--u)*.36) #14161A}',
+    '.lu-name{position:absolute;z-index:3;transform:translate(-50%,-50%);max-width:calc(var(--u)*5);padding:2px 7px 3px;box-sizing:border-box;border-radius:9px;background:#14161A;color:#FFFDF8;font:800 max(13px,calc(var(--u)*.46))/1.15 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}',
 
-    /* intro & finish cards */
-    '.arc-intro{text-align:center;max-width:520px;margin:0 auto}',
-    '.arc-intro p{margin:0 0 8px;font-size:15px;line-height:1.6;color:var(--text)}',
-    '.arc-intro .arc-heritage{color:var(--muted);font-size:14px;font-style:italic}',
-    '.arc-art{display:flex;justify-content:center;margin:2px auto 10px}',
-    '.arc-art img,.arc-art svg{display:block;width:92px;height:92px;border-radius:20px}',
-    '.arc-done{text-align:center}',
-    '.arc-done h3{font:800 24px var(--display);margin:6px 0 4px}',
-    '.arc-done p{margin:0 0 4px;font-size:15.5px;line-height:1.55;color:var(--muted)}',
-    '.arc-tally{display:inline-flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:12px 0 2px}',
-    '.arc-chip{background:var(--card2);border:0;border-radius:999px;padding:7px 16px;font:700 14px var(--body)}',
-    '.arc-chip b{color:var(--accent3);font-size:17px}',
+    /* a piece: the character, standing on a disc of its colour */
+    '.lu-tok{position:absolute;left:0;top:0;width:var(--tw);height:calc(var(--tw)*1.18);margin:calc(var(--tw)*-.92) 0 0 calc(var(--tw)*-.5);transform-origin:50% 88%;pointer-events:none;will-change:transform}',
+    '.lu-tok .up{position:absolute;left:0;top:0;width:100%;height:100%}',
+    '.lu-tok .sh{position:absolute;left:12%;bottom:0;width:76%;height:26%;border-radius:50%;background:rgba(16,18,40,.34)}',
+    '.lu-tok .bs{position:absolute;left:7%;bottom:5%;width:86%;height:34%;border-radius:50%;background:var(--sc);box-shadow:0 calc(var(--tw)*.07) 0 var(--sd),0 0 0 max(1.4px,calc(var(--tw)*.045)) #14161A,0 calc(var(--tw)*.07) 0 max(1.4px,calc(var(--tw)*.045)) #14161A}',
+    '.lu-tok img,.lu-tok svg.pw{position:absolute;left:3%;bottom:15%;width:94%;height:auto;aspect-ratio:1/1;object-fit:contain;display:block}',
+    '.lu-tok .no{display:none}',
+    '.lu-tok.live .bs{box-shadow:0 0 0 calc(var(--tw)*.09) #FFFDF8,0 0 0 calc(var(--tw)*.18) #14161A}',
+    '.lu-tok.live .no{position:absolute;right:-22%;top:-8%;display:grid;place-items:center;min-width:max(20px,calc(var(--tw)*.48));height:max(20px,calc(var(--tw)*.48));padding:0 3px;box-sizing:border-box;border-radius:99px;background:#14161A;color:#FFFDF8;font:900 max(14px,calc(var(--tw)*.32))/1 var(--display)}',
+    '.lu-tok.live.sel .bs{box-shadow:0 0 0 calc(var(--tw)*.09) #FFFDF8,0 0 0 calc(var(--tw)*.27) #14161A}',
 
-    /* shared in-game bar: player chip · die · player chip */
-    '.arc-bar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:nowrap;margin:0 0 10px}',
-    '.arc-pl{display:inline-flex;gap:8px;align-items:center;background:var(--card2);border:0;border-radius:999px;padding:4px 13px 4px 5px;color:var(--text2);min-width:0}',
-    '.arc-pl .face{flex:none;width:30px;height:30px;border-radius:50%;overflow:hidden;background:#fff;display:grid;place-items:center;font:800 14px var(--body);color:#fff}',
-    '.arc-pl .face img{width:100%;height:100%;object-fit:cover;display:block}',
-    '.arc-pl.you .face{box-shadow:0 0 0 2px var(--accent)}',
-    '.arc-pl.you .face span{background:var(--accent)}',
-    '.arc-pl.gattu .face{box-shadow:0 0 0 2px var(--accent2)}',
-    '.arc-pl .tag{display:flex;flex-direction:column;min-width:0}',
-    '.arc-pl [data-n]{font:700 13px/1.25 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:11ch;color:var(--muted)}',
-    '.arc-pl [data-t]{font:800 13.5px/1.25 var(--body);white-space:nowrap;color:var(--text2)}',
-    '.arc-pl.now{border-color:var(--accent);background:var(--accent-soft)}',
-    '.arc-pl.now [data-n],.arc-pl.now [data-t]{color:var(--text)}',
-    '.arc-pl.gattu.now{border-color:var(--accent2)}',
-    /* on short screens the title row bows out during play — the board is the title */
-    '@media(max-height:760px){.arc-wrap.playing .arc-top{display:none}}',
+    /* where a move would end, and the steps on the way */
+    '.lu-dest{position:absolute;width:calc(var(--u)*1.06);height:calc(var(--u)*1.06);margin:calc(var(--u)*-.53) 0 0 calc(var(--u)*-.53);box-sizing:border-box;border-radius:50%;border:max(2.5px,calc(var(--u)*.11)) solid #14161A;background:var(--sc);display:grid;place-items:center;color:#14161A;font:900 max(13px,calc(var(--u)*.56))/1 var(--display);z-index:4;pointer-events:none}',
+    '.lu-dest svg{width:72%;height:72%;display:block}',
+    '.lu-dest.sel{border-width:max(3.5px,calc(var(--u)*.17));z-index:5}',
+    '.lu-dot{position:absolute;width:calc(var(--u)*.26);height:calc(var(--u)*.26);margin:calc(var(--u)*-.13) 0 0 calc(var(--u)*-.13);border-radius:50%;background:#14161A;z-index:3;pointer-events:none}',
 
-    /* the die — a physical object: pips, bevel, tumble */
-    '.arc-die{flex:none;position:relative;width:54px;height:54px;border-radius:14px;border:1px solid rgba(60,40,10,.22);cursor:pointer;padding:0;',
-      'background:linear-gradient(148deg,#fffdf6 8%,#f4ecd8 60%,#e7dabd 100%);',
-      'box-shadow:0 4px 10px rgba(30,20,70,.20),inset 0 2px 3px rgba(255,255,255,.9),inset 0 -4px 7px rgba(120,85,25,.18)}',
-    '.arc-die:disabled{cursor:default;filter:saturate(.6);opacity:.72;box-shadow:0 2px 5px rgba(30,20,70,.14),inset 0 -3px 6px rgba(120,85,25,.12)}',
-    '.arc-die:focus-visible{outline:3px solid var(--accent2);outline-offset:3px}',
-    '.arc-die:not(:disabled):hover{filter:brightness(1.04)}',
-    '.arc-die.ready:not(:disabled){animation:arc-nudge 1.6s ease-in-out infinite}',
-    '.arc-die.roll{animation:arc-tumble .55s cubic-bezier(.35,.9,.4,1)}',
-    '.arc-pip{position:absolute;width:19%;height:19%;border-radius:50%;transform:translate(-50%,-50%);',
-      'background:radial-gradient(circle at 36% 32%,#4d3f6e 0%,#241a3f 70%);box-shadow:inset 0 1px 2px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.5)}',
-    '@keyframes arc-tumble{0%{transform:rotate(0) translateY(0) scale(1)}22%{transform:rotate(-16deg) translateY(-9px) scale(1.08)}',
-      '52%{transform:rotate(11deg) translateY(2px) scale(.97)}78%{transform:rotate(-5deg) translateY(-2px)}100%{transform:rotate(0) translateY(0) scale(1)}}',
-    '@keyframes arc-nudge{0%,100%{box-shadow:0 4px 10px rgba(30,20,70,.20),inset 0 2px 3px rgba(255,255,255,.9),inset 0 -4px 7px rgba(120,85,25,.18),0 0 0 0 var(--accent-soft)}',
-      '50%{box-shadow:0 4px 10px rgba(30,20,70,.20),inset 0 2px 3px rgba(255,255,255,.9),inset 0 -4px 7px rgba(120,85,25,.18),0 0 0 7px var(--accent-soft)}}',
+    /* moments */
+    '.lu-pop{position:absolute;z-index:900;padding:6px 13px 7px;border-radius:14px;background:#14161A;color:#FFFDF8;font:900 max(17px,calc(var(--u)*.68))/1.05 var(--display);letter-spacing:-.02em;white-space:nowrap;pointer-events:none}',
+    '.lu-fx{position:absolute;z-index:850;pointer-events:none}.lu-fx svg{display:block;width:100%;height:100%;overflow:visible}',
+    '.lu-hand{position:absolute;z-index:950;width:58px;height:58px;margin:0;pointer-events:none}',
 
-    /* -------- Pachisi: six cowries in place of the die (a tray of shells, tapped or Space) -------- */
-    '.arc-die.lu-cow{width:auto;min-width:112px;height:58px;padding:4px 8px;display:grid;grid-template-columns:repeat(3,22px);grid-auto-rows:24px;gap:2px 8px;justify-content:center;align-content:center;',
-      'background:radial-gradient(120% 120% at 50% 30%,#a13a2a 0%,#7a1f1a 70%);border-color:#4a120e;border-radius:16px}',
-    /* the shells as they fell stay readable while the child chooses — not greyed like a resting die */
-    '.arc-die.lu-cow:disabled{opacity:1;filter:none}',
-    '.lu-cw{display:block;width:18px;height:23px;margin:auto;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}',
-    '.lu-cowtab{border-collapse:collapse;margin:6px auto 2px;font:700 13px/1.3 var(--body);color:var(--text)}',
-    '.lu-cowtab caption{font:600 13px/1.4 var(--body);color:var(--text2);padding-bottom:4px}',
-    '.lu-cowtab th{font:800 13px var(--body);text-align:left;color:var(--muted);padding:3px 6px 3px 0;white-space:nowrap}',
-    '.lu-cowtab td{min-width:30px;text-align:center;padding:4px 3px;border:0;background:var(--card2)}',
-    '.lu-cowtab td.g{background:var(--accent-soft)}',
-    '.lu-cowtab td small{display:block;font:600 13px var(--body);color:var(--text2)}',
-    '.lu-src{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--muted);text-align:center}',
+    /* the turn: one block, the player\'s own colour */
+    '.lu-turn{position:relative;flex:none;box-sizing:border-box;display:grid;border-radius:24px;background:var(--sc);color:#14161A;box-shadow:0 6px 0 var(--edge);transition:background-color .16s}',
+    '.lu-turn .lu-who{display:flex;align-items:center;gap:12px;min-width:0}',
+    '.lu-face{flex:none;width:var(--fc);height:var(--fc);border-radius:50%;background:#FFFDF8;display:grid;place-items:center;overflow:hidden;font:900 calc(var(--fc)*.5)/1 var(--display);color:#14161A}',
+    '.lu-face img{width:88%;height:88%;object-fit:contain;display:block}',
+    '.lu-words{min-width:0}',
+    '.lu-feed{margin:0;font:900 var(--fz)/1.04 var(--display);letter-spacing:-.03em;color:#14161A;text-wrap:balance}.lu-feed.long{font-size:calc(var(--fz)*.74);line-height:1.12;letter-spacing:-.02em}',
+    '.lu-sub{margin:4px 0 0;font:700 16px/1.28 var(--body);color:#14161A;text-wrap:balance}.lu-sub:empty{display:none}',
+    '.lu-dbox{display:grid;place-items:center}.lu-turn.pane .lu-dbox{width:100%;height:100%;border-radius:20px;background:rgba(20,22,26,.13);overflow:hidden}',
+    '.lu-turn.strip{grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;gap:10px 16px;padding:12px 16px}',
+    '.lu-turn.strip .lu-choices{grid-column:1/3}.lu-turn.strip .arc-die:not(.lu-cow){margin:0 calc(var(--d)*.16) 0 calc(var(--d)*.1)}',
+    /* cowries on a short block: the ? shares the row of the throws */
+    '.lu-turn.strip.pc{grid-template-columns:44px minmax(0,1fr) auto}.lu-turn.strip.pc .lu-who{grid-column:1/3}.lu-turn.strip.pc .lu-cowline{grid-column:2/4;grid-row:2}.lu-turn.strip.pc .lu-about{position:static;grid-column:1;grid-row:2}.lu-turn.strip.pc .lu-choices{grid-column:1/4}',
+    '.lu-turn.pane{grid-template-rows:auto minmax(0,1fr) auto;align-items:center;justify-items:center;padding:18px;gap:8px}',
+    '.lu-turn.pane .lu-who{width:100%;min-height:76px}.lu-turn.pane .lu-choices{width:100%}',
+    '.lu-turn.tall .lu-who{flex-direction:column;text-align:center;gap:16px}',
+    '.lu-about{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(20,22,26,.14);color:#14161A;font:900 20px/1 var(--display);cursor:pointer}',
+    '.lu-turn.pane:not(.tall) .lu-who{box-sizing:border-box;padding-right:40px}.lu-turn.strip .lu-about{right:auto;top:auto;left:10px;bottom:8px}',
+    '.lu-turn.choose .lu-about,.lu-turn.bot .lu-about{display:none}',
 
-    /* -------- Saap-Sidi board -------- */
-    '.arc-sswrap{position:relative;width:100%;max-width:480px;margin:0 auto;border-radius:12px;box-shadow:var(--shadow-lg,0 12px 40px rgba(30,20,70,.12))}',
-    '.arc-sswrap svg{display:block;width:100%;height:auto;border-radius:12px}',
-    '.arc-ssnum{font:700 3px var(--body,sans-serif);fill:#96702f;user-select:none}',
-    '.arc-ssnum.hot{fill:#7c4a1d}',
-    '.arc-sslabel{font:800 2.5px var(--body,sans-serif);user-select:none}',
+    /* the choices, named */
+    '.lu-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lu-choices:empty{display:none}',
+    '.lu-choices[data-n="3"].row,.lu-choices[data-n="4"].row{grid-template-columns:repeat(4,minmax(0,1fr))}.lu-choices[data-n="3"].row{grid-template-columns:repeat(3,minmax(0,1fr))}',
+    '.lu-turn.tall .lu-choices{grid-template-columns:minmax(0,1fr)}',
+    '.lu-choice{display:flex;align-items:center;gap:9px;min-height:48px;min-width:0;padding:5px 10px 5px 7px;border:0;border-radius:16px;background:#FFFDF8;color:#14161A;font:800 15px/1.12 var(--body);text-align:left;cursor:pointer;box-shadow:0 4px 0 rgba(20,22,26,.24)}',
+    '.lu-choice i{flex:none;font:900 17px/1 var(--display);width:30px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--sc)}',
+    '.lu-choice.sel{box-shadow:0 0 0 4px #14161A}.lu-choice:active{transform:translateY(3px)}',
+    '.lu-turn.tall .lu-choice{min-height:58px;font-size:18px}',
 
-    /* tokens: ringed avatar discs riding above the painted board */
-    '.arc-tok{position:absolute;width:8.6%;aspect-ratio:1/1;transform:translate(-50%,-56%);pointer-events:none;',
-      'transition:left .13s linear,top .13s linear}',
-    '.arc-tok.you{z-index:5}.arc-tok.gattu{z-index:4}',
-    '.arc-tokface{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#fff;display:grid;place-items:center;',
-      'font:800 13px var(--body);color:#fff;',
-      'box-shadow:0 0 0 2px #fff,0 3px 7px rgba(40,20,5,.4)}',
-    '.arc-tok.you .arc-tokface{border:2.5px solid var(--accent)}',
-    '.arc-tok.gattu .arc-tokface{border:2.5px solid var(--accent2)}',
-    '.arc-tokface img{width:100%;height:100%;object-fit:cover;display:block}',
-    '.arc-tokface span{width:100%;height:100%;display:grid;place-items:center}',
-    '.arc-tok.you .arc-tokface span{background:var(--accent)}',
-    '.arc-tok.gattu .arc-tokface span{background:var(--accent2)}',
+    /* the die: a real cube, shaded by where its faces point */
+    '.arc-die{position:relative;display:block;width:var(--d);height:var(--d);padding:0;border:0;background:none;cursor:pointer;perspective:calc(var(--d)*4.5);touch-action:manipulation;border-radius:22%}',
+    '.arc-die:disabled{cursor:default}',
+    '.arc-die:focus-visible,.lu-choice:focus-visible,.lu-about:focus-visible,.lu-seat:focus-visible{outline:4px solid #14161A;outline-offset:4px}',
+    '.lu-ds{position:absolute;left:-10%;bottom:-20%;width:120%;height:34%;border-radius:50%;background:rgba(20,22,26,.26)}',
+    '.lu-cube,.lu-cube div{position:absolute;left:0;top:0;width:100%;height:100%;transform-style:preserve-3d}',
+    '.lu-cube .f{border-radius:15%;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#FFFDF8}',
+    '.lu-cube .in{left:6%;top:6%;width:88%;height:88%;border-radius:0;background:#D8CBAA}',
+    '.lu-cube .f b{position:absolute;width:21%;height:21%;margin:-10.5% 0 0 -10.5%;border-radius:50%;background:#14161A}.lu-cube .f1 b{width:32%;height:32%;margin:-16% 0 0 -16%;background:#D7263D}',
 
-    /* the moment banner: a virtue lifts / a slip slides — said plainly */
-    '.arc-toast{position:absolute;left:50%;bottom:5%;transform:translate(-50%,10px);opacity:0;z-index:6;pointer-events:none;',
-      'transition:opacity .28s ease,transform .28s ease;background:rgba(43,26,11,.93);color:#ffe9c2;',
-      'border:1px solid rgba(230,185,92,.55);border-radius:12px;padding:7px 15px;max-width:92%;',
-      'font:600 13px/1.45 var(--body);text-align:center}',
-    '.arc-toast b{display:block;font-weight:800;font-size:13px;}',
-    '.arc-toast.lad b{color:#9fe6b7}',
-    '.arc-toast.snk b{color:#ffb89b}',
-    '.arc-toast.show{opacity:1;transform:translate(-50%,0)}',
+    /* the cowries: six shells, thrown together */
+    '.lu-cow{width:auto;height:auto;perspective:none;display:grid;grid-template-columns:repeat(3,var(--c));gap:calc(var(--c)*.16) calc(var(--c)*.26);padding:6px;border-radius:20px}',
+    '.lu-cw{display:block;width:var(--c);height:calc(var(--c)*1.24);overflow:visible;will-change:transform}',
+    '.lu-cowline{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%;margin:0;padding:0;list-style:none}',
+    '.lu-turn.strip .lu-cowline{grid-column:1/3}.lu-turn.choose .lu-cowline{display:none}',
+    '.lu-cowline li{padding:4px 0 5px;border-radius:11px;background:rgba(20,22,26,.13);text-align:center;font:600 13px/1.1 var(--body);color:#14161A}.lu-cowline b{display:block;font:900 17px/1.05 var(--display)}.lu-cowline li.on{background:#14161A;color:#FFFDF8}',
 
-    /* -------- Ludo board -------- */
-    '.arc-lwrap{width:100%;max-width:480px;margin:0 auto}',
-    '.arc-lsvg{display:block;width:100%;height:auto}',
-    '.arc-ltok{transition:transform .16s linear}',
-    '.arc-ltok.ride{transition:transform .75s cubic-bezier(.4,0,.25,1)}',
-    '.arc-ltok .hit{pointer-events:all}',
-    '.arc-ltok .halo{fill:none;stroke:var(--accent3);stroke-width:.1;opacity:0}',
-    '.arc-ltok.live{cursor:pointer}',
-    '.arc-ltok.live .halo{opacity:.75;animation:arc-halo 1s ease-in-out infinite alternate}',
-    '.arc-ltok.sel .halo{opacity:1;stroke-width:.16;animation:none}',
-    '@keyframes arc-halo{from{stroke-opacity:.35}to{stroke-opacity:1}}',
+    /* about the game (the ? on the block) */
+    '.lu-cowtab{table-layout:fixed;border-collapse:separate;border-spacing:3px;width:100%;margin:10px 0 4px;font:700 15px/1.2 var(--body)}.lu-cowtab caption{font:600 15px/1.35 var(--body);text-align:left;color:var(--text2)}',
+    '.lu-cowtab th{width:58px;font:700 13px/1.15 var(--body);text-align:left;color:var(--muted)}.lu-cowtab td{text-align:center;padding:6px 1px;border-radius:9px;background:var(--card2)}.lu-cowtab td.g{background:var(--k1);color:#14161A}',
+    '.gx-card .lu-p{margin:0 0 9px;font:500 16px/1.42 var(--body);color:var(--text2)}.gx-card .lu-src{margin:8px 0 0;font:500 14px/1.4 var(--body);color:var(--muted)}',
+    '.lu-pick .gx-opt{flex-direction:row;align-items:center;justify-content:flex-start;gap:10px}.lu-pick .gx-opt img{width:44px;height:44px;object-fit:contain}.lu-pick .gx-opt i{flex:none;width:36px;height:36px;border-radius:50%}',
 
-    /* -------- cover-scene keyframes (the shelf injects the SVG strings;
-       the motion is defined here so the covers animate anywhere) -------- */
-    '@keyframes arc-pulse{from{opacity:.35}to{opacity:.95}}',
-    '@keyframes arc-climb{0%{transform:translate(0,0) rotate(0deg);opacity:0}12%{opacity:1}',
-    '50%{transform:translate(5px,-13px) rotate(180deg)}88%{opacity:1}100%{transform:translate(10px,-26px) rotate(360deg);opacity:0}}',
-    '@keyframes arc-sway{from{transform:translateX(-1.4px)}to{transform:translateX(1.4px)}}',
-    '@keyframes arc-hop{0%{transform:translate(0,0);opacity:0}10%{transform:translate(0,0);opacity:1}',
-    '25%{transform:translate(9px,-5px)}40%{transform:translate(18px,0)}60%{transform:translate(27px,-5px)}',
-    '80%{transform:translate(36px,0);opacity:1}100%{transform:translate(36px,0);opacity:0}}',
-    '@keyframes arc-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}',
+    /* Saap-Sidi */
+    '.ss-num{font:900 3.9px var(--display,sans-serif);fill:#7A5410;stroke-width:1.3;stroke-linejoin:round;paint-order:stroke}.ss-lab{display:none}.lu-board.big .ss-lab{display:block}.ss-lab text{font:800 2.7px var(--body,sans-serif);fill:#FFFDF8}',
+    '.lu-cell{position:absolute;width:9.26%;height:9.26%;margin:-4.63% 0 0 -4.63%;box-sizing:border-box;border-radius:14%;z-index:3;pointer-events:none}.lu-cell[hidden]{display:none}',
+    '.lu-cursor{border:4px solid #14161A}.lu-target{background:rgba(139,224,78,.72);box-shadow:0 0 0 4px #14161A}',
+    '@media (prefers-reduced-motion:reduce){.lu-turn{transition:none}}'
+  ].join('\n');
 
-    /* -------- Ludo's card: the start screen, the seats, the moves -------- */
-    '.lu-wrap>.arc-feed{display:none}',
-    '.lu-setup{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px}',
-    '.lu-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:var(--card2);border:0}',
-    '.lu-segb{min-height:46px;border:0;border-radius:999px;background:transparent;color:var(--text2);font:800 15px var(--body);cursor:pointer;padding:6px 10px}',
-    '.lu-segb small{display:block;font:600 13px var(--body);color:var(--muted)}',
-    '.lu-segb.on{background:var(--accent);color:var(--on-accent)}.lu-segb.on small{color:rgba(255,255,255,.85)}',
-    '.lu-lab{margin:8px 0 0;font:800 13px var(--body);color:var(--muted)}',
-    '.lu-note{margin:0;font-size:13.5px;line-height:1.5;color:var(--text2)}',
-    '.lu-lens,.lu-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}',
-    '.lu-len,.lu-tier{min-height:64px;text-align:left;cursor:pointer;border:0;border-radius:14px;background:var(--card2);color:var(--text);padding:8px 10px;display:flex;flex-direction:column;gap:2px}',
-    '.lu-len b,.lu-tier b{font:800 15px var(--body)}.lu-len b small{font-weight:600;color:var(--muted)}',
-    '.lu-len span,.lu-tier span{font-size:13px;line-height:1.3;color:var(--muted)}',
-    '.lu-len.on,.lu-tier.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}',
-    '.lu-count{display:flex;gap:8px}',
-    '.lu-cnt{width:52px;min-height:44px;border-radius:12px;border:0;background:var(--card2);color:var(--text);font:800 17px var(--body);cursor:pointer}',
-    '.lu-cnt.on{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}',
-    '.lu-seats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}',
-    '.lu-seat{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:14px;background:var(--card);border:0;border-left:6px solid var(--sc)}',
-    '.lu-colb{flex:none;min-width:44px;min-height:44px;border-radius:12px;border:0;background:var(--card2);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 6px;color:var(--text2);font:700 13px var(--body)}',
-    '.lu-colb i{width:18px;height:18px;border-radius:50%;background:var(--sc);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}',
-    '.lu-face{flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 2.5px var(--sc)}',
-    '.lu-face img{width:100%;height:100%;object-fit:cover;display:block}',
-    '.lu-face>span{width:100%;height:100%;display:grid;place-items:center;background:var(--sc);color:#fff;font:800 17px var(--body)}',
-    '.lu-face.big{width:84px;height:84px;margin:0 auto 4px;box-shadow:0 0 0 4px var(--sc)}',
-    '.lu-sname{flex:1;min-width:0;font:800 15px var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.lu-mini{flex:none;min-height:44px;padding:0 12px;border-radius:999px;border:0;background:var(--card2);color:var(--text2);font:700 13px var(--body);cursor:pointer}',
-    '.lu-setup button:focus-visible,.lu-choice:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}',
-    '.lu-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 8px}',
-    '.lu-pl{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;background:var(--card2);border:0;min-width:0;max-width:48%}',
-    '.lu-pl .lu-face{width:30px;height:30px;box-shadow:0 0 0 2px var(--sc)}',
-    '.lu-plt{display:flex;flex-direction:column;min-width:0}',
-    '.lu-plt b{font:800 13px/1.2 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.lu-plt span{font:600 13px/1.2 var(--body);color:var(--muted);white-space:nowrap}',
-    '.lu-pl.now{border-color:var(--sc);background:var(--card);box-shadow:0 0 0 3px color-mix(in srgb,var(--sc) 30%,transparent)}',
-    '.lu-board{position:relative;width:100%;max-width:520px;margin:0 auto;filter:drop-shadow(0 10px 24px rgba(40,20,5,.22))}',
-    '.lu-svg{display:block;width:100%;height:auto}',
-    '.lu-tok .halo{fill:none;stroke:#fff;stroke-width:.1;opacity:0}',
-    '.lu-tok.live{cursor:pointer}.lu-tok.live .halo{opacity:.95;stroke:#2a1a3f;stroke-dasharray:.18 .12}',
-    '.lu-tok.sel .halo{stroke-width:.16;stroke-dasharray:none}',
-    '.lu-tok .hit{pointer-events:all}',
-    '.lu-tok .lu-badge{display:none}.lu-tok.live .lu-badge{display:inline}',
-    '.lu-badge text,.lu-mark text{font:800 .3px var(--body,sans-serif);fill:#fff}',
-    '.lu-mark text{fill:#2a1a3f;font-size:.42px}',
-    '.lu-mark{cursor:pointer}',
-    '.lu-ini{font:800 .5px var(--body,sans-serif);fill:#fff}',
-    '.lu-act{display:flex;align-items:center;gap:12px;justify-content:center;margin:10px auto 0;max-width:520px}',
-    '.lu-feed{flex:1;margin:0;min-height:44px;display:flex;align-items:center;font:600 14.5px/1.35 var(--body);color:var(--text2)}',
-    '.lu-feed.lift{color:var(--good)}.lu-feed.calm{color:var(--text2)}',
-    '.lu-choices{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:520px;margin:6px auto 0;min-height:0}',
-    '.lu-choice{min-height:44px;display:inline-flex;align-items:center;gap:7px;padding:4px 14px 4px 5px;border-radius:999px;border:0;background:var(--card2);color:var(--text);font:700 13.5px var(--body);cursor:pointer}',
-    '.lu-choice i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-weight:800}',
-    '.lu-choice.lift{border-color:var(--good)}.lu-choice.safe{border-color:var(--accent2)}.lu-choice.risk{border-color:var(--accent3);border-style:dashed}',
-    '.lu-choice.sel{box-shadow:0 0 0 3px var(--accent-soft);border-width:2.5px}',
-    '.lu-sstok{width:7.4%}.lu-sstok .arc-tokface{border:2.5px solid var(--sc)!important}.lu-sstok .arc-tokface span{background:var(--sc)!important}',
-    '.lu-sstok.now{z-index:6}',
-    '.lu-ssboard svg{cursor:default}',
-    '.lu-cursor,.lu-target{position:absolute;width:9.3%;aspect-ratio:1/1;transform:translate(-50%,-50%);border-radius:8px;pointer-events:none;z-index:7}',
-    '.lu-cursor{border:3px solid var(--accent)}',
-    '.lu-target{background:rgba(255,214,90,.45);box-shadow:0 0 0 3px #e6a21c}',
-    '.lu-over{text-align:center;max-width:460px;margin:0 auto}',
-    '.lu-over h3{font:800 26px var(--display);margin:6px 0 2px}',
-    '.lu-over>p{margin:0 0 8px;color:var(--text2)}',
-    '.lu-places{list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:6px}',
-    '.lu-places li{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--card);border:0;text-align:left}',
-    '.lu-places li b{flex:1}.lu-places li span{color:var(--muted);font-size:13px}',
-    '.lu-setup>.arc-row{position:sticky;bottom:calc(var(--lu-bar,0px) + 6px);z-index:3;margin:6px auto 0}',
-    '@media(max-width:520px){.lu-len,.lu-tier{padding:6px 8px;min-height:56px}.lu-len b,.lu-tier b{font-size:14px}.lu-len span,.lu-tier span{font-size:13px}.lu-pl{max-width:none}.lu-seat{gap:6px}.lu-mini{padding:0 10px}}',
-    '@media(prefers-reduced-motion:reduce){.arc-wrap *,.arc-wrap *:before,.arc-wrap *:after{animation:none!important;transition:none!important}',
-    '.arc-anim{animation:none!important}}'
-  ].join('');
-
-  var cssDone = false;
   function injectCSS() {
-    if (cssDone || !D) return;
-    cssDone = true;
-    if (D.getElementById('arc-css')) return;
-    var s = D.createElement('style');
-    s.id = 'arc-css';
-    s.appendChild(D.createTextNode(CSS));
+    if (!D || D.getElementById('arc-css')) return;
+    var s = D.createElement('style'); s.id = 'arc-css'; s.textContent = CSS;
     (D.head || D.documentElement).appendChild(s);
   }
 
   /* ==================================================================
-     SMALL HELPERS — same shapes as games.js; duplicated because that
-     file exports engines, not utilities, and a cross-file dependency on
-     its internals would rot silently.
+     SMALL HELPERS
      ================================================================== */
-
-  function esc(s) {
-    return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-  function reducedMotion() {
-    try { return !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches); }
-    catch (e) { return false; }
-  }
-  function focusSoft(el) {
-    if (!el || !el.focus) return;
-    try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} }
-  }
-  function rollDie() { return 1 + Math.floor(Math.random() * 6); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function reducedMotion() { try { return !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+  function finePointer() { try { return !!W.matchMedia('(pointer:fine)').matches; } catch (e) { return false; } }
+  function focusSoft(el) { if (el && el.focus) { try { el.focus({ preventScroll: true }); } catch (e) {} } }
   function r2(n) { return Math.round(n * 100) / 100; }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+  function profile() { try { return (W.BI && W.BI.S) || {}; } catch (e) { return {}; } }
+  function playerName() { var n = profile().name; return typeof n === 'string' && n.trim() ? n.trim() : 'You'; }
+  function artSrc(id) { try { return (W.IND_ART_SRC && W.IND_ART_SRC(id)) || ''; } catch (e) { return ''; } }
+  /* THE TWO DRAWS. Nothing about who is playing, or how the game stands, is passed in. */
+  function rollDie() { return 1 + Math.floor(Math.random() * 6); }
 
-  /* The child's profile lives at window.BI.S — but games must not assume the
-     shell exists (a bare host is a legal way to mount an engine). */
-  function profile() {
-    try { return (W.BI && W.BI.S) || {}; } catch (e) { return {}; }
-  }
-  function playerName() {
-    var n = profile().name;
-    return (typeof n === 'string' && n.trim()) ? n.trim() : 'You';
-  }
-  function artSrc(id) {
-    try { return (W.IND_ART_SRC && W.IND_ART_SRC(id)) || ''; } catch (e) { return ''; }
-  }
-  /* The child's chosen buddy, and THE PIECE RULE (docs/05, the companion
-     framework): a fictional tales-shelf character may BE the token in a
-     child's hands — the tortoise races, the jackal jumps. A sacred figure or
-     a real person stays AT the child's side: their face appears in the
-     player chip (a companion, a witness), but the token on the board is the
-     child's own — never Ganesha down a snake. */
-  function buddySrc() { return artSrc(profile().buddy || 'ganesha'); }
-  function buddyTier() {
-    try {
-      return (W.IND_BUDDY_TIER && W.IND_BUDDY_TIER(profile().buddy || 'ganesha')) || 'tales';
-    } catch (e) { return 'tales'; }
-  }
-  function pieceSrc() { return buddyTier() === 'tales' ? buddySrc() : ''; }
-  function gattuSrc() { return artSrc('gattu'); }
-  function gattuHTML(size) {
-    var src = gattuSrc();
-    if (src) return '<img src="' + esc(src) + '" width="' + (size || 92) + '" height="' + (size || 92) + '" alt="">';
-    if (W.GATTU) {
-      var g = W.GATTU('happy');
-      if (g) return g.replace('<svg ', '<svg width="' + (size || 92) + '" height="' + (size || 92) + '" ');
+  /* ONE CLOCK. Every wait and every movement is on requestAnimationFrame with real elapsed time.
+     Hidden, it stops where it is; `rate` is how a tap hurries Gattu; `hold` waits behind a sheet. */
+  function clock() {
+    var t = 0, last = 0, raf = 0, jobs = [], anims = [], dead = false, held = false;
+    var C = { rate: 1 };
+    function need() { if (!raf && !dead && !held && !D.hidden && (jobs.length || anims.length)) raf = W.requestAnimationFrame(tick); }
+    function tick(ts) {
+      raf = 0; if (dead || held || D.hidden) { last = 0; return; }
+      t += (last ? Math.min(80, ts - last) : 16) * C.rate; last = ts;
+      anims.slice().forEach(function (a) {
+        if (dead || a.over) return;
+        var k = Math.min(1, (t - a.t0) / a.ms); a.f(k);
+        if (k >= 1) { a.over = true; anims.splice(anims.indexOf(a), 1); if (a.then) a.then(); }
+      });
+      var due = jobs.filter(function (j) { return j.at <= t; });
+      if (due.length) { jobs = jobs.filter(function (j) { return j.at > t; }); due.forEach(function (j) { if (!dead) j.fn(); }); }
+      if (jobs.length || anims.length) need(); else last = 0;
     }
-    return '';
-  }
-  /* Small round face for chips and tokens; falls back to an initial disc. */
-  function faceHTML(src, initial) {
-    if (src) return '<img src="' + esc(src) + '" alt="">';
-    return '<span>' + esc((initial || 'Y').charAt(0).toUpperCase()) + '</span>';
-  }
-
-  /* Run-scope for timers and listeners so teardown is always clean. */
-  function scope() {
-    var timers = [], offs = [], dead = false;
-    return {
-      get dead() { return dead; },
-      later: function (fn, ms) {
-        if (dead) return 0;
-        var t = W.setTimeout(function () { if (!dead) fn(); }, ms);
-        timers.push(t); return t;
-      },
-      on: function (target, type, fn, capture) {
-        if (!target || !target.addEventListener) return;
-        target.addEventListener(type, fn, capture || false);
-        offs.push(function () { target.removeEventListener(type, fn, capture || false); });
-      },
-      kill: function () {
-        if (dead) return;
-        dead = true;
-        for (var i = 0; i < timers.length; i++) { W.clearTimeout(timers[i]); W.clearInterval(timers[i]); }
-        for (var j = 0; j < offs.length; j++) { try { offs[j](); } catch (e) {} }
-        timers = []; offs = [];
-      }
-    };
+    function vis() { if (D.hidden) { if (raf) W.cancelAnimationFrame(raf); raf = 0; last = 0; } else need(); }
+    D.addEventListener('visibilitychange', vis);
+    C.later = function (fn, ms) { if (!dead) { jobs.push({ at: t + ms, fn: fn }); need(); } };
+    C.anim = function (ms, f, then) { if (dead) return; if (!(ms > 0)) { f(1); if (then) then(); return; } anims.push({ t0: t, ms: ms, f: f, then: then }); need(); };
+    C.hold = function (v) { held = v; if (v) { if (raf) W.cancelAnimationFrame(raf); raf = 0; last = 0; } else need(); };
+    C.kill = function () { dead = true; if (raf) W.cancelAnimationFrame(raf); raf = 0; jobs = []; anims = []; D.removeEventListener('visibilitychange', vis); };
+    return C;
   }
 
-  /* A shell may throw the host away without calling teardown (a plain back
-     button does exactly that). Notice, and clean up rather than leaving a
-     document-level key handler behind. */
-  function detached(host) {
-    return !!(D && D.body && host && host.nodeType === 1 && !D.body.contains(host));
+  /* every sound through the one path (sfx.js): its own kind if it ever grows one, else the nearest */
+  var LU_SFX = { die: 'tap', land: 'sab-build', step: 'tap', star: 'sab-learn', capture: 'medal', home: 'win', ladder: 'unlock', snake: 'sab-peace', out: 'sab-grow' };
+  function sfx(kind) {
+    var S = W.IND_SFX; if (!S || !S.play) return;
+    var K = S.KINDS || [], k = K.indexOf(kind) >= 0 ? kind : K.indexOf(LU_SFX[kind]) >= 0 ? LU_SFX[kind] : 'tap';
+    try { S.play(k); } catch (e) {}
   }
-  function teardownOf(sc, extra) {
-    var fn = function () { sc.kill(); if (extra) { try { extra(); } catch (e) {} } };
-    fn.destroy = fn;
-    return fn;
-  }
-
-  /* Leave mid-game: hand control back to the shell, which unmounts us
-     through our own teardown. Standalone (no shell), end honestly instead. */
-  function leaveVia(endFn) {
-    if (W.BI && typeof W.BI.go === 'function') { W.BI.go('mela'); return; }
-    endFn();
-  }
-
-  /* Shared chrome: one compact title row (with the way out), the stage, and
-     the single always-legible status line underneath. */
-  function frame(host, title, kicker) {
-    injectCSS();
-    host.innerHTML =
-      '<div class="arc-wrap">' +
-        '<div class="arc-top">' +
-          '<div><span class="arc-kicker">' + esc(kicker) + '</span><b>' + esc(title) + '</b></div>' +
-          '<button type="button" class="arc-leave" data-go="leave">Mela</button>' +
-        '</div>' +
-        '<div class="arc-stage"></div>' +
-        '<p class="arc-feed" role="status" aria-live="polite"></p>' +
-      '</div>';
-    var ref = {
-      wrap: host.querySelector('.arc-wrap'),
-      stage: host.querySelector('.arc-stage'),
-      feed: host.querySelector('.arc-feed')
-    };
-    ref.say = function (msg, tone) {
-      if (!ref.feed) return;
-      ref.feed.textContent = msg || '';
-      ref.feed.className = 'arc-feed' + (tone ? ' ' + tone : '');
-    };
-    return ref;
-  }
-
-  /* The board must fit the viewport WITH the die and chips — measured, not
-     hoped. The board is square, so surplus page height converts 1:1 into a
-     narrower board. A fixed bar pinned to the bottom of the viewport (the
-     shell's mobile tab bar) is measured and respected, never guessed.
-     Re-runs on every resize/orientation change. */
-  function bottomBarH() {
+  function sayAloud(text) {
     try {
-      var el = D.elementFromPoint(Math.floor(W.innerWidth / 2), W.innerHeight - 6);
-      while (el && el !== D.body && el !== D.documentElement) {
-        var cs = W.getComputedStyle(el);
-        if (cs.position === 'fixed' || cs.position === 'sticky') {
-          var r = el.getBoundingClientRect();
-          if (r.top > W.innerHeight * 0.5) return Math.max(0, W.innerHeight - r.top);
-        }
-        el = el.parentElement;
-      }
+      if (W.IND_SFX_MUTED && W.IND_SFX_MUTED()) return;
+      if (!W.speechSynthesis || !W.SpeechSynthesisUtterance) return;
+      W.speechSynthesis.cancel();
+      var u = new W.SpeechSynthesisUtterance(text); u.lang = 'en-IN'; u.rate = 0.92;
+      W.speechSynthesis.speak(u);
     } catch (e) {}
-    return 0;
   }
-  /* ---- the die: pips + tumble ---- */
-  var PIPS = {
-    1: [[50, 50]],
-    2: [[30, 30], [70, 70]],
-    3: [[27, 27], [50, 50], [73, 73]],
-    4: [[31, 31], [69, 31], [31, 69], [69, 69]],
-    5: [[29, 29], [71, 29], [50, 50], [29, 71], [71, 71]],
-    6: [[31, 26], [69, 26], [31, 50], [69, 50], [31, 74], [69, 74]]
-  };
-  function dieBtnHTML() {
-    return '<button type="button" class="arc-die ready" data-go="roll" aria-label="Roll the die">' + pipsHTML(6) + '</button>';
+
+  /* drawn once, used everywhere */
+  function petalFlower(n, R, w, fill, core) {
+    var s = '', i;
+    for (i = 0; i < n; i++) s += '<ellipse cx="0" cy="' + r2(-R * 0.6) + '" rx="' + r2(w) + '" ry="' + r2(R * 0.42) + '" fill="' + fill + '" transform="rotate(' + r2(i * 360 / n) + ')"/>';
+    return s + (core ? '<circle r="' + r2(R * 0.36) + '" fill="' + core + '"/>' : '');
   }
-  function pipsHTML(v) {
-    var p = PIPS[v] || PIPS[6], out = '', i;
-    for (i = 0; i < p.length; i++) {
-      out += '<span class="arc-pip" style="left:' + p[i][0] + '%;top:' + p[i][1] + '%"></span>';
-    }
-    return out;
+  function marigold(R) { return petalFlower(12, R, R * 0.2, '#FF9F2E') + petalFlower(9, R * 0.68, R * 0.17, '#FFC233', '#D7263D'); }
+  function star5(cx, cy, R) {
+    var d = '', i;
+    for (i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? R * 0.46 : R; d += (i ? 'L' : 'M') + r2(cx + Math.cos(a) * r) + ' ' + r2(cy + Math.sin(a) * r); }
+    return d + 'Z';
   }
-  function dieShow(ref, v) {
-    var b = ref.stage.querySelector('.arc-die');
-    if (b) b.innerHTML = pipsHTML(v);
-  }
-  /* Tumble, flashing random faces, then settle on the real roll. */
-  function dieRoll(sc, ref, RM, v, then) {
-    var b = ref.stage.querySelector('.arc-die');
-    if (RM || !b) { dieShow(ref, v); sc.later(then, 60); return; }
-    b.classList.remove('ready');
-    b.classList.add('roll');
-    var i;
-    for (i = 1; i <= 4; i++) {
-      (function (k) { sc.later(function () { dieShow(ref, rollDie()); }, k * 85); })(i);
-    }
-    sc.later(function () { dieShow(ref, v); }, 430);
-    sc.later(function () { if (b) b.classList.remove('roll'); then(); }, 560);
-  }
-  function dieEnable(ref, on) {
-    var b = ref.stage.querySelector('.arc-die');
-    if (b) { b.disabled = !on; b.classList.toggle('ready', !!on); }
-  }
+  var HAND = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M25 6c3.4 0 6 2.6 6 6v17l15 3.4c4.6 1 7.6 5.2 7 9.8l-1.7 11c-.7 4.2-4.3 7.3-8.6 7.3H30.5c-3 0-5.8-1.5-7.4-4L11.4 38.3c-1.8-2.7-1-6.3 1.7-8 2.3-1.5 5.3-1.1 7.200.8L19 12c0-3.4 2.6-6 6-6z" fill="#FFFDF8" stroke="#14161A" stroke-width="4" stroke-linejoin="round"/></svg>';
 
   /* ==================================================================
-     PACHISI — the cowrie throw (games spec §4.6.5), a bonus way to play
-     Ludo's card: bought at its printed price in the Shop
-     (economy.js 'mode-ludo-pachisi'), switched on and off in the game's
-     own title card, and played for fun like the rest of the card — no
-     coins, no counter. Cowries are luck, and luck is never a reward.
+     PACHISI — the cowrie throw (games spec §4.6.5): bought at its printed price in the Shop, switched
+     on Ludo's start page, played for fun like the rest. Cowries are luck, and luck is never a reward.
 
-     THE RULE IS SOURCED, NOT REMEMBERED (docs/05 §6). Six cowrie shells
-     are thrown and the shells that land mouth up are counted; the count
-     is looked up in the table below. 6, 10 and 25 are "graces": a grace
-     may bring a token out of the yard, and the thrower throws again. The
-     table and the grace are as the sources give them; the sources also
-     say the number of shells (five, six or seven) and the counts differ
-     across India, which the start screen says too. What is NOT claimed:
-     the board is Ludo's cross, not the cloth Pachisi board, and here a
-     throw bigger than the steps left still takes a token home — the
-     cowries cannot make a 1, so the exact-number rule would strand a
-     token one step short. Both are said on the start screen.
+     THE RULE IS SOURCED, NOT REMEMBERED (docs/05 §6). Six cowrie shells are thrown and the shells that
+     land mouth up are counted; the count is looked up in the table below. 6, 10 and 25 are "graces": a
+     grace may bring a token out of the yard, and the thrower throws again. The table and the grace are
+     as the sources give them; the sources also say the number of shells (five, six or seven) and the
+     counts differ across India, which the game's own "?" says too. What is NOT claimed: the board is
+     Ludo's cross, not the cloth Pachisi board, and here a throw bigger than the steps left still takes
+     a token home — the cowries cannot make a 1, so the exact-number rule would strand a token one step
+     short. Both are said behind the "?".
 
-     Read through web search results on 9 Oct 2026 (the pages agree with
-     each other; Culin's 1898 catalogue could not be opened from here).
+     Read through web search results on 9 Oct 2026 (the pages agree with each other; Culin's 1898
+     catalogue could not be opened from here).
      ================================================================== */
   var PACHISI = {
     id: 'ludo.pachisi.cowries',
@@ -537,58 +265,35 @@
   }
   function upWords(n) { return (n === 0 ? 'none' : String(n)) + (n === 1 ? ' mouth up' : ' mouths up'); }
   /* one cowrie, drawn: mouth up shows the toothed slit; mouth down shows the humped back */
-  function cowrieSVG(up) {
-    return '<svg class="lu-cw" viewBox="0 0 20 26" aria-hidden="true" focusable="false">' +
-      (up
-        ? '<ellipse cx="10" cy="13" rx="8.4" ry="11.4" fill="#f6ecd4" stroke="#8a6a3a" stroke-width="1.2"/>' +
-          '<path d="M10 3.6q-1.6 9.4 0 18.8" fill="none" stroke="#4a2e12" stroke-width="1.8" stroke-linecap="round"/>' +
-          '<path d="M7.6 7h1.6M7.3 10.2h1.8M7.2 13.4h1.9M7.3 16.6h1.8M7.6 19.8h1.6M10.8 7h1.6M10.9 10.2h1.8M11 13.4h1.9M10.9 16.6h1.8M10.8 19.8h1.6" stroke="#8a6a3a" stroke-width=".9" stroke-linecap="round"/>'
-        : '<ellipse cx="10" cy="13" rx="8.4" ry="11.4" fill="#d6b27a" stroke="#7a5426" stroke-width="1.2"/>' +
-          '<ellipse cx="8.2" cy="10" rx="3.6" ry="5.2" fill="#f1ddb4" opacity=".75"/>' +
-          '<circle cx="12.4" cy="16.4" r="1.3" fill="#a77b42" opacity=".6"/>') +
-      '</svg>';
+  function cowrieHTML(up) {
+    return up
+      ? '<ellipse cx="10" cy="14" rx="9" ry="11.6" fill="#8A5A24"/><ellipse cx="10" cy="12.6" rx="9" ry="11.4" fill="#F6ECD4"/><path d="M10 3.6q-2 9 0 18" fill="none" stroke="#3A2410" stroke-width="2.6" stroke-linecap="round"/><path d="M6.6 6.6h1.7M6.1 9.9h1.9M6 13.2h1.9M6.1 16.5h1.9M6.6 19.6h1.7M11.5 6.6h1.7M11.7 9.9h1.9M11.7 13.2h1.9M11.7 16.5h1.9M11.5 19.6h1.7" stroke="#8A5A24" stroke-width="1.1" stroke-linecap="round"/>'
+      : '<ellipse cx="10" cy="14" rx="9" ry="11.6" fill="#6E4418"/><ellipse cx="10" cy="12.6" rx="9" ry="11.4" fill="#D99B4E"/><ellipse cx="8" cy="9.6" rx="3.6" ry="5" fill="#F2CE93"/><circle cx="13" cy="17" r="1.5" fill="#A66A28"/><circle cx="9.6" cy="19.4" r="1.1" fill="#A66A28"/>';
   }
   function cowriesHTML(faces) {
-    var s = '', i;
-    for (i = 0; i < PACHISI.shells; i++) s += cowrieSVG(faces ? faces[i] : i % 2 === 0);
+    var s = '', i, up;
+    for (i = 0; i < PACHISI.shells; i++) { up = faces ? faces[i] : i % 2 === 0; s += '<svg class="lu-cw" data-up="' + (up ? 1 : 0) + '" viewBox="0 0 20 26" aria-hidden="true">' + cowrieHTML(up) + '</svg>'; }
     return s;
   }
-  function cowBtnHTML() {
-    return '<button type="button" class="arc-die lu-cow ready" data-go="roll" aria-label="Throw the six cowries">' + cowriesHTML(null) + '</button>';
+  function cowLineHTML(up) {
+    return [0, 1, 2, 3, 4, 5, 6].map(function (n) { return '<li' + (n === up ? ' class="on"' : '') + '>' + (n === 0 ? 'none' : n + ' up') + '<b>' + PACHISI.throws[n] + '</b></li>'; }).join('');
   }
-  function cowShow(ref, faces) {
-    var b = ref.stage.querySelector('.lu-cow');
-    if (b) b.innerHTML = cowriesHTML(faces);
-  }
-  /* a shake of the shells, then they settle as they fell; still under reduced motion */
-  function cowRoll(sc, ref, RM, th, then) {
-    var b = ref.stage.querySelector('.lu-cow');
-    if (RM || !b) { cowShow(ref, th.faces); sc.later(then, 60); return; }
-    b.classList.remove('ready'); b.classList.add('roll');
-    for (var i = 1; i <= 4; i++) (function (k) { sc.later(function () { cowShow(ref, throwCowries().faces); }, k * 85); })(i);
-    sc.later(function () { cowShow(ref, th.faces); }, 430);
-    sc.later(function () { if (b) b.classList.remove('roll'); then(); }, 560);
-  }
-  /* the throw table, as the start screen shows it */
+  /* the throw table, whole, behind the "?" */
   function cowTableHTML() {
     var order = [0, 1, 2, 3, 4, 5, 6];
     return '<table class="lu-cowtab"><caption>Six cowries: count the ones that land mouth up</caption>' +
       '<tr><th scope="row">Mouths up</th>' + order.map(function (n) { return '<td>' + (n === 0 ? 'none' : n) + '</td>'; }).join('') + '</tr>' +
       '<tr><th scope="row">Move</th>' + order.map(function (n) {
         var v = PACHISI.throws[n], g = PACHISI.grace.indexOf(v) >= 0;
-        return '<td' + (g ? ' class="g"' : '') + '>' + v + (g ? '<small>grace</small>' : '') + '</td>'; }).join('') + '</tr></table>';
+        return '<td' + (g ? ' class="g"' : '') + '>' + v + '</td>'; }).join('') + '</tr></table>';
   }
 
   /* ==================================================================
-     GAME 1 · SAAP-SIDI  (Gyan Chaupar / Moksha Patam)
+     SAAP-SIDI  (Gyan Chaupar / Moksha Patam)
 
-     The board this game descends from was Indian long before it was
-     English: in Gyan Chaupar every ladder was a named virtue and every
-     snake a named slip, and the whole point was that the two were
-     teachable. We keep the names and the gentleness, and drop the
-     export's blank moralising. A snake here is a slide and a smile.
+     In Gyan Chaupar every ladder was a named virtue and every snake a named slip, and the point was
+     that the two were teachable. We keep the names and the gentleness.
      ================================================================== */
-
   /* Ladders: foot → top, each a virtue with a one-line meaning. */
   var SS_LADDERS = [
     { foot: 4,  top: 25, name: 'Daya',   gloss: 'kindness — a hand held out lifts you with it' },
@@ -597,252 +302,101 @@
     { foot: 50, top: 91, name: 'Himmat', gloss: 'courage — one brave step climbs a long way' },
     { foot: 62, top: 81, name: 'Vidya',  gloss: 'learning — every new thing you learn lifts you' }
   ];
-  /* Snakes: head → tail, each a slip. The lines are written to be said with
-     a grin — no scolding, ever. Each snake wears its own pigment. */
+  /* Snakes: head → tail, each a slip. Said with a grin — no scolding, ever. Each wears its own colours. */
   var SS_SNAKES = [
-    { head: 27, tail: 9,  name: 'Krodh',   gloss: 'a stomp of temper — deep breath, little slide, on we go',
-      body: '#c1502f', dark: '#8e3218', belly: '#f4cda6' },
-    { head: 43, tail: 18, name: 'Jhooth',  gloss: 'a fib — it slips you back a bit, no harm done',
-      body: '#2f7d7a', dark: '#1c5a57', belly: '#c2e5da' },
-    { head: 56, tail: 37, name: 'Lalach',  gloss: 'grabbing more — and dropping the lot, wheee',
-      body: '#c08a2a', dark: '#8f6116', belly: '#f4e0ad' },
-    { head: 75, tail: 32, name: 'Aalas',   gloss: 'couldn’t be bothered — the board slid for you instead',
-      body: '#5f6cae', dark: '#404b85', belly: '#ced5f0' },
-    { head: 96, tail: 65, name: 'Ghamand', gloss: 'showing off — it wobbles the ladder, down and onward',
-      body: '#96477c', dark: '#6d2c58', belly: '#ebc8dd' }
+    { head: 27, tail: 9,  name: 'Krodh',   gloss: 'a stomp of temper — deep breath, little slide, on we go',       body: '#FF6A4D', dark: '#9C2C16', belly: '#FFC9A8' },
+    { head: 43, tail: 18, name: 'Jhooth',  gloss: 'a fib — it slips you back a bit, no harm done',                  body: '#1FB5A6', dark: '#0C5F57', belly: '#B8F2E8' },
+    { head: 56, tail: 37, name: 'Lalach',  gloss: 'grabbing more — and dropping the lot, wheee',                    body: '#8BC53F', dark: '#466B12', belly: '#E4F7BE' },
+    { head: 75, tail: 32, name: 'Aalas',   gloss: 'couldn’t be bothered — the board slid for you instead',          body: '#5C7DF0', dark: '#26398F', belly: '#CDD8FF' },
+    { head: 96, tail: 65, name: 'Ghamand', gloss: 'showing off — it wobbles the ladder, down and onward',           body: '#C864D9', dark: '#6F2480', belly: '#F3CCF9' }
   ];
-
-  /* Square 1 sits bottom-left; each row snakes back the other way
-     (boustrophedon), so 100 lands top-left. */
+  /* Square 1 sits bottom-left; each row runs back the other way, so 100 lands top-left. */
   function ssRC(sq) {
     var i = sq - 1, br = Math.floor(i / 10), c = i % 10;
     if (br % 2 === 1) c = 9 - c;
     return { row: 9 - br, col: c };
   }
-  /* Centre of a square in board units: 10-unit cells inside a 4-unit frame,
-     viewBox 0 0 108 108. */
-  function ssXYu(sq) {
-    var rc = ssRC(sq);
-    return { x: 4 + (rc.col + 0.5) * 10, y: 4 + (rc.row + 0.5) * 10 };
+  /* centre of a square in board units: 10-unit cells inside a 4-unit frame, viewBox 0 0 108 108 */
+  function ssXYu(sq) { var rc = ssRC(sq); return { x: 4 + (rc.col + 0.5) * 10, y: 4 + (rc.row + 0.5) * 10 }; }
+
+  /* a ladder: two gold rails that close as they climb, a rung every step, one dark outline under all */
+  function ssLadderSVG(l) {
+    var A = ssXYu(l.foot), B = ssXYu(l.top), dx = B.x - A.x, dy = B.y - A.y, L = Math.sqrt(dx * dx + dy * dy), nx = -dy / L, ny = dx / L;
+    var g0 = 2.5, g1 = 1.8, n = ssRungs(l), i, t, c, h, rail = '', rung = '';
+    [1, -1].forEach(function (s) { rail += 'M' + r2(A.x + nx * g0 * s) + ' ' + r2(A.y + ny * g0 * s) + 'L' + r2(B.x + nx * g1 * s) + ' ' + r2(B.y + ny * g1 * s); });
+    for (i = 1; i < n; i++) { t = i / n; c = [A.x + dx * t, A.y + dy * t]; h = lerp(g0, g1, t); rung += 'M' + r2(c[0] + nx * h) + ' ' + r2(c[1] + ny * h) + 'L' + r2(c[0] - nx * h) + ' ' + r2(c[1] - ny * h); }
+    return '<g class="ss-lad" data-n="' + l.name + '" fill="none" stroke-linecap="round"><path d="' + rail + rung + '" stroke="rgba(40,24,6,.2)" stroke-width="2.4" transform="translate(.7 1)"/>' +
+      '<path d="' + rung + '" stroke="#7A3E0C" stroke-width="1.9"/><path d="' + rail + '" stroke="#7A3E0C" stroke-width="2.4"/>' +
+      '<path d="' + rung + '" stroke="#FFD257" stroke-width="1"/><path d="' + rail + '" stroke="#FFB01F" stroke-width="1.4"/></g>';
   }
-  function ssPct(v) { return r2(v / 108 * 100); }
-
-  /* ---- painted-board art builders ---- */
-
-  function ssPoly(pts) {
-    var d = 'M' + r2(pts[0][0]) + ' ' + r2(pts[0][1]), i;
-    for (i = 1; i < pts.length; i++) d += 'L' + r2(pts[i][0]) + ' ' + r2(pts[i][1]);
-    return d + 'Z';
+  function ssRungs(l) { var A = ssXYu(l.foot), B = ssXYu(l.top); return Math.max(4, Math.round(Math.sqrt(Math.pow(B.x - A.x, 2) + Math.pow(B.y - A.y, 2)) / 5)); }
+  /* a snake's back, sampled head → tail: the drawing and the slide use the same points */
+  function ssSpine(sn) {
+    if (sn.pts) return sn.pts;
+    var A = ssXYu(sn.head), B = ssXYu(sn.tail), dx = B.x - A.x, dy = B.y - A.y, L = Math.sqrt(dx * dx + dy * dy), nx = -dy / L, ny = dx / L;
+    var waves = Math.max(1, Math.round(L / 23)), amp = Math.max(3.4, Math.min(6.6, L * 0.13)), ph = SS_SNAKES.indexOf(sn) % 2 ? Math.PI : 0, i, t, w, p = [];
+    for (i = 0; i <= 56; i++) { t = i / 56; w = Math.sin(t * Math.PI * 2 * waves + ph) * amp * Math.min(1, Math.sin(Math.PI * t) * 1.5); p.push([A.x + dx * t + nx * w, A.y + dy * t + ny * w]); }
+    return (sn.pts = p);
   }
-
-  /* A ladder with perspective: rails converge and thin toward the top,
-     rungs evenly spaced and shortening, a soft cast shadow underneath. */
-  function ssLadderSVG(foot, top) {
-    var A = ssXYu(foot), B = ssXYu(top);
-    var dx = B.x - A.x, dy = B.y - A.y, L = Math.sqrt(dx * dx + dy * dy) || 1;
-    var nx = -dy / L, ny = dx / L;
-    var g0 = 2.0, g1 = 1.35;            /* half-gap between rails: wide foot, narrow top */
-    var w0 = 0.62, w1 = 0.44;           /* rail thickness foot → top */
-    function rail(sgn) {
-      return ssPoly([
-        [A.x + nx * (sgn * g0 - w0 / 2), A.y + ny * (sgn * g0 - w0 / 2)],
-        [A.x + nx * (sgn * g0 + w0 / 2), A.y + ny * (sgn * g0 + w0 / 2)],
-        [B.x + nx * (sgn * g1 + w1 / 2), B.y + ny * (sgn * g1 + w1 / 2)],
-        [B.x + nx * (sgn * g1 - w1 / 2), B.y + ny * (sgn * g1 - w1 / 2)]
-      ]);
+  function ssSnakeSVG(sn) {
+    var p = ssSpine(sn), N = p.length - 1;
+    function tan(i) { var a = p[Math.max(0, i - 1)], b = p[Math.min(N, i + 1)], x = b[0] - a[0], y = b[1] - a[1], l = Math.sqrt(x * x + y * y) || 1; return [x / l, y / l]; }
+    function wide(i) { var t = i / N; return t < 0.08 ? 2.5 : 2.5 * Math.pow(1 - (t - 0.08) / 0.92, 0.62) + 0.35; }
+    function body(f, add) {
+      var L = [], R = [], i, t, w;
+      for (i = 0; i <= N; i++) { t = tan(i); w = wide(i) * f + add; L.push(r2(p[i][0] - t[1] * w) + ' ' + r2(p[i][1] + t[0] * w)); R.unshift(r2(p[i][0] + t[1] * w) + ' ' + r2(p[i][1] - t[0] * w)); }
+      return 'M' + L.concat(R).join('L') + 'Z';
     }
-    var rails = rail(1) + ' ' + rail(-1);
-    var railPath = '<path d="' + rail(1) + '"/><path d="' + rail(-1) + '"/>';
-    var rungs = '', k = Math.max(4, Math.round(L / 5.2)), i;
-    for (i = 1; i < k; i++) {
-      var t = i / k, cx = A.x + dx * t, cy = A.y + dy * t;
-      var half = (g0 + (g1 - g0) * t) - 0.12;
-      rungs += '<line x1="' + r2(cx + nx * half) + '" y1="' + r2(cy + ny * half) +
-               '" x2="' + r2(cx - nx * half) + '" y2="' + r2(cy - ny * half) + '"/>';
-    }
-    return '<g>' +
-      '<g transform="translate(0.55 0.85)" fill="rgba(70,40,10,.16)"><path d="' + rails + '"/></g>' +
-      '<g stroke="#96601f" stroke-width="0.52" stroke-linecap="round">' + rungs + '</g>' +
-      '<g fill="#b4783a" stroke="#7c4f1c" stroke-width="0.14" stroke-linejoin="round">' + railPath + '</g>' +
-    '</g>';
+    var bands = '', i, t, w, h = tan(0), hx = p[0][0], hy = p[0][1], a = Math.atan2(-h[1], -h[0]) * 180 / Math.PI;
+    for (i = 5; i < N - 4; i += 4) { t = tan(i); w = wide(i) * 0.86; bands += 'M' + r2(p[i][0] - t[1] * w) + ' ' + r2(p[i][1] + t[0] * w) + 'Q' + r2(p[i][0] + t[0] * w) + ' ' + r2(p[i][1] + t[1] * w) + ' ' + r2(p[i][0] + t[1] * w) + ' ' + r2(p[i][1] - t[0] * w); }
+    return '<g class="ss-snk" data-n="' + sn.name + '"><path d="' + body(1, 0.55) + '" fill="rgba(40,24,6,.2)" transform="translate(.7 1)"/><path d="' + body(1, 0.6) + '" fill="' + sn.dark + '"/><path d="' + body(1, 0) + '" fill="' + sn.body + '"/>' +
+      '<path d="' + bands + '" fill="none" stroke="' + sn.belly + '" stroke-width="1.05" stroke-linecap="round"/>' +
+      '<g transform="translate(' + r2(hx) + ' ' + r2(hy) + ') rotate(' + r2(a) + ')"><path d="M4 0h3.2m0 0l1.5-1m-1.5 1l1.5 1" stroke="#D7263D" stroke-width=".7" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx=".7" rx="4.6" ry="3.5" fill="' + sn.body + '" stroke="' + sn.dark + '" stroke-width=".65"/><circle cx="1.5" cy="-1.75" r="1.35" fill="#FFFDF8"/><circle cx="1.5" cy="1.75" r="1.35" fill="#FFFDF8"/><circle cx="1.9" cy="-1.7" r=".68" fill="#14161A"/><circle cx="1.9" cy="1.7" r=".68" fill="#14161A"/></g></g>';
   }
-
-  /* A snake with a life of its own: a tapered body sampled along a wavy
-     centreline, diamond-patterned back, pale belly stripe, a real head
-     with eyes and a forked tongue, all anchored head-square to tail-square. */
-  function ssSnakeSVG(sn, idx) {
-    var A = ssXYu(sn.head), B = ssXYu(sn.tail);
-    var dx = B.x - A.x, dy = B.y - A.y, L = Math.sqrt(dx * dx + dy * dy) || 1;
-    var nx = -dy / L, ny = dx / L;
-    var waves = Math.max(1, Math.round(L / 24));
-    var amp = Math.max(3.0, Math.min(7.0, L * 0.13));
-    var ph = (idx % 2) ? Math.PI * 0.85 : 0.25;
-    var N = 30, pts = [], i, t;
-    for (i = 0; i <= N; i++) {
-      t = i / N;
-      var wob = Math.sin(t * Math.PI * 2 * waves + ph) * amp * Math.sin(Math.PI * t);
-      pts.push([A.x + dx * t + nx * wob, A.y + dy * t + ny * wob]);
-    }
-    function tangentAt(i2) {
-      var p0 = pts[Math.max(0, i2 - 1)], p1 = pts[Math.min(N, i2 + 1)];
-      var tx = p1[0] - p0[0], ty = p1[1] - p0[1], tl = Math.sqrt(tx * tx + ty * ty) || 1;
-      return { ux: tx / tl, uy: ty / tl, px: -ty / tl, py: tx / tl };
-    }
-    function widthAt(t2) { return 2.1 * Math.pow(1 - t2, 0.9) + 0.38; }
-    function outline(f) {
-      var Ls = [], Rs = [], j;
-      for (j = 0; j <= N; j++) {
-        var tg = tangentAt(j), w = widthAt(j / N) * f;
-        Ls.push([pts[j][0] + tg.px * w, pts[j][1] + tg.py * w]);
-        Rs.push([pts[j][0] - tg.px * w, pts[j][1] - tg.py * w]);
-      }
-      var d = 'M' + r2(Ls[0][0]) + ' ' + r2(Ls[0][1]);
-      for (j = 1; j <= N; j++) d += 'L' + r2(Ls[j][0]) + ' ' + r2(Ls[j][1]);
-      for (j = N; j >= 0; j--) d += 'L' + r2(Rs[j][0]) + ' ' + r2(Rs[j][1]);
-      return d + 'Z';
-    }
-    var body = outline(1), belly = outline(0.4);
-    /* diamond spots along the spine */
-    var spots = '';
-    for (i = 3; i < N - 1; i += 3) {
-      var tg2 = tangentAt(i), w2 = widthAt(i / N);
-      var s1 = w2 * 0.62, s2 = w2 * 0.44, px2 = pts[i][0], py2 = pts[i][1];
-      spots += '<path d="' + ssPoly([
-        [px2 + tg2.ux * s1, py2 + tg2.uy * s1],
-        [px2 + tg2.px * s2, py2 + tg2.py * s2],
-        [px2 - tg2.ux * s1, py2 - tg2.uy * s1],
-        [px2 - tg2.px * s2, py2 - tg2.py * s2]
-      ]) + '"/>';
-    }
-    /* head at the head square, looking away from the body */
-    var t0 = tangentAt(0);
-    var hdx = -t0.ux, hdy = -t0.uy;                 /* out of the board toward the head cell edge */
-    var hx = A.x + hdx * 0.5, hy = A.y + hdy * 0.5;
-    var ang = r2(Math.atan2(hdy, hdx) * 180 / Math.PI);
-    var hnx = -hdy, hny = hdx;
-    var e1x = hx + hdx * 0.55 + hnx * 0.92, e1y = hy + hdy * 0.55 + hny * 0.92;
-    var e2x = hx + hdx * 0.55 - hnx * 0.92, e2y = hy + hdy * 0.55 - hny * 0.92;
-    var tipx = hx + hdx * 2.35, tipy = hy + hdy * 2.35;
-    var midx = hx + hdx * 3.5, midy = hy + hdy * 3.5;
-    var f1x = midx + hdx * 0.9 + hnx * 0.5, f1y = midy + hdy * 0.9 + hny * 0.5;
-    var f2x = midx + hdx * 0.9 - hnx * 0.5, f2y = midy + hdy * 0.9 - hny * 0.5;
-    return '<g opacity="0.96">' +
-      '<path d="' + body + '" transform="translate(0.5 0.8)" fill="rgba(60,30,10,.15)"/>' +
-      '<path d="' + body + '" fill="' + sn.body + '" stroke="' + sn.dark + '" stroke-width="0.2" stroke-linejoin="round"/>' +
-      '<path d="' + belly + '" fill="' + sn.belly + '" opacity="0.55"/>' +
-      '<g fill="' + sn.dark + '" opacity="0.5">' + spots + '</g>' +
-      '<path d="M' + r2(tipx) + ' ' + r2(tipy) + 'L' + r2(midx) + ' ' + r2(midy) +
-        'M' + r2(midx) + ' ' + r2(midy) + 'L' + r2(f1x) + ' ' + r2(f1y) +
-        'M' + r2(midx) + ' ' + r2(midy) + 'L' + r2(f2x) + ' ' + r2(f2y) +
-        '" stroke="#cf3b28" stroke-width="0.3" stroke-linecap="round" fill="none"/>' +
-      '<ellipse cx="' + r2(hx) + '" cy="' + r2(hy) + '" rx="2.5" ry="1.9" transform="rotate(' + ang + ' ' + r2(hx) + ' ' + r2(hy) + ')"' +
-        ' fill="' + sn.body + '" stroke="' + sn.dark + '" stroke-width="0.2"/>' +
-      '<circle cx="' + r2(e1x) + '" cy="' + r2(e1y) + '" r="0.56" fill="#fffbe9"/>' +
-      '<circle cx="' + r2(e2x) + '" cy="' + r2(e2y) + '" r="0.56" fill="#fffbe9"/>' +
-      '<circle cx="' + r2(e1x + hdx * 0.16) + '" cy="' + r2(e1y + hdy * 0.16) + '" r="0.27" fill="#2a1608"/>' +
-      '<circle cx="' + r2(e2x + hdx * 0.16) + '" cy="' + r2(e2y + hdy * 0.16) + '" r="0.27" fill="#2a1608"/>' +
-    '</g>';
+  function ssLabelSVG(sq, text, col) {
+    var c = ssXYu(sq), w = text.length * 1.55 + 2.8, x = Math.max(4.4 + w / 2, Math.min(103.6 - w / 2, c.x));
+    return '<g class="ss-lab"><rect x="' + r2(x - w / 2) + '" y="' + r2(c.y + 1.7) + '" width="' + r2(w) + '" height="3.7" rx="1.5" fill="' + col + '"/><text x="' + r2(x) + '" y="' + r2(c.y + 4.45) + '" text-anchor="middle">' + esc(text) + '</text></g>';
   }
-
-  /* Name chips at ladder feet and snake heads — the old names, quietly. */
-  function ssLabelSVG(sq, text, kind) {
-    var rc = ssRC(sq);
-    var cw = text.length * 1.5 + 2.2, ch = 3.3;
-    var cx = 4 + rc.col * 10 + 5, cy = 4 + rc.row * 10 + 8.55;
-    cx = Math.max(4 + cw / 2 + 0.3, Math.min(104 - cw / 2 - 0.3, cx));
-    var col = kind === 'lad' ? '#1e7a4c' : '#a8452b';
-    return '<g>' +
-      '<rect x="' + r2(cx - cw / 2) + '" y="' + r2(cy - ch / 2) + '" width="' + r2(cw) + '" height="' + ch +
-        '" rx="1.6" fill="#fffcf2" opacity="0.94" stroke="' + col + '" stroke-width="0.16"/>' +
-      '<text class="arc-sslabel" x="' + r2(cx) + '" y="' + r2(cy + 0.88) + '" text-anchor="middle" fill="' + col + '">' +
-        esc(text) + '</text>' +
-    '</g>';
-  }
-
-  /* The diya on square 100 — the little lamp the whole climb is for. */
-  function ssDiyaSVG() {
-    return '<g>' +
-      '<circle cx="9" cy="9.4" r="3.9" fill="#f6c04a" opacity="0.35"/>' +
-      '<circle cx="9" cy="9.4" r="2.6" fill="#ffd873" opacity="0.4"/>' +
-      '<path d="M9 6.1C10 7.3 9.9 8.7 9 9.3C8.1 8.7 8 7.3 9 6.1Z" fill="#f0912b"/>' +
-      '<path d="M9 7.1C9.5 7.8 9.45 8.6 9 8.95C8.55 8.6 8.5 7.8 9 7.1Z" fill="#ffe08a"/>' +
-      '<path d="M5.7 9.9Q9 10.7 12.3 9.9Q11.6 12.4 9 12.6Q6.4 12.4 5.7 9.9Z" fill="#a8452b"/>' +
-      '<path d="M5.7 9.9Q9 10.85 12.3 9.9" fill="none" stroke="#7c2d1a" stroke-width="0.22"/>' +
-    '</g>';
-  }
-
+  /* the diya on square 100 — the little lamp the whole climb is for; its flame grows when someone arrives */
+  var SS_DIYA = '<g transform="translate(9.6 10.4)"><g class="ss-flame"><path d="M0-6.2C2.4-3.4 2.5-1 0 .2-2.5-1-2.4-3.4 0-6.2Z" fill="#F0592B"/><path d="M0-3.6C1.2-2.1 1.2-.7 0 .1-1.2-.7-1.2-2.1 0-3.6Z" fill="#FFF3C4"/></g>' +
+    '<path d="M-4.400.2Q0 1.6 4.400.2 3.6 3.4 0 3.4-3.6 3.4-4.400.2Z" fill="#B3411E" stroke="#5E1C0A" stroke-width=".5" stroke-linejoin="round"/></g>';
   function ssBoardSVG() {
-    var s = '<svg viewBox="0 0 108 108" role="img" aria-label="Saap-Sidi board — 100 squares, ladders of virtue, snakes of little slips">';
-    /* terracotta frame with a gold pinstripe */
-    s += '<rect x="0" y="0" width="108" height="108" rx="3.4" fill="#a3492b"/>';
-    s += '<rect x="0" y="0" width="108" height="108" rx="3.4" fill="none" stroke="rgba(60,20,5,.35)" stroke-width="0.5"/>';
-    s += '<rect x="2.4" y="2.4" width="103.2" height="103.2" rx="1.8" fill="none" stroke="#e6b95c" stroke-width="0.5"/>';
-    s += '<rect x="4" y="4" width="100" height="100" fill="#fdf3dd"/>';
-    /* the checker, with soft green washes at ladder feet and rose at snake heads */
-    var ladAt = {}, snkAt = {}, i;
-    for (i = 0; i < SS_LADDERS.length; i++) ladAt[SS_LADDERS[i].foot] = 1;
-    for (i = 0; i < SS_SNAKES.length; i++) snkAt[SS_SNAKES[i].head] = 1;
-    var dr, c;
-    for (dr = 0; dr < 10; dr++) {
-      var br = 9 - dr;
-      for (c = 0; c < 10; c++) {
-        var sq = br % 2 === 0 ? br * 10 + c + 1 : br * 10 + (10 - c);
-        var x = 4 + c * 10, y = 4 + dr * 10;
-        var fill = ((dr + c) % 2) ? '#f6dfae' : '#fdf3dd';
-        s += '<rect x="' + x + '" y="' + y + '" width="10" height="10" fill="' + fill + '" stroke="#ecd6a2" stroke-width="0.16"/>';
-        if (ladAt[sq]) s += '<rect x="' + x + '" y="' + y + '" width="10" height="10" fill="#2f8f5f" opacity="0.16"/>';
-        if (snkAt[sq]) s += '<rect x="' + x + '" y="' + y + '" width="10" height="10" fill="#c65a3a" opacity="0.14"/>';
-        if (sq === 100) {
-          s += ssDiyaSVG();
-          s += '<text class="arc-ssnum hot" x="' + (x + 1) + '" y="' + (y + 3.2) + '" font-size="2.4">100</text>';
-        } else {
-          s += '<text class="arc-ssnum' + ((ladAt[sq] || snkAt[sq]) ? ' hot' : '') + '" x="' + (x + 1) + '" y="' + (y + 3.4) + '">' + sq + '</text>';
-        }
-      }
+    var s = '<svg viewBox="0 0 108 108" role="img" aria-label="Saap-Sidi: one hundred squares, five ladders named for virtues, five snakes named for slips">', i, k, x, y, sq, lad = {}, snk = {}, nums = '';
+    s += '<rect y="2.2" width="108" height="107.4" rx="6" fill="#10163A"/><rect width="108" height="108" rx="6" fill="#1B2452"/>';
+    SS_LADDERS.forEach(function (l) { lad[l.foot] = 1; }); SS_SNAKES.forEach(function (n) { snk[n.head] = 1; });
+    for (sq = 1; sq <= 100; sq++) {
+      k = ssRC(sq); x = 4 + k.col * 10; y = 4 + k.row * 10;
+      s += '<rect x="' + (x + 0.25) + '" y="' + (y + 0.25) + '" width="9.5" height="9.5" rx="1.3" fill="' + (sq === 100 ? '#FFC233' : lad[sq] ? '#BDF08F' : snk[sq] ? '#FFC4BA' : (k.row + k.col) % 2 ? '#FFE6A8' : '#FFFDF8') + '"/>';
+      if (sq === 100) s += SS_DIYA; else if (snk[sq]) s += num(sq, ''); else nums += num(sq, sq === 100 ? '' : lad[sq] ? '#BDF08F' : (k.row + k.col) % 2 ? '#FFE6A8' : '#FFFDF8');
     }
-    /* art: ladders under snakes, name chips on top of both */
-    for (i = 0; i < SS_LADDERS.length; i++) s += ssLadderSVG(SS_LADDERS[i].foot, SS_LADDERS[i].top);
-    for (i = 0; i < SS_SNAKES.length; i++) s += ssSnakeSVG(SS_SNAKES[i], i);
-    for (i = 0; i < SS_LADDERS.length; i++) s += ssLabelSVG(SS_LADDERS[i].foot, SS_LADDERS[i].name, 'lad');
-    for (i = 0; i < SS_SNAKES.length; i++) s += ssLabelSVG(SS_SNAKES[i].head, SS_SNAKES[i].name, 'snk');
-    s += '</svg>';
-    return s;
+    /* a number stays readable where a ladder or a snake crosses it: a halo of its own square */
+    function num(n, halo) { var c = ssRC(n); return '<text class="ss-num" x="' + (4 + c.col * 10 + 1.1) + '" y="' + (4 + c.row * 10 + 4.1) + '"' + (halo ? ' stroke="' + halo + '"' : '') + '>' + n + '</text>'; }
+    for (i = 0; i < SS_LADDERS.length; i++) s += ssLadderSVG(SS_LADDERS[i]);
+    for (i = 0; i < SS_SNAKES.length; i++) s += ssSnakeSVG(SS_SNAKES[i]);
+    s += nums;
+    SS_LADDERS.forEach(function (l) { s += ssLabelSVG(l.foot, l.name, '#1E6B34'); });
+    SS_SNAKES.forEach(function (n) { s += ssLabelSVG(n.head, n.name, n.dark); });
+    return s + '</svg>';
   }
 
   /* ==================================================================
-     LUDO — the family board, with Saap-Sidi inside it (games spec §4.6)
+     LUDO — the board and its rules
 
-     For fun: it teaches nothing the app measures, reports no answers and
-     pays nothing, so the host shows no counter. What it is for is the
-     carpet — a child, a grandparent and Gattu round one phone.
-
-       · three lengths: Jaldi (2 tokens, one already out), Classic (4),
-         Lambi (4, the full rules: a capture or a token home rolls again,
-         a third six is lost)
-       · real choices: when more than one token can move, every legal
-         destination is numbered on the board and named in a chip under
-         it — safe star, captures Gattu, next to Gattu — risky, reaches
-         home. When exactly one move is legal it makes itself after a
-         beat: no dead taps.
-       · pass-and-play for 2–4 seats; any seat can be Gattu; each seat
-         picks its colour and its face (the household's children come
-         with their own avatar).
-       · Gattu plays at three tiers, deterministically: Naya moves his
-         furthest token, Saathi captures and hides on stars, Ustaad weighs
-         risk. Two games running won by the family moves him up a tier;
-         two running lost moves him down. The dice are fair and the same
-         for everyone; nothing here is a reward.
-       · Saap-Sidi (Gyan Chaupar) is the card's second mode: the same
-         seats, the virtue and slip of every ladder and snake said aloud
-         with a one-line meaning, and the youngest band counts its own
-         way: they tap the square they land on.
+       · three lengths: Jaldi (2 tokens, one already out), Classic (4), Lambi (4, the full rules: a
+         catch or a token home rolls again, a third six is lost)
+       · real choices: when more than one token can move, every destination is marked on the board and
+         named beside it — safe star, captures Gattu, next to Gattu — risky, reaches home. When exactly
+         one move is legal it makes itself: no dead taps.
+       · 2 to 4 seats, family or Gattu. Gattu plays at three tiers, deterministically: Naya moves his
+         furthest token, Saathi captures and hides on stars, Ustaad weighs risk. "Your pace" moves him
+         up a tier after two games running won by the family and down after two lost.
      ================================================================== */
-
-  var LU_COL = [                 /* quadrant order: top-left, top-right, bottom-right, bottom-left */
-    { id: 'red',    name: 'Red',    hex: '#d0453b', dark: '#9b2b22', soft: '#f7d3cd' },
-    { id: 'green',  name: 'Green',  hex: '#2c9a5a', dark: '#1b6a3c', soft: '#cdeedb' },
-    { id: 'yellow', name: 'Yellow', hex: '#e2a11c', dark: '#a0700b', soft: '#f9e8b8' },
-    { id: 'blue',   name: 'Blue',   hex: '#3a6cd0', dark: '#234a98', soft: '#d2def7' }
+  var LU_COL = [                 /* by corner: top-left, top-right, bottom-right, bottom-left */
+    { id: 'green',  name: 'Green',  hex: '#3DBE6B', dark: '#1B6E3B', soft: '#CDF3D9' },
+    { id: 'yellow', name: 'Yellow', hex: '#FFC233', dark: '#9A6A00', soft: '#FFEDBD' },
+    { id: 'blue',   name: 'Blue',   hex: '#4A80FF', dark: '#1F48AD', soft: '#D3E0FF' },
+    { id: 'red',    name: 'Red',    hex: '#FF5F52', dark: '#A8261C', soft: '#FFD9D4' }
   ];
   /* the classic 52-cell ring, clockwise from (0,6) */
   var L_RING = (function () {
@@ -870,41 +424,74 @@
     [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9]]
   ];
   var LU_Q0 = [[0, 0], [9, 0], [9, 9], [0, 9]];
-  var LU_HOME_AT = [[6.55, 7.5, 0, 1], [7.5, 6.55, 1, 0], [8.45, 7.5, 0, 1], [7.5, 8.45, 1, 0]];
+  var LU_HOME_AT = [[6.62, 7.5, 0, 1], [7.5, 6.62, 1, 0], [8.38, 7.5, 0, 1], [7.5, 8.38, 1, 0]];
   var L_HOME_P = 56;
   var LU_LEN = {
-    jaldi:   { name: 'Jaldi', en: 'Quick', n: 2, mins: 'about 4 min', out1: true, exact: false, bonus: false,
-               note: '2 tokens each, one already out; any big enough roll takes a token home.' },
-    classic: { name: 'Classic', en: '', n: 4, mins: 'about 10 min', out1: false, exact: true, bonus: false,
-               note: '4 tokens each; the last step home needs the exact number.' },
-    lambi:   { name: 'Lambi', en: 'Long', n: 4, mins: '15 min and more', out1: false, exact: true, bonus: true,
-               note: 'The full rules: a capture or a token home rolls again, and a third six is lost.' }
+    jaldi:   { name: 'Jaldi', n: 2, out1: true, exact: false, bonus: false, rule: 'Two tokens each, one already out. Any big enough roll takes a token home.' },
+    classic: { name: 'Classic', n: 4, out1: false, exact: true, bonus: false, rule: 'Four tokens each. The last step home needs the exact number.' },
+    lambi:   { name: 'Lambi', n: 4, out1: false, exact: true, bonus: true, rule: 'The full rules: a capture or a token home rolls again, and a third six is lost.' }
   };
   var LU_TIERS = [
-    { name: 'Naya', en: 'beginner', how: 'moves his furthest token' },
-    { name: 'Saathi', en: 'partner', how: 'captures when he can and hides on stars' },
-    { name: 'Ustaad', en: 'expert', how: 'weighs every risk' }
+    { id: 'naya', name: 'Naya', how: 'moves his front token' },
+    { id: 'saathi', name: 'Saathi', how: 'captures, and hides on stars' },
+    { id: 'ustaad', name: 'Ustaad', how: 'weighs every risk' }
   ];
-  /* the faces a grown-up or a friend may pick: the Panchatantra's animals, which the piece
-     rule lets ride in a token (a sacred figure or a real person never does) */
-  var LU_FACES = ['pt_tortoise', 'pt_monkey', 'pt_crow', 'pt_mouse', 'pt_rabbit', 'pt_jackal', 'pt_bull', 'pt_lion'];
+  /* the faces a grown-up or a friend may pick: the Panchatantra's animals, which the piece rule lets
+     ride on a board (a sacred figure or a real person never does) */
+  var LU_FACES = [['pt_tortoise', 'Tortoise'], ['pt_monkey', 'Monkey'], ['pt_crow', 'Crow'], ['pt_mouse', 'Mouse'], ['pt_rabbit', 'Rabbit'], ['pt_jackal', 'Jackal'], ['pt_bull', 'Bull'], ['pt_lion', 'Lion']];
   var LU_KEY = 'india.ludo.v1';
+  var BX = 0.45, BW = 15.9;            /* the slab round the 15 × 15 cells */
 
   function luRidx(q, p) { return (LU_START[q] + p) % 52; }
-  function luYardXY(q, ti) { var o = LU_Q0[q]; return { x: o[0] + (ti % 2 ? 4 : 2), y: o[1] + (ti < 2 ? 2 : 4) }; }
-  function luXY(q, ti, p) {
-    if (p < 0) return luYardXY(q, ti);
+  function luYardXY(q, ti, n) {
+    var o = LU_Q0[q];
+    if (n === 2) return { x: o[0] + (ti ? 4.2 : 1.8), y: o[1] + 4.95 };
+    return { x: o[0] + (ti % 2 ? 5 : 1), y: o[1] + (ti < 2 ? 1.25 : 4.95) };
+  }
+  function luXY(q, ti, p, n) {
+    if (p < 0) return luYardXY(q, ti, n);
     if (p <= 50) { var c = L_RING[luRidx(q, p)]; return { x: c[0] + 0.5, y: c[1] + 0.5 }; }
     if (p < L_HOME_P) { var h = LU_HOMECOL[q][p - 51]; return { x: h[0] + 0.5, y: h[1] + 0.5 }; }
-    var a = LU_HOME_AT[q], off = (ti - 1.5) * 0.3;
+    var a = LU_HOME_AT[q], off = (ti - ((n || 4) - 1) / 2) * 0.62;
     return { x: a[0] + off * a[2], y: a[1] + off * a[3] };
   }
+  function luBoardSVG(seats, cloth) {
+    var used = {}, i, c, q, o, s = '<svg viewBox="' + -BX + ' ' + -BX + ' ' + BW + ' ' + BW + '" role="img" aria-label="' + (cloth ? 'The race board, played with cowries' : 'The Ludo board') + '">';
+    seats.forEach(function (x) { used[x.q] = x; });
+    /* with cowries the slab is a madder-red cloth with a running stitch, as Pachisi boards are cloth */
+    s += '<rect x="' + -BX + '" y="' + (-BX + 0.32) + '" width="' + BW + '" height="' + (BW - 0.1) + '" rx="1" fill="' + (cloth ? '#551010' : '#10163A') + '"/><rect x="' + -BX + '" y="' + -BX + '" width="' + BW + '" height="' + BW + '" rx="1" fill="' + (cloth ? '#8E1F1C' : '#1B2452') + '"/>';
+    if (cloth) s += '<rect x="-.24" y="-.24" width="15.48" height="15.48" rx=".8" fill="none" stroke="#FFC233" stroke-width=".1" stroke-dasharray=".34 .22" stroke-linecap="round"/>';
+    function cell(c, fill) { return '<rect x="' + (c[0] + 0.05) + '" y="' + (c[1] + 0.05) + '" width=".9" height=".9" rx=".2" fill="' + fill + '"/>'; }
+    var off = cloth ? '#A8403A' : '#2F3B78', line = cloth ? '#C4635A' : '#4B5AA5';
+    for (i = 0; i < L_RING.length; i++) s += cell(L_RING[i], CREAM);
+    for (q = 0; q < 4; q++) {
+      var col = LU_COL[q], live = used[q]; o = LU_Q0[q];
+      s += cell(L_RING[LU_START[q]], live ? col.hex : '#D9DDF0');
+      for (i = 0; i < 5; i++) s += cell(LU_HOMECOL[q][i], live ? col.hex : off);
+      s += '<rect x="' + (o[0] + 0.05) + '" y="' + (o[1] + 0.05) + '" width="5.9" height="5.9" rx=".95" fill="' + (live ? col.hex : off) + '"/>';
+      if (live) {
+        for (i = 0; i < live.T.length; i++) { c = luYardXY(q, i, live.T.length); s += '<circle cx="' + c.x + '" cy="' + r2(c.y + 0.06) + '" r=".7" fill="' + col.dark + '"/><circle cx="' + c.x + '" cy="' + r2(c.y + 0.12) + '" r=".62" fill="' + col.soft + '"/>'; }
+      } else {
+        /* an empty corner keeps a pulli kolam, tone on tone */
+        s += '<g transform="translate(' + (o[0] + 3) + ' ' + (o[1] + 3) + ')" fill="none" stroke="' + line + '" stroke-width=".13"><path d="M-1.9 0C-1.9-1.3-1.3-1.9 0-1.9S1.9-1.3 1.9 0 1.3 1.9 0 1.9-1.9 1.3-1.9 0Z"/><path d="M-1.9-1.9C.6-1.9 1.9-.6 1.9 1.9-.6 1.9-1.900.6-1.9-1.9ZM1.9-1.9C-.6-1.9-1.9-.6-1.9 1.900.6 1.9 1.900.6 1.9-1.9Z"/></g>';
+        [[-1.9, -1.9], [1.9, -1.9], [-1.9, 1.9], [1.9, 1.9], [0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]].forEach(function (k) { s += '<circle cx="' + (o[0] + 3 + k[0]) + '" cy="' + (o[1] + 3 + k[1]) + '" r=".14" fill="' + line + '"/>'; });
+      }
+    }
+    /* home: four wedges and a marigold */
+    var tri = ['6.05,6.2 6.05,8.8 7.4,7.5', '6.2,6.05 8.8,6.05 7.5,7.4', '8.95,6.2 8.95,8.8 7.6,7.5', '6.2,8.95 8.8,8.95 7.5,7.6'];
+    for (q = 0; q < 4; q++) s += '<polygon points="' + tri[q] + '" fill="' + (used[q] ? LU_COL[q].hex : off) + '" stroke="' + (used[q] ? LU_COL[q].hex : off) + '" stroke-width=".18" stroke-linejoin="round"/>';
+    s += '<g transform="translate(7.5 7.5)">' + marigold(0.62) + '</g>';
+    for (var k in LU_SAFE) if (LU_SAFE.hasOwnProperty(k)) {
+      c = L_RING[+k]; i = LU_START.indexOf(+k);
+      s += '<path class="star" data-r="' + k + '" d="' + star5(c[0] + 0.5, c[1] + 0.53, 0.37) + '" fill="' + (i < 0 ? '#FFC233' : CREAM) + '" stroke="' + (i < 0 ? '#9A6A00' : used[i] ? LU_COL[i].dark : '#7D88B8') + '" stroke-width=".07" stroke-linejoin="round"/>';
+    }
+    return s + '</svg>';
+  }
 
-  /* this child's own memory of the board: Gattu's tier, how the last games went, the length */
+  /* ---------------------------------------------- this child's own memory: Gattu's tier, the faces */
   function luLoad() {
-    try { var raw = W.IND_STORE && W.IND_STORE.kidGet(LU_KEY); var o = raw ? JSON.parse(raw) : null; if (o && typeof o === 'object') return o; }
-    catch (e) {}
-    return { tier: 1, run: 0, len: 'jaldi', mode: 'ludo' };
+    try { var raw = W.IND_STORE && W.IND_STORE.kidGet(LU_KEY), o = raw ? JSON.parse(raw) : null; if (o && typeof o === 'object') return o; } catch (e) {}
+    return { tier: 1, run: 0 };
   }
   function luSave(o) { try { if (W.IND_STORE) W.IND_STORE.kidSet(LU_KEY, JSON.stringify(o)); } catch (e) {} }
   /* two games running won by the family → one tier up; two running lost → one down. Nothing random. */
@@ -918,419 +505,367 @@
     return mem;
   }
 
+  /* ---------------------------------------------- who is here */
   /* the household's children, through the shell when it is there; a bare host has one "You" */
   function luKids() {
     var out = [];
     try {
       var ks = W.BI && W.BI.Store && W.BI.Store.kids ? W.BI.Store.kids() : [];
-      for (var i = 0; i < ks.length; i++) if (ks[i].name) out.push({ name: ks[i].name, av: ks[i].buddy || 'pt_tortoise', active: !!ks[i].active });
+      for (var i = 0; i < ks.length; i++) if (ks[i].name) out.push({ kind: 'human', kid: true, name: ks[i].name, av: ks[i].buddy || 'pt_tortoise', active: !!ks[i].active });
     } catch (e) {}
-    if (!out.length) out.push({ name: playerName(), av: profile().buddy || 'pt_tortoise', active: true });
+    if (!out.length) out.push({ kind: 'human', kid: true, name: playerName(), av: profile().buddy || 'pt_tortoise', active: true });
     out.sort(function (a, b) { return (b.active ? 1 : 0) - (a.active ? 1 : 0); });
     return out;
   }
-  function luWho() {
-    var w = luKids().map(function (k) { return { kind: 'human', name: k.name, av: k.av, kid: true }; });
-    w.push({ kind: 'human', name: 'Grown-up', av: 'pt_bull' });
-    w.push({ kind: 'human', name: 'Friend', av: 'pt_rabbit' });
-    w.push({ kind: 'gattu', name: 'Gattu', av: 'gattu' });
-    return w;
+  function luPeople() {
+    return luKids().concat([['Grown-up', 'pt_bull'], ['Friend', 'pt_rabbit'], ['Friend 2', 'pt_crow'], ['Friend 3', 'pt_mouse']].map(function (x) { return { kind: 'human', name: x[0], av: x[1] }; }));
   }
-  function tierOf(av) {
-    try { return (W.IND_BUDDY_TIER && W.IND_BUDDY_TIER(av)) || 'tales'; } catch (e) { return 'tales'; }
-  }
-  function seatFace(seat) { return seat.kind === 'gattu' ? gattuSrc() : artSrc(seat.av); }
-  /* THE PIECE RULE: only a tales-shelf character rides in a token */
-  function seatPiece(seat) { return seat.kind === 'gattu' ? gattuSrc() : (tierOf(seat.av) === 'tales' ? artSrc(seat.av) : ''); }
-
-  /* the effects a board makes, through the one sound path (sfx.js): its own kind if
-     sfx.js ever grows one, else the nearest soft sound it already has */
-  var LU_SFX = { die: 'tap', step: 'tap', capture: 'medal', home: 'win', ladder: 'unlock', snake: 'tap' };
-  function sfx(kind) {
-    var S = W.IND_SFX;
-    if (!S || !S.play) return;
-    try { S.play((S.KINDS || []).indexOf(kind) >= 0 ? kind : LU_SFX[kind] || 'tap'); } catch (e) {}
-  }
-  function sayAloud(text) {
-    try {
-      if (W.IND_SFX_MUTED && W.IND_SFX_MUTED()) return;
-      if (!W.speechSynthesis || !W.SpeechSynthesisUtterance) return;
-      W.speechSynthesis.cancel();
-      var u = new W.SpeechSynthesisUtterance(text);
-      u.lang = 'en-IN'; u.rate = 0.92;
-      W.speechSynthesis.speak(u);
-    } catch (e) {}
+  function tierOf(av) { try { return (W.IND_BUDDY_TIER && W.IND_BUDDY_TIER(av)) || 'tales'; } catch (e) { return 'tales'; } }
+  /* THE PIECE RULE (docs/05): only a tales-shelf character may be on a board. A sacred figure or a real
+     person stays at the child's side, in the turn block; on the board they have their own initial. */
+  function seatPiece(se) { return se.kind === 'gattu' ? artSrc('gattu') : tierOf(se.av) === 'tales' ? artSrc(se.av) : ''; }
+  function seatFace(se) { return se.kind === 'gattu' ? artSrc('gattu') : artSrc(se.av); }
+  /* who sits where: the child at the bottom, Gattu across from them, then round the board */
+  var PLANS = { g: 'hg', 2: 'hh', '2g': 'hgh', 3: 'hhh', '3g': 'hhgh', 4: 'hhhh', gattus: 'gg' };
+  var CORNERS = { 2: [3, 1], 3: [3, 1, 2], 4: [3, 0, 1, 2] };
+  function seatPlan(id, mem) {
+    var plan = PLANS[id] || PLANS.g, ppl = luPeople(), faces = (mem && mem.faces) || {}, taken = {}, n = 0;
+    return plan.split('').map(function (k, i) {
+      var q = CORNERS[plan.length][i], p, av, f;
+      if (k === 'g') { n++; return { kind: 'gattu', name: n > 1 ? 'Gattu ' + n : 'Gattu', av: 'gattu', q: q }; }
+      p = ppl.shift(); av = faces[p.name] || p.av;
+      /* two players never wear one face */
+      if (taken[av]) for (f = 0; f < LU_FACES.length; f++) if (!taken[LU_FACES[f][0]]) { av = LU_FACES[f][0]; break; }
+      taken[av] = 1;
+      return { kind: 'human', kid: !!p.kid, name: p.name, av: av, q: q };
+    });
   }
 
-  function luBoardSVG(seats, cloth) {
-    var uid = 'lu' + Math.floor(Math.random() * 1e6);
-    var used = {}, i, c, q;
-    for (i = 0; i < seats.length; i++) used[seats[i].q] = seats[i];
-    var s = '<svg class="lu-svg" viewBox="-0.7 -0.7 16.4 16.4" role="img" aria-label="' + (cloth ? 'The race board, played with cowries' : 'Ludo board') + '">';
-    s += '<defs><clipPath id="' + uid + '"><circle r="0.36"/></clipPath>' +
-      '<radialGradient id="' + uid + 'g" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f3e4c4"/></radialGradient></defs>';
-    /* a painted wooden board: walnut frame, gold pinstripe, cream field */
-    /* with cowries, the frame is a madder-red cloth with a running stitch, as Pachisi boards are cloth */
-    s += '<rect x="-0.7" y="-0.7" width="16.4" height="16.4" rx="0.9" fill="' + (cloth ? '#7a1f1a' : '#6e3f1f') + '"/>';
-    s += '<rect x="-0.42" y="-0.42" width="15.84" height="15.84" rx="0.6" fill="none" stroke="#e6b95c" stroke-width="0.07"' + (cloth ? ' stroke-dasharray="0.22 0.14"' : '') + '/>';
-    s += '<rect x="-0.25" y="-0.25" width="15.5" height="15.5" rx="0.4" fill="url(#' + uid + 'g)"/>';
-    for (i = 0; i < L_RING.length; i++) {
-      c = L_RING[i];
-      s += '<rect x="' + (c[0] + 0.04) + '" y="' + (c[1] + 0.04) + '" width="0.92" height="0.92" rx="0.14" fill="#fffaf0" stroke="#d9c49a" stroke-width="0.04"/>';
-    }
-    for (q = 0; q < 4; q++) {
-      var col = LU_COL[q], live = !!used[q], o = LU_Q0[q];
-      var tone = live ? col.hex : '#cbbd9f', op = live ? 1 : 0.55;
-      /* start cell and home column in the seat's colour */
-      c = L_RING[LU_START[q]];
-      s += '<rect x="' + (c[0] + 0.04) + '" y="' + (c[1] + 0.04) + '" width="0.92" height="0.92" rx="0.14" fill="' + tone + '" opacity="' + op + '"/>';
-      for (i = 0; i < 5; i++) {
-        c = LU_HOMECOL[q][i];
-        s += '<rect x="' + (c[0] + 0.04) + '" y="' + (c[1] + 0.04) + '" width="0.92" height="0.92" rx="0.14" fill="' + tone + '" opacity="' + (live ? 0.85 : 0.45) + '"/>';
-      }
-      /* the yard: a coloured square with a cream court and four nests */
-      s += '<rect x="' + (o[0] + 0.1) + '" y="' + (o[1] + 0.1) + '" width="5.8" height="5.8" rx="0.6" fill="' + tone + '" opacity="' + op + '"/>';
-      s += '<rect x="' + (o[0] + 0.95) + '" y="' + (o[1] + 0.95) + '" width="4.1" height="4.1" rx="0.5" fill="#fffaf0"/>';
-      for (i = 0; i < 4; i++) {
-        var y = luYardXY(q, i);
-        s += '<circle cx="' + y.x + '" cy="' + y.y + '" r="0.62" fill="' + (live ? col.soft : '#efe6d2') + '" stroke="' + tone + '" stroke-width="0.09" opacity="' + (live ? 1 : 0.7) + '"/>';
-      }
-    }
-    /* the centre: four home triangles and a rosette */
-    var tri = ['6,6 6,9 7.5,7.5', '6,6 9,6 7.5,7.5', '9,6 9,9 7.5,7.5', '6,9 9,9 7.5,7.5'];
-    for (q = 0; q < 4; q++) s += '<polygon points="' + tri[q] + '" fill="' + (used[q] ? LU_COL[q].hex : '#cbbd9f') + '" opacity="' + (used[q] ? 1 : 0.55) + '" stroke="#fffaf0" stroke-width="0.05"/>';
-    s += '<circle cx="7.5" cy="7.5" r="0.5" fill="#fffaf0" stroke="#e6b95c" stroke-width="0.06"/>';
-    for (i = 0; i < 8; i++) {
-      var a = i * Math.PI / 4;
-      s += '<circle cx="' + r2(7.5 + Math.cos(a) * 0.32) + '" cy="' + r2(7.5 + Math.sin(a) * 0.32) + '" r="0.08" fill="#c0392b"/>';
-    }
-    /* the eight safe stars */
-    for (var idx in LU_SAFE) {
-      if (!LU_SAFE.hasOwnProperty(idx)) continue;
-      c = L_RING[+idx];
-      var st = LU_START.indexOf(+idx) >= 0;
-      s += '<path d="' + lStar5(c[0] + 0.5, c[1] + 0.5, 0.33) + '"' +
-        (st ? ' fill="#fff" fill-opacity="0.9"' : ' fill="#f6d77a" stroke="#a8732a" stroke-width="0.05" stroke-linejoin="round"') + '/>';
-    }
-    s += '<g data-marks></g><g data-toks>';
-    for (i = 0; i < seats.length; i++) {
-      var se = seats[i], src = seatPiece(se), t;
-      for (t = 0; t < se.T.length; t++) {
-        var xy = luXY(se.q, t, se.T[t]);
-        s += '<g class="lu-tok" data-seat="' + i + '" data-i="' + t + '" transform="translate(' + r2(xy.x) + ',' + r2(xy.y) + ')">' +
-          '<ellipse cx="0" cy="0.36" rx="0.32" ry="0.11" fill="rgba(40,20,5,.3)"/>' +
-          '<circle class="halo" r="0.6"/>' +
-          '<circle r="0.44" fill="' + LU_COL[se.q].hex + '" stroke="#fff" stroke-width="0.08"/>' +
-          (src ? '<circle r="0.36" fill="#fff"/><image href="' + esc(src) + '" x="-0.36" y="-0.36" width="0.72" height="0.72" clip-path="url(#' + uid + ')"/>'
-               : '<text y="0.17" text-anchor="middle" class="lu-ini">' + esc(se.name.charAt(0).toUpperCase()) + '</text>') +
-          '<circle r="0.44" fill="none" stroke="' + LU_COL[se.q].dark + '" stroke-width="0.06"/>' +
-          '<g class="lu-badge"><circle cx="0.36" cy="-0.36" r="0.22" fill="#2a1a3f"/><text x="0.36" y="-0.28" text-anchor="middle"></text></g>' +
-          '<circle class="hit" r="0.62" fill="transparent"/>' +
-        '</g>';
-      }
-    }
-    return s + '</g></svg>';
+  /* ---------------------------------------------- the start page's questions (docs/34 `setup`) */
+  /* what this child has chosen, as the host keeps it: a question that does not apply to the board or
+     the players chosen NOW answers with no options, and the host then draws nothing for it */
+  function chosen(id, q, d) { try { var g = profile().gset, v = g && g[id] && g[id][q]; return v || d; } catch (e) { return d; } }
+  function ask(id, q, head, d, list) {
+    var o = { id: q, ask: head };
+    Object.defineProperty(o, 'def', { get: function () { return chosen(id, q, d); } });
+    /* the same list, the same objects: the start page knows the chosen one by identity */
+    var was = '', kept = [];
+    Object.defineProperty(o, 'options', { get: function () { var l = list(), k = JSON.stringify(l); if (k !== was) { was = k; kept = l; } return kept; } });
+    return o;
+  }
+  function whoOptions() {
+    var p = luPeople().map(function (x) { return x.name; });
+    return [
+      { id: 'g', label: 'You and Gattu' }, { id: '2', label: 'Two of us', sub: p.slice(0, 2).join(', ') },
+      { id: '2g', label: 'Two and Gattu', sub: p.slice(0, 2).join(', ') }, { id: '3', label: 'Three of us', sub: p.slice(0, 3).join(', ') },
+      { id: '3g', label: 'Three and Gattu', sub: p.slice(0, 3).join(', ') }, { id: '4', label: 'Four of us', sub: p.slice(0, 4).join(', ') }
+    ];
+  }
+  /* a middling game of Jaldi and of Classic, by who plays: measured, not guessed (check-ludo `setup`) */
+  var LU_MINS = { g: [3, 7], '2': [4, 11], '2g': [5, 14], '3': [6, 17], '3g': [8, 18], '4': [8, 20] };
+  function ludoSetup() {
+    var pc = (profile().skin || {}).ludo === 'mode-ludo-pachisi', tier = LU_TIERS[luLoad().tier] || LU_TIERS[1];
+    var ludoOn = function () { return chosen('ludo', 'board', 'ludo') !== 'saapsidi'; }, mins = function () { return LU_MINS[chosen('ludo', 'who', 'g')] || LU_MINS.g; };
+    return [
+      ask('ludo', 'board', 'Which board', 'ludo', function () { return [{ id: 'ludo', label: pc ? 'Pachisi' : 'Ludo', sub: pc ? 'six cowries' : 'race home' }, { id: 'saapsidi', label: 'Saap-Sidi', sub: 'climb to 100' }]; }),
+      ask('ludo', 'who', 'Who plays', 'g', whoOptions),
+      ask('ludo', 'len', 'How long', 'jaldi', function () { return ludoOn() ? [{ id: 'jaldi', label: 'Jaldi', sub: mins()[0] + ' min' }, { id: 'classic', label: 'Classic', sub: mins()[1] + ' min' }, { id: 'lambi', label: 'Lambi', sub: 'every rule' }] : []; }),
+      ask('ludo', 'gattu', 'Gattu plays', 'pace', function () {
+        return ludoOn() && /g/.test(chosen('ludo', 'who', 'g')) ? [{ id: 'pace', label: 'At your pace', sub: 'now ' + tier.name }].concat(LU_TIERS.map(function (t) { return { id: t.id, label: t.name, sub: t.how }; })) : []; })
+    ];
   }
 
-  /* A proper five-point star, filled. */
-  function lStar5(cx, cy, R) {
-    var d = '', i, r = R * 0.42;
-    for (i = 0; i < 10; i++) {
-      var ang = -Math.PI / 2 + i * Math.PI / 5;
-      var rad = (i % 2 === 0) ? R : r;
-      d += (i === 0 ? 'M' : 'L') + r2(cx + Math.cos(ang) * rad) + ' ' + r2(cy + Math.sin(ang) * rad);
-    }
-    return d + 'Z';
-  }
-
+  /* ==================================================================
+     THE ENGINE — one for the three games
+     ================================================================== */
   function ludo(host, opts, done) {
+    injectCSS();
     opts = opts || {};
-    var sc = scope();
-    var RM = !!opts.reduced || reducedMotion();
-    var young = opts.band === '4-7';
-    var mem = luLoad();
-    var ref = frame(host, 'Ludo', 'Aangan ke khel · played for fun');
-    ref.wrap.classList.add('lu-wrap');
-    var leaveB = ref.wrap.querySelector('.arc-leave');
-    if (leaveB) leaveB.textContent = 'Leave';
-    var mode = opts.mode === 'saapsidi' ? 'saapsidi' : (mem.mode === 'saapsidi' && opts.mode !== 'ludo' ? 'saapsidi' : 'ludo');
-    var lenId = LU_LEN[mem.len] ? mem.len : 'jaldi';
-    var tier = typeof mem.tier === 'number' ? Math.max(0, Math.min(2, mem.tier)) : 1;
-    var who = luWho();
-    var seats = [];                  /* {kind,name,av,q, T[] | pos} */
-    var view = 'setup';              /* setup | play | over */
-    var phase = 'idle';              /* roll | busy | choose | count */
-    var cur = 0, die = 0, sixes = 0, moves = [], sel = 0, finished = false, winner = -1;
-    /* PACHISI: the bought way to play the race board, from the title card (opts.skin). Saap-Sidi keeps its die. */
-    var pc = opts.skin === 'mode-ludo-pachisi', thrown = null, tlog = [];   /* tlog: every throw and every token out, for the check */
-    function cow() { return pc && mode === 'ludo'; }
-    /* a token leaves the yard on a six — or, with cowries, on a grace (6, 10 or 25) */
-    function enters(v) { return cow() ? PACHISI.grace.indexOf(v) >= 0 : v === 6; }
+    var ST = W.IND_STAGE.use(host, opts), C = clock(), offs = [], dead = false;
+    var set = opts.setup || {}, mem = luLoad();
+    var mode = opts.mode || (set.board === 'saapsidi' ? 'saapsidi' : 'ludo');
+    var RM = !!opts.reduced || !!opts.calm || reducedMotion(), young = opts.band === '4-7';
+    /* PACHISI: the bought way to play the race board (opts.skin). Saap-Sidi keeps its die. */
+    var pc = mode === 'ludo' && opts.skin === 'mode-ludo-pachisi';
+    var LEN = LU_LEN[set.len] || LU_LEN.jaldi, pick0 = LU_TIERS.map(function (t) { return t.id; }).indexOf(set.gattu), paced = pick0 < 0;
+    var tier = paced ? (typeof mem.tier === 'number' ? Math.max(0, Math.min(2, mem.tier)) : 1) : pick0;
+    var seats = seatPlan(set.who, mem);                /* {kind,name,av,q, T[] | pos} */
+    seats.forEach(function (se) { var t; se.T = []; se.pos = 1; if (mode === 'ludo') for (t = 0; t < LEN.n; t++) se.T.push(LEN.out1 && t === 0 ? 0 : -1); });
+    var humans = seats.filter(function (s) { return s.kind === 'human'; }).length;
+    var view = 'play', phase = 'idle';                 /* roll | busy | choose | count */
+    var cur = 0, die = 0, sixes = 0, moves = [], sel = 0, winner = -1, thrown = null, moved = false, lastHand = -1;
+    var moving = {}, countMiss = 0, countAt = 0, cursorSq = 0, S = 300, cube = { x: 0, y: 0 }, rest = 0, seen = mem.seen || 0;
+    /* what the evening was: told at the end, never paid for. `tlog` is every throw, for the checks */
+    var tlog = [], stat = seats.map(function () { return { rolls: 0, six: 0, caps: 0, up: [], down: [] }; }), firstIn = -1;
+
+    function on(t, e, f, c) { t.addEventListener(e, f, c || false); offs.push(function () { t.removeEventListener(e, f, c || false); }); }
+    function isBot(i) { return !!seats[i] && seats[i].kind === 'gattu'; }
+    function you(i) { return humans === 1 && !isBot(i); }
+    function nmDo(i) { return you(i) ? 'You' : seats[i].name; }
+    function col(i) { return LU_COL[seats[i].q]; }
+    function enters(v) { return pc ? PACHISI.grace.indexOf(v) >= 0 : v === 6; }
+    function exact() { return LEN.exact && !pc; }
     /* can a token d steps behind reach this cell in one throw? */
     function reach(d) {
       if (d <= 0) return false;
-      if (!cow()) return d <= 6;
+      if (!pc) return d <= 6;
       for (var n in PACHISI.throws) if (PACHISI.throws.hasOwnProperty(n) && PACHISI.throws[n] === d) return true;
       return false;
     }
-    function exact() { return LEN.exact && !cow(); }
-    function rolled(v) { return cow() && thrown ? 'threw ' + v + ' (' + upWords(thrown.up) + ')' : 'rolled ' + v; }
-    function bigName() { return cow() ? 'Pachisi' : 'Ludo'; }
-    var pend = [], moving = {}, countMiss = 0, countAt = 0, cursorSq = 0;
 
-    /* a beat that never changes the game while the page is hidden (games contract: clock) */
-    function beat(fn, ms) {
-      return sc.later(function () { if (D && D.hidden) { pend.push(fn); return; } fn(); }, ms);
-    }
-    sc.on(D, 'visibilitychange', function () {
-      if (D.hidden || sc.dead) return;
-      var p = pend; pend = [];
-      for (var i = 0; i < p.length; i++) p[i]();
-    });
+    /* ------------------------------------------------------------ the page */
+    ST.title(mode === 'saapsidi' ? 'Saap-Sidi' : pc ? 'Pachisi' : 'Ludo', mode === 'saapsidi' ? 'Gyan Chaupar' : LEN.name);
+    host.innerHTML = '<div class="lu-play"><div class="lu-board" data-board="' + (pc ? 'pachisi' : mode) + '">' + (mode === 'ludo' ? luBoardSVG(seats, pc) : ssBoardSVG()) +
+      '<div class="lu-on"><div data-seats></div><div data-marks></div><div data-toks></div>' + (mode === 'saapsidi' ? '<span class="lu-cell lu-target" hidden></span><span class="lu-cell lu-cursor" hidden></span>' : '') + '</div></div>' +
+      '<section class="lu-turn' + (pc ? ' pc' : '') + '" aria-label="Whose turn"><div class="lu-who"><span class="lu-face"></span><div class="lu-words"><p class="lu-feed" role="status" aria-live="polite"></p><p class="lu-sub"></p></div></div>' +
+        '<div class="lu-dbox">' + (pc ? '<button type="button" class="arc-die lu-cow" data-go="roll" aria-label="Throw the six cowries">' + cowriesHTML(null) + '</button>' : dieHTML()) + '</div>' +
+        (pc ? '<ul class="lu-cowline" aria-label="What the throw counts">' + cowLineHTML(-1) + '</ul>' : '') +
+        '<div class="lu-choices" role="group" aria-label="Your moves"></div><button type="button" class="lu-about" data-go="about" aria-label="About this game">?</button></section></div>';
+    var play = host.firstChild, board = play.firstChild, over = board.querySelector('.lu-on'), turn = play.lastChild;
+    var q = function (s) { return host.querySelector(s); };
+    var feed = q('.lu-feed'), sub = q('.lu-sub'), dieB = q('.arc-die'), box = q('.lu-choices'), marks = q('[data-marks]');
 
-    function defaultSeats(n) {
-      var kid = who[0];
-      var base = [
-        { kind: kid.kind, name: kid.name, av: kid.av, w: 0, q: 0 },
-        { kind: 'gattu', name: 'Gattu', av: 'gattu', w: who.length - 1, q: 2 }
-      ];
-      if (n >= 3) base.push({ kind: 'human', name: who[who.length - 3].name, av: who[who.length - 3].av, w: who.length - 3, q: 1 });
-      if (n >= 4) base.push({ kind: 'human', name: who[who.length - 2].name, av: who[who.length - 2].av, w: who.length - 2, q: 3 });
-      return base;
+    function dieHTML() {
+      var P = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[26, 26], [50, 50], [74, 74]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[27, 27], [73, 27], [50, 50], [27, 73], [73, 73]], 6: [[29, 24], [71, 24], [29, 50], [71, 50], [29, 76], [71, 76]] };
+      var at = { 1: '', 6: 'rotateY(180deg) ', 3: 'rotateY(90deg) ', 4: 'rotateY(-90deg) ', 2: 'rotateX(90deg) ', 5: 'rotateX(-90deg) ' }, h = '', v;
+      /* each side: the flat inside, then the rounded face, so no light shows through the corners */
+      for (v = 1; v <= 6; v++) h += '<div class="in" style="transform:' + at[v] + 'translateZ(calc(var(--d)*.44))"></div><div class="f f' + v + '" data-f="' + v + '" style="transform:' + at[v] + 'translateZ(calc(var(--d)*.5))">' + P[v].map(function (p) { return '<b style="left:' + p[0] + '%;top:' + p[1] + '%"></b>'; }).join('') + '</div>';
+      return '<button type="button" class="arc-die" data-go="roll" aria-label="Roll the die"><span class="lu-ds"></span><div class="lu-cube">' + h + '</div></button>';
     }
-    seats = defaultSeats(2);
+    function faceTag(se, piece) { var src = piece ? seatPiece(se) : seatFace(se); return src ? '<img src="' + esc(src) + '" alt="" draggable="false">' : '<span>' + esc(se.name.charAt(0).toUpperCase()) + '</span>'; }
 
-    /* ---------------------------------------------------------------- setup */
-    function hasGattu() { for (var i = 0; i < seats.length; i++) if (seats[i].kind === 'gattu') return true; return false; }
-    function faceTag(seat, cls) {
-      var src = seatFace(seat);
-      return '<span class="' + (cls || 'lu-face') + '" style="--sc:' + LU_COL[seat.q].hex + '">' +
-        (src ? '<img src="' + esc(src) + '" alt="">' : '<span>' + esc(seat.name.charAt(0).toUpperCase()) + '</span>') + '</span>';
-    }
-    function setupHTML() {
-      var h = '<div class="lu-setup">';
-      h += '<div class="lu-seg" role="tablist" aria-label="Which board">' +
-        '<button type="button" role="tab" class="lu-segb' + (mode === 'ludo' ? ' on' : '') + '" aria-selected="' + (mode === 'ludo') + '" data-go="mode" data-v="ludo">' + (pc ? 'Pachisi <small>six cowries</small>' : 'Ludo') + '</button>' +
-        '<button type="button" role="tab" class="lu-segb' + (mode === 'saapsidi' ? ' on' : '') + '" aria-selected="' + (mode === 'saapsidi') + '" data-go="mode" data-v="saapsidi">Saap-Sidi <small>Gyan Chaupar</small></button>' +
-      '</div>';
-      if (mode === 'ludo') {
-        h += '<p class="lu-lab">How long?</p><div class="lu-lens">';
-        ['jaldi', 'classic', 'lambi'].forEach(function (id) {
-          var L = LU_LEN[id];
-          h += '<button type="button" class="lu-len' + (lenId === id ? ' on' : '') + '" data-go="len" data-v="' + id + '" aria-pressed="' + (lenId === id) + '">' +
-            '<b>' + L.name + (L.en ? ' <small>' + L.en + '</small>' : '') + '</b><span>' + L.n + ' tokens · ' + L.mins + '</span></button>';
-        });
-        h += '</div><p class="lu-note">' + esc(pc ? LU_LEN[lenId].note.replace(/,? and a third six is lost/, '').replace('; the last step home needs the exact number', '').replace(/; any big enough roll takes a token home/, '').replace('rolls again', 'throws again') : LU_LEN[lenId].note) + '</p>';
-      } else {
-        h += '<p class="lu-note">Race to square 100, where the diya is lit. Every ladder is a virtue and every snake a slip — each one is said aloud with what it means.' +
-          (young ? ' You count your own way: tap the square you land on.' : '') + '</p>';
-      }
-      h += '<p class="lu-lab">Who is playing?</p><div class="lu-count" role="group" aria-label="How many players">';
-      for (var n = 2; n <= 4; n++) h += '<button type="button" class="lu-cnt' + (seats.length === n ? ' on' : '') + '" data-go="count" data-v="' + n + '" aria-pressed="' + (seats.length === n) + '">' + n + '</button>';
-      h += '</div><ol class="lu-seats">';
-      seats.forEach(function (se, i) {
-        h += '<li class="lu-seat" style="--sc:' + LU_COL[se.q].hex + '">' +
-          '<button type="button" class="lu-colb" data-go="col" data-v="' + i + '" aria-label="Colour: ' + LU_COL[se.q].name + ' — change"><i></i><span>' + LU_COL[se.q].name + '</span></button>' +
-          faceTag(se) +
-          '<b class="lu-sname">' + esc(se.name) + '</b>' +
-          '<button type="button" class="lu-mini" data-go="who" data-v="' + i + '" aria-label="Seat ' + (i + 1) + ': ' + esc(se.name) + ' — change who">Who ▸</button>' +
-          (se.kind === 'gattu' ? '' : '<button type="button" class="lu-mini" data-go="face" data-v="' + i + '" aria-label="Change ' + esc(se.name) + '’s face">Face ▸</button>') +
-        '</li>';
+    /* the players' corners (Ludo) and the pieces */
+    function drawSeats() {
+      var h = '';
+      if (mode === 'ludo') seats.forEach(function (se, i) {
+        var o = LU_Q0[se.q], x = (o[0] + 3 + BX) / BW * 100, y = (o[1] + 1.95 + BX) / BW * 100, at = 'left:' + r2(x) + '%;top:', b = isBot(i);
+        h += (b ? '<span class="lu-seat"' : '<button type="button" class="lu-seat" data-go="seat" data-v="' + i + '" aria-label="' + esc(se.name) + ', ' + col(i).name + ' — change who sits here"') + ' data-seat="' + i + '" style="' + at + r2(y) + '%">' + faceTag(se, true) + (b ? '</span>' : '</button>') +
+          '<span class="lu-name" style="' + at + r2(y + 1.6 / BW * 100) + '%">' + esc(se.name) + '</span>';
       });
-      h += '</ol>';
-      if (hasGattu()) {
-        h += '<p class="lu-lab">Gattu plays as</p><div class="lu-tiers" role="group" aria-label="How Gattu plays">';
-        LU_TIERS.forEach(function (t, i) {
-          h += '<button type="button" class="lu-tier' + (tier === i ? ' on' : '') + '" data-go="tier" data-v="' + i + '" aria-pressed="' + (tier === i) + '"><b>' + t.name + '</b><span>' + t.how + '</span></button>';
-        });
-        h += '</div><p class="lu-note">He moves a tier after two games running go one way — up when the family wins both, down when he does.</p>';
-      }
-      h += '<div class="arc-row"><button type="button" class="arc-btn lu-start" data-go="start">Start ' + (mode === 'ludo' ? bigName() : 'Saap-Sidi') + '</button></div>';
-      if (cow()) return h + pachisiHow() + '</div>';
-      h += '<p class="arc-hint">' + (mode === 'ludo'
-        ? 'Ludo is <b>Pachisi</b> in a British suit — families across India were racing tokens round the cross-and-circle board long before the boxed version.'
-        : 'Saap-Sidi began as <b>Gyan Chaupar</b> — Moksha Patam — where the ladders were virtues and the snakes were slips. “Snakes and Ladders” is the export.') +
-        ' Played for fun: nothing here pays coins.</p>';
-      return h + '</div>';
+      q('[data-seats]').innerHTML = h;
+      h = '';
+      seats.forEach(function (se, i) {
+        var src = seatPiece(se), n = mode === 'ludo' ? se.T.length : 1, t, c = col(i);
+        for (t = 0; t < n; t++) h += '<div class="lu-tok" data-seat="' + i + '" data-i="' + t + '" aria-hidden="true" style="--sc:' + c.hex + ';--sd:' + c.dark + '"><span class="sh"></span><div class="up"><span class="bs"></span>' +
+          (src ? '<img src="' + esc(src) + '" alt="" draggable="false">'
+               : '<svg class="pw" viewBox="0 0 40 40"><path d="M9 38c0-8 6-11 6-17a9 9 0 1110 0c0 6 6 9 6 17z" fill="' + c.hex + '" stroke="#14161A" stroke-width="2.4" stroke-linejoin="round"/><circle cx="20" cy="13.5" r="8" fill="#FFFDF8"/><text x="20" y="17.8" text-anchor="middle" font-size="12" font-weight="900" fill="#14161A">' + esc(se.name.charAt(0).toUpperCase()) + '</text></svg>') +
+          '<b class="no"></b></div></div>';
+      });
+      q('[data-toks]').innerHTML = h;
+      moving = {}; place();
     }
-    /* the how-to for the cowries: where the game is from, the table, the grace, that it differs, and the sources */
-    function pachisiHow() {
-      return '<p class="arc-hint"><b>Pachisi</b> — ' + esc(PACHISI.meaning) + ' — is played across ' + esc(PACHISI.where) + '.</p>' +
-        cowTableHTML() +
-        '<p class="arc-hint">A <b>grace</b> — 6, 10 or 25 — can bring a token out of its yard, and you throw again. ' + esc(PACHISI.varies) +
-          ' In many families it is counted differently — ask yours.</p>' +
-        '<p class="arc-hint">The throw is Pachisi’s; the board is Ludo’s cross, and here a throw bigger than the steps left still takes a token home. Played for fun: nothing here pays coins.</p>' +
-        '<p class="lu-src">Sources: ' + PACHISI.sources.map(function (x) { return esc(x.short); }).join(' · ') + '</p>';
+    function tokEl(i, t) { return q('.lu-tok[data-seat="' + i + '"][data-i="' + (t || 0) + '"]'); }
+
+    /* ------------------------------------------------------------ sizes: the board takes all the room */
+    function layout(r) {
+      if (ST.busy()) return;                                  /* a sheet over the board does not squeeze it */
+      var w = r.w + (r.w < 620 ? 16 : 0), h = r.h - 8, side = w > h * 1.12, size, pw, ph;
+      if (side) { size = Math.min(h - 6, w - 324); pw = Math.min(400, w - size - 24); ph = size; }
+      else { size = Math.min(w, h - 214); pw = Math.min(w, 760); ph = Math.min(400, h - size - 18); }
+      S = Math.floor(Math.max(180, size)); pw = Math.floor(pw); ph = Math.floor(ph);
+      var u = mode === 'ludo' ? S / BW : S / 10.8, strip = pw > ph * 1.3, fc = strip ? Math.min(pw < 420 ? 58 : 84, ph * 0.34) : side ? Math.min(150, ph * 0.22) : 68;
+      play.classList.toggle('side', side); board.classList.toggle('big', S >= 500);
+      board.style.width = board.style.height = S + 'px';
+      board.style.setProperty('--u', r2(u) + 'px'); board.style.setProperty('--tw', r2(u * (mode === 'ludo' ? (u < 34 ? 1.32 : 1.2) : 1.08)) + 'px');
+      turn.style.width = pw + 'px'; turn.style.height = ph + 'px';
+      turn.classList.toggle('strip', strip); turn.classList.toggle('pane', !strip); turn.classList.toggle('tall', !strip && side && ph > 520);
+      box.classList.toggle('row', strip && pw > 620);
+      turn.style.setProperty('--fc', Math.round(fc) + 'px');
+      turn.style.setProperty('--fz', (strip ? (pw < 420 ? 28 : 40) : side ? 42 : 34) + 'px');
+      turn._d = strip ? Math.min(pw < 420 ? 86 : 132, (ph - (pc ? 96 : 40)) * (pc ? 1 : 0.78)) : Math.min(170, ph * 0.38);
+      sizeDie(); place(); paintMarks();
     }
-    function showSetup() {
-      view = 'setup'; phase = 'idle';
-      ref.wrap.classList.remove('playing');
-      var top = ref.wrap.querySelector('.arc-top b');
-      if (top) top.textContent = mode === 'ludo' ? bigName() : 'Saap-Sidi';
-      ref.stage.innerHTML = setupHTML();
-      ref.wrap.style.setProperty('--lu-bar', bottomBarH() + 'px');
-      ref.say('');
-    }
-    function freeColour(i) {
-      var taken = {};
-      seats.forEach(function (s, j) { if (j !== i) taken[s.q] = 1; });
-      for (var k = 1; k <= 4; k++) { var q = (seats[i].q + k) % 4; if (!taken[q]) return q; }
-      return seats[i].q;
-    }
-    function setupAct(what, v) {
-      if (['mode', 'len', 'tier', 'count', 'col', 'who', 'face'].indexOf(what) < 0) return false;
-      if (what === 'mode') { mode = v; showSetup(); focusSoft(ref.stage.querySelector('[data-go="mode"][data-v="' + v + '"]')); return true; }
-      if (what === 'len') { lenId = v; showSetup(); focusSoft(ref.stage.querySelector('[data-go="len"][data-v="' + v + '"]')); return true; }
-      if (what === 'tier') { tier = +v; showSetup(); focusSoft(ref.stage.querySelector('[data-go="tier"][data-v="' + v + '"]')); return true; }
-      if (what === 'count') {
-        var n = +v;
-        while (seats.length < n) {
-          var used = {}, names = {};
-          seats.forEach(function (s) { used[s.q] = 1; names[s.name] = 1; });
-          var q = [1, 3, 0, 2].filter(function (x) { return !used[x]; })[0];
-          var wi = 0;
-          for (var c = 0; c < who.length; c++) if (who[c].kind === 'human' && !names[who[c].name]) { wi = c; break; }
-          var w = who[wi];
-          seats.push({ kind: w.kind, name: names[w.name] ? w.name + ' ' + (seats.length + 1) : w.name, av: w.av, w: wi, q: q });
-        }
-        seats.length = n;
-        showSetup(); focusSoft(ref.stage.querySelector('[data-go="count"][data-v="' + n + '"]'));
-        return true;
-      }
-      var i = +v, se = seats[i];
-      if (!se) return false;
-      if (what === 'col') { se.q = freeColour(i); }
-      else if (what === 'who') {
-        /* the next one along; a child already sitting at another seat is skipped, and two
-           grown-ups (or two Gattus) are numbered, so no two seats read as one player */
-        var nw = null;
-        for (var tries = 0; tries < who.length; tries++) {
-          se.w = ((se.w || 0) + 1) % who.length;
-          var cand = who[se.w], clash = false;
-          seats.forEach(function (s, j) { if (j !== i && s.name === cand.name) clash = true; });
-          if (!(cand.kid && clash)) { nw = cand; break; }
-        }
-        if (!nw) return true;
-        se.kind = nw.kind; se.name = nw.name; se.av = nw.av;
-        var same = 0;
-        seats.forEach(function (s, j) { if (j !== i && (s.name === nw.name || s.name.indexOf(nw.name + ' ') === 0)) same++; });
-        if (same) se.name = nw.name + ' ' + (same + 1);
-      }
-      else if (what === 'face') {
-        var k = LU_FACES.indexOf(se.av);
-        se.av = LU_FACES[(k + 1) % LU_FACES.length];
-      }
-      showSetup();
-      focusSoft(ref.stage.querySelector('[data-go="' + what + '"][data-v="' + i + '"]'));
-      return true;
+    /* the die steps back while a move is being chosen */
+    function sizeDie() {
+      var d = turn._d || 90;
+      if (phase === 'choose' && !turn.classList.contains('tall')) d = Math.min(d * 0.62, 84);
+      turn.style.setProperty('--d', Math.round(d) + 'px'); turn.style.setProperty('--c', Math.round(Math.min(d * (turn.classList.contains('strip') ? 0.36 : 0.42), 62)) + 'px');
     }
 
-    /* ----------------------------------------------------------- shared play */
-    function chipsHTML() {
-      return '<div class="lu-chips">' + seats.map(function (se, i) {
-        return '<span class="lu-pl" data-pl="' + i + '" style="--sc:' + LU_COL[se.q].hex + '">' + faceTag(se) +
-          '<span class="lu-plt"><b>' + esc(se.name) + '</b><span data-t></span></span></span>';
-      }).join('') + '</div>';
+    /* ------------------------------------------------------------ pieces */
+    function spot(i, t) {
+      var se = seats[i], a;
+      if (mode === 'saapsidi') { a = ssXYu(se.pos); return { x: a.x / 108, y: a.y / 108 }; }
+      return cellAt(i, t, se.T[t]);
     }
-    function chipsUpdate() {
+    function cellAt(i, t, p) { var a = luXY(seats[i].q, t, p, seats[i].T.length); return { x: (a.x + BX) / BW, y: (a.y + BX) / BW }; }
+    function setTok(el, x, y, lift, scale, rot) {
+      if (!el) return;
+      var foot = (mode === 'ludo' ? 0.2 : 0.24) * (mode === 'ludo' ? S / BW : S / 10.8);
+      el.style.transform = 'translate3d(' + r2(x * S) + 'px,' + r2(y * S + foot) + 'px,0) scale(' + r2(scale || 1) + ')';
+      el.children[1].style.transform = lift || rot ? 'translateY(' + r2(-lift * S / 15.9) + 'px) rotate(' + r2(rot || 0) + 'deg)' : '';
+      el.style.zIndex = 20 + Math.round(y * 200);
+    }
+    /* put every resting piece where it stands; pieces sharing a square stand side by side */
+    function place() {
+      var at = {};
       seats.forEach(function (se, i) {
-        var el = ref.stage.querySelector('[data-pl="' + i + '"]');
-        if (!el) return;
-        el.classList.toggle('now', view === 'play' && i === cur);
-        var t = el.querySelector('[data-t]');
-        if (t) t.textContent = mode === 'ludo' ? homeOf(i) + '/' + se.T.length + ' home' : 'square ' + se.pos;
+        var n = mode === 'ludo' ? se.T.length : 1, t, p, key;
+        for (t = 0; t < n; t++) {
+          p = spot(i, t); key = mode === 'ludo' && (se.T[t] < 0 || se.T[t] === L_HOME_P) ? 'y' + i + ':' + t : Math.round(p.x * 500) + ',' + Math.round(p.y * 500);
+          (at[key] = at[key] || []).push([i, t, p]);
+        }
+      });
+      Object.keys(at).forEach(function (k) {
+        var L = at[k], n = L.length;
+        L.forEach(function (x, j) {
+          if (moving[x[0] + ':' + x[1]]) return;
+          var off = n > 1 ? (j - (n - 1) / 2) * Math.min(0.5, 1.1 / n) * (mode === 'ludo' ? 1 / BW : 1 / 10.8) : 0, home = mode === 'ludo' && seats[x[0]].T[x[1]] === L_HOME_P;
+          setTok(tokEl(x[0], x[1]), x[2].x + off, x[2].y + (n > 1 && j % 2 ? 0.006 : 0), 0, home ? 0.66 : n > 1 ? 0.84 : 1);
+        });
+      });
+      seats.forEach(function (se, i) {
+        var s = q('.lu-seat[data-seat="' + i + '"]'); if (s) s.classList.toggle('now', view === 'play' && i === cur);
+        for (var t = 0; t < (mode === 'ludo' ? se.T.length : 1); t++) {
+          var el = tokEl(i, t), k = -1, m; if (!el) continue;
+          if (phase === 'choose' && i === cur) for (m = 0; m < moves.length; m++) if (moves[m].t === t) k = m;
+          el.classList.toggle('live', k >= 0); el.classList.toggle('sel', k >= 0 && k === sel);
+          el.querySelector('.no').textContent = k >= 0 ? k + 1 : '';
+          if (k >= 0) el.style.zIndex = 400 + k;
+        }
       });
     }
-    function actionHTML() {
-      return '<div class="lu-act">' + (cow() ? cowBtnHTML() : dieBtnHTML()) + '<p class="lu-feed" role="status" aria-live="polite"></p></div>' +
-        '<div class="lu-choices" role="group" aria-label="Your moves"></div>';
+    function hop(el, a, b, ms, high, then) {
+      C.anim(RM ? 0 : ms, function (k) {
+        var e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        setTok(el, lerp(a.x, b.x, e), lerp(a.y, b.y, e), Math.sin(Math.PI * k) * high, 1 + 0.1 * Math.sin(Math.PI * k), 0);
+        if (el && k < 1) el.style.zIndex = 700;
+      }, then);
     }
-    function say(msg, tone) {
-      var f = ref.stage.querySelector('.lu-feed');
-      if (f) { f.textContent = msg || ''; f.className = 'lu-feed' + (tone ? ' ' + tone : ''); }
-    }
-    function isBot(i) { return seats[i] && seats[i].kind === 'gattu'; }
-    function you(i) {
-      var humans = seats.filter(function (s) { return s.kind === 'human'; }).length;
-      return humans === 1 && !isBot(i);
-    }
-    function nmTurn(i) { return you(i) ? 'Your' : seats[i].name + '’s'; }
-    function nmDo(i) { return you(i) ? 'You' : seats[i].name; }
-    function fit() {
-      if (sc.dead || detached(host)) return;
-      var wrap = ref.stage.querySelector('.lu-board');
-      if (!wrap) return;
-      wrap.style.width = '100%';
-      var rect = wrap.getBoundingClientRect(), natural = rect.width;
-      var below = 0, act = ref.stage.querySelector('.lu-act'), ch = ref.stage.querySelector('.lu-choices');
-      if (act) below += act.offsetHeight + 8;
-      if (ch) below += Math.max(ch.offsetHeight, 52) + 6;
-      var avail = W.innerHeight - (rect.top + (W.pageYOffset || 0)) - bottomBarH() - below - 10;
-      var w = Math.max(260, Math.min(natural, avail));
-      if (w < natural) wrap.style.width = r2(w) + 'px';
-    }
-    sc.on(W, 'resize', fit);
-    function refit() { fit(); sc.later(fit, 80); sc.later(fit, 320); }
 
-    function startTurn() {
+    /* ------------------------------------------------------------ moments, each its own */
+    function pop(p, text, ms) {
+      var e = D.createElement('b'); e.className = 'lu-pop'; e.textContent = text; over.appendChild(e);
+      var w = e.offsetWidth, h = e.offsetHeight, x = Math.max(2, Math.min(S - w - 2, p.x * S - w / 2)), y = Math.max(2, p.y * S - h - S / 11);
+      function rise(k) { e.style.transform = 'translate(' + r2(x) + 'px,' + r2(y + (1 - k) * 14) + 'px) scale(' + r2(0.7 + 0.3 * k) + ')'; }
+      rise(0); C.anim(RM ? 0 : 180, rise);
+      C.later(function () { e.remove(); }, ms || 1000);
+    }
+    function fx(p, size, html, ms, f, z) {
+      if (RM) return;
+      var e = D.createElement('div'), px = size * S; e.className = 'lu-fx'; e.innerHTML = '<svg viewBox="-10 -10 20 20">' + html + '</svg>';
+      e.style.cssText = 'width:' + r2(px) + 'px;height:' + r2(px) + 'px;left:' + r2(p.x * S - px / 2) + 'px;top:' + r2(p.y * S - px / 2) + 'px'; if (z) e.style.zIndex = z; over.appendChild(e);
+      C.anim(ms, function (k) { f(e.firstChild, k); }, function () { e.remove(); });
+    }
+    function puff(p) {                                   /* a catch: dust, flying outward */
+      var h = '', i; for (i = 0; i < 9; i++) h += '<circle r="1.7" fill="' + (i % 2 ? CREAM : '#FFC233') + '" stroke="#14161A" stroke-width=".4"/>';
+      fx(p, 0.26, h, 420, function (s, k) { Array.prototype.forEach.call(s.children, function (c, i) { var a = i * 0.698, r = 2 + 7 * (1 - Math.pow(1 - k, 2)); c.setAttribute('cx', r2(Math.cos(a) * r)); c.setAttribute('cy', r2(Math.sin(a) * r)); c.setAttribute('r', r2(1.9 * (1 - k) + 0.1)); }); });
+    }
+    function shine(p) {                                  /* a safe star: it turns once, and one ring */
+      fx(p, 0.17, '<circle r="4" fill="none" stroke="#FFC233" stroke-width="1.4"/><path d="' + star5(0, 0, 6) + '" fill="#FFC233" stroke="#14161A" stroke-width=".7" stroke-linejoin="round"/>', 520, function (s, k) {
+        s.children[0].setAttribute('r', r2(3 + 7 * k)); s.children[0].setAttribute('opacity', r2(1 - k)); s.children[1].setAttribute('transform', 'rotate(' + r2(144 * k) + ') scale(' + r2(k < 0.5 ? 0.6 + k : 1.6 - k) + ')'); s.children[1].setAttribute('opacity', k < 0.75 ? 1 : r2(4 - 4 * k)); });
+    }
+    function bloom(p, size, ms, z) {                        /* home: a marigold opens */
+      fx(p, size, marigold(9), ms, function (s, k) { var e = k < 0.45 ? 1 - Math.pow(1 - k / 0.45, 3) : 1; s.style.transform = 'scale(' + r2(e) + ') rotate(' + r2(-60 + 60 * e) + 'deg)'; s.style.opacity = k > 0.8 && !z ? r2(5 - 5 * k) : 1; }, z);
+    }
+    /* the move, shown once ever, on the thing itself */
+    function hand(bit, el, dx, dy) {
+      noHand(); if (seen & bit || !el || view !== 'play') return;
+      var a = el.getBoundingClientRect(), b = play.getBoundingClientRect(), e = D.createElement('div'); 
+      e.className = 'lu-hand'; e.setAttribute('data-hand', bit); e.innerHTML = HAND; e.style.left = r2(a.left - b.left + a.width * dx) + 'px'; e.style.top = r2(a.top - b.top + a.height * dy) + 'px'; play.appendChild(e);
+      var n = 0; (function tap() { if (!e.parentNode) return; C.anim(RM ? 0 : 700, function (k) { e.style.transform = 'translateY(' + r2(-12 * Math.abs(Math.cos(Math.PI * k))) + 'px)'; }, function () { if (++n < 4 && !RM) C.later(tap, 260); }); })();
+    }
+    function noHand(bit) { var e = q('.lu-hand'); if (e) e.remove(); if (bit && !(seen & bit)) { seen |= bit; mem.seen = seen; luSave(mem); } }
+
+    /* ------------------------------------------------------------ the block */
+    function say(big, small) {
+      feed.textContent = big; feed.classList.remove('long');
+      if (feed.offsetHeight > (parseFloat(getComputedStyle(feed).fontSize) || 30) * 1.5) feed.classList.add('long');   /* two lines: a size down */
+      sub.textContent = small || '';
+    }
+    function whose() {
+      var c = col(cur); turn.style.setProperty('--sc', c.hex); turn.classList.toggle('bot', isBot(cur)); turn.setAttribute('data-turn', cur);
+      q('.lu-face').innerHTML = faceTag(seats[cur]); marks.style.setProperty('--sc', c.hex);
+    }
+    function dieOn(v) { dieB.disabled = !v; if (!pc) dieB.setAttribute('aria-label', v ? 'Roll the die' : die ? 'The die says ' + die : 'The die'); }
+
+    function startTurn(again) {
       if (view !== 'play') return;
-      phase = 'roll'; moves = []; renderChoices();
-      chipsUpdate(); paintToks();
-      dieEnable(ref, !isBot(cur));
+      phase = 'roll'; moves = []; C.rate = 1; renderChoices(); whose(); place(); sizeDie(); dieOn(!isBot(cur));
+      if (pc) q('.lu-cowline').innerHTML = cowLineHTML(-1);
       if (isBot(cur)) {
-        say(seats[cur].name + '’s turn…', 'calm');
-        beat(roll, RM ? 250 : 650);
-      } else {
-        say(nmTurn(cur) + (cow() ? ' turn — throw the cowries (Space or tap).' : ' turn — roll the die (Space or tap).'));
-        sc.later(function () { focusSoft(ref.stage.querySelector('.arc-die')); }, 40);
-      }
-    }
-    function roll() {
-      if (view !== 'play' || phase !== 'roll') return;
-      phase = 'busy';
-      dieEnable(ref, false);
-      sfx('die');
-      if (cow()) {
-        thrown = throwCowries(); die = thrown.value;
-        tlog.push({ seat: cur, up: thrown.up, value: thrown.value, faces: thrown.faces.slice() });
-        cowRoll(sc, ref, RM, thrown, function () { if (view === 'play') luAfterRoll(); });
+        if (!again) say(seats[cur].name + '’s turn', (seen & 4) ? '' : 'Tap to hurry him');
+        C.later(roll, RM ? 200 : again ? 240 : 320);
         return;
       }
-      thrown = null;
-      die = rollDie();
-      dieRoll(sc, ref, RM, die, function () { if (view === 'play') (mode === 'ludo' ? luAfterRoll : ssAfterRoll)(); });
+      /* the phone goes round: say who takes it, in their own colour, with their own face */
+      var pass = humans > 1 && lastHand !== cur && lastHand >= 0;
+      if (!again) say(you(cur) ? (pc ? 'Your throw' : 'Your roll') : seats[cur].name + (pc ? ', throw!' : ', roll!'),
+        pass ? 'Pass it to ' + seats[cur].name : lastHand < 0 ? (finePointer() ? 'Tap ' + (pc ? 'the shells' : 'the die') + ', or press Space' : 'Tap ' + (pc ? 'the shells' : 'the die')) : '');
+      if (!RM && !again) C.anim(260, function (k) { q('.lu-face').style.transform = 'scale(' + r2(1 + 0.16 * Math.sin(Math.PI * k)) + ')'; });
+      C.later(function () { if (phase === 'roll' && !ST.busy()) { focusSoft(dieB); hand(1, dieB, 0.55, 0.62); } }, 60);
     }
 
-    /* ================================================================ LUDO */
-    var LEN = LU_LEN[lenId];
-    function homeOf(i) { var n = 0, T = seats[i].T || []; for (var k = 0; k < T.length; k++) if (T[k] === L_HOME_P) n++; return n; }
-    function threatAt(i, ridx) {
-      /* how many other seats' tokens could land on this ring cell with their next roll */
-      if (LU_SAFE[ridx]) return 0;
-      var n = 0;
+    /* ------------------------------------------------------------ the throw */
+    function roll() {
+      if (view !== 'play' || phase !== 'roll') return;
+      phase = 'busy'; dieOn(false); noHand(isBot(cur) ? 0 : 1);
+      if (!isBot(cur)) lastHand = cur;
+      sfx('die'); stat[cur].rolls++;
+      if (pc) { thrown = throwCowries(); die = thrown.value; tlog.push({ seat: cur, up: thrown.up, value: thrown.value, faces: thrown.faces.slice() }); tossShells(thrown, land); return; }
+      thrown = null; die = rollDie(); if (die === 6) stat[cur].six++;
+      tlog.push({ seat: cur, value: die });
+      tossDie(die, land);
+      function land() { if (view !== 'play') return; sfx('land'); dieOn(false); C.later(function () { (mode === 'ludo' ? luAfterRoll : ssAfterRoll)(); }, RM ? 60 : 170); }
+    }
+    var FRONT = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] };
+    function turnCube(x, y) {
+      /* the box leans a little, so two more faces show; each face is lit by where it points */
+      var T1 = -17 * Math.PI / 180, T2 = 24 * Math.PI / 180, ax = x * Math.PI / 180, ay = y * Math.PI / 180, c = q('.lu-cube');
+      c.style.transform = 'rotateX(-17deg) rotateY(24deg) rotateX(' + r2(x) + 'deg) rotateY(' + r2(y) + 'deg)';
+      var N = { 1: [0, 0, 1], 6: [0, 0, -1], 3: [1, 0, 0], 4: [-1, 0, 0], 2: [0, -1, 0], 5: [0, 1, 0] };
+      Array.prototype.forEach.call(c.querySelectorAll('.f'), function (f) {
+        var v = rx(ry(rx(ry(N[f.getAttribute('data-f')], ay), ax), T2), T1), l = Math.max(0, Math.min(1, (v[0] * -0.2 + v[1] * -0.62 + v[2] * 0.76) * 0.62 + 0.42));
+        f.style.backgroundColor = 'rgb(' + Math.round(lerp(196, 255, l)) + ',' + Math.round(lerp(182, 253, l)) + ',' + Math.round(lerp(146, 246, l)) + ')';
+      });
+      function rx(v, a) { var s = Math.sin(a), k = Math.cos(a); return [v[0], v[1] * k - v[2] * s, v[1] * s + v[2] * k]; }
+      function ry(v, a) { var s = Math.sin(a), k = Math.cos(a); return [v[0] * k + v[2] * s, v[1], -v[0] * s + v[2] * k]; }
+    }
+    function tossDie(v, then) {
+      var to = FRONT[v], x0 = cube.x % 360, y0 = cube.y % 360, x1 = to[0] + 720, y1 = to[1] + 360, c = q('.lu-cube'), sh = q('.lu-ds'), d = turn._d || 90;
+      /* it runs across the tray and comes to rest in a new place */
+      var tray = turn.classList.contains('pane') ? Math.max(0, (dieB.parentNode.clientWidth - d * 1.5) / 2) : 0, r0 = rest, r1 = [0.42, -0.5, 0.08, -0.28, 0.55, -0.1][stat[cur].rolls % 6] * tray; rest = r1;
+      cube = { x: to[0], y: to[1] };
+      C.anim(RM ? 0 : isBot(cur) ? 480 : 640, function (k) {
+        var e = 1 - Math.pow(1 - Math.min(1, k / 0.86), 2.4), up = k < 0.68 ? Math.sin(Math.PI * k / 0.68) * 0.62 : k < 0.9 ? Math.sin(Math.PI * (k - 0.68) / 0.22) * 0.13 : 0;
+        turnCube(lerp(x0, x1, e), lerp(y0, y1, e)); c.style.marginTop = r2(-up * d) + 'px'; sh.style.transform = 'scale(' + r2(1 - up * 0.55) + ')';
+        dieB.style.transform = 'translateX(' + r2(lerp(r0, r1, e)) + 'px)';
+      }, function () { turnCube(to[0], to[1]); c.style.marginTop = ''; then(); });
+    }
+    function tossShells(th, then) {
+      var L = dieB.querySelectorAll('.lu-cw'), done1 = [];
+      function face(i) { if (done1[i]) return; done1[i] = 1; L[i].setAttribute('data-up', th.faces[i] ? 1 : 0); L[i].innerHTML = cowrieHTML(th.faces[i]); }
+      C.anim(RM ? 0 : 720, function (k) {
+        for (var i = 0; i < L.length; i++) {
+          var a = Math.max(0, Math.min(1, (k - i * 0.035) / 0.8)); if (a > 0.5 || k >= 1) face(i);
+          L[i].style.transform = a <= 0 || a >= 1 ? 'rotate(' + (th.faces[i] ? 0 : (i * 23) % 40 - 20) + 'deg)' : 'translateY(' + r2(-Math.sin(Math.PI * a) * (46 + (i * 17) % 30)) + 'px) rotate(' + r2(a * (i % 2 ? 540 : -540)) + 'deg) scaleX(' + r2(Math.max(0.12, Math.abs(Math.cos(a * Math.PI * 3)))) + ')';
+        }
+      }, function () { q('.lu-cowline').innerHTML = cowLineHTML(th.up); then(); });
+    }
+
+    /* ================================================================ LUDO: the rules */
+    function homeOf(i) { return seats[i].T.filter(function (p) { return p === L_HOME_P; }).length; }
+    function threatAt(i, ridx) { return LU_SAFE[ridx] ? 0 : near(i, ridx).length; }
+    /* the other seats' tokens that could land on this ring cell with their next throw */
+    function near(i, ridx) {
+      var out = [];
       seats.forEach(function (se, j) {
         if (j === i) return;
         var d = (ridx - LU_START[se.q] + 52) % 52;
-        se.T.forEach(function (op) {
-          if (op >= 0 && op <= 50 && d > op && reach(d - op)) n++;
-          else if (op === -1 && d === 0) n++;
-        });
+        se.T.forEach(function (op) { if ((op >= 0 && op <= 50 && d > op && reach(d - op)) || (op === -1 && d === 0)) out.push(se.name); });
       });
-      return n;
+      return out;
     }
     function victimsAt(i, ridx) {
       var out = [];
       if (LU_SAFE[ridx]) return out;
-      seats.forEach(function (se, j) {
-        if (j === i) return;
-        se.T.forEach(function (op, t) { if (op >= 0 && op <= 50 && luRidx(se.q, op) === ridx) out.push([j, t]); });
-      });
+      seats.forEach(function (se, j) { if (j !== i) se.T.forEach(function (op, t) { if (op >= 0 && op <= 50 && luRidx(se.q, op) === ridx) out.push([j, t]); }); });
       return out;
     }
     function legal(i, v) {
-      var m = [], T = seats[i].T;
-      for (var t = 0; t < T.length; t++) {
-        var p = T[t], to;
+      var m = [], T = seats[i].T, t, p, to, seen2 = {};
+      for (t = 0; t < T.length; t++) {
+        p = T[t];
         if (p === L_HOME_P) continue;
         if (p === -1) { if (enters(v)) m.push({ t: t, from: -1, to: 0 }); continue; }
         to = p + v;
@@ -1338,39 +873,18 @@
         m.push({ t: t, from: p, to: to });
       }
       /* two tokens on one cell move alike: offer the choice once */
-      var seen = {}, out = [];
-      m.forEach(function (mv) { var k = mv.from + '>' + mv.to; if (seen[k]) return; seen[k] = 1; out.push(mv); });
-      out.forEach(function (mv) { describeMove(i, mv); });
-      return out;
+      m = m.filter(function (mv) { var k = mv.from + '>' + mv.to; if (seen2[k]) return false; return (seen2[k] = true); });
+      m.forEach(function (mv) { describe(i, mv); });
+      return m;
     }
-    function describeMove(i, mv) {
-      var se = seats[i], to = mv.to;
-      mv.cap = []; mv.safe = false; mv.risk = 0; mv.home = to === L_HOME_P; mv.out = mv.from === -1;
-      if (to >= 0 && to <= 50) {
-        var ridx = luRidx(se.q, to);
-        mv.cap = victimsAt(i, ridx);
-        mv.safe = !!LU_SAFE[ridx];
-        mv.risk = mv.safe ? 0 : threatAt(i, ridx);
-        mv.near = nearName(i, ridx);
-      } else if (to > 50) mv.safe = true;
+    function describe(i, mv) {
+      var se = seats[i], to = mv.to, ridx = luRidx(se.q, to), ring = to >= 0 && to <= 50, by = ring && !LU_SAFE[ridx] ? near(i, ridx) : [];
+      mv.cap = ring ? victimsAt(i, ridx) : []; mv.safe = ring ? !!LU_SAFE[ridx] : to > 50; mv.risk = by.length;
+      mv.home = to === L_HOME_P; mv.out = mv.from === -1;
       mv.danger = mv.from >= 0 && mv.from <= 50 ? threatAt(i, luRidx(se.q, mv.from)) : 0;
-      mv.label = mv.home ? 'reaches home'
-        : mv.cap.length ? 'captures ' + seats[mv.cap[0][0]].name
-        : mv.out ? 'comes out'
-        : to > 50 ? 'home path — safe'
-        : mv.safe ? 'safe star'
-        : mv.risk ? 'next to ' + (mv.near || 'a token') + ' — risky'
-        : 'moves ' + (to - mv.from);
-      mv.tone = mv.home || mv.cap.length ? 'lift' : mv.safe || to > 50 ? 'safe' : mv.risk ? 'risk' : '';
-    }
-    function nearName(i, ridx) {
-      var nm = '';
-      seats.forEach(function (se, j) {
-        if (j === i || nm) return;
-        var d = (ridx - LU_START[se.q] + 52) % 52;
-        se.T.forEach(function (op) { if (!nm && ((op >= 0 && op <= 50 && d > op && reach(d - op)) || (op === -1 && d === 0))) nm = se.name; });
-      });
-      return nm;
+      mv.label = mv.home ? 'reaches home' : mv.cap.length ? 'captures ' + seats[mv.cap[0][0]].name : mv.out ? 'comes out' : to > 50 ? 'home path — safe'
+        : mv.safe ? 'safe star' : mv.risk ? 'next to ' + by[0] + ' — risky' : 'moves ' + (to - mv.from);
+      mv.tone = mv.home ? 'home' : mv.cap.length ? 'cap' : mv.safe ? 'safe' : mv.risk ? 'risk' : '';
     }
     /* Gattu's three tiers — deterministic, ties to the lowest token */
     function botPick(i, ms) {
@@ -1379,217 +893,108 @@
         var s;
         if (tier === 0) s = mv.from;                                    /* Naya: the furthest token */
         else if (tier === 1) s = (mv.cap.length ? 1000 : 0) + (mv.home ? 800 : 0) + (mv.safe ? 400 : 0) + (mv.out ? 300 : 0) + mv.from;
-        else s = mv.cap.length * 120 + (mv.home ? 90 : 0) + (mv.out ? 50 : 0) + (mv.safe ? 35 : 0) +
-          (mv.danger && !mv.risk ? 45 * mv.danger : 0) - mv.risk * 60 + mv.to / 10;
+        else s = mv.cap.length * 120 + (mv.home ? 90 : 0) + (mv.out ? 50 : 0) + (mv.safe ? 35 : 0) + (mv.danger && !mv.risk ? 45 * mv.danger : 0) - mv.risk * 60 + mv.to / 10;
         if (s > bs) { bs = s; best = mv; }
       });
       return best;
     }
+    function threw() { return nmDo(cur) + (pc ? ' threw ' + die + ' (' + upWords(thrown.up) + ')' : ' rolled ' + die); }
     function luAfterRoll() {
-      if (die === 6 && !cow()) sixes++;
-      var se = seats[cur];
-      if (LEN.bonus && !cow() && die === 6 && sixes >= 3) {
-        say('A third six — ' + (you(cur) ? 'your' : se.name + '’s') + ' turn passes.', 'calm');
-        beat(nextTurn, 1100);
-        return;
-      }
+      if (die === 6 && !pc) sixes++;
+      var se = seats[cur], bot = isBot(cur);
+      if (LEN.bonus && !pc && die === 6 && sixes >= 3) { say('A third six!', 'It is lost, and the turn passes.'); C.later(nextTurn, 1100); return; }
       moves = legal(cur, die);
       if (!moves.length) {
-        var allIn = true;
-        se.T.forEach(function (p) { if (p >= 0 && p < L_HOME_P) allIn = false; });
-        var need = cow() ? 'a grace — 6, 10 or 25 —' : 'a 6';
-        if (allIn) say(isBot(cur) ? se.name + ' ' + rolled(die) + ' — he needs ' + need + ' to bring a token out.'
-                                  : (cow() ? nmDo(cur) + ' ' + rolled(die) + '. ' : '') + (you(cur) ? 'You need ' + need + ' to bring a token out.' : se.name + ', you need ' + need + ' to bring a token out.'), 'calm');
-        else say(nmDo(cur) + ' ' + rolled(die) + ' — no token can move: the last steps home need the exact number.', 'calm');
-        beat(nextTurn, 1250);
+        var allIn = !se.T.some(function (p) { return p >= 0 && p < L_HOME_P; }), need = pc ? 'a grace — 6, 10 or 25 —' : 'a 6';
+        if (allIn) say((pc ? threw() + '. ' : '') + (you(cur) ? 'You need ' : bot ? 'He needs ' : se.name + ', you need ') + need + ' to bring a token out.');
+        else say('No token can go ' + die + '.', 'The last steps home need the exact number.');
+        C.later(nextTurn, bot ? 750 : 1150);
         return;
       }
       if (moves.length === 1) {
-        say(nmDo(cur) + ' ' + rolled(die) + ' — one move, and it makes itself.');
-        markMoves([moves[0]]);
-        beat(function () { doMove(moves[0]); }, isBot(cur) ? 500 : 750);
+        say(bot ? die + (pc ? '!' : '') : 'It’s ' + (/^(8|11|18)/.test(die) ? 'an ' : 'a ') + die + '!', bot ? moves[0].label : 'Only one token can move.');
+        sel = 0; paintMarks([moves[0]]);
+        C.later(function () { doMove(moves[0]); }, bot ? 260 : 480);
         return;
       }
-      if (isBot(cur)) {
-        var pick = botPick(cur, moves);
-        say(se.name + ' ' + rolled(die) + ' — ' + pick.label + '.', 'calm');
-        beat(function () { doMove(pick); }, 600);
-        return;
-      }
+      if (bot) { var go = botPick(cur, moves); say(String(die), go.label); C.later(function () { doMove(go); }, 300); return; }
       phase = 'choose'; sel = 0;
-      renderChoices(); markMoves(moves); paintToks();
-      say(nmDo(cur) + ' ' + rolled(die) + ' — choose a move: tap it, or 1–' + moves.length + '.');
-      refit();
-      sc.later(function () { focusSoft(ref.stage.querySelector('.lu-choice')); }, 40);
+      say('Who goes ' + die + '?', '');
+      renderChoices(); place(); sizeDie(); paintMarks();
+      C.later(function () { if (phase !== 'choose') return; focusSoft(q('.lu-choice')); hand(2, tokEl(cur, moves[0].t), 0.5, 0.55); }, 40);
     }
     function renderChoices() {
-      var box = ref.stage.querySelector('.lu-choices');
-      if (!box) return;
-      if (phase !== 'choose') { box.innerHTML = ''; markMoves([]); return; }
-      box.innerHTML = moves.map(function (mv, k) {
-        return '<button type="button" class="lu-choice ' + mv.tone + (k === sel ? ' sel' : '') + '" data-go="pick" data-v="' + k + '">' +
-          '<i>' + (k + 1) + '</i>' + esc(mv.label) + '</button>';
-      }).join('');
+      turn.classList.toggle('choose', phase === 'choose');
+      if (phase !== 'choose') { box.innerHTML = ''; box.removeAttribute('data-n'); paintMarks([]); return; }
+      box.setAttribute('data-n', moves.length);
+      box.innerHTML = moves.map(function (mv, k) { return '<button type="button" class="lu-choice ' + mv.tone + (k === sel ? ' sel' : '') + '" data-go="pick" data-v="' + k + '"><i>' + (k + 1) + '</i><span>' + esc(mv.label) + '</span></button>'; }).join('');
     }
-    function markMoves(ms) {
-      var g = ref.stage.querySelector('[data-marks]');
-      if (!g) return;
-      var se = seats[cur];
-      g.innerHTML = ms.map(function (mv, k) {
-        var xy = luXY(se.q, mv.t, mv.to);
-        return '<g class="lu-mark ' + (mv.tone || '') + '" data-go="pick" data-v="' + k + '" transform="translate(' + r2(xy.x) + ',' + r2(xy.y) + ')">' +
-          '<circle r="0.46" fill="rgba(255,255,255,.55)" stroke="' + LU_COL[se.q].dark + '" stroke-width="0.07" stroke-dasharray="0.16 0.1"/>' +
-          (ms.length > 1 ? '<text y="0.15" text-anchor="middle">' + (k + 1) + '</text>' : '') +
-          '<circle r="0.55" fill="transparent"/></g>';
-      }).join('');
-    }
-    function tokEl(i, t) { return ref.stage.querySelector('.lu-tok[data-seat="' + i + '"][data-i="' + t + '"]'); }
-    function paintToks() {
+    /* every legal end, on the board, and the steps to it */
+    var shown = [];
+    function paintMarks(ms) {
       if (mode !== 'ludo') return;
-      var spots = {};
-      seats.forEach(function (se, i) {
-        se.T.forEach(function (p, t) {
-          var xy = luXY(se.q, t, p), key = p < 0 || p === L_HOME_P ? 'y' + i + ':' + t + ':' + p : r2(xy.x) + ',' + r2(xy.y);
-          (spots[key] = spots[key] || []).push(i + ':' + t);
-        });
-      });
-      seats.forEach(function (se, i) {
-        se.T.forEach(function (p, t) {
-          var el = tokEl(i, t);
-          if (!el) return;
-          var live = phase === 'choose' && i === cur, k = -1;
-          if (live) for (var m = 0; m < moves.length; m++) if (moves[m].t === t) k = m;
-          el.setAttribute('class', 'lu-tok' + (k >= 0 ? ' live' : '') + (k >= 0 && k === sel ? ' sel' : '') + (p === L_HOME_P ? ' done' : ''));
-          var b = el.querySelector('.lu-badge text');
-          if (b) b.textContent = k >= 0 && moves.length > 1 ? String(k + 1) : '';
-          if (moving[i + ':' + t]) return;
-          var xy = luXY(se.q, t, p), key = p < 0 || p === L_HOME_P ? 'y' + i + ':' + t + ':' + p : r2(xy.x) + ',' + r2(xy.y);
-          var list = spots[key] || [], n = list.length, slot = list.indexOf(i + ':' + t);
-          var off = n > 1 ? (slot - (n - 1) / 2) * 0.3 : 0;
-          var sc2 = p === L_HOME_P ? ' scale(.62)' : n > 1 ? ' scale(.82)' : '';
-          el.setAttribute('transform', 'translate(' + r2(xy.x + off) + ',' + r2(xy.y - (n > 1 ? off * 0.25 : 0)) + ')' + sc2);
-        });
-      });
-      chipsUpdate();
+      if (ms) shown = ms; else if (phase === 'choose') shown = moves;
+      var many = shown.length > 1;
+      marks.innerHTML = shown.map(function (mv, k) {
+        var h = '', s, a; for (s = Math.max(0, mv.from + 1); s < mv.to; s++) { a = cellAt(cur, mv.t, s); h += '<i class="lu-dot" style="left:' + r2(a.x * 100) + '%;top:' + r2(a.y * 100) + '%"></i>'; }
+        a = cellAt(cur, mv.t, mv.to);
+        return h + '<span class="lu-dest ' + mv.tone + (many && k === sel ? ' sel' : '') + '" data-v="' + k + '" style="left:' + r2(a.x * 100) + '%;top:' + r2(a.y * 100) + '%">' + (many ? k + 1 : '') + '</span>';
+      }).join('');
     }
-    /* a smooth hop: requestAnimationFrame with real elapsed time; none under reduced motion */
-    function hopTo(el, a, b, ms, then) {
-      if (RM || !el || !W.requestAnimationFrame) { then(); return; }
-      var t0 = null;
-      function f(ts) {
-        if (sc.dead) return;
-        if (t0 === null) t0 = ts;
-        var k = Math.min(1, (ts - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-        var x = a.x + (b.x - a.x) * e, y = a.y + (b.y - a.y) * e - Math.sin(Math.PI * k) * 0.42;
-        el.setAttribute('transform', 'translate(' + r2(x) + ',' + r2(y) + ') scale(' + r2(1 + 0.12 * Math.sin(Math.PI * k)) + ')');
-        if (k < 1) W.requestAnimationFrame(f); else then();
-      }
-      W.requestAnimationFrame(f);
-    }
+    function pick(k) { if (phase !== 'choose' || !moves[k]) return; sel = k; noHand(2); doMove(moves[k]); }
     function doMove(mv) {
       if (view !== 'play') return;
-      phase = 'busy'; renderChoices();
-      var se = seats[cur], i = cur, t = mv.t, el = tokEl(i, t);
-      if (mv.from === -1 && cow()) tlog.push({ seat: i, out: true, value: die });
-      var path = [], s;
-      if (mv.from === -1) path = [0];
-      else for (s = mv.from + 1; s <= mv.to; s++) path.push(s);
-      if (el && el.parentNode) el.parentNode.appendChild(el);   /* the moving token rides on top */
-      var k = 0;
-      moving[i + ':' + t] = true;
+      phase = 'busy'; moved = true; box.innerHTML = ''; turn.classList.remove('choose'); sizeDie();
+      var i = cur, se = seats[i], t = mv.t, el = tokEl(i, t), path = [], s, k = 0, bot = isBot(i);
+      if (mv.from === -1 && pc) tlog.push({ seat: i, out: true, value: die });
+      if (mv.from === -1) path = [0]; else for (s = mv.from + 1; s <= mv.to; s++) path.push(s);
+      if (!bot && moves.length > 1) say(mv.label.charAt(0).toUpperCase() + mv.label.slice(1), '');
+      paintMarks([mv]); moving[i + ':' + t] = true; place(); el.classList.remove('live');
+      if (mv.from === -1) sfx('out');
+      /* a long throw runs, a short one is counted out */
+      var ms = (mv.from === -1 ? 340 : bot ? 125 : 165) * (path.length > 8 ? 0.6 : 1);
       (function step() {
-        if (sc.dead || view !== 'play') return;
-        if (k >= path.length) { delete moving[i + ':' + t]; se.T[t] = mv.to; paintToks(); beat(function () { luResolve(i, t, mv); }, RM ? 120 : 220); return; }
-        var a = luXY(se.q, t, k === 0 ? mv.from : path[k - 1]), b = luXY(se.q, t, path[k]);
-        se.T[t] = path[k];
-        sfx('step');
-        hopTo(el, a, b, 150, function () {
-          k++;
-          if (RM) { step(); return; }
-          if (el) el.setAttribute('transform', 'translate(' + r2(b.x) + ',' + r2(b.y) + ')');
-          sc.later(step, 15);
-        });
+        if (dead || view !== 'play') return;
+        if (k >= path.length) { delete moving[i + ':' + t]; se.T[t] = mv.to; paintMarks([]); place(); C.later(function () { luResolve(i, t, mv); }, 90); return; }
+        var a = cellAt(i, t, k === 0 ? mv.from : path[k - 1]), b = cellAt(i, t, path[k]);
+        se.T[t] = path[k]; if (mv.from !== -1) sfx('step');
+        hop(el, a, b, ms, mv.from === -1 ? 1.5 : 0.62, function () { k++; step(); });
       })();
     }
     function luResolve(i, t, mv) {
       if (view !== 'play') return;
-      var se = seats[i], p = se.T[t], caught = [];
-      if (p >= 0 && p <= 50) {
-        caught = victimsAt(i, luRidx(se.q, p));
+      var se = seats[i], p = se.T[t], at = cellAt(i, t, p), caught = p >= 0 && p <= 50 ? victimsAt(i, luRidx(se.q, p)) : [], hold = 120;
+      if (caught.length) {
+        stat[i].caps += caught.length; sfx('capture'); puff(at); pop(at, 'Caught!', 1000);
+        say(nmDo(i) + ' caught ' + (you(caught[0][0]) ? 'you' : seats[caught[0][0]].name) + '!', 'Back to the start for that one.');
         caught.forEach(function (v) {
-          var vs = seats[v[0]], vel = tokEl(v[0], v[1]), from = luXY(vs.q, v[1], vs.T[v[1]]);
-          vs.T[v[1]] = -1;
-          var to = luXY(vs.q, v[1], -1);
-          moving[v[0] + ':' + v[1]] = true;
-          hopTo(vel, from, to, 650, function () { delete moving[v[0] + ':' + v[1]]; paintToks(); });
+          var vs = seats[v[0]], el = tokEl(v[0], v[1]), a = cellAt(v[0], v[1], vs.T[v[1]]), b, key = v[0] + ':' + v[1];
+          vs.T[v[1]] = -1; b = cellAt(v[0], v[1], -1); moving[key] = true;
+          C.anim(RM ? 0 : 640, function (k) { var e = k * k * (3 - 2 * k); setTok(el, lerp(a.x, b.x, e), lerp(a.y, b.y, e), Math.sin(Math.PI * k) * 3, 1, 720 * e); if (k < 1) el.style.zIndex = 800; }, function () { delete moving[key]; place(); });
         });
-      }
-      paintToks();
-      if (caught.length) { sfx('capture'); say(nmDo(i) + ' caught ' + seats[caught[0][0]].name + '! The token rides back to its yard.', 'lift'); }
-      else if (p === L_HOME_P) { sfx('home'); say(nmDo(i) + ' brought a token home!', 'lift'); }
-      if (homeOf(i) === se.T.length) { beat(function () { gameOver(i); }, 900); return; }
-      var again = (cow() ? enters(die) : die === 6 && sixes < 3) || (LEN.bonus && (caught.length > 0 || p === L_HOME_P));
-      var wait = caught.length || p === L_HOME_P ? 1000 : 380;
-      if (again) {
-        beat(function () {
-          if (view !== 'play') return;
-          if (die !== 6) sixes = 0;
-          say(nmDo(i) + (cow() ? (enters(die) ? ' threw a grace — throw again!' : ' throws again!') : die === 6 ? ' rolled a six — roll again!' : ' rolls again!'), 'lift');
-          phase = 'roll'; moves = []; renderChoices(); paintToks();
-          dieEnable(ref, !isBot(cur));
-          if (isBot(cur)) beat(roll, RM ? 250 : 600);
-          else sc.later(function () { focusSoft(ref.stage.querySelector('.arc-die')); }, 40);
-        }, wait);
-        return;
-      }
-      beat(nextTurn, wait);
+        hold = 780;
+      } else if (p === L_HOME_P) {
+        if (firstIn < 0) firstIn = i;
+        sfx('home'); bloom({ x: 0.5, y: 0.5 }, 0.3, 900); pop({ x: 0.5, y: 0.5 }, homeOf(i) === se.T.length ? 'All home!' : 'Home!', 1100);
+        say(homeOf(i) + ' of ' + se.T.length + ' home', ''); hold = 900;
+      } else if (p >= 0 && p <= 50 && LU_SAFE[luRidx(se.q, p)] && mv.from !== -1) { sfx('star'); shine(at); if (!isBot(i)) say('Safe!', 'Nobody can catch you on a star.'); hold = isBot(i) ? 220 : 420; }
+      place();
+      if (homeOf(i) === se.T.length) { C.later(function () { gameOver(i); }, 700); return; }
+      var again = (pc ? enters(die) : die === 6 && sixes < 3) || (LEN.bonus && (caught.length > 0 || p === L_HOME_P));
+      if (!again) { C.later(nextTurn, hold); return; }
+      C.later(function () {
+        if (view !== 'play') return;
+        if (die !== 6) sixes = 0;
+        var why = pc && enters(die) ? 'A grace!' : die === 6 && !pc ? 'A six!' : p === L_HOME_P ? 'One home!' : 'A capture!';
+        say(why, nmDo(i) + (you(i) ? (pc ? ' throw again.' : ' roll again.') : pc ? ' throws again.' : ' rolls again.')); startTurn(true);
+      }, hold);
     }
-    function nextTurn() {
-      if (view !== 'play') return;
-      sixes = 0;
-      cur = (cur + 1) % seats.length;
-      startTurn();
-    }
-    function pick(k) {
-      if (phase !== 'choose' || !moves[k]) return;
-      sel = k;
-      doMove(moves[k]);
-    }
+    function nextTurn() { if (view !== 'play') return; if (isBot(cur) && !(seen & 4)) { seen |= 4; mem.seen = seen; luSave(mem); } sixes = 0; cur = (cur + 1) % seats.length; startTurn(); }
 
     /* =========================================================== SAAP-SIDI */
-    var ladAt = {}, snkAt = {}, ii;
-    for (ii = 0; ii < SS_LADDERS.length; ii++) ladAt[SS_LADDERS[ii].foot] = SS_LADDERS[ii];
-    for (ii = 0; ii < SS_SNAKES.length; ii++) snkAt[SS_SNAKES[ii].head] = SS_SNAKES[ii];
-    function ssToksHTML() {
-      return seats.map(function (se, i) {
-        var src = seatPiece(se), xy = ssXYu(1);
-        return '<div class="arc-tok lu-sstok" data-tok="' + i + '" aria-hidden="true" style="--sc:' + LU_COL[se.q].hex + ';left:' + ssPct(xy.x) + '%;top:' + ssPct(xy.y) + '%">' +
-          '<div class="arc-tokface">' + (src ? '<img src="' + esc(src) + '" alt="">' : '<span>' + esc(se.name.charAt(0).toUpperCase()) + '</span>') + '</div></div>';
-      }).join('');
-    }
-    function ssPlace() {
-      var at = {};
-      seats.forEach(function (se, i) { (at[se.pos] = at[se.pos] || []).push(i); });
-      seats.forEach(function (se, i) {
-        var el = ref.stage.querySelector('.lu-sstok[data-tok="' + i + '"]');
-        if (!el) return;
-        var xy = ssXYu(se.pos), list = at[se.pos], n = list.length, k = list.indexOf(i);
-        var dx = n > 1 ? (k - (n - 1) / 2) * 2.6 : 0, dy = n > 1 ? (k % 2 ? 1 : -1) * 1.1 : 0;
-        el.style.left = ssPct(xy.x + dx) + '%';
-        el.style.top = ssPct(xy.y + dy) + '%';
-        el.classList.toggle('now', i === cur && view === 'play');
-      });
-      chipsUpdate();
-    }
-    function ssHop(i) {
-      if (RM) return;
-      var el = ref.stage.querySelector('.lu-sstok[data-tok="' + i + '"] .arc-tokface');
-      if (!el || !el.animate) return;
-      try {
-        el.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-34%) scale(.94,1.07)', offset: 0.45 },
-          { transform: 'translateY(0) scale(1.08,.92)', offset: 0.82 }, { transform: 'none' }], { duration: 150, easing: 'ease-out' });
-      } catch (e) {}
-    }
+    var ladAt = {}, snkAt = {};
+    SS_LADDERS.forEach(function (l) { ladAt[l.foot] = l; }); SS_SNAKES.forEach(function (n) { snkAt[n.head] = n; });
+    function sqAt(sq) { var a = ssXYu(sq); return { x: a.x / 108, y: a.y / 108 }; }
     function ssPath(from, v) {
       var path = [], sq;
       if (from + v <= 100) { for (sq = from + 1; sq <= from + v; sq++) path.push(sq); return path; }
@@ -1600,294 +1005,246 @@
     }
     function ssAfterRoll() {
       var se = seats[cur], path = ssPath(se.pos, die);
-      if (!path.length) {
-        say(nmDo(cur) + ' rolled ' + die + ' — that would pass 100, so ' + (you(cur) ? 'you stay' : 'the token stays') + ' on ' + se.pos + '.', 'calm');
-        beat(nextTurn, 1200);
-        return;
-      }
+      if (!path.length) { say(die + ' is too many.', 'Wait on ' + se.pos + ' for ' + (100 - se.pos) + (se.pos === 99 ? '.' : ' or less.')); C.later(nextTurn, 1300); return; }
       if (young && !isBot(cur)) {
         phase = 'count'; countMiss = 0; countAt = path[path.length - 1]; cursorSq = se.pos;
-        say(nmDo(cur) + ' rolled ' + die + '. Count ' + die + ' from square ' + se.pos + ' and tap where ' + (you(cur) ? 'you' : 'the token') + ' will land.');
-        ssCursor();
-        return;
+        say('Count ' + die + '!', 'Start at square ' + se.pos + '. Tap where ' + (you(cur) ? 'you' : 'the token') + ' will land.');
+        cells(); return;
       }
-      say(nmDo(cur) + ' rolled ' + die + (se.pos + die > 100 ? ' — bounced off 100.' : '.'), isBot(cur) ? 'calm' : '');
+      say(isBot(cur) ? String(die) : 'It’s a ' + die + '!', se.pos + die > 100 ? 'Past 100, so it bounces back.' : '');
       ssWalk(cur, path);
     }
-    function ssCursor() {
-      var c = ref.stage.querySelector('.lu-cursor');
-      if (!c) return;
-      if (phase !== 'count') { c.hidden = true; return; }
-      var xy = ssXYu(cursorSq || 1);
-      c.hidden = false;
-      c.style.left = ssPct(xy.x) + '%'; c.style.top = ssPct(xy.y) + '%';
-      c.classList.toggle('hint', countMiss >= 2 && cursorSq === countAt);
+    function cells() {
+      var c = q('.lu-cursor'), g = q('.lu-target'); if (!c) return;
+      c.hidden = phase !== 'count' || cursorSq === seats[cur].pos; g.hidden = phase !== 'count' || countMiss < 2;
+      [[c, cursorSq || 1], [g, countAt || 1]].forEach(function (x) { var p = sqAt(x[1]); x[0].style.left = r2(p.x * 100) + '%'; x[0].style.top = r2(p.y * 100) + '%'; });
     }
     function ssTap(sq) {
       if (phase !== 'count') return;
       var se = seats[cur];
-      if (sq === countAt) {
-        phase = 'busy'; ssCursor();
-        say('Yes — square ' + sq + '!', 'lift');
-        ssWalk(cur, ssPath(se.pos, die));
-        return;
-      }
+      if (sq === countAt) { phase = 'busy'; cells(); say('Yes, ' + sq + '!', ''); ssWalk(cur, ssPath(se.pos, die)); return; }
       countMiss++;
-      say('Count again: ' + die + ' steps on from square ' + se.pos + '.' + (countMiss >= 2 ? ' The glowing square is the one.' : ''), 'calm');
-      if (countMiss >= 2) {
-        cursorSq = countAt; ssCursor();
-        var g = ref.stage.querySelector('.lu-target');
-        var xy = ssXYu(countAt);
-        if (g) { g.hidden = false; g.style.left = ssPct(xy.x) + '%'; g.style.top = ssPct(xy.y) + '%'; }
-      }
+      say('Count again', die + ' steps on from square ' + se.pos + '.' + (countMiss >= 2 ? ' The green square is the one.' : ''));
+      if (countMiss >= 2) cursorSq = countAt;
+      cells();
     }
     function ssWalk(i, path) {
-      var se = seats[i], k = 0;
-      var tg = ref.stage.querySelector('.lu-target'); if (tg) tg.hidden = true;
-      if (RM) { se.pos = path[path.length - 1]; ssPlace(); beat(function () { ssSettle(i); }, 120); return; }
+      var se = seats[i], k = 0, el = tokEl(i, 0);
+      moving[i + ':0'] = true; place();
       (function step() {
-        if (sc.dead || view !== 'play') return;
-        se.pos = path[k]; ssPlace(); ssHop(i); sfx('step');
-        k++;
-        if (k < path.length) sc.later(step, 165); else beat(function () { ssSettle(i); }, 220);
+        if (dead || view !== 'play') return;
+        if (k >= path.length) { delete moving[i + ':0']; place(); C.later(function () { ssSettle(i); }, 130); return; }
+        var a = sqAt(se.pos), b = sqAt(path[k]); se.pos = path[k]; sfx('step');
+        hop(el, a, b, isBot(i) ? 150 : 200, 0.8, function () { k++; step(); });
       })();
     }
-    function ssToast(kind, title, text) {
-      var el = ref.stage.querySelector('[data-toast]');
-      if (!el) return;
-      el.className = 'arc-toast ' + kind + ' show';
-      el.querySelector('b').textContent = title;
-      el.querySelector('span').textContent = text;
-      sc.later(function () { if (el) el.classList.remove('show'); }, 3600);
-    }
-    function ssGlide(i, sq, then) {
-      var se = seats[i], el = ref.stage.querySelector('.lu-sstok[data-tok="' + i + '"]');
-      if (RM || !el) { se.pos = sq; ssPlace(); beat(then, 120); return; }
-      el.style.transition = 'left .8s cubic-bezier(.45,0,.25,1), top .8s cubic-bezier(.45,0,.25,1)';
-      se.pos = sq; ssPlace();
-      beat(function () { if (el) el.style.transition = ''; then(); }, 850);
-    }
+    /* a ladder is climbed rung by rung; a snake is slid down, along its own back */
     function ssSettle(i) {
-      var se = seats[i], sq = se.pos;
-      if (ladAt[sq]) {
-        var l = ladAt[sq];
-        sfx('ladder');
-        ssToast('lad', 'Sidi · ' + l.name, l.gloss);
-        sayAloud(l.name + '. ' + l.gloss);
-        say(nmDo(i) + ' found ' + l.name + ' — ' + l.gloss + '. Up to ' + l.top + '!', 'lift');
-        beat(function () { ssGlide(i, l.top, function () { ssAfter(i); }); }, 900);
-        return;
-      }
-      if (snkAt[sq]) {
-        var s = snkAt[sq];
-        sfx('snake');
-        ssToast('snk', 'Saap · ' + s.name, s.gloss);
-        sayAloud(s.name + '. ' + s.gloss);
-        say(nmDo(i) + ' met ' + s.name + ' — ' + s.gloss + '. Down to ' + s.tail + '.', 'calm');
-        beat(function () { ssGlide(i, s.tail, function () { ssAfter(i); }); }, 900);
-        return;
-      }
-      ssAfter(i);
+      var se = seats[i], sq = se.pos, l = ladAt[sq], n = snkAt[sq], x = l || n, el = tokEl(i, 0), p, N, a, b, bot = isBot(i);
+      if (!x) { ssAfter(i); return; }
+      (l ? stat[i].up : stat[i].down).push(x.name);
+      sfx(l ? 'ladder' : 'snake'); pop(sqAt(sq), x.name, 1500);
+      say(x.name, x.gloss + '.'); sayAloud(x.name + '. ' + x.gloss);
+      moving[i + ':0'] = true;
+      C.later(function () {
+        if (l) {
+          a = sqAt(l.foot); b = sqAt(l.top); N = ssRungs(l);
+          C.anim(RM ? 0 : N * 135, function (k) { setTok(el, lerp(a.x, b.x, k), lerp(a.y, b.y, k), Math.abs(Math.sin(Math.PI * k * N)) * 0.45, 1, Math.sin(Math.PI * k * N) * 7); if (k < 1) el.style.zIndex = 700; }, landed);
+        } else {
+          p = ssSpine(n); N = p.length - 1;
+          var g = q('.ss-snk[data-n="' + n.name + '"]');
+          C.anim(RM ? 0 : 1150, function (k) {
+            var e = k * k * (3 - 2 * k), at = e * N, j = Math.min(N - 1, Math.floor(at)), f = at - j;
+            setTok(el, lerp(p[j][0], p[j + 1][0], f) / 108, lerp(p[j][1], p[j + 1][1], f) / 108, 0, 1, Math.sin(e * 16) * 16); if (k < 1) el.style.zIndex = 700;
+            if (g) g.setAttribute('transform', k < 1 ? 'translate(' + r2(Math.sin(k * 26) * 0.7 * (1 - k)) + ' 0)' : '');
+          }, landed);
+        }
+      }, RM ? 60 : bot ? 620 : 1150);
+      function landed() { se.pos = l ? l.top : n.tail; delete moving[i + ':0']; if (l) shine(sqAt(se.pos)); place(); C.later(function () { ssAfter(i); }, bot ? 420 : 760); }
     }
     function ssAfter(i) {
-      if (seats[i].pos === 100) { sfx('home'); beat(function () { gameOver(i); }, 700); return; }
-      beat(nextTurn, 420);
+      if (seats[i].pos === 100) {
+        sfx('home'); say('The diya is lit!', ''); var fl = q('.ss-flame'); if (fl) C.anim(RM ? 0 : 500, function (k) { fl.setAttribute('transform', 'scale(' + r2(1 + 0.55 * k) + ')'); });
+        bloom(sqAt(100), 0.3, 900); C.later(function () { gameOver(i); }, 800); return;
+      }
+      C.later(nextTurn, 160);
     }
-    function ssXYtoSq(ev) {
-      var svg = ref.stage.querySelector('.lu-ssboard svg');
-      if (!svg) return 0;
-      var r = svg.getBoundingClientRect();
-      var ux = (ev.clientX - r.left) / r.width * 108, uy = (ev.clientY - r.top) / r.height * 108;
-      var col = Math.floor((ux - 4) / 10), row = Math.floor((uy - 4) / 10);
-      if (col < 0 || col > 9 || row < 0 || row > 9) return 0;
-      var br = 9 - row;
-      return br % 2 === 0 ? br * 10 + col + 1 : br * 10 + (10 - col);
+    function toSq(e) {
+      var r = board.getBoundingClientRect(), x = Math.floor(((e.clientX - r.left) / r.width * 108 - 4) / 10), y = Math.floor(((e.clientY - r.top) / r.height * 108 - 4) / 10), br = 9 - y;
+      return x < 0 || x > 9 || y < 0 || y > 9 ? 0 : br % 2 === 0 ? br * 10 + x + 1 : br * 10 + (10 - x);
+    }
+    /* touch a ladder or a snake and it says its name and what it means */
+    function meet(e) {
+      var r = board.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 108, y = (e.clientY - r.top) / r.height * 108, best = null, bd = 4.5;
+      function near2(o, px, py) { var d = Math.sqrt(Math.pow(px - x, 2) + Math.pow(py - y, 2)); if (d < bd) { bd = d; best = o; } }
+      SS_SNAKES.forEach(function (n) { ssSpine(n).forEach(function (p) { near2(n, p[0], p[1]); }); });
+      SS_LADDERS.forEach(function (l) { var A = ssXYu(l.foot), B = ssXYu(l.top), k; for (k = 0; k <= 20; k++) near2(l, lerp(A.x, B.x, k / 20), lerp(A.y, B.y, k / 20)); });
+      var sq = toSq(e); best = ladAt[sq] || snkAt[sq] || best;       /* the square it starts from is its own, whatever lies across it */
+      if (!best) return false;
+      say(best.name, best.gloss + '.'); sayAloud(best.name + '. ' + best.gloss); return true;
     }
 
-    /* ------------------------------------------------------------ the game */
-    function startGame() {
-      LEN = LU_LEN[lenId];
-      mem.len = lenId; mem.mode = mode; mem.tier = tier; luSave(mem);
-      seats.forEach(function (se) {
-        se.T = []; se.pos = 1;
-        if (mode === 'ludo') for (var t = 0; t < LEN.n; t++) se.T.push(LEN.out1 && t === 0 ? 0 : -1);
-      });
-      view = 'play'; cur = 0; die = 0; sixes = 0; moves = []; winner = -1;
-      ref.wrap.classList.add('playing');
-      var top = ref.wrap.querySelector('.arc-top b');
-      if (top) top.textContent = mode === 'ludo' ? bigName() + ' · ' + LEN.name : 'Saap-Sidi';
-      if (mode === 'ludo') {
-        ref.stage.innerHTML = chipsHTML() + '<div class="lu-board">' + luBoardSVG(seats, cow()) + '</div>' + actionHTML();
-        paintToks();
-      } else {
-        ref.stage.innerHTML = chipsHTML() +
-          '<div class="lu-board lu-ssboard arc-sswrap">' + ssBoardSVG() + ssToksHTML() +
-            '<span class="lu-target" hidden></span><span class="lu-cursor" hidden></span>' +
-            '<div class="arc-toast" data-toast aria-hidden="true"><b></b><span></span></div></div>' + actionHTML();
-        ssPlace();
-      }
-      refit();
-      startTurn();
-    }
+    /* ------------------------------------------------------------ the end */
+    function prog(k) { var s = 0; seats[k].T.forEach(function (p) { s += p + 1; }); return s; }
     function gameOver(i) {
       if (view !== 'play') return;
-      view = 'over'; phase = 'idle'; winner = i;
-      var humans = seats.filter(function (s) { return s.kind === 'human'; }).length;
-      if (hasGattu() && humans) { mem = luAdapt(mem, !isBot(i)); luSave(mem); tier = mem.tier; }
-      ref.wrap.classList.remove('playing');
-      var order = seats.map(function (s, k) { return k; }).sort(function (a, b) {
-        if (a === i) return -1; if (b === i) return 1;
-        return mode === 'ludo' ? (homeOf(b) - homeOf(a)) || (prog(b) - prog(a)) : seats[b].pos - seats[a].pos;
+      view = 'over'; phase = 'idle'; winner = i; C.rate = 1; place(); whose();
+      var next = '';
+      /* Saap-Sidi is the dice alone: it says nothing about how well anybody plays */
+      if (mode === 'ludo' && paced && humans && humans < seats.length) { luAdapt(mem, !isBot(i)); if (mem.tier !== tier) next = LU_TIERS[mem.tier].name; luSave(mem); }
+      say(you(i) ? 'You did it!' : seats[i].name + ' did it!', '');
+      sfx('home'); bloom(mode === 'ludo' ? { x: 0.5, y: 0.5 } : sqAt(100), mode === 'ludo' ? 0.66 : 0.4, 1650, 15);
+      /* the ones who are home take a bow, one after another, in the middle of the flower */
+      var n = mode === 'ludo' ? seats[i].T.length : 1;
+      for (var t = 0; t < n; t++) (function (el, p, t) {
+        var c = mode === 'ludo' ? { x: 0.5 + (t - (n - 1) / 2) * 0.105, y: 0.53 } : { x: p.x + 0.02, y: p.y + 0.02 };
+        moving[i + ':' + t] = true;
+        C.later(function () { C.anim(RM ? 0 : 520, function (k) { setTok(el, lerp(p.x, c.x, k), lerp(p.y, c.y, k), Math.sin(Math.PI * k) * 2.4, lerp(mode === 'ludo' ? 0.66 : 1, mode === 'ludo' ? 1.7 : 1.45, k)); el.style.zIndex = 870 + t; }); }, 170 * t);
+      })(tokEl(i, t), spot(i, t), t);
+      C.later(function () { finish(next); }, RM ? 500 : 1700);
+    }
+    function finish(next) {
+      var i = winner, w = i >= 0 && !isBot(i), facts = [], me = 0, solo = humans === 1, order;
+      var sum = function (f) { return stat.reduce(function (n, s, k) { return n + (solo && isBot(k) ? 0 : f(s)); }, 0); };
+      if (mode === 'saapsidi') {
+        order = seats.map(function (s, k) { return k; }).sort(function (a, b) { return seats[b].pos - seats[a].pos; });
+        if (!solo) order.forEach(function (k) { facts.push({ n: seats[k].name, t: 'square ' + seats[k].pos }); });
+        var one = function (L, t) { var o = {}; stat.forEach(function (s, k) { if (!solo || k === me) s[L].forEach(function (x) { o[x] = 1; }); }); Object.keys(o).slice(0, solo ? 3 : 1).forEach(function (x) { facts.push({ n: x, t: t }); }); };
+        one('up', solo ? 'lifted you' : 'lifted somebody'); one('down', solo ? 'slid you down' : 'slid somebody down');
+      } else {
+        order = seats.map(function (s, k) { return k; }).sort(function (a, b) { return a === i ? -1 : b === i ? 1 : homeOf(b) - homeOf(a) || prog(b) - prog(a); });
+        if (!solo) order.forEach(function (k) { facts.push({ n: seats[k].name, t: homeOf(k) + ' of ' + seats[k].T.length + ' home' }); });
+        else if (!w) facts.push({ n: homeOf(me) + ' of ' + seats[me].T.length, t: 'of yours home' });
+        var caps = sum(function (s) { return s.caps; }), six = sum(function (s) { return s.six; });
+        if (caps) facts.push({ n: caps, t: caps === 1 ? 'capture' : 'captures' });
+        if (!pc && solo && six) facts.push({ n: six, t: six === 1 ? 'six' : 'sixes' });
+        if (seats.length > 1 && !solo && firstIn >= 0 && firstIn !== i) facts.push({ n: seats[firstIn].name, t: 'first token home' });
+      }
+      var rolls = sum(function (s) { return s.rolls; }); facts.push({ n: rolls, t: (pc ? 'throw' : 'roll') + (rolls === 1 ? '' : 's') });
+      if (next) facts.push({ n: next, t: 'is how Gattu plays next' });
+      var nm = you(i) ? 'You' : seats[i].name;
+      kill();
+      if (typeof done === 'function') done({ win: w, asked: 0, firstTryRight: 0, facts: facts, order: order.map(function (k) { return seats[k].name; }),
+        head: mode === 'saapsidi' ? nm + ' lit the diya' + (w ? '!' : '') : nm + ' got home first' + (w ? '!' : '') });
+    }
+
+    /* ------------------------------------------------------------ the "?" and the corners */
+    function about() {
+      var h, p = function (x) { return '<p class="lu-p">' + x + '</p>'; };
+      if (mode === 'saapsidi') h = '<h2>Saap-Sidi</h2>' + p('Saap-Sidi began as <b>Gyan Chaupar</b> — Moksha Patam — where the ladders were virtues and the snakes were slips. “Snakes and Ladders” is the export.') +
+        p('Reach 100 exactly. Each ladder lifts you and each snake slides you down, and both say what they are called. Touch one to hear it.');
+      else if (pc) h = '<h2>Pachisi</h2>' + p('<b>Pachisi</b> — ' + esc(PACHISI.meaning) + ' — is played across ' + esc(PACHISI.where) + '.') + cowTableHTML() +
+        p('A <b>grace</b> — 6, 10 or 25 — can bring a token out of its yard, and you throw again. ' + esc(PACHISI.varies) + ' In many families it is counted differently — ask yours.') +
+        p('The throw is Pachisi’s; the board is Ludo’s cross, and here a throw bigger than the steps left still takes a token home.') +
+        '<p class="lu-src">Sources: ' + PACHISI.sources.map(function (x) { return esc(x.short); }).join(' · ') + '</p>';
+      else h = '<h2>Ludo</h2>' + p('Ludo is <b>Pachisi</b> in a British suit — families across India were racing tokens round the cross-and-circle board long before the boxed version.') +
+        p('<b>' + LEN.name + '.</b> ' + esc(LEN.rule)) + p('A 6 brings a token out and rolls again. Land on somebody and they go back to their yard — but nobody is caught on a star.');
+      C.hold(true);
+      ST.show('<div class="lu-about-card">' + h + p('Played for fun: nothing here pays coins.') + '<button type="button" class="btn gm-aage" data-gm="ok">Back to the game</button></div>', function () { C.hold(false); focusSoft(dieB); });
+    }
+    /* who sits here: a child of this house, a grown-up or a friend; a face; and, before anyone has moved, a colour */
+    function sit(i) {
+      var se = seats[i]; if (!se || isBot(i) || (phase !== 'roll' && phase !== 'choose') || isBot(cur)) return;
+      var list = [], pics = [];
+      luPeople().slice(0, luKids().length + 2).forEach(function (p) { if (p.name === se.name || !seats.some(function (s) { return s.name === p.name; })) { list.push({ id: 'p:' + p.name, label: p.name }); pics.push(artSrc(p.av)); } });
+      LU_FACES.forEach(function (f) { list.push({ id: 'f:' + f[0], label: f[1] }); pics.push(artSrc(f[0])); });
+      if (!moved && mode === 'ludo') LU_COL.forEach(function (c, k) { if (k !== se.q) { list.push({ id: 'c:' + k, label: c.name }); pics.push(c.hex); } });
+      C.hold(true);
+      var el = ST.ask({ head: 'Who sits here?', now: 'p:' + se.name, options: list }, function (v) {
+        C.hold(false); if (v) reseat(i, v.slice(0, 1), v.slice(2)); focusSoft(phase === 'choose' ? q('.lu-choice') : dieB);
       });
-      var se = seats[i];
-      ref.stage.innerHTML = '<div class="lu-over">' + faceTag(se, 'lu-face big') +
-        '<h3>' + esc(you(i) ? 'You win!' : se.name + ' wins!') + '</h3>' +
-        '<p>' + (mode === 'ludo' ? (se.T.length === 2 ? 'Both' : 'All four') + ' tokens home first.' : 'Square 100 — the diya is lit.') + '</p>' +
-        '<ol class="lu-places">' + order.map(function (k) {
-          var s2 = seats[k];
-          return '<li style="--sc:' + LU_COL[s2.q].hex + '">' + faceTag(s2) + '<b>' + esc(s2.name) + '</b><span>' +
-            (mode === 'ludo' ? homeOf(k) + ' of ' + s2.T.length + ' home' : 'square ' + s2.pos) + '</span></li>';
-        }).join('') + '</ol>' +
-        (hasGattu() && humans ? '<p class="lu-note">Gattu plays as <b>' + LU_TIERS[tier].name + '</b> next time.</p>' : '') +
-        '<div class="arc-row"><button type="button" class="arc-btn" data-go="out">Finish</button>' +
-        '<button type="button" class="arc-btn ghost" data-go="again">Play again</button>' +
-        '<button type="button" class="arc-btn ghost" data-go="setup">Change players</button></div></div>';
-      sc.later(function () { focusSoft(ref.stage.querySelector('[data-go="again"]')); }, 60);
+      if (!el) return;
+      el.querySelector('.gx-card').classList.add('lu-pick');
+      Array.prototype.forEach.call(el.querySelectorAll('.gx-opt'), function (b, k) { var x = pics[k]; b.insertAdjacentHTML('afterbegin', !x ? '' : x.charAt(0) === '#' ? '<i style="background:' + x + '"></i>' : '<img src="' + esc(x) + '" alt="">'); });
     }
-    function prog(k) { var s = 0; (seats[k].T || []).forEach(function (p) { s += p + 1; }); return s; }
-    function endGame() {
-      if (finished) return;
-      finished = true;
-      var w = winner >= 0 && !isBot(winner);
-      var first = 0;
-      for (var k = 0; k < seats.length; k++) if (!isBot(k)) { first = k; break; }
-      var score = mode === 'ludo' ? Math.round(100 * homeOf(first) / Math.max(1, (seats[first].T || []).length)) : seats[first].pos;
-      sc.kill();
-      try { if (W.speechSynthesis) W.speechSynthesis.cancel(); } catch (e) {}
-      if (typeof done === 'function') done({ win: w, score: score, asked: 0, firstTryRight: 0 });
+    function reseat(i, k, v) {
+      var se = seats[i], p;
+      if (k === 'p') { p = luPeople().filter(function (x) { return x.name === v; })[0]; if (p) { se.name = p.name; se.kid = !!p.kid; se.av = (mem.faces || {})[p.name] || p.av; } }
+      else if (k === 'f') { se.av = v; mem.faces = mem.faces || {}; mem.faces[se.name] = v; luSave(mem); }
+      else { p = seats.filter(function (x) { return x.q === +v; })[0]; if (p) p.q = se.q; se.q = +v; var o = D.createElement('div'); o.innerHTML = luBoardSVG(seats, pc); board.replaceChild(o.firstChild, board.firstChild); }
+      drawSeats(); whose(); if (phase === 'choose') { moves.forEach(function (m) { describe(cur, m); }); renderChoices(); paintMarks(); place(); } else say(you(cur) ? 'Your roll' : seats[cur].name + ', roll!', '');
     }
 
-    /* ------------------------------------------------------------- input */
-    sc.on(ref.wrap, 'click', function (e) {
-      var go = e.target.closest ? e.target.closest('[data-go]') : null;
-      if (view === 'play' && mode === 'ludo' && phase === 'choose' && !go) {
-        var tk = e.target.closest ? e.target.closest('.lu-tok') : null;
-        if (tk && +tk.getAttribute('data-seat') === cur) {
-          var t = +tk.getAttribute('data-i');
-          for (var m = 0; m < moves.length; m++) if (moves[m].t === t) { pick(m); return; }
-        }
+    /* ------------------------------------------------------------ input: touch and keys, both whole */
+    function hurry() { if (view === 'play' && isBot(cur) && C.rate === 1) { C.rate = 4; return true; } return false; }
+    function shake() { if (RM) return; C.anim(320, function (k) { dieB.style.transform = k < 1 ? 'rotate(' + r2(Math.sin(k * Math.PI * 4) * 9 * (1 - k)) + 'deg)' : ''; }); }
+    on(host, 'click', function (e) {
+      if (dead || ST.busy() || (e.target.closest && e.target.closest('.gx-sheet'))) return;
+      var go = e.target.closest ? e.target.closest('[data-go]') : null, what = go && go.getAttribute('data-go'), onBoard = board.contains(e.target);
+      if (view !== 'play') return;
+      if (what === 'about') { about(); return; }
+      if (hurry()) return;
+      if (phase === 'choose' && onBoard) {
+        /* the nearest token or landing place, so a finger need not be exact on a small board */
+        var r = board.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, best = -1, bd = Math.max(30, S / BW * 1.1);
+        moves.forEach(function (mv, k) { [mv.from, mv.to].forEach(function (p) { var a = cellAt(cur, mv.t, p), d = Math.sqrt(Math.pow(a.x * S - x, 2) + Math.pow(a.y * S - (p === mv.from ? S / 60 : 0) - y, 2)); if (d < bd) { bd = d; best = k; } }); });
+        if (best >= 0) { pick(best); return; }
+      }
+      if (phase === 'count' && onBoard) { var sq = toSq(e); if (sq) { cursorSq = sq; ssTap(sq); } return; }
+      if (what === 'pick') { pick(+go.getAttribute('data-v')); return; }
+      if (what === 'seat') { sit(+go.getAttribute('data-v')); return; }
+      if (phase !== 'roll') return;
+      if (what === 'roll' || turn.contains(e.target)) roll();               /* the whole block is the die's */
+      else if (onBoard && !(mode === 'saapsidi' && meet(e))) shake();       /* "it is this you want" */
+    });
+    on(D, 'keydown', function (e) {
+      if (dead || ST.busy() || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (!host.isConnected) { kill(); return; }
+      var k = e.key, tg = e.target, ctl = tg && tg.closest && tg.closest('button,a,input,textarea,select'), enter = k === 'Enter' || k === ' ' || k === 'Spacebar', arrow = /^Arrow/.test(k), fwd = k === 'ArrowRight' || k === 'ArrowDown';
+      if (ctl && /^(INPUT|TEXTAREA|SELECT)$/.test(ctl.tagName)) return;
+      if (view !== 'play') return;
+      if (phase === 'choose') {
+        if (/^[1-9]$/.test(k) && moves[+k - 1]) { e.preventDefault(); pick(+k - 1); }
+        else if (arrow) { e.preventDefault(); sel = (sel + (fwd ? 1 : moves.length - 1)) % moves.length; renderChoices(); place(); paintMarks(); focusSoft(host.querySelectorAll('.lu-choice')[sel]); }
+        else if (enter && !ctl) { e.preventDefault(); pick(sel); }
         return;
       }
-      if (view === 'play' && mode === 'saapsidi' && phase === 'count' && !go) {
-        var sq = ssXYtoSq(e);
-        if (sq) { cursorSq = sq; ssTap(sq); }
+      if (phase === 'count') {
+        if (arrow) { e.preventDefault(); cursorSq = Math.max(1, Math.min(100, cursorSq + (k === 'ArrowRight' || k === 'ArrowUp' ? 1 : -1))); cells(); }
+        else if (enter && !(ctl && !host.contains(ctl))) { e.preventDefault(); if (!e.repeat) ssTap(cursorSq); }
         return;
       }
-      if (!go) return;
-      var what = go.getAttribute('data-go'), v = go.getAttribute('data-v');
-      if (view === 'setup' && setupAct(what, v)) return;
-      if (what === 'start') startGame();
-      else if (what === 'roll') { if (phase === 'roll' && !isBot(cur)) roll(); }
-      else if (what === 'pick') pick(+v);
-      else if (what === 'leave') leaveVia(function () { endGame(); });
-      else if (what === 'again') startGame();
-      else if (what === 'setup') showSetup();
-      else if (what === 'out') endGame();
+      if (arrow) { e.preventDefault(); if (phase === 'roll' && !isBot(cur)) shake(); return; }
+      if (!enter || (ctl && ctl !== dieB)) return;                           /* a focused button is its own */
+      e.preventDefault(); if (e.repeat) return;
+      if (!hurry() && phase === 'roll') roll();
     });
 
-    sc.on(D, 'keydown', function (e) {
-      if (sc.dead) return;
-      if (detached(host)) { sc.kill(); return; }
-      var tag = (e.target && e.target.tagName || '').toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-      var k = e.key;
-      if (view === 'play' && phase === 'choose') {
-        if (k >= '1' && k <= '9' && moves[+k - 1]) { e.preventDefault(); pick(+k - 1); return; }
-        if (k === 'ArrowRight' || k === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % moves.length; renderChoices(); paintToks(); focusSoft(ref.stage.querySelectorAll('.lu-choice')[sel]); return; }
-        if (k === 'ArrowLeft' || k === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + moves.length) % moves.length; renderChoices(); paintToks(); focusSoft(ref.stage.querySelectorAll('.lu-choice')[sel]); return; }
-        if ((k === 'Enter' || k === ' ') && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); pick(sel); }
-        return;
-      }
-      if (view === 'play' && phase === 'count') {
-        if (k === 'ArrowRight' || k === 'ArrowUp') { e.preventDefault(); cursorSq = Math.min(100, cursorSq + 1); ssCursor(); return; }
-        if (k === 'ArrowLeft' || k === 'ArrowDown') { e.preventDefault(); cursorSq = Math.max(1, cursorSq - 1); ssCursor(); return; }
-        if (k === 'Enter' || k === ' ') { e.preventDefault(); ssTap(cursorSq); }
-        return;
-      }
-      if (e.target && e.target.closest && e.target.closest('button')) return;   /* a focused button clicks itself */
-      var gameKey = k === ' ' || k === 'Spacebar' || k === 'Enter' || k.indexOf('Arrow') === 0;
-      if (view === 'play' && gameKey) e.preventDefault();
-      if (k !== ' ' && k !== 'Enter' && k !== 'Spacebar') return;
-      if (view === 'setup') { e.preventDefault(); startGame(); return; }
-      if (view === 'over') { e.preventDefault(); endGame(); return; }
-      if (view === 'play' && phase === 'roll' && !isBot(cur)) roll();
-    });
+    function kill() { if (dead) return; dead = true; C.kill(); while (offs.length) offs.pop()(); try { if (W.speechSynthesis) W.speechSynthesis.cancel(); } catch (e) {} }
 
-    showSetup();
-    sc.later(function () { focusSoft(ref.stage.querySelector('.lu-start')); }, 60);
-    /* test handle: the state a browser check reads, never shown */
-    host.__ludo = { get phase() { return phase; }, get view() { return view; }, get cur() { return cur; }, get moves() { return moves; },
-      get seats() { return seats; }, get tier() { return tier; }, get pachisi() { return cow(); }, get thrown() { return thrown; }, get die() { return die; }, get log() { return tlog; } };
-    return teardownOf(sc, function () { finished = true; try { if (W.speechSynthesis) W.speechSynthesis.cancel(); } catch (e) {} });
+    whose(); drawSeats(); if (!pc) turnCube(0, 0); ST.onRoom(layout); startTurn();
+    /* for the checks: the state a browser reads, never shown */
+    host.__ludo = { get phase() { return phase; }, get view() { return view; }, get cur() { return cur; }, get moves() { return moves; }, get seats() { return seats; }, get tier() { return tier; },
+      get pachisi() { return pc; }, get thrown() { return thrown; }, get die() { return die; }, get log() { return tlog; }, get mode() { return mode; }, get len() { return LEN; }, get rate() { return C.rate; }, get winner() { return winner; },
+      at: function (i, t, p) { var a = mode === 'ludo' ? cellAt(i, t, p == null ? seats[i].T[t] : p) : sqAt(p == null ? seats[i].pos : p), r = board.getBoundingClientRect(); return { x: r.left + a.x * r.width, y: r.top + a.y * r.height }; },
+      redraw: function () { drawSeats(); } };
+    kill.destroy = kill;
+    return kill;
   }
-
-  /* ==================================================================
-     COVER SCENES — self-animating 48x48 SVG for the arcade shelf.
-     The icon acts out its game: on Saap-Sidi a die tumbles up the ladder
-     while the snake sways; on Ludo a token hops cell by cell across the
-     cross. Motion lives inside the SVG (inline animations, keyframes in
-     the injected CSS above), and .arc-anim goes still under
-     prefers-reduced-motion.
-     ================================================================== */
-
-  var SS_SCENE =
-    '<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      '<path d="M15 43 21 7"/><path d="M23 43 29 7"/>' +
-      '<path d="M17 35h8"/><path d="M18.4 27h8"/><path d="M19.8 19h8"/><path d="M21.2 11h8"/>' +
-      '<g class="arc-anim" style="animation:arc-sway 1.6s ease-in-out infinite alternate">' +
-        '<path d="M35 8c7 4-2 10 4 15 5 4 1 10-4 12"/>' +
-        '<circle cx="35" cy="8" r="2.6" fill="#fff" stroke="none"/>' +
-      '</g>' +
-      '<g class="arc-anim" style="animation:arc-climb 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center">' +
-        '<rect x="6" y="33" width="9" height="9" rx="2"/>' +
-        '<circle cx="10.5" cy="37.5" r="1.1" fill="#fff" stroke="none"/>' +
-      '</g>' +
-    '</svg>';
-
-  var LUDO_SCENE =
-    '<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      '<path d="M18 4h12v14h14v12H30v14H18V30H4V18h14Z"/>' +
-      '<path d="M24 18v-4"/><path d="M18 24h-4"/><path d="M30 24h4"/><path d="M24 30v4"/>' +
-      '<circle class="arc-anim" style="animation:arc-hop 2.6s ease-in-out infinite" cx="6" cy="24" r="3.2"/>' +
-      '<g class="arc-anim" style="animation:arc-spin 5s linear infinite;transform-box:fill-box;transform-origin:center">' +
-        '<rect x="20" y="20" width="8" height="8" rx="1.8"/>' +
-        '<circle cx="24" cy="24" r="1" fill="#fff" stroke="none"/>' +
-      '</g>' +
-    '</svg>';
 
   /* ==================================================================
      REGISTRY — push, never replace: games.js owns the array.
      ================================================================== */
-
-  /* for tools/check-ludo.js: the real rule, not a copy */
+  /* for tools/check-ludo.js: the real rules, not copies */
   W.IND_GAMES_TEST = W.IND_GAMES_TEST || {};
   W.IND_GAMES_TEST.ludoAdapt = luAdapt;
   W.IND_GAMES_TEST.pachisi = PACHISI;
+  W.IND_GAMES_TEST.rollDie = rollDie;
+  W.IND_GAMES_TEST.throwCowries = throwCowries;
 
   W.IND_GAMES.push(
     { id: 'ludo', name: 'Ludo', sub: 'the family race board, with Saap-Sidi inside', icon: 'game', minutes: 10, tag: 'Race',
-      teaches: false,
-      c: '#3b6fd4', c2: '#d94f3d',
+      teaches: false, c: '#3b6fd4', c2: '#d94f3d',
+      how: 'Roll, hop round and get your tokens home.',
       blurb: 'Pachisi in a British suit, for two to four round one phone — Gattu plays at three tiers. Saap-Sidi, the board that began as Gyan Chaupar, is inside. Played for fun.',
-      scene: LUDO_SCENE,
+      setup: ludoSetup,
       engine: ludo },
-    /* Saap-Sidi's old card, kept so an old link still opens — on Ludo's Saap-Sidi tab.
-       hide: the Play hub never shows it (one card, spec §3.1). */
+    /* Saap-Sidi's old card, kept so an old link still opens. hide: the Play hub never shows it. */
     { id: 'saapsidi', name: 'Saap-Sidi', sub: 'Gyan Chaupar, inside Ludo', icon: 'game', minutes: 5, tag: 'Board',
-      teaches: false, hide: true,
-      c: '#149a6d', c2: '#e8912d',
-      blurb: 'The board that began as Gyan Chaupar: every ladder a virtue, every snake a little slip. Now a mode inside Ludo.',
-      scene: SS_SCENE,
+      teaches: false, hide: true, c: '#149a6d', c2: '#e8912d',
+      how: 'Race to 100. Every ladder is a virtue, and every snake a little slip.',
+      blurb: 'The board that began as Gyan Chaupar: every ladder a virtue, every snake a little slip. Now a choice inside Ludo.',
+      setup: function () { return [ask('saapsidi', 'who', 'Who plays', 'g', whoOptions)]; },
       engine: function (host, opts, done) {
         var o = {}, k;
         for (k in (opts || {})) if (opts.hasOwnProperty(k)) o[k] = opts[k];

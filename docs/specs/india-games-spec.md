@@ -717,6 +717,13 @@ best family board game in the app, not to make it teach.
 | L4 | The yard message is correct |
 | L5 | The header shows no counter |
 
+**As rebuilt on the stage (24 December 2026, docs/34):** the questions above moved to the game's start page
+(which board, who plays, how long, how Gattu plays, and only the ones that apply); the engine opens on the board with
+the first roll waiting. The whole block under the board is the turn: it wears the colour, face and name of whoever has
+the phone. A legal move is shown on the board and one tap on it makes it. The minutes printed are measured by who
+plays (`check-ludo setup`): Jaldi 3 to 8, Classic 7 to 20. Lambi takes about as long as Classic, so it says "every
+rule", not a time. A tap hurries Gattu. L1–L5 hold as written, and `dice`, `moments` and `setup` were added.
+
 ### 4.7 Carrom (for fun): make it smooth and easy to *handle* (owner: "not smooth, difficult UX-wise")
 
 The physics is good: a fixed 120 Hz step, delta time, a cached board layer, and a median frame of 16.7 ms measured on a
@@ -790,6 +797,22 @@ phone. The problem is **handling**. Measured on a 390 × 844 phone (8 Oct 2026, 
 | CR5 | The aim line and the power value are never under the touch point |
 | CR6 | Mouse point-to-aim works on desktop, and keyboard play completes a match |
 
+
+**As rebuilt on the stage (24 December 2026, docs/34).** The stage is the whole screen, so the game has no full-screen
+layer of its own. What changed from the plan above, and why:
+
+| Then | Now |
+|---|---|
+| The power pad under the board, ‹ › nudges, the sling as a setting | One gesture: touch the striker, slide it along its line **or** pull it back and let go. The first clear movement decides which, and it stays that, so a slide still can never fire (CR2). A tap ahead of it still aims, and a roughly straight pull keeps that aim |
+| Power as a fill on the pad and a number | Power fills the aim line itself, ahead of the striker and away from the finger (CR5) |
+| ✕ on the pad to cancel | Slide back onto the striker, a cancelled touch, Esc, or a mouse let go off the board (CR3) |
+| A three-step coach | A hand shows the pull once, on the first shot ever |
+| Score chips | A tray at each player's side, filled by the coins themselves |
+| Short match: first to five | First to three |
+| After the queen the turn passed on | She must be covered by the very next shot, so the same player shoots again |
+| The coin's path always drawn | Drawn for the first three matches and while Gattu is gentle; after that the line stops at the first coin |
+
+CR1–CR6 are read on the real page by `check-carrom`, with `first`, `guide`, `trays`, `level` and `same` beside them.
 
 ### 4.8 Pallanguzhi (for fun, the one real strategy game): a complete redesign (owner: funded, 8 Oct 2026)
 

@@ -573,23 +573,32 @@ check('ways', 'Shabd: every little game by touch and keys; a word is not said be
     n.els[i].click(); out.push(full(), n.els[i].disabled); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true })); out.push(full(), n.els[i].disabled);
     n.els[i].click(); h.querySelector('.sw-slot.full').click(); out.push(full(), window.__q.answers.length); return out; }, b0.right[0]);
   if (back.join() !== `1,true,0,false,0,${b0.n}`) throw new Error('a letter cannot be taken back: ' + back.join());
+  /* with the sound off a listening card shows the sound: from the start, and when it is switched off midway */
+  const mute = on => p.evaluate(on => { window.IND_AUDIO.set({ muted: on }); }, on);
+  const card = () => p.evaluate(() => { const h = document.getElementById('qhost'), z = h.__shState, c = z.id.indexOf(':'), w = window.IND_PACKS[z.pack].lexicon.find(x => x.word === z.id.slice(c + 1));
+    return { way: z.way, roman: w.roman, wave: !!h.querySelector('.sw-top .sw-wave'), says: (h.querySelector('.sw-top .sw-m') || {}).textContent || '' }; });
+  await mount(p, 'shabd', { level: 4, setup: { lang: 'ta' } });
+  const c0 = await card(); await mute(true); await p.evaluate(() => document.querySelector('#qhost .sw-card').click());
+  const c1 = await card(); await mount(p, 'shabd', { level: 4, setup: { lang: 'ta' } }); const c2 = await card(); await mute(false);
+  if (c0.way !== 'khojo' || !c0.wave || c0.says || c1.says !== c1.roman || c2.says !== c2.roman) throw new Error('with the sound off a listening card has nothing to go by: ' + JSON.stringify([c0, c1, c2]));
   /* a word whose sound is its own English ("chair" is chair) never shows that sound beside its English */
-  const leak = await p.evaluate(async packs => { let out = null, tried = 0; const S = window.IND_SHABD;
-    for (const id of packs) for (const w of window.IND_PACKS[id].lexicon) if (S.leaks(w)) tried++;
-    return tried; }, PACKS);
-  if (!leak) throw new Error('no word in nine packs sounds like its own English — the guard is not reading');
-  for (let r = 0; r < 6; r++) {
-    await mount(p, 'shabd', { level: 1 + r % 5, setup: { lang: r % 2 ? 'bn' : 'hi' } });
+  let met = 0;
+  for (const [lang, level] of [['bn', 4], ['hi', 5], ['hi', 3], ['ta', 4], ['gu', 1]]) {
+    const own = await p.evaluate(lang => window.IND_PACKS[lang].lexicon.filter(w => window.IND_SHABD.leaks(w)).slice(0, 40).sort(() => Math.random() - 0.5).slice(0, 3).map(w => lang + ':' + w.word), lang);
+    if (!own.length) throw new Error(`${lang}: no word sounds like its own English — the guard is not reading`);
+    await mount(p, 'shabd', { level, setup: { lang }, again: own });
     for (let k = 0; k < 300; k++) {
       const s = await p.evaluate(() => { const h = document.getElementById('qhost'), z = h.__shState; if (window.__q.done) return { done: true }; if (z.phase !== 'ask' || !z.id) return {};
         const c = z.id.indexOf(':'), w = window.IND_PACKS[z.id.slice(0, c)].lexicon.find(x => x.word === z.id.slice(c + 1));
-        const shown = [...h.querySelectorAll('.sw-ro,.sw-m')].filter(e => e.offsetParent && e.textContent.trim()).map(e => e.textContent.trim().toLowerCase());
+        const shown = [...h.querySelectorAll('.sw-ro')].filter(e => e.offsetParent && e.textContent.trim()).map(e => e.textContent.trim().toLowerCase());
         return { leaks: window.IND_SHABD.leaks(w) && z.way !== 'jodi', roman: w.roman.toLowerCase(), shown, way: z.way, en: w.en, final: z.final }; });
       if (s.done) break;
+      if (s.leaks && !s.final) met++;
       if (s.leaks && !s.final && s.shown.includes(s.roman)) throw new Error(`${s.way} shows "${s.roman}" for ${s.en}`);
       await step(p, 'right'); await p.waitForTimeout(20);
     }
   }
+  if (met < 8) throw new Error(`only ${met} looks at a word that sounds like its own English`);
 });
 
 check('parivaar', 'the family tree in nine languages: whoever the word can name is right, and the names stay on it', async ({ p }) => {

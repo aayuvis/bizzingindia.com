@@ -788,7 +788,12 @@
       sc.later(function () { sp.className = ''; void sp.offsetWidth; sp.className = 'say'; }, atEl ? 460 : 0);
       if (wv) { wv.classList.remove('on'); void wv.offsetWidth; wv.classList.add('on'); }
     };
-    function say(x) { Z.said.push(idOf(x)); sayEntry(x, PK); }
+    function say(x) {
+      /* sound switched off in the middle of a listening card: it shows the sound instead */
+      var w = el.top.querySelector('.snd .sw-wave');
+      if (w && muted() && Z.phase === 'ask') { w.outerHTML = '<span class="sw-m">' + esc(x.roman) + '</span>'; fit(); }
+      Z.said.push(idOf(x)); sayEntry(x, PK);
+    }
 
     /* ---- the card beside him ---- */
     function cardHTML(k, x) {

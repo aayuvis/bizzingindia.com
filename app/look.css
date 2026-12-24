@@ -201,3 +201,6 @@ a.lk-block, button.lk-block { width: 100%; border: 0; font: inherit; text-align:
   .mapcard { position: relative; } .maphead { position: absolute; z-index: 2; left: 22px; right: 22px; top: 18px; pointer-events: none; } .maphead > * { pointer-events: auto; }
 }
 .hero .btn.ghost { background: var(--card); }
+/* a feed card's own door is the quiet one: Next is the deck's one filled button */
+.fd-card .btn.fd-go { background: var(--card2); color: var(--text); }
+@media (max-width: 899px) { .fd-art { max-height: 28vh; } }

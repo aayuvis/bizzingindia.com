@@ -78,33 +78,6 @@
     '.mela-btn:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}',
     '.mela-btn:disabled{opacity:.5;cursor:default}',
 
-    /* rangoli board */
-    '.mela-boardwrap{position:relative;width:min(100%,340px);margin:8px auto 0}',
-    '.mela-wrap[data-theme-rg] .mela-boardwrap{background:var(--rg-ground);padding:12px;border-radius:16px}',
-    '.mela-wrap[data-theme-rg] .mela-dot{background:var(--rg-dot);border-color:transparent}',
-    '.mela-grid{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:8px}',
-    '.mela-dot{position:relative;aspect-ratio:1/1;min-width:34px;padding:0;cursor:pointer;border-radius:50%;',
-    'background:var(--surface);border:0;transition:transform .12s ease,background .12s ease,border-color .12s ease}',
-    '.mela-dot:hover:not(:disabled){border-color:var(--accent);transform:scale(1.06)}',
-    '.mela-dot:focus-visible{outline:3px solid var(--accent2);outline-offset:3px}',
-    '.mela-dot:disabled{cursor:default}',
-    '.mela-dot .pip{position:absolute;top:16%;right:16%;bottom:16%;left:16%;border-radius:50%;background:transparent;transition:background .12s ease}',
-    '.mela-dot.lit{border-color:transparent}',
-    '.mela-dot.lit .pip{background:var(--c,var(--accent))}',
-    '.mela-dot.mine{border-color:var(--accent2)}',
-    '.mela-dot.mine .pip{background:var(--accent2)}',
-    '.mela-dot.hit .pip{background:var(--c,var(--accent))}',
-    '.mela-dot.hit{border-color:transparent;box-shadow:0 0 0 2px var(--good) inset}',
-    '.mela-dot.miss{border-style:dashed;border-color:var(--accent)}',
-    '.mela-dot.miss .pip{background:var(--c,var(--accent));opacity:.3}',
-    '.mela-dot.extra{border-color:var(--muted);opacity:.6}',
-    '.mela-dot.extra .pip{background:var(--muted);opacity:.5}',
-    '.mela-axis{position:absolute;pointer-events:none;opacity:0;transition:opacity .2s ease}',
-    '.mela-axis.on{opacity:.65}',
-    '.mela-axis.v{left:50%;top:-4px;bottom:-4px;border-left:2px dashed var(--accent3)}',
-    '.mela-axis.h{top:50%;left:-4px;right:-4px;border-top:2px dashed var(--accent3)}',
-    '.mela-count{text-align:center;font:700 13px var(--body);color:var(--muted);margin:10px 0 0;}',
-
     /* mini map */
     '.mela-mini{display:block;width:100%;max-width:190px;height:auto;max-height:210px;margin:10px auto 0}',
     '.mela-mini .land{fill:var(--surface2);stroke:var(--line);stroke-width:2}',
@@ -114,94 +87,9 @@
     '.mela-done{text-align:center}',
     '.mela-done h3{font:800 24px var(--display);margin:6px 0 4px}',
     '.mela-done p{margin:0 0 4px;font-size:15.5px;line-height:1.55;color:var(--muted)}',
-    '.mela-tally{display:inline-flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:12px 0 2px}',
-    '.mela-chip{background:var(--surface2);border:0;border-radius:999px;padding:7px 16px;font:700 14px var(--body)}',
-    '.mela-chip b{color:var(--accent2);font-size:17px}',
 
-    '.mela-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
-    /* rangoli: the hundred thresholds — ladder header, palette, ten twists */
-    '.mela-ladder{display:flex;gap:10px;align-items:center;justify-content:center;margin:0 0 10px;flex-wrap:wrap}',
-    '.mela-lvln{font:800 14px var(--display)}',
-    '.mela-lvln i{font-style:normal;font-weight:600;color:var(--muted);font-size:13px}',
-    '.mela-lbar{flex:1;max-width:220px;height:8px;border-radius:4px;background:var(--card2,var(--ground));border:0;overflow:hidden}',
-    '.mela-lbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:4px}',
-    '.mela-decade{display:flex;gap:5px}',
-    '.mela-diya{width:13px;height:13px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:7px;color:var(--muted)}',
-    '.mela-diya.lit{background:var(--accent2);border-color:var(--accent2)}',
-    '.mela-diya.now{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}',
-    '.mela-diya.twist{border-radius:4px}',
-    /* diya raat */
-    '.mela-diyarow{display:flex;gap:16px;justify-content:center;margin:18px 0}',
-    '.mela-diyabig{position:relative;width:64px;height:74px;border:0;background:none;cursor:pointer;padding:0}',
-    '.mela-diyabig .cup{position:absolute;left:6px;right:6px;bottom:8px;height:30px;border-radius:0 0 26px 26px;background:#a4502e;border:2px solid #6e2f18}',
-    '.mela-diyabig .flame{position:absolute;left:50%;top:8px;width:16px;height:24px;transform:translateX(-50%);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#ffd98a,#e8862b);opacity:.25}',
-    '.mela-diyabig.lit .flame{opacity:1;box-shadow:0 0 18px 6px rgba(255,217,138,.6)}',
-    '.mela-diyabig b{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);font:800 13px var(--body,system-ui);color:var(--muted)}',
-    '.mela-diyabig:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:12px}',
-    /* toran + shared option rows */
-    '.mela-toran{display:flex;justify-content:center;margin:14px 0 6px}',
-    '.mela-torstring{display:flex;gap:8px;padding:14px 20px 10px;border-top:4px solid #7a5320;border-radius:4px;font-size:30px}',
-    '.mela-torstring .q{color:var(--accent);font-weight:800}',
-    '.mela-toropts{display:flex;gap:14px;justify-content:center;margin:10px 0}',
-    '.mela-torbtn{min-width:60px;min-height:56px;font-size:28px;border:2px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer}',
-    '.mela-torbtn.num{font:800 22px var(--body,system-ui);color:var(--text)}',
-    '.mela-torbtn:hover{border-color:var(--accent)}',
-    '.mela-torbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}',
-    /* chakra */
-    '.mela-chakra{width:min(300px,86%);display:block;margin:0 auto}',
-    '.mela-sw.big{width:56px;height:56px}',
-    /* genda */
-    '.mela-genda{position:relative;height:220px;border:0;border-radius:14px;background:var(--card2,var(--ground));margin:10px 0;overflow:hidden}',
-    '.mela-genda span{position:absolute;font-size:30px}',
-    '.mela-genda .q{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 44px var(--display);color:var(--muted)}',
-    /* bindi pairs */
-    '.mela-bindis{display:grid;grid-template-columns:repeat(4,minmax(56px,86px));gap:10px;justify-content:center;margin:12px 0}',
-    '.mela-bindi{position:relative;aspect-ratio:3/4;border:2px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;padding:0;overflow:hidden}',
-    '.mela-bindi .face{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;font-size:34px;color:var(--c,#c33);opacity:0}',
-    '.mela-bindi .back{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;font-size:24px;color:var(--muted);background:var(--card2,var(--ground))}',
-    '.mela-bindi.open .face,.mela-bindi.got .face{opacity:1}',
-    '.mela-bindi.open .back,.mela-bindi.got .back{opacity:0}',
-    '.mela-bindi.got{border-color:var(--good);cursor:default}',
-    '.mela-bindi:focus-visible{outline:3px solid var(--accent);outline-offset:2px}',
-    /* tabla taal */
-    '.mela-taalrow{display:flex;gap:14px;justify-content:center;margin:18px 0}',
-    '.mela-pad{position:relative;width:82px;height:82px;border-radius:50%;border:4px solid color-mix(in srgb,var(--c) 60%,#000 18%);background:radial-gradient(circle at 50% 38%,#f0e0c8,#caa87a 70%);cursor:pointer;padding:0}',
-    '.mela-pad i{position:absolute;left:50%;top:50%;width:26px;height:26px;border-radius:50%;transform:translate(-50%,-50%);background:#2c2018}',
-    '.mela-pad b{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);font:800 13px var(--body,system-ui);color:var(--text2)}',
-    '.mela-pad u{position:absolute;right:4px;top:2px;text-decoration:none;font:700 13px var(--body,system-ui);color:var(--muted)}',
-    '.mela-pad.hitp{box-shadow:0 0 0 6px var(--c);transform:scale(1.05)}',
-    '.mela-pad:focus-visible{outline:3px solid var(--accent);outline-offset:3px}',
-    '.mela-dot.tap{cursor:pointer}',
-    '.mela-pal{display:flex;gap:10px;align-items:center;justify-content:center;margin:10px 0 2px}',
-    '.mela-sw{width:44px;height:44px;border-radius:50%;border:3px solid var(--line);background:var(--c,#ccc);cursor:pointer;padding:0}',
-    '.mela-sw.on{border-color:var(--text);box-shadow:0 0 0 4px color-mix(in srgb,var(--text) 18%,transparent)}',
-    '.mela-sw:focus-visible{outline:3px solid var(--accent);outline-offset:2px}',
-    '.mela-dot.near{border-color:var(--accent2)}',
-    '.mela-dot.near .pip{background:var(--c);opacity:.45}',
-    '.mela-kolam{width:min(360px,92%);display:block;margin:0 auto}',
-    '.mela-kdot{cursor:pointer}',
-    '.mela-kdot .kd-hit{fill:transparent}',
-    '.mela-kdot .kd{fill:var(--card);stroke:var(--accent);stroke-width:3}',
-    '.mela-kdot text{font:800 12px var(--body,system-ui);fill:var(--text)}',
-    '.mela-kdot.done .kd{fill:var(--accent)}',
-    '.mela-kdot.done text{fill:#fff}',
-    '.mela-kdot.shake{animation:melashake .3s}',
-    '@keyframes melashake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}',
-    '.mela-kdot:focus-visible .kd{stroke-width:6}',
-    '.mela-klines line{stroke:var(--accent);stroke-width:3.5;stroke-linecap:round}',
-    '.mela-klines .bloom{fill:var(--accent2);opacity:.25;stroke:none}',
-    '.mela-rainbox{position:relative;height:300px;border:0;border-radius:14px;',
-    'background:linear-gradient(180deg,var(--card),var(--card2,var(--ground)));overflow:hidden;margin:8px 0 10px}',
-    '.mela-petal{position:absolute;width:30px;height:30px;border-radius:50% 50% 50% 4px;background:var(--c,#e88);',
-    'transform:rotate(45deg);box-shadow:inset -4px -4px 0 rgba(0,0,0,.12)}',
-    '.mela-bowls{display:flex;gap:12px;justify-content:center}',
-    '.mela-bowl{position:relative;width:72px;height:52px;border:0;cursor:pointer;background:none;padding:0}',
-    '.mela-bowl i{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:0 0 40px 40px;background:var(--c);opacity:.9;',
-    'border:3px solid color-mix(in srgb,var(--c) 60%,#000 20%)}',
-    '.mela-bowl b{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);color:#fff;font:800 15px var(--body,system-ui)}',
-    '.mela-bowl:focus-visible{outline:3px solid var(--accent);outline-offset:3px}',
     '@media(prefers-reduced-motion:reduce){.mela-wrap *,.mela-wrap *:before,.mela-wrap *:after{animation:none!important;transition:none!important}',
-    '.mela-opt:hover:not(:disabled),.mela-dot:hover:not(:disabled){transform:none}}'
+    '.mela-opt:hover:not(:disabled){transform:none}}'
   ].join('');
 
   var cssDone = false;
@@ -581,49 +469,52 @@
   }
 
   /* ==================================================================
-     GAME 1 · RANGOLI RUSH (games spec §4.5)
-     A pattern is laid in chalk on a doorway's threshold, the dust blows
-     away, and the child lays it back. Every pattern is built by folding,
-     so the real lesson is: remember half (or a quarter) and reflect the
-     rest. A hundred levels, three a sitting, the ladder kept per child.
+     GAME 1 · RANGOLI RUSH (docs/34, the stage; games spec §4.5)
+     The board is a doorstep. A rangoli draws itself in coloured powder, the
+     wind takes it, and the child draws it back. Every pattern is built by
+     folding, so one dot is the whole of its fold: lay one, and the mirror —
+     or the turn — lays the rest. Remember half, or a quarter; the doorstep
+     does the other part. What is made is then shown whole and larger. A
+     hundred doorsteps, five a sitting, the path kept per child.
 
-     Every fourth level is a regional tradition, credited on its card by
-     its name and region (the folk-art rule, CLAUDE.md), and each can be
-     failed: kolam (Tamil Nadu) — trace the hidden order of one continuous
-     line; muggu (Andhra Pradesh, Telangana) — turned four ways round its
-     centre; alpana (Bengal) — curves on a grid; mandana (Rajasthan) —
-     geometric, on a wall plate; rangoli (Maharashtra, Gujarat and widely).
+     Every fourth doorstep is a regional tradition, credited by its name and
+     region (the folk-art rule, CLAUDE.md), and each can be failed: kolam
+     (Tamil Nadu) — follow the hidden order of one continuous line; muggu
+     (Andhra Pradesh, Telangana) — turned four ways round its centre; alpana
+     (Bengal) — curves on a grid; mandana (Rajasthan) — geometric, on a wall;
+     rangoli (Maharashtra, Gujarat and widely).
 
-     It teaches, so it reports (docs/32): ONE answer per level attempt —
-     {id:'level-N', right, firstTry, skill:'memory.pattern'}, right only when
-     the level is cleared at the first try with no second look — and a
-     miss holds on the board until Aage. A clear needs 80% of the dots right
-     in the right colour, so a random dotter clears nothing (R2).
+     It teaches, so it reports (docs/32): ONE answer per doorstep —
+     {id:'level-N', right, firstTry, skill:'memory.pattern'}, first try only
+     with no second look. A miss holds, shows the pattern with what was right
+     marked, and comes round once more, unreported. A clear needs 80% of the
+     dots right in the right colour, so a random dotter clears nothing (R2).
      ================================================================== */
 
-  var RG_COLOURS = ['var(--rg1, var(--accent2))', 'var(--rg2, var(--accent3))', 'var(--rg3, var(--good))', 'var(--rg4, var(--accent))'];
-  /* colour is never the only signal: each chalk wears its own mark */
+  /* the four powders, each with its own shape: colour is never the only signal */
+  var RG_COLOURS = ['#FFF8E8', '#FFC531', '#A6E36A', '#8FC7FF'];
   var RG_MARKS = ['dot', 'ring', 'petal', 'star'];
-  /* THE THEMES a child can open with coins (economy.js EXTRAS, kind 'theme'): the chalk colours and
-     the ground they are drawn on, from the tradition each is named for. Without one, the threshold's own. */
+  var RG_SAY = ['round', 'ring', 'flower', 'star'];
+  /* THE THEMES a child can open with coins (economy.js EXTRAS, kind 'theme'): the powders and the
+     ground they are drawn on, from the tradition each is named for. Without one, the doorstep's own. */
   var RG_THEMES = {
-    'theme-rangoli-kolam':  { c: ['#fbf6ea', '#f2c14e', '#e0452d', '#86b85c'], ground: '#7d3520', dot: '#96452a' },
-    'theme-rangoli-diwali': { c: ['#f59e0b', '#fcd34d', '#e4572e', '#f472b6'], ground: '#1d1838', dot: '#2c2752' }
+    'theme-rangoli-kolam':  { c: ['#fbf6ea', '#f2c14e', '#f0705c', '#9ccb6f'], ground: '#7d3520', dot: '#96452a' },
+    'theme-rangoli-diwali': { c: ['#f59e0b', '#fcd34d', '#f0705a', '#f78fc4'], ground: '#1d1838', dot: '#2c2752' }
   };
   var RG_LKEY = 'india.rangoli.lvl';
   /* the five traditions, credited as the spec names them; nothing here is typed from memory */
   var RG_TRAD = [
-    { id: 'kolam',   name: 'Kolam',   region: 'Tamil Nadu',                    how: 'a continuous line drawn around the dots' },
-    { id: 'muggu',   name: 'Muggu',   region: 'Andhra Pradesh and Telangana',  how: '' },
-    { id: 'alpana',  name: 'Alpana',  region: 'Bengal',                        how: 'freehand curves on a grid' },
-    { id: 'mandana', name: 'Mandana', region: 'Rajasthan',                     how: 'geometric, on a wall' },
-    { id: 'rangoli', name: 'Rangoli', region: 'Maharashtra, Gujarat and widely', how: '' }
+    { id: 'kolam',   name: 'Kolam',   region: 'Tamil Nadu',                    how: 'a continuous line drawn around the dots', door: 'TN' },
+    { id: 'muggu',   name: 'Muggu',   region: 'Andhra Pradesh and Telangana',  how: '', door: 'AP' },
+    { id: 'alpana',  name: 'Alpana',  region: 'Bengal',                        how: 'freehand curves on a grid', door: 'WB' },
+    { id: 'mandana', name: 'Mandana', region: 'Rajasthan',                     how: 'geometric, on a wall', door: 'RJ' },
+    { id: 'rangoli', name: 'Rangoli', region: 'Maharashtra, Gujarat and widely', how: '', door: 'MH' }
   ];
-  var RG_BANDS = ['levels 1–20 · small mirrors', 'levels 21–40 · folded twice', 'levels 41–60 · bigger courtyards',
-    'levels 61–80 · four colours', 'levels 81–100 · the festival threshold'];
+  var RG_BANDS = ['doorsteps 1 to 20, small mirrors', 'doorsteps 21 to 40, folded twice', 'doorsteps 41 to 60, bigger courtyards',
+    'doorsteps 61 to 80, four colours', 'doorsteps 81 to 100, the festival doorstep'];
   var RG_MEM_TAG = ['A mirror rangoli', 'Chalk and colour', 'The courtyard grid', 'A four-fold rangoli',
     'The festival threshold', 'Grandmother’s pattern', 'The dawn rangoli'];
-  var RG_CLEAR = 0.8;
+  var RG_CLEAR = 0.8, RG_SLOTS = 5;
 
   function rgIsTwist(i) { return (i + 1) % 4 === 0; }
   function rgBand(i) { return Math.min(5, 1 + Math.floor(i / 20)); }
@@ -631,15 +522,11 @@
     if (rgIsTwist(i)) {
       var slot = Math.floor((i + 1) / 4) - 1;              /* 0..24 across 100 */
       var t = RG_TRAD[slot % RG_TRAD.length], d = 1 + Math.floor(slot / RG_TRAD.length);
-      var cfg = { kind: t.id, trad: t, d: d, label: t.name + ' · ' + t.region };
-      if (t.id === 'muggu')   { cfg.n = Math.min(8, 6 + Math.floor(d / 2)); cfg.mode = 'rot'; cfg.colors = Math.min(3, 1 + d); cfg.seeds = 3 + d; cfg.given = true;
-                                cfg.note = 'It turns four ways round its centre. One quarter stays on the floor — lay the other three.'; }
-      if (t.id === 'alpana')  { cfg.n = 7; cfg.mode = 'curve'; cfg.colors = 1; cfg.d = d;
-                                cfg.note = 'Curves in one white line, mirrored. Remember where the curve touched the grid.'; }
-      if (t.id === 'mandana') { cfg.n = 7; cfg.mode = 'geo'; cfg.colors = 1; cfg.wall = true;
-                                cfg.note = 'Lines and corners on the wall. Remember the shape, then lay it dot by dot.'; }
-      if (t.id === 'rangoli') { cfg.n = Math.min(9, 6 + d); cfg.mode = 'vh'; cfg.colors = 4; cfg.seeds = 4 + d * 2;
-                                cfg.note = 'Four colours, folded twice — one quarter remembered is the whole of it.'; }
+      var cfg = { kind: t.id, trad: t, d: d, label: t.name };
+      if (t.id === 'muggu')   { cfg.n = Math.min(8, 6 + Math.floor(d / 2)); cfg.mode = 'rot'; cfg.colors = Math.min(3, 1 + d); cfg.seeds = 3 + d; cfg.given = true; }
+      if (t.id === 'alpana')  { cfg.n = 7; cfg.mode = 'curve'; cfg.colors = 1; cfg.d = d; }
+      if (t.id === 'mandana') { cfg.n = 7; cfg.mode = 'geo'; cfg.colors = 1; cfg.wall = true; }
+      if (t.id === 'rangoli') { cfg.n = Math.min(9, 6 + d); cfg.mode = 'vh'; cfg.colors = 4; cfg.seeds = 4 + d * 2; }
       return cfg;
     }
     var m = i - Math.floor(i / 4);                          /* 0..74 memory steps */
@@ -649,29 +536,37 @@
       mode: m < 6 ? 'v' : 'vh',
       colors: Math.min(4, 2 + Math.floor(m / 10)),
       seeds: Math.max(3, Math.min(Math.floor(n * n / 6), 3 + Math.floor(m / 4))),
-      label: RG_MEM_TAG[Math.floor(m / 11) % RG_MEM_TAG.length],
-      note: m < 6 ? 'Left and right match — remember one half, and the colours matter: pick below, then dot.'
-                  : 'Folded twice: left-right and top-bottom. One quarter remembered is the whole rangoli.'
+      label: RG_MEM_TAG[Math.floor(m / 11) % RG_MEM_TAG.length]
     };
   }
-  /* the child's own level, through the app's Store seam (one child's, never the household's) */
+  /* the child's own place on the path, through the app's Store seam (one child's, never the household's) */
   function rgLoad() {
     try { return Math.max(0, parseInt((W.IND_STORE ? W.IND_STORE.kidGet(RG_LKEY) : W.localStorage.getItem(RG_LKEY)) || '0', 10) || 0); }
     catch (e) { return 0; }
   }
   function rgSave(v) { try { if (W.IND_STORE) W.IND_STORE.kidSet(RG_LKEY, String(v)); else W.localStorage.setItem(RG_LKEY, String(v)); } catch (e) {} }
+  function rgMet() { var S = (W.BI && W.BI.S) || {}; return (S.met && S.met.rangoli) || {}; }
 
+  /* every dot one dot brings with it: the fold (v, vh) or the turn (rot) */
+  function rgOrbit(cfg, k) {
+    var p = k.split(','), r = +p[0], c = +p[1], n = cfg.n - 1, out = [k], add = function (a, b) { var q = a + ',' + b; if (out.indexOf(q) < 0) out.push(q); };
+    if (cfg.mode === 'rot') { add(c, n - r); add(n - r, n - c); add(n - c, r); return out; }
+    add(r, n - c);
+    if (cfg.mode === 'vh' || cfg.mode === 'geo') { add(n - r, c); add(n - r, n - c); }
+    return out;
+  }
   function rangoliPattern(cfg) {
     var n = cfg.n, half = Math.ceil(n / 2), map = {}, tries = 0, ci = 0, r, c;
     var nc = Math.min(cfg.colors || 2, RG_COLOURS.length);
+    /* a colour is its number, 1–4: the theme decides what it looks like */
     function put(r2_, c2_, colour) { if (r2_ >= 0 && c2_ >= 0 && r2_ < n && c2_ < n) map[r2_ + ',' + c2_] = colour; }
     if (cfg.mode === 'curve') {
       /* two mirrored curves through the grid: a lotus arc and a vine */
       var ph = Math.random() * Math.PI * 2, amp = 1.2 + Math.random() * 0.9;
       for (c = 0; c < half; c++) {
         r = Math.round(1.6 + amp * Math.sin(ph + c * 1.1) + c * 0.55);
-        put(r, c, RG_COLOURS[0]); put(r, n - 1 - c, RG_COLOURS[0]);
-        if (cfg.d > 1) { var r3 = Math.round(n - 2 - amp * Math.cos(ph + c * 0.9)); put(r3, c, RG_COLOURS[0]); put(r3, n - 1 - c, RG_COLOURS[0]); }
+        put(r, c, 1); put(r, n - 1 - c, 1);
+        if (cfg.d > 1) { var r3 = Math.round(n - 2 - amp * Math.cos(ph + c * 0.9)); put(r3, c, 1); put(r3, n - 1 - c, 1); }
       }
       return map;
     }
@@ -680,9 +575,9 @@
       var k = 2 + Math.floor(Math.random() * 2), mid = (n - 1) / 2, sq = Math.random() < 0.5;
       for (r = 0; r < n; r++) for (c = 0; c < n; c++) {
         var dd = Math.abs(r - mid) + Math.abs(c - mid);
-        if (dd === k) put(r, c, RG_COLOURS[0]);
-        if (sq && Math.max(Math.abs(r - mid), Math.abs(c - mid)) === 3 && (r + c) % 2 === 0) put(r, c, RG_COLOURS[0]);
-        if (!sq && dd === 1) put(r, c, RG_COLOURS[0]);
+        if (dd === k) put(r, c, 1);
+        if (sq && Math.max(Math.abs(r - mid), Math.abs(c - mid)) === 3 && (r + c) % 2 === 0) put(r, c, 1);
+        if (!sq && dd === 1) put(r, c, 1);
       }
       return map;
     }
@@ -692,92 +587,118 @@
       r = Math.floor(Math.random() * (cfg.mode === 'v' ? n : half));
       c = Math.floor(Math.random() * half);
       if (map[r + ',' + c]) continue;
-      var colour = RG_COLOURS[ci % nc]; ci++;
-      put(r, c, colour);
-      if (cfg.mode === 'rot') { put(c, n - 1 - r, colour); put(n - 1 - r, n - 1 - c, colour); put(n - 1 - c, r, colour); }
-      else {
-        put(r, n - 1 - c, colour);
-        if (cfg.mode === 'vh') { put(n - 1 - r, c, colour); put(n - 1 - r, n - 1 - c, colour); }
-      }
+      var colour = 1 + ci % nc; ci++;
+      rgOrbit(cfg, r + ',' + c).forEach(function (q) { map[q] = colour; });
       seeds++;
     }
     return map;
   }
 
-  /* the painted threshold: a floor plate (red oxide by day, indigo by night) with a doorway sill,
-     chalk dots with grain, and the marks — all CSS and inline SVG, no image */
-  var RG_GRAIN = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E\")";
+  /* ---------------------------------------------------------------- POWDER
+     Drawn, not photographed: a shape with a ragged edge, light and dark grains in it and a few spilt
+     round it. One small canvas per powder, kept, used as the picture of every dot of that powder. */
+  function rgRand(seed) { var s = seed >>> 0 || 1; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  function rgShape(mark, a) {
+    if (mark === 'petal') return 0.27 + 0.55 * Math.pow(Math.abs(Math.cos(a * 2)), 0.62);
+    if (mark === 'star') { var q = (a / (Math.PI * 2 / 5) + 0.25 + 10) % 1, u = Math.abs(q * 2 - 1); return 0.36 + 0.5 * Math.pow(u, 1.25); }
+    return mark === 'ring' ? 0.74 : 0.6;
+  }
+  var RG_SPR = {};
+  function rgSprite(mark, hex) {
+    var key = mark + hex; if (RG_SPR[key]) return RG_SPR[key];
+    var Z = 132, R = Z / 2, c = D.createElement('canvas'), g, rnd = rgRand(mark.length * 7919 + 31), i, a, r;
+    c.width = c.height = Z; g = c.getContext && c.getContext('2d'); if (!g) return { c: c, u: '' };
+    g.translate(R, R); g.fillStyle = hex;
+    g.beginPath();
+    for (i = 0; i <= 120; i++) { a = i / 120 * Math.PI * 2; r = R * rgShape(mark, a) * (0.97 + rnd() * 0.06); g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+    if (mark === 'ring') for (i = 60; i >= 0; i--) { a = i / 60 * Math.PI * 2; r = R * 0.37 * (0.95 + rnd() * 0.1); g[i < 60 ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+    g.fill();
+    g.globalCompositeOperation = 'source-atop';
+    for (i = 0; i < 620; i++) { a = rnd() * 6.283; r = Math.sqrt(rnd()) * R; g.fillStyle = rnd() < 0.55 ? 'rgba(255,255,255,.42)' : 'rgba(70,25,5,.2)'; g.beginPath(); g.arc(Math.cos(a) * r, Math.sin(a) * r, 0.7 + rnd() * 1.1, 0, 6.3); g.fill(); }
+    g.globalCompositeOperation = 'source-over'; g.fillStyle = hex;
+    for (i = 0; i < 300; i++) { a = rnd() * 6.283; r = R * (rgShape(mark, a) + Math.pow(rnd(), 2.2) * 0.24); g.globalAlpha = 0.45 + rnd() * 0.5; g.beginPath(); g.arc(Math.cos(a) * r, Math.sin(a) * r, 0.7 + rnd() * 1.2, 0, 6.3); g.fill(); }
+    return (RG_SPR[key] = { c: c, u: c.toDataURL() });
+  }
+  /* a line of powder along points: a soft core, then grains let fall beside it. From one length to another,
+     so a line can be drawn as a hand draws it. */
+  function rgWalk(pts) {
+    var out = [], i, j, a, b, d, m, rest = 0;
+    for (i = 1; i < pts.length; i++) { a = pts[i - 1]; b = pts[i]; if (b.up) { rest = 0; continue; } d = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y)); m = Math.max(1, Math.round(d / 2)); for (j = 0; j < m; j++) out.push({ x: a.x + (b.x - a.x) * j / m, y: a.y + (b.y - a.y) * j / m }); }
+    if (pts.length) out.push(pts[pts.length - 1]);
+    return out;
+  }
+  function rgLine(g, w, from, to, wd, hex) {
+    var rnd = rgRand(from * 131 + 7), i, k, p; g.fillStyle = hex;
+    for (i = from; i < Math.min(to, w.length); i++) {
+      p = w[i]; g.globalAlpha = 0.5; g.beginPath(); g.arc(p.x, p.y, wd * 0.36, 0, 6.3); g.fill();
+      for (k = 0; k < 3; k++) { g.globalAlpha = 0.4 + rnd() * 0.55; g.beginPath(); g.arc(p.x + (rnd() + rnd() - 1) * wd * 0.95, p.y + (rnd() + rnd() - 1) * wd * 0.95, 0.5 + rnd() * wd * 0.13, 0, 6.3); g.fill(); }
+    }
+    g.globalAlpha = 1;
+  }
+
   var RG_CSS = [
-    '.rg-wrap{--rg1:#fff6e2;--rg2:#f4b53a;--rg3:#8fd06f;--rg4:#86bdf5;--floor:#9b4426;--floor2:#7a321b;--sill:#5b3418;--chalk:#fff8ea}',
-    '[data-mode="night"] .rg-wrap{--floor:#2c2246;--floor2:#1b1530;--sill:#120d22;--chalk:#f4ecff}',
-    '.rg-wrap[data-theme-rg]{--floor:var(--rg-ground);--floor2:var(--rg-ground)}',
-    '.rg-stagebox{max-width:560px;margin:0 auto}',
-    '.rg-wrap .mela-btn{color:#fff}.rg-wrap .mela-btn.ghost{color:var(--text)}',
-    /* what a child must tap stays above the tab bar on a phone (docs/32 Stage) */
-    '.rg-stagebox>.mela-row:not(:empty),.rg-miss .gm-miss{position:sticky;bottom:calc(var(--rg-bar,0px) + 6px);z-index:3}',
-    '.rg-stagebox>.mela-row:not(:empty){width:max-content;max-width:100%;margin:10px auto 0;padding:6px;border-radius:999px;background:color-mix(in srgb,var(--card) 90%,transparent);box-shadow:0 4px 14px rgba(20,10,40,.12)}',
-    '.rg-wrap>.mela-stage{overflow:visible}',
-    '@media(max-width:520px){.rg-wrap>.mela-hud{display:none}.rg-wrap>.mela-stage{padding:10px}}',
-    '.rg-card{text-align:center;margin:0 0 8px}',
-    '.rg-trad{display:inline-flex;flex-direction:column;align-items:center;gap:1px;padding:6px 16px;border-radius:14px;background:var(--card2);border:0}',
-    '.rg-trad b{font:800 16px var(--display);color:var(--text)}',
-    '.rg-trad span{font-size:13px;color:var(--text2)}',
-    '.rg-plate{position:relative;margin:6px auto 0;width:min(100%,430px);padding:34px 18px 20px;border-radius:10px 10px 18px 18px;',
-      'background:' + RG_GRAIN + ',radial-gradient(ellipse at 50% 0%,rgba(255,226,170,.28),transparent 62%),linear-gradient(180deg,var(--floor),var(--floor2));',
-      'box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),inset 0 -10px 24px rgba(0,0,0,.25),0 12px 30px rgba(40,15,5,.25)}',
-    /* the doorway: a carved sill along the top, two posts, and a diya at each end */
-    '.rg-plate:before{content:"";position:absolute;left:-6px;right:-6px;top:0;height:20px;border-radius:8px 8px 3px 3px;',
-      'background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 14px,rgba(0,0,0,.08) 14px 16px),linear-gradient(180deg,#8a5a2b,var(--sill));box-shadow:0 3px 6px rgba(0,0,0,.35)}',
-    '.rg-diya{position:absolute;top:-10px;width:22px;height:20px;z-index:1}',
-    '.rg-diya.l{left:6px}.rg-diya.r{right:6px}',
-    '.rg-diya i{position:absolute;left:50%;top:0;width:8px;height:12px;transform:translateX(-50%);border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 72%,#fff3b0,#f39c2b);box-shadow:0 0 12px 4px rgba(255,190,90,.55)}',
-    '.rg-diya b{position:absolute;left:0;right:0;bottom:0;height:9px;border-radius:0 0 11px 11px;background:#b5562e;box-shadow:inset 0 2px 0 rgba(255,255,255,.25)}',
-    '.rg-plate.wall{border-radius:16px;padding:26px 18px 22px;background:' + RG_GRAIN + ',linear-gradient(180deg,#c0633a,#a24b28)}',
-    '[data-mode="night"] .rg-plate.wall{background:' + RG_GRAIN + ',linear-gradient(180deg,#6d3523,#4d2316)}',
-    '.rg-plate.wall:before{left:12px;right:12px;height:12px;top:8px;border-radius:999px;background:repeating-linear-gradient(90deg,#fff6e2 0 6px,transparent 6px 12px);opacity:.75;box-shadow:none}',
-    '.rg-grid{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:4px}',
-    '.rg-dot{position:relative;aspect-ratio:1/1;min-width:30px;padding:0;border:0;background:transparent;cursor:pointer;border-radius:50%;display:grid;place-items:center}',
-    '.rg-wrap .rg-dot.mela-dot{background:transparent;border:0;box-shadow:none;opacity:1;transform:none;min-width:30px}',
-    '.rg-dot:before{content:"";width:22%;height:22%;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--chalk),rgba(255,248,234,.55) 70%,transparent 72%);opacity:.85}',
-    '.rg-dot:disabled{cursor:default}',
-    '.rg-dot:focus-visible{outline:3px solid #ffd36b;outline-offset:1px}',
-    '.rg-dot svg{position:absolute;top:8%;right:8%;bottom:8%;left:8%;width:84%;height:84%;overflow:visible;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}',
-    '.rg-dot svg .m{fill:var(--c);stroke:rgba(255,255,255,.55);stroke-width:.8}',
-    '.rg-dot svg .m.ring{fill:none;stroke:var(--c);stroke-width:3.6}',
-    '.rg-dot.lit:before,.rg-dot.mine:before,.rg-dot.hit:before,.rg-dot.near:before{opacity:0}',
-    '.rg-dot.hit svg{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 3px rgba(255,255,255,.9))}',
-    '.rg-dot.hit:after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;box-shadow:inset 0 0 0 2.5px #9be8a5}',
-    '.rg-dot.near:after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;box-shadow:inset 0 0 0 2.5px #ffd36b}',
-    '.rg-dot.miss svg{opacity:.55}.rg-dot.miss:after{content:"";position:absolute;top:2px;right:2px;bottom:2px;left:2px;border-radius:50%;border:2px dashed rgba(255,255,255,.8)}',
-    '.rg-dot.extra:after{content:"\\00d7";position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;font:800 18px var(--body,sans-serif);color:rgba(255,255,255,.85)}',
-    '.rg-dot.given{cursor:default}.rg-dot.given svg{opacity:.9}',
-    '.rg-axis{position:absolute;pointer-events:none;opacity:0;transition:opacity .2s ease}',
-    '.rg-axis.on{opacity:.55}',
-    '.rg-axis.v{left:50%;top:26px;bottom:14px;border-left:2px dashed var(--chalk)}',
-    '.rg-axis.h{top:calc(50% + 7px);left:14px;right:14px;border-top:2px dashed var(--chalk)}',
-    '.rg-over{position:absolute;left:18px;right:18px;top:34px;bottom:20px;pointer-events:none}',
-    '.rg-over svg{width:100%;height:100%;overflow:visible}',
-    '.rg-over path{fill:none;stroke:var(--chalk);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.9}',
-    '.rg-pal{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:12px 0 2px}',
-    '.rg-sw{width:48px;height:48px;border-radius:50%;border:3px solid var(--line2);background:var(--c);cursor:pointer;padding:0;display:grid;place-items:center;position:relative}',
-    '.rg-sw svg{width:24px;height:24px}.rg-sw svg .m{fill:rgba(20,10,30,.55)}.rg-sw svg .m.ring{fill:none;stroke:rgba(20,10,30,.55);stroke-width:3.6}',
-    '.rg-sw u{position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:var(--card2);border:0;font:800 13px/16px var(--body,sans-serif);text-decoration:none;color:var(--text2)}',
-    '.rg-sw.on{border-color:var(--text);box-shadow:0 0 0 4px var(--accent-soft)}',
-    '.rg-sw:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}',
-    '.rg-kolam{display:block;width:100%;height:auto}',
-    '.rg-kdot{cursor:pointer}.rg-kdot .kh{fill:transparent}',
-    '.rg-kdot .kd{fill:var(--chalk);stroke:rgba(0,0,0,.25);stroke-width:1}',
-    '.rg-kdot.done .kd{fill:#ffd36b}',
-    '.rg-kdot.first .kd{fill:#ffb347;stroke:#fff;stroke-width:2}',
-    '.rg-kdot.shake{animation:melashake .3s}',
-    '.rg-kdot:focus{outline:none}.rg-kdot:focus-visible .kd{stroke:#ffd36b;stroke-width:4}',
-    '.rg-kline{fill:none;stroke:var(--chalk);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}',
-    '.rg-miss{margin:12px auto 0;max-width:430px;text-align:left}',
-    '.rg-wrap .gm-miss{background:var(--card2);border:0;border-left:4px solid var(--accent3);border-radius:14px;padding:12px 14px}',
-    '.rg-wrap .gm-miss .gm-teach{margin:6px 0 10px;font-size:14px;color:var(--text2)}',
-    '.rg-wrap .gm-miss .gm-ans{color:var(--text)}',
-    '@media(max-width:480px){.rg-plate{padding:30px 10px 14px}.rg-grid{gap:2px}.rg-over{left:10px;right:10px;top:30px;bottom:14px}}',
-    '@media(prefers-reduced-motion:reduce){.rg-wrap *{animation:none!important;transition:none!important}}'
+    '.mela-wrap.rg-wrap{--floor:#A8452A;--floor2:#963B22;--wall:#F6CE7E;--wood:#1F6F63;--wood2:#175A50;--beam:#6B3517;--step:#E3BE93;--chalk:#FFF8EA;position:relative;box-sizing:border-box;width:auto;max-width:none;flex:none;margin:0 -14px -14px;padding:0;overflow:hidden;background:var(--floor);color:var(--chalk);font-family:var(--body);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}',
+    '[data-mode="night"] .rg-wrap{--floor:#4E2320;--floor2:#431C1A;--wall:#37265C;--wood:#17544B;--wood2:#10413A;--beam:#3A1C0E;--step:#7A5A46}',
+    '.rg-wrap.wall{--floor:#8C3A20;--floor2:#7C3119}[data-mode="night"] .rg-wrap.wall{--floor:#46201A;--floor2:#3B1914}',
+    '.rg-wrap[data-theme-rg]{--floor:var(--rg-ground);--floor2:var(--rg-dot)}',
+    '.rg-wrap>*{position:absolute;box-sizing:border-box}',
+    '.rg-door{overflow:hidden}.rg-door svg{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:block}',
+    '.rg-mor{z-index:3;transition:transform .35s cubic-bezier(.3,.7,.3,1)}.rg-mor .gx-pal{height:100%;width:100%}.rg-mor .gx-pal img{margin:0 auto}',
+    /* the name plate on the door: what to do now, the one line there is to read */
+    '.rg-sign{z-index:4;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;padding:5px 8px;border-radius:16px;background:#FFF3D6;color:#14161A;text-align:center;box-shadow:0 4px 0 rgba(20,10,5,.28)}',
+    '.rg-sign b{font:900 24px/1.08 var(--display);letter-spacing:-.03em}.rg-sign span{font:700 15px/1.25 var(--body);color:#5A3A22}.rg-sign span:empty{display:none}',
+    '.rg-sign.tight{padding:4px 2px}.rg-sign.tight span{font-size:13px;letter-spacing:-.01em}',
+    '.desk .rg-sign b{font-size:34px}.desk .rg-sign span{font-size:18px}',
+    '.rg-path svg{display:block;width:100%;height:100%}.rg-path{z-index:3}',
+    /* the doorstep itself */
+    '.rg-board{overflow:hidden;background:var(--floor2)}.desk .rg-board{border-radius:26px}',
+    '.rg-board canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;transition:opacity .25s}',
+    '.rg-grid{position:absolute;left:var(--in,4%);right:var(--in,4%);top:var(--in,4%);bottom:var(--in,4%);display:grid;grid-template-columns:repeat(var(--n,4),1fr);grid-template-rows:repeat(var(--n,4),1fr);touch-action:none}',
+    '.rg-wrap .rg-dot{position:relative;min-width:0;min-height:0;margin:0;padding:0;border:0;background:none;border-radius:50%;box-shadow:none;cursor:pointer;opacity:1}',
+    '.rg-dot:before{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--chalk);opacity:.8;transition:opacity .15s,transform .15s}',
+    '.rg-dot:not(:disabled):active:before{transform:scale(1.8)}.rg-dot:disabled{cursor:default}',
+    '.rg-dot.on:before{opacity:0}',
+    '.rg-p{position:absolute;left:-1%;top:-1%;width:102%;height:102%;background:center/contain no-repeat;pointer-events:none}',
+    '.rg-dot.on .rg-p{animation:rg-bloom .3s cubic-bezier(.2,1.5,.4,1)}',
+    '.rg-dot.on .rg-p:after{content:"";position:absolute;left:18%;top:18%;right:18%;bottom:18%;border-radius:50%;border:3px dotted var(--chalk);opacity:0;animation:rg-puff .42s ease-out}',
+    '.rg-dot:focus{outline:none}.rg-dot:focus-visible{outline:4px solid #FFF8E8;outline-offset:-5px;box-shadow:inset 0 0 0 7px #14161A}',
+    '.rg-wrap.blow .rg-p{animation:rg-blow .34s ease-in forwards}.rg-wrap.blow canvas{opacity:0}',
+    /* the fold: a line of chalk the child can see the other half cross; for a turn, an arrow round the middle */
+    '.rg-fold{position:absolute;pointer-events:none;opacity:.5;transition:opacity .2s}.rg-fold.v{left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:repeating-linear-gradient(180deg,var(--chalk) 0 9px,transparent 9px 20px)}.rg-fold.h{top:50%;left:0;right:0;height:4px;margin-top:-2px;background:repeating-linear-gradient(90deg,var(--chalk) 0 9px,transparent 9px 20px)}',
+    '.rg-fold.flash{animation:rg-flash .5s ease-out}.rg-turn{position:absolute;left:50%;top:50%;width:26%;height:26%;margin:-13% 0 0 -13%;pointer-events:none;opacity:.5}.rg-turn.flash{animation:rg-turn .6s ease-out}',
+    '.rg-quarter{position:absolute;left:0;top:0;width:50%;height:50%;background:rgba(255,248,232,.13);border-radius:0 0 18px 0}',
+    '.rg-wrap.fin .rg-fold,.rg-wrap.fin .rg-turn,.rg-wrap.fin .rg-quarter{display:none}',
+    /* judged: what was right wears a tick, what was missing is ringed, what does not belong is crossed and fades */
+    '.rg-tag{position:absolute;right:2%;top:2%;width:38%;height:38%;max-width:30px;max-height:30px;border-radius:50%;display:grid;place-items:center;z-index:2}.rg-tag svg{width:66%;height:66%}',
+    '.rg-dot.hit .rg-tag{background:#8BE04E;color:#14161A}.rg-dot.extra .rg-tag{background:#FFF8E8;color:#B3261E}.rg-dot.extra .rg-p{opacity:.28}',
+    '.rg-dot.miss:after,.rg-dot.near:after{content:"";position:absolute;left:5%;top:5%;right:5%;bottom:5%;border-radius:50%;border:4px dashed #FFF8E8}',
+    /* the bowls */
+    '.rg-pal{display:flex;justify-content:center;align-items:center;gap:10px}',
+    '.rg-sw{position:relative;flex:none;width:58px;height:58px;padding:0;border:0;border-radius:50%;background:#C78A2E;box-shadow:inset 0 0 0 5px #E9B557,inset 0 0 0 30px #5B2A14,0 4px 0 rgba(20,10,5,.35);cursor:pointer;transition:transform .14s}',
+    '.rg-sw i{position:absolute;left:15%;top:15%;width:70%;height:70%;background:center/contain no-repeat}.desk .rg-sw{width:76px;height:76px}',
+    '.rg-sw.on{transform:translateY(-6px);box-shadow:inset 0 0 0 5px #FFF8E8,inset 0 0 0 40px #5B2A14,0 0 0 4px #14161A,0 10px 0 rgba(20,10,5,.35)}',
+    '.rg-sw u{position:absolute;right:-3px;bottom:-3px;display:none;place-items:center;width:26px;height:26px;border-radius:50%;background:#FFF3D6;color:#14161A;font:900 15px/1 var(--display);text-decoration:none}.desk .rg-sw u{display:grid}',
+    '.rg-sw:disabled{cursor:default}.rg-sw:focus-visible{outline:4px solid #FFF8E8;outline-offset:4px}',
+    '.rg-row{display:flex;gap:10px;justify-content:center}.gx .rg-row .btn,.rg-row .btn{position:relative;overflow:hidden;flex:1 1 0;max-width:420px;min-height:52px;padding:8px 14px;background:#FFF3D6;color:#14161A;box-shadow:0 5px 0 rgba(20,10,5,.35)}',
+    '.gx .rg-row .btn.ghost{flex:0 1 142px;background:#14161A;color:#FFF8E8}.rg-row .btn:disabled{background:#C9A98A;color:#4A2A16;box-shadow:none;opacity:1}.rg-row .btn>span{position:relative;z-index:1}',
+    '.rg-row .btn:focus-visible{outline:4px solid #FFF8E8;outline-offset:3px}',
+    /* the time left to look: the button itself empties */
+    '.rg-left{position:absolute;left:0;top:0;bottom:0;width:100%;background:#FFC531;transform-origin:left;transform:scaleX(var(--left,1))}',
+    '.rg-kdot{position:absolute;width:var(--kd,50px);height:var(--kd,50px);margin:calc(var(--kd,50px)/-2) 0 0 calc(var(--kd,50px)/-2);padding:0;border:0;background:none;border-radius:50%;cursor:pointer}',
+    '.rg-kdot:before{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--chalk);transition:transform .15s,background .15s}',
+    '.rg-kdot.done:before{background:#FFC531;transform:scale(1.25)}.rg-kdot.first:before{background:#FFC531;transform:scale(1.6);box-shadow:0 0 0 4px #FFF8E8}',
+    '.rg-kdot.next:before{background:#8BE04E;transform:scale(1.5)}.rg-kdot:focus{outline:none}.rg-kdot:focus-visible{outline:4px solid #FFF8E8;outline-offset:-3px}.rg-kdot.shake{animation:rg-shake .3s}',
+    /* finished: the doorstep, whole */
+    '.rg-credit{z-index:4;display:flex;flex-direction:column;justify-content:center;text-align:center;color:var(--chalk)}.rg-credit b{font:900 clamp(28px,8vw,40px)/1.05 var(--display);letter-spacing:-.035em}.rg-credit span{font:700 17px/1.3 var(--body);text-wrap:balance}',
+    '.desk .rg-credit b{font-size:52px}.desk .rg-credit span{font-size:21px}',
+    '.rg-wrap.fin .rg-dot:before{opacity:0}.rg-wrap.fin .rg-board{animation:rg-grow .5s cubic-bezier(.2,1.2,.4,1)}.rg-wrap.fin .rg-p{left:-13%;top:-13%;width:126%;height:126%;transition:all .4s}',
+    '.rg-hand{z-index:6;width:58px;height:58px;pointer-events:none}',
+    '.rg-made{display:flex;justify-content:center;gap:8px}.rg-made canvas{width:var(--mk,56px);height:var(--mk,56px);border-radius:12px;background:var(--floor2)}',
+    '@keyframes rg-bloom{from{transform:scale(.2);opacity:.4}}@keyframes rg-puff{from{opacity:.9;transform:scale(.5)}to{opacity:0;transform:scale(1.7)}}@keyframes rg-blow{to{transform:translate(70%,-24%) scale(1.25,.5) rotate(14deg);opacity:0}}',
+    '@keyframes rg-flash{30%{opacity:1}}@keyframes rg-turn{40%{opacity:1}to{transform:rotate(90deg)}}@keyframes rg-new{from{transform:scale(0)}}.rg-new{transform-box:fill-box;transform-origin:center;animation:rg-new .5s cubic-bezier(.2,1.6,.4,1) backwards}',
+    '@keyframes rg-shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}@keyframes rg-grow{from{transform:scale(.86)}}',
+    '.rg-wrap.still *{transition:none!important;animation:none!important}',
+    '@media(prefers-reduced-motion:reduce){.rg-wrap *{transition:none!important;animation:none!important}}'
   ].join('');
   function rgCSS() {
     if (!D || D.getElementById('rg-css')) return;
@@ -785,548 +706,537 @@
     s.appendChild(D.createTextNode(RG_CSS));
     (D.head || D.documentElement).appendChild(s);
   }
-  function rgMarkSVG(ci) {
-    var k = RG_MARKS[ci] || 'dot', s = '<svg viewBox="0 0 20 20" aria-hidden="true">';
-    if (k === 'dot') s += '<circle class="m" cx="10" cy="10" r="7"/>';
-    else if (k === 'ring') s += '<circle class="m ring" cx="10" cy="10" r="5.6"/>';
-    else if (k === 'petal') s += '<path class="m" d="M10 1.5C15.5 6.5 15.5 13.5 10 18.5C4.5 13.5 4.5 6.5 10 1.5Z"/>';
-    else {
-      var d = '', i;
-      for (i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 3.6 : 8.8; d += (i ? 'L' : 'M') + (10 + Math.cos(a) * rr).toFixed(2) + ' ' + (10 + Math.sin(a) * rr).toFixed(2); }
-      s += '<path class="m" d="' + d + 'Z"/>';
+  var RG_TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l5 5 9-11"/></svg>';
+  var RG_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  /* THE DOORWAY: wall, door, marigold toran, the step with a lamp at each end. 400 wide, cut to fit from the top. */
+  function rgDoor(w, h, wall) {
+    var o = '', i, x, y, s = Math.max(1, w / 400, h / 292), vh = h / s, top = 260 - vh, sc = function (n, r) { return n.toFixed(r == null ? 1 : r); };
+    o += '<rect x="-400" y="-60" width="1200" height="320" fill="var(--wall)"/>';
+    if (wall) {
+      /* the mandana is on a wall: tiles above, a niche with a lamp in it */
+      for (i = -8; i < 26; i++) o += '<path d="M' + (i * 24) + ' ' + (top - 2) + 'h24v22a12 12 0 01-24 0z" fill="' + (i % 2 ? '#C65A2E' : '#B14A22') + '"/>';
+      o += '<path d="M172 250V' + sc(Math.max(top + 46, 176)) + 'a28 28 0 0156 0V250z" fill="var(--beam)"/>' + lamp(200, 246, 1.1);
+      o += '<rect x="-400" y="250" width="1200" height="10" fill="var(--step)"/>';
+    } else {
+      o += '<rect x="112" y="0" width="176" height="248" fill="var(--beam)"/><rect x="124" y="0" width="74" height="248" fill="var(--wood)"/><rect x="202" y="0" width="74" height="248" fill="var(--wood)"/>';
+      [40, 112, 184].forEach(function (yy) { [134, 212].forEach(function (xx) { o += '<rect x="' + xx + '" y="' + yy + '" width="54" height="54" rx="6" fill="var(--wood2)"/>'; }); });
+      o += '<circle cx="191" cy="176" r="5" fill="#FFC531"/><circle cx="209" cy="176" r="5" fill="#FFC531"/>';
+      /* marigolds, in swags, hung from the top of what can be seen */
+      for (i = 0; i <= 44; i++) { x = -20 + i * 10; y = top + 6 + Math.abs(Math.sin(i * Math.PI / 5)) * Math.min(26, vh * 0.16); o += '<circle cx="' + x + '" cy="' + sc(y) + '" r="7" fill="' + (i % 2 ? '#FF9F2E' : '#FFC531') + '"/>'; if (i % 5 === 0) o += '<path d="M' + (x - 6) + ' ' + sc(y + 5) + 'q6 20 6 20t6-20z" fill="#3F9E4D"/>'; }
+      o += '<rect x="-400" y="246" width="1200" height="14" fill="var(--step)"/>' + lamp(96, 246, 1) + lamp(304, 246, 1);
     }
-    return s + '</svg>';
+    return '<svg width="' + sc(400 * s, 0) + '" height="' + sc(h, 0) + '" viewBox="0 ' + sc(top) + ' 400 ' + sc(vh) + '" aria-hidden="true">' + o + '</svg>';
+    function lamp(cx, by, k) { return '<g transform="translate(' + cx + ' ' + by + ') scale(' + k + ')"><path d="M-13-11h26c-1 8-7 11-13 11s-12-3-13-11z" fill="#8F3F1C"/><path d="M0-34c7 9 7 13 5 18-2 4-8 4-10 0-2-5-2-9 5-18z" fill="#FF9F2E"/><path d="M0-25c3 4 3 6 2 9-1 2-3 2-4 0-1-3-1-5 2-9z" fill="#FFF3B0"/></g>'; }
+  }
+  /* THE PATH OF 100 is itself a rangoli: five rings of twenty petals, a band to a ring, a tradition a flower.
+     Small, it is the ring this child is on, with the number in the middle. */
+  function rgPath(at, small, from) {
+    var o = '', b, i, a, r, k, lit, col = ['#FFF8E8', '#FFC531', '#A6E36A', '#8FC7FF', '#FF9FC2'], big = !small;
+    for (b = small ? Math.min(4, Math.floor(at / 20)) : 0; b < (small ? Math.min(4, Math.floor(at / 20)) + 1 : 5); b++) for (i = 0; i < 20; i++) {
+      k = b * 20 + i; a = i * 18; r = small ? 40 : 30 + b * 15; lit = k < at;
+      o += '<g transform="rotate(' + a + ' 50 50) translate(50 ' + (50 - (big ? r * 0.5 : r)) + ')' + (big ? ' scale(.5)' : '') + '">' +
+        (rgIsTwist(k) ? '<path d="M0-8.5L5 0 0 8.5-5 0z"' : '<ellipse rx="' + (small ? 3.6 : 3 + b * 0.5) + '" ry="' + (small ? 7.4 : 6.2) + '"') +
+        ' fill="' + (k === at ? '#FFF8E8' : lit ? col[b] : '#FFF8E8') + '"' + (k === at ? ' stroke="#FF7A2E" stroke-width="3.6"' : lit ? '' : ' fill-opacity=".24"') + (from != null && k >= from && k < at ? ' class="rg-new"' : '') + '/></g>';
+    }
+    return '<svg viewBox="0 0 100 100" role="img" aria-label="Doorstep ' + (Math.min(99, at) + 1) + ' of 100"><circle cx="50" cy="50" r="50" fill="#5B2A14"/>' + o +
+      '<text x="50" y="' + (small ? 61 : 54.5) + '" text-anchor="middle" font-size="' + (small ? 32 : 13) + '" font-weight="900" fill="#FFF8E8" style="font-family:var(--display)">' + (Math.min(99, at) + 1) + '</text></svg>';
   }
 
   function rangoli(host, opts, done) {
     opts = opts || {};
     var sc = scope();
     rgCSS();
-    var ref = shell(host, 'Rangoli Rush', 'Art and memory · a hundred thresholds', 3);
-    var wrap = host.querySelector('.mela-wrap');
-    if (wrap) wrap.classList.add('rg-wrap');
-    var theme = RG_THEMES[opts.skin || ''];
-    if (theme && wrap) {
-      wrap.setAttribute('data-theme-rg', opts.skin);
-      theme.c.forEach(function (c, i) { wrap.style.setProperty('--rg' + (i + 1), c); });
-      wrap.style.setProperty('--rg-ground', theme.ground); wrap.style.setProperty('--rg-dot', theme.dot);
-    }
-    var slow = !!opts.reduced || reducedMotion();
-    var SLOTS = 3;
-    var saved = rgLoad(), lvl = saved;
-    /* the host's level chip names a band of twenty; a band below the ladder replays it, a band
-       above starts at its first level. The ladder itself only ever moves forward. */
-    if (opts.level >= 1 && opts.level <= 5 && rgBand(lvl) !== opts.level) lvl = (opts.level - 1) * 20;
-    var slot = 0, score = 0, passedN = 0, finished = false, asked = 0, firstRight = 0, reported = {};
-    var cfg = null, pattern = null, mine = null, phase = 'show', attempt = 1, peeks = 0, resume = null;
-    var palIdx = 0, kol = null, lvlResult = null, gen = 0, raf = 0;
+    var ST = W.IND_STAGE.use(host, opts), ownST = !opts.stage;
+    var still = !!opts.calm || !!opts.reduced || reducedMotion(), slow = !!opts.reduced || reducedMotion();
+    var SLOTS = opts.scope ? 3 : RG_SLOTS;
+    host.innerHTML = '<div class="mela-wrap rg-wrap' + (still ? ' still' : '') + '"><div class="rg-door" aria-hidden="true"></div><div class="rg-path"></div>' +
+      '<div class="rg-mor" aria-hidden="true">' + ST.pal() + '</div><div class="rg-sign" role="status"><b></b><span data-role="count"></span></div>' +
+      '<div class="rg-board"></div><div class="rg-credit"></div><div class="rg-pal" role="radiogroup" aria-label="Powders"></div><div class="rg-row"></div></div>';
+    var wrap = host.querySelector('.rg-wrap'), $ = function (s) { return wrap.querySelector(s); }, all = function (s) { return [].slice.call(wrap.querySelectorAll(s)); };
+    var door = $('.rg-door'), pathEl = $('.rg-path'), mor = $('.rg-mor'), sign = $('.rg-sign'), board = $('.rg-board'), credit = $('.rg-credit'), pal = $('.rg-pal'), row = $('.rg-row');
+    var theme = RG_THEMES[opts.skin || ''], COL = theme ? theme.c : RG_COLOURS;
+    COL.forEach(function (c, i) { wrap.style.setProperty('--rg' + (i + 1), c); });
+    if (theme) { wrap.setAttribute('data-theme-rg', opts.skin); wrap.style.setProperty('--rg-ground', theme.ground); wrap.style.setProperty('--rg-dot', theme.dot); }
+
+    /* WHERE THE SITTING STARTS. The child's own place on the path; the start page's level names a band of
+       twenty, and another band than theirs opens at its first doorstep not yet drawn first time. What was
+       missed on another day, and is behind them now, comes first (two at most). */
+    var saved = rgLoad(), lvl = Math.min(99, saved), band0 = opts.level >= 1 && opts.level <= 5 && !opts.scope ? Math.floor(opts.level) : 0, met = rgMet(), i0;
+    if (band0 && (rgBand(lvl) !== band0 || saved >= 100)) { lvl = (band0 - 1) * 20; for (i0 = lvl; i0 < band0 * 20; i0++) if (!met['level-' + (i0 + 1)]) { lvl = i0; break; } }
+    var home = lvl, queue = (opts.again || []).map(function (x) { return +String(x).replace('level-', '') - 1; }).filter(function (x) { return x >= 0 && x < Math.min(saved, 100) && x !== home && (!band0 || rgBand(x) === band0); }).slice(0, 2);
+    var slot = 0, passed = 0, finished = false, asked = 0, firstRight = 0, reported = {}, made = [], from0 = Math.min(100, saved);
+    var cfg = null, pattern = null, mine = null, laidAt = null, phase = 'show', attempt = 1, peeks = 0, palIdx = 0, kol = null, gen = 0, raf = 0, room = null, S = 300, over = null;
 
     function keys(map) { var k = [], q; for (q in map) if (map.hasOwnProperty(q)) k.push(q); return k; }
-    function nColors() { return Math.min(cfg.colors || 2, RG_COLOURS.length); }
-    function ci(colour) { return Math.max(0, RG_COLOURS.indexOf(colour)); }
-    function isGiven(k) {
-      if (!cfg.given) return false;
-      var p = k.split(','), h = Math.ceil(cfg.n / 2);
-      return +p[0] < Math.floor(cfg.n / 2) && +p[1] < h;
-    }
-
-    /* ---- the ladder header and the level card ---- */
-    function ladderHTML(cur) {
-      var d0 = Math.floor(cur / 10) * 10;
-      var h = '<div class="mela-ladder" aria-label="Level ' + (cur + 1) + ' of 100">' +
-        '<b class="mela-lvln">Level ' + (cur + 1) + '<i> of 100</i></b>' +
-        '<span class="mela-lbar"><i style="width:' + Math.min(100, cur) + '%"></i></span><span class="mela-decade">';
-      for (var i = d0; i < d0 + 10; i++) {
-        h += '<span class="mela-diya' + (i < cur ? ' lit' : i === cur ? ' now' : '') + (rgIsTwist(i) ? ' twist' : '') + '">' + (rgIsTwist(i) ? '✦' : '') + '</span>';
-      }
-      return h + '</span></div>';
-    }
-    function cardHTML() {
-      if (cfg.trad) return '<div class="rg-card"><span class="rg-trad"><b>' + esc(cfg.trad.name) + '</b><span>' + esc(cfg.trad.region) +
-        (cfg.trad.how ? ' · ' + esc(cfg.trad.how) : '') + '</span></span></div>';
-      return '<p class="mela-kicker" style="text-align:center">' + esc(cfg.label) + '</p>';
-    }
-    function head(question) {
-      return ladderHTML(lvl) + cardHTML() + '<h3 class="mela-q">' + esc(question) + '</h3>';
-    }
-    function plateOpen() {
-      return '<div class="rg-plate' + (cfg.wall ? ' wall' : '') + '">' +
-        (cfg.wall ? '' : '<span class="rg-diya l" aria-hidden="true"><i></i><b></b></span><span class="rg-diya r" aria-hidden="true"><i></i><b></b></span>');
-    }
-    function boardHTML() {
-      var n = cfg.n, h = plateOpen() + '<div class="rg-grid" role="group" aria-label="Chalk dots on the threshold" style="--n:' + n + '">';
-      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
-        h += '<button type="button" class="rg-dot mela-dot" data-k="' + r + ',' + c + '" tabindex="' + (r === 0 && c === 0 ? '0' : '-1') +
-          '" aria-pressed="false" aria-label="Row ' + (r + 1) + ', dot ' + (c + 1) + '"></button>';
-      }
-      h += '</div>' + (cfg.mode === 'curve' || cfg.mode === 'geo' ? '<div class="rg-over" aria-hidden="true"></div>' : '') +
-        '<div class="rg-axis v"></div>' + (cfg.mode === 'vh' || cfg.mode === 'rot' ? '<div class="rg-axis h"></div>' : '') + '</div>';
-      return h;
-    }
-    function dot(k) { return ref.stage.querySelector('.rg-dot[data-k="' + k + '"]'); }
-    function allDots() { return ref.stage.querySelectorAll('.rg-dot'); }
-    function setAxis(on) {
-      var ax = ref.stage.querySelectorAll('.rg-axis');
-      for (var i = 0; i < ax.length; i++) ax[i].classList.toggle('on', !!on);
-    }
-    function paintDot(d, cls, colour) {
-      d.className = 'rg-dot mela-dot' + (cls ? ' ' + cls : '');
-      d.style.setProperty('--c', colour || 'transparent');
-      d.innerHTML = colour && cls !== 'extra' ? rgMarkSVG(ci(colour)) : '';
-    }
-    /* the curve or the shape, drawn through the dots it touches (alpana, mandana) */
-    function overlay(on) {
-      var o = ref.stage.querySelector('.rg-over');
-      if (!o) return;
-      if (!on) { o.innerHTML = ''; return; }
-      var n = cfg.n, pts = keys(pattern).map(function (k) { var p = k.split(','); return [+p[1], +p[0]]; });
-      var cx = function (c) { return ((c + 0.5) / n * 100).toFixed(2); };
-      var path = '';
-      if (cfg.mode === 'curve') {
-        var byCol = {};
-        pts.forEach(function (p) { (byCol[p[0]] = byCol[p[0]] || []).push(p[1]); });
-        [0, 1].forEach(function (lane) {
-          var line = [];
-          for (var c = 0; c < n; c++) if (byCol[c]) { var rs = byCol[c].slice().sort(function (a, b) { return a - b; }); line.push([c, rs[lane ? rs.length - 1 : 0]]); }
-          if (line.length > 1) {
-            path += 'M' + cx(line[0][0]) + ' ' + cx(line[0][1]);
-            for (var j = 1; j < line.length; j++) {
-              var a = line[j - 1], b = line[j];
-              path += 'Q' + cx(a[0] + 0.5) + ' ' + cx((a[1] + b[1]) / 2 - 0.6) + ' ' + cx(b[0]) + ' ' + cx(b[1]);
-            }
-          }
-        });
-      } else {
-        /* straight lines between neighbouring dots of the shape */
-        var on2 = {}, mid = (n - 1) / 2;
-        pts.forEach(function (p) { on2[p[0] + ',' + p[1]] = 1; });
-        var dd = function (x, y) { return Math.abs(x - mid) + Math.abs(y - mid); };
-        var ring = function (x, y) { return Math.max(Math.abs(x - mid), Math.abs(y - mid)) === 3; };
-        pts.forEach(function (p) {
-          [[1, 1], [1, -1], [2, 0], [0, 2]].forEach(function (dv) {
-            var x = p[0] + dv[0], y = p[1] + dv[1];
-            if (!on2[x + ',' + y]) return;
-            /* a diamond's edge joins dots at one distance from the centre; a square's, dots on its ring */
-            if (dv[0] && dv[1] ? dd(x, y) !== dd(p[0], p[1]) : !(ring(x, y) && ring(p[0], p[1]))) return;
-            path += 'M' + cx(p[0]) + ' ' + cx(p[1]) + 'L' + cx(x) + ' ' + cx(y);
-          });
-        });
-      }
-      o.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="' + path + '" vector-effect="non-scaling-stroke"/></svg>';
-    }
-    function paintShow() {
-      var ds = allDots();
-      for (var i = 0; i < ds.length; i++) {
-        var d = ds[i], k = d.getAttribute('data-k');
-        paintDot(d, pattern[k] ? 'lit' : '', pattern[k]);
-        d.disabled = true;
-        d.setAttribute('aria-pressed', pattern[k] ? 'true' : 'false');
-      }
-      setAxis(true); overlay(true);
-    }
-    function paintMine() {
-      var ds = allDots();
-      for (var i = 0; i < ds.length; i++) {
-        var d = ds[i], k = d.getAttribute('data-k');
-        if (isGiven(k)) { paintDot(d, pattern[k] ? 'lit given' : 'given', pattern[k]); d.disabled = true; continue; }
-        paintDot(d, mine[k] ? 'mine' : '', mine[k]);
-        d.disabled = false;
-        d.setAttribute('aria-pressed', mine[k] ? 'true' : 'false');
-      }
-      setAxis(false); overlay(false);
-    }
-    function paletteHTML() {
-      if (nColors() < 2) return '';
-      var h = '<div class="rg-pal" role="radiogroup" aria-label="Pick a chalk">';
-      for (var i = 0; i < nColors(); i++) {
-        h += '<button type="button" class="rg-sw' + (i === palIdx ? ' on' : '') + '" data-sw="' + i + '" style="--c:' + RG_COLOURS[i] +
-          '" role="radio" aria-checked="' + (i === palIdx) + '" aria-label="Chalk ' + (i + 1) + ', the ' + RG_MARKS[i] + '">' + rgMarkSVG(i) + '<u>' + (i + 1) + '</u></button>';
-      }
-      return h + '</div>';
-    }
-    /* the shell's tab bar, measured rather than guessed, so the action row can sit above it */
-    function barH() {
-      try {
-        var el = D.elementFromPoint(Math.floor(W.innerWidth / 2), W.innerHeight - 6);
-        while (el && el !== D.body && el !== D.documentElement) {
-          var cs = W.getComputedStyle(el);
-          if (cs.position === 'fixed' || cs.position === 'sticky') { var r = el.getBoundingClientRect(); if (r.top > W.innerHeight * 0.5) return Math.max(0, W.innerHeight - r.top); }
-          el = el.parentElement;
-        }
-      } catch (e) {}
-      return 0;
-    }
-    function markBar() { if (wrap) wrap.style.setProperty('--rg-bar', barH() + 'px'); }
-    sc.on(W, 'resize', markBar);
-    function layout(question, mainLabel, mainGo, ghostLabel, ghostGo, hint, extra) {
-      ref.stage.innerHTML = '<div class="rg-stagebox">' + head(question) + boardHTML() + (extra || '') +
-        '<p class="mela-count" data-role="count"></p>' +
-        '<div class="mela-row">' +
-          (mainLabel ? '<button type="button" class="mela-btn" data-go="' + mainGo + '">' + esc(mainLabel) + '</button>' : '') +
-          (ghostLabel ? '<button type="button" class="mela-btn ghost" data-go="' + ghostGo + '">' + esc(ghostLabel) + '</button>' : '') +
-        '</div><div class="rg-miss"></div>' +
-        '<p class="mela-hint">' + esc(hint) + '</p></div>';
-      markBar();
-    }
+    function nColors() { return cfg.kind === 'kolam' ? 1 : Math.min(cfg.colors || 2, 4); }
+    function isGiven(k) { if (!cfg.given) return false; var p = k.split(','); return +p[0] < Math.floor(cfg.n / 2) && +p[1] < Math.ceil(cfg.n / 2); }
     function need() { return keys(pattern).filter(function (k) { return !isGiven(k); }); }
-    function countLine() {
-      var el = ref.stage.querySelector('[data-role="count"]');
-      if (!el) return;
-      var nd = need().length, got = keys(mine).length;
-      el.textContent = phase !== 'draw' ? ''
-        : got <= nd ? (got + ' of ' + nd + ' dots placed')
-        : (nd + ' of ' + nd + ' dots placed, and ' + (got - nd) + ' extra — tap ' + (got - nd === 1 ? 'it' : 'them') + ' again to lift');
+    function sfx(k) { try { if (W.IND_SFX) W.IND_SFX.play(k); } catch (e) {} }
+    function spr(c) { return rgSprite(RG_MARKS[c - 1], COL[c - 1]); }
+    function dot(k) { return $('.rg-dot[data-k="' + k + '"]'); }
+    function say(b, s) { sign.firstChild.textContent = b; sign.lastChild.textContent = s == null ? '' : s; }
+
+    /* ------------------------------------------------------------ the room */
+    function put(el, x, y, w, h) { el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px'; el.style.width = Math.round(w) + 'px'; el.style.height = Math.round(h) + 'px'; }
+    function vis(el, on) { el.style.display = on ? '' : 'none'; }
+    function layout(r) {
+      room = r || room; if (!room || !cfg && phase !== 'over') return;
+      var held = room.sheet > 0, wide = room.w >= 600 && room.w / (room.h + room.sheet) > 1.15, Wd = room.w + (wide ? 0 : 28), H = room.h + (wide || held ? 0 : 14), fin = phase === 'fin', end = phase === 'over';
+      wrap.classList.toggle('desk', wide && room.w > 900); wrap.classList.toggle('fin', fin); wrap.style.margin = wide ? '0' : ''; wrap.style.borderRadius = wide ? '30px' : ''; wrap.style.height = H + 'px';
+      var big = wide && room.w > 900, bowls = !fin && !end && !held && nColors() > 1, rows = !held && row.innerHTML !== '', palH = bowls ? (big ? 92 : 68) : 0, rowH = rows ? 60 : 0, sH, x0 = 0, colW = Wd, cr = 0;
+      vis(pal, bowls); vis(row, rows); vis(credit, fin && !held); vis(board, !end); wrap.classList.toggle('end', end);
+      if (wide) {
+        S = H - 24; colW = Wd - S - 24; put(board, Wd - S - 12, 12, S, S); if (end) colW = Wd;
+        var signH = held || fin ? 0 : big ? 96 : 60, under = signH + palH + rowH + (signH ? 14 : 0) + (palH ? 12 : 0) + 14; cr = fin ? (big ? 200 : 96) : 0;
+        sH = Math.max(60, H - under - cr);
+        if (end) { sH = H; }
+        put(sign, 16, sH + 12 - (signH ? 0 : 0), colW - 32, signH); vis(sign, signH > 0);
+        put(credit, 12, sH + 4, colW - 24, cr - 8);
+        put(pal, 0, sH + 12 + signH + 8, colW, palH); put(row, 16, H - rowH - 10, colW - 32, rowH);
+      } else {
+        var ctl = (palH ? palH + 6 : 0) + (rowH ? rowH + 12 : 6);
+        cr = fin ? 84 : 0;
+        S = held ? Math.min(Wd, H) : Math.min(Wd, H - ctl - cr - (Wd > 600 ? 212 : 72)); sH = Math.max(0, H - ctl - cr - S); if (end) sH = H;
+        put(board, (Wd - S) / 2, sH, S, S); put(credit, 14, sH + S, Wd - 28, cr);
+        put(pal, 0, sH + S + cr + 6, Wd, palH); put(row, 14, H - rowH - 8, Wd - 28, rowH);
+        vis(sign, sH > 60 && !end && !fin);
+      }
+      vis(door, sH > 40 && !end); vis(mor, sH > 60); vis(pathEl, sH > 60);
+      put(door, 0, 0, colW, sH); door.innerHTML = rgDoor(colW, sH, !!(cfg && cfg.wall));
+      var above = !wide && sH >= 196, low = above ? sH - 104 : sH, pz = big ? Math.min(200, sH - 30) : Math.min(low - 14, wide ? 150 : Wd > 600 ? 190 : above ? 124 : 84, colW * 0.34), mz = Math.min(low - (!wide && !above && Wd < 380 ? 16 : 6), wide ? 260 : above ? 210 : 84, colW * (wide ? 0.5 : 0.36));
+      var full = pz > 160;
+      if (end) endLayout(Wd, H, wide); else {
+        put(pathEl, big ? 18 : 10, big ? 20 : sH - pz - 8, pz, pz); pathEl.innerHTML = rgPath(lvl, !full);
+        put(mor, colW - mz - (big ? 14 : 4), sH - mz - 2, mz, mz);
+        /* the name plate hangs on the door when there is a door to hang it on; on a short screen it stands between */
+        if (!wide) { var sg = above ? 66 : Math.max(54, Math.min(76, sH - 14)), sw = above ? Math.min(Wd - 60, 330) : Wd - pz - mz - 26; sign.classList.toggle('tight', !above && sw < 250); put(sign, above ? (Wd - sw) / 2 : pz + 15, above ? 40 : sH - sg - 9, sw, sg); }
+      }
+      if (cfg && !end) {
+        board.style.setProperty('--in', cfg.n >= 8 ? '1%' : cfg.n >= 6 ? '3%' : '6%');
+        if (kol) kolGeo();
+        size(); redraw();
+      }
+    }
+    /* the canvas: lines of powder under the dots */
+    function size() { var c = $('.rg-board canvas'); if (!c) return; var d = Math.min(2, W.devicePixelRatio || 1); c.width = c.height = Math.max(1, Math.round(S * d)); c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); }
+    function ctx() { var c = $('.rg-board canvas'), g = c && c.getContext('2d'); if (g) g.clearRect(0, 0, S, S); return g; }
+    function inset() { return S * (cfg.n >= 8 ? 0.01 : cfg.n >= 6 ? 0.03 : 0.06); }
+    function at(k) { var p = k.split(','), i = inset(), z = (S - i * 2) / cfg.n; return { x: i + (+p[1] + 0.5) * z, y: i + (+p[0] + 0.5) * z }; }
+
+    /* ------------------------------------------------ the lines a tradition draws through its dots */
+    function curvePts() {
+      var by = {}, out = [], n = cfg.n;
+      keys(pattern).forEach(function (k) { var p = k.split(','); (by[p[1]] = by[p[1]] || []).push(+p[0]); });
+      (cfg.d > 1 ? [0, 1] : [0]).forEach(function (lane) {
+        var line = [], c, rs, i, t, a, b, d, e, f = function (p0, p1, p2, p3, t) { return 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t); };
+        for (c = 0; c < n; c++) if (by[c]) { rs = by[c].slice().sort(function (x, y) { return x - y; }); line.push(at((lane ? rs[rs.length - 1] : rs[0]) + ',' + c)); }
+        for (i = 0; i < line.length - 1; i++) { a = line[Math.max(0, i - 1)]; b = line[i]; d = line[i + 1]; e = line[Math.min(line.length - 1, i + 2)]; for (t = 0; t < 1; t += 0.05) out.push({ x: f(a.x, b.x, d.x, e.x, t), y: f(a.y, b.y, d.y, e.y, t), up: lane && !i && !t }); }
+        if (line.length) out.push(line[line.length - 1]);
+      });
+      return out;
+    }
+    function geoPts() {
+      var on = {}, out = [], n = cfg.n, mid = (n - 1) / 2;
+      keys(pattern).forEach(function (k) { on[k] = 1; });
+      var dd = function (r, c) { return Math.abs(r - mid) + Math.abs(c - mid); }, ring = function (r, c) { return Math.max(Math.abs(r - mid), Math.abs(c - mid)) === 3; };
+      keys(on).forEach(function (k) {
+        var p = k.split(','), r = +p[0], c = +p[1];
+        [[1, 1], [1, -1], [2, 0], [0, 2]].forEach(function (v) {
+          var y = r + v[0], x = c + v[1]; if (!on[y + ',' + x]) return;
+          /* a diamond's edge joins dots at one distance from the centre; a square's, dots on its ring */
+          if (v[0] && v[1] ? dd(y, x) !== dd(r, c) : !(ring(y, x) && ring(r, c))) return;
+          var a = at(k), b = at(y + ',' + x); a.up = true; out.push(a, b);
+        });
+      });
+      return out;
+    }
+    function redraw() {
+      var g = ctx(); if (!g) return;
+      if (phase === 'fin') { paintWhole(g); return; }
+      if (kol) { if (kol.shown) rgLine(g, kol.walk, 0, kol.shown, S * 0.022, COL[0]); return; }
+      if ((phase === 'show' && !over || phase === 'miss') && (cfg.mode === 'curve' || cfg.mode === 'geo')) { var w = rgWalk(cfg.mode === 'curve' ? curvePts() : geoPts()); rgLine(g, w, 0, w.length, S * 0.018, COL[0]); }
+    }
+    /* THE WHOLE OF IT, larger: the dots grown to flowers, every fold joined by a line of its own powder, a border round it */
+    function paintWhole(g) {
+      var mid = S / 2, i, j, b = S * 0.045, m = 9, q = (S - b * 2) / m, wd = S * 0.013, seen = {}, oi = 0;
+      var scal = [], side = function (ox, oy, dx, dy, nx, ny) { for (i = 0; i < m; i++) for (j = 0; j <= 10; j++) { var t = Math.PI * j / 10; scal.push({ x: ox + dx * (i + 0.5 - Math.cos(t) / 2) * q + nx * Math.sin(t) * q * 0.42, y: oy + dy * (i + 0.5 - Math.cos(t) / 2) * q + ny * Math.sin(t) * q * 0.42, up: !i && !j }); } };
+      side(b, b, 1, 0, 0, 1); side(S - b, b, 0, 1, -1, 0); side(S - b, S - b, -1, 0, 0, -1); side(b, S - b, 0, -1, 1, 0);
+      var sw = rgWalk(scal); g.save(); rgLine(g, sw, 0, sw.length, wd * 0.8, COL[1]);
+      for (i = 0; i < m; i++) [[b + (i + 0.5) * q, b * 0.8], [b + (i + 0.5) * q, S - b * 0.8], [b * 0.8, b + (i + 0.5) * q], [S - b * 0.8, b + (i + 0.5) * q]].forEach(function (p) { sprite(p[0], p[1], b * 0.75, 1); });
+      if (kol) { rgLine(g, kol.walk, 0, kol.walk.length, S * 0.022, COL[0]); kol.pts.forEach(function (p, i) { sprite(p.x, p.y, S * 0.085, i % 2 ? 2 : 3, 'petal'); }); sprite(mid, mid, S * 0.15, 2, 'petal'); g.restore(); return; }
+      if (cfg.mode === 'curve' || cfg.mode === 'geo') { var w = rgWalk(cfg.mode === 'curve' ? curvePts() : geoPts()); rgLine(g, w, 0, w.length, S * 0.022, COL[0]); }
+      else lotus();
+      if (cfg.mode !== 'curve' && cfg.mode !== 'geo') keys(pattern).forEach(function (k) {
+        if (seen[k]) return;
+        var o = rgOrbit(cfg, k), pts = o.map(at), f = cfg.mode === 'rot' ? (oi++ % 2 ? 0.86 : 1.3) : oi++ % 2 ? 0.42 : 1.42, loop = [], a, c, t, cx, cy; o.forEach(function (x) { seen[x] = 1; });
+        if (pts.length < (cfg.mode === 'v' ? 2 : 3)) return;
+        pts.sort(function (x, y) { return Math.atan2(x.y - mid, x.x - mid) - Math.atan2(y.y - mid, y.x - mid); });
+        for (i = 0; i < (pts.length < 3 ? 1 : pts.length); i++) {
+          a = pts[i]; c = pts[(i + 1) % pts.length]; cx = (a.x + c.x) / 2; cy = (a.y + c.y) / 2;
+          if (pts.length < 3) cy += (cy < mid ? 1 : -1) * S * 0.14; else { cx = mid + (cx - mid) * f; cy = mid + (cy - mid) * f; }
+          for (t = 0; t <= 1; t += 0.05) loop.push({ x: (1 - t) * (1 - t) * a.x + 2 * t * (1 - t) * cx + t * t * c.x, y: (1 - t) * (1 - t) * a.y + 2 * t * (1 - t) * cy + t * t * c.y });
+        }
+        var lw = rgWalk(loop); rgLine(g, lw, 0, lw.length, wd, COL[pattern[k] - 1]);
+      });
+      var z = (S - inset() * 2) / cfg.n * 1.24;
+      keys(pattern).forEach(function (k) { var p = at(k); sprite(p.x, p.y, z, pattern[k]); });
+      g.restore();
+      /* a lotus in the middle and a fan in each corner, in the thinnest line, for the dots to stand on */
+      function lotus() {
+        var out = [], h, t, a, r, c; for (h = 0; h < 8; h++) for (t = 0; t <= 12; t++) { a = (h + (t / 12 - 0.5) * 0.92) * Math.PI / 4; r = S * (0.055 + 0.13 * Math.sin(Math.PI * t / 12)); out.push({ x: mid + Math.cos(a) * r, y: mid + Math.sin(a) * r, up: !t }); }
+        for (c = 0; c < 4; c++) for (h = 1; h < 3; h++) for (t = 0; t <= 12; t++) { a = c * Math.PI / 2 + t / 12 * Math.PI / 2; r = S * 0.075 * h; out.push({ x: (c === 0 || c === 3 ? b * 1.7 : S - b * 1.7) + Math.cos(a) * r, y: (c < 2 ? b * 1.7 : S - b * 1.7) + Math.sin(a) * r, up: !t }); }
+        var lw = rgWalk(out); rgLine(g, lw, 0, lw.length, wd * 0.7, COL[3 % COL.length]);
+      }
+      function sprite(x, y, z, c, mark) { g.drawImage((mark ? rgSprite(mark, COL[c - 1]) : spr(c)).c, x - z / 2, y - z / 2, z, z); }
     }
 
-    /* ---- THE CLOCK (R1): one countdown, on requestAnimationFrame with real elapsed time, owned
-       by a generation number. "I have got it" ends it, and nothing a stale timer does can reach
-       a board that has moved on — drawPhase() runs only from the show it belongs to. ---- */
-    function stopClock() { gen++; if (raf && W.cancelAnimationFrame) W.cancelAnimationFrame(raf); raf = 0; }
-    function countdown(secs, g) {
-      var left = secs * 1000, last = null;
-      function tick(ts) {
-        if (g !== gen || phase !== 'show' || sc.dead) return;
-        if (detached(host)) { sc.kill(); return; }
-        if (last !== null) left -= Math.min(100, ts - last);          /* a hidden tab gets no credit */
-        last = ts;
-        var el = ref.stage.querySelector('[data-role="count"]');
-        if (el) el.textContent = left > 0 ? 'The dust blows away in ' + Math.ceil(left / 1000) + '…' : '';
-        if (left <= 0) { drawPhase(g); return; }
-        raf = W.requestAnimationFrame(tick);
+    /* --------------------------------------------------------------- the board */
+    function drawBoard() {
+      var n = cfg.n || 0, h = '<canvas aria-hidden="true"></canvas>', r, c;
+      if (cfg.kind === 'kolam') {
+        h += '<div class="rg-kbox" role="group" aria-label="Kolam dots">' + kol.order.map(function (x, j) { return '<button type="button" class="rg-kdot" data-kd="' + j + '" aria-label="Dot ' + (j + 1) + '"></button>'; }).join('') + '</div>';
+      } else {
+        if (cfg.given) h += '<div class="rg-quarter"></div>';
+        h += '<div class="rg-fold v"></div>' + (cfg.mode === 'v' || cfg.mode === 'curve' ? '' : '<div class="rg-fold h"></div>') +
+          (cfg.mode === 'rot' ? '<svg class="rg-turn" viewBox="0 0 100 100" fill="none" stroke="var(--chalk)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 34A33 33 0 0178 34M78 34l3-15M78 34l-15-3M78 66A33 33 0 0122 66M22 66l-3 15M22 66l15 3"/></svg>' : '');
+        h += '<div class="rg-grid" role="group" aria-label="Dots on the doorstep" style="--n:' + n + '">';
+        for (r = 0; r < n; r++) for (c = 0; c < n; c++) h += '<button type="button" class="rg-dot mela-dot" data-k="' + r + ',' + c + '" tabindex="-1" aria-pressed="false" aria-label="Row ' + (r + 1) + ', dot ' + (c + 1) + '"></button>';
+        h += '</div>';
       }
-      if (opts.calm) {
-        var el0 = ref.stage.querySelector('[data-role="count"]');
-        if (el0) el0.textContent = 'Take your time — press “I have got it” when you are ready.';
-        return;
+      board.innerHTML = h;
+    }
+    function paint(k, c, cls, tag) {
+      var d = dot(k); if (!d) return;
+      d.className = 'rg-dot mela-dot' + (c ? ' on' : '') + (cls ? ' ' + cls : '');
+      d.innerHTML = (c ? '<i class="rg-p" data-m="' + RG_MARKS[c - 1] + '" style="background-image:url(' + spr(c).u + ')"></i>' : '') + (tag ? '<span class="rg-tag" aria-hidden="true">' + tag + '</span>' : '');
+      d.setAttribute('aria-pressed', c ? 'true' : 'false');
+      var p = k.split(','); d.setAttribute('aria-label', 'Row ' + (+p[0] + 1) + ', dot ' + (+p[1] + 1) + (c ? ', ' + RG_SAY[c - 1] : ''));
+    }
+    function bowls() {
+      var h = '', i; for (i = 0; i < nColors(); i++) h += '<button type="button" class="rg-sw" data-sw="' + i + '" role="radio" aria-label="Powder ' + (i + 1) + ', the ' + RG_SAY[i] + '"><i data-m="' + RG_MARKS[i] + '" style="background-image:url(' + spr(i + 1).u + ')"></i><u>' + (i + 1) + '</u></button>';
+      pal.innerHTML = h; pickColor(palIdx, true);
+    }
+    function pickColor(i, quiet) {
+      if (i < 0 || i >= nColors()) return;
+      palIdx = i; if (!quiet) sfx('tap');
+      all('.rg-sw').forEach(function (b, k) { var on = k === i && phase === 'draw'; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); b.disabled = phase !== 'draw'; });
+    }
+    function buttons(main, go, ghost, ghostGo, left) {
+      row.innerHTML = (ghost ? '<button type="button" class="btn ghost" data-go="' + ghostGo + '"><span>' + ghost + '</span></button>' : '') +
+        (main ? '<button type="button" class="btn" data-go="' + go + '">' + (left ? '<i class="rg-left"></i>' : '') + '<span>' + main + '</span></button>' : '');
+    }
+
+    /* ---- THE CLOCK (R1): one countdown, on requestAnimationFrame with real elapsed time, owned by a
+       generation number. "I've got it" ends it, and nothing a stale timer does can reach a board that has
+       moved on — drawPhase() runs only from the show it belongs to. It starts once the pattern is all there. ---- */
+    function stopClock() { gen++; if (raf && W.cancelAnimationFrame) W.cancelAnimationFrame(raf); raf = 0; }
+    /* fn(0..1) as time passes; a hidden tab gets no credit */
+    function run(ms, g, fn, then) {
+      var t = 0, last = null;
+      function tick(ts) {
+        if (g !== gen || sc.dead) return;
+        if (detached(host)) { teardown(); return; }
+        if (last !== null && !D.hidden) t += Math.min(100, ts - last);
+        last = ts; fn(Math.min(1, t / ms));
+        if (t >= ms) { if (then) then(); return; }
+        raf = W.requestAnimationFrame(tick);
       }
       raf = W.requestAnimationFrame(tick);
     }
-    function showPhase() {
-      stopClock();
-      phase = 'show';
-      var g = gen, nd = keys(pattern).length;
-      layout('Look carefully…', resume ? 'Got it' : 'I have got it', 'ready', '', '', cfg.note);
-      paintShow();
-      ref.say(nColors() > 1 ? nd + ' dots in ' + nColors() + ' chalks — each chalk has its own mark.' : nd + ' dots in one chalk.');
-      countdown(resume ? (slow ? 4 : 3) : Math.max(3, Math.round(nd * 0.5) + 2) + (slow ? 2 : 0), g);
-      sc.later(function () { focusSoft(ref.stage.querySelector('[data-go="ready"]')); }, 60);
+    function startLevel() {
+      stopClock(); ST.mood('');
+      cfg = rgLevel(lvl); kol = null; attempt = 1; peeks = 0; palIdx = 0; over = null;
+      if (cfg.kind === 'kolam') kolMake(); else { pattern = rangoliPattern(cfg); if (!need().length) pattern = rangoliPattern(cfg); }
+      wrap.classList.toggle('wall', !!cfg.wall);
+      ST.title('Doorstep ' + (lvl + 1), 'of 100'); ST.progress(slot, SLOTS);
+      mine = {}; laidAt = {};
+      showPhase();
+    }
+    function showPhase(again) {
+      stopClock(); wrap.classList.remove('blow');
+      phase = 'show'; over = null; credit.innerHTML = '';
+      if (kol) { kol.shown = 0; kol.next = 1; kol.miss = 0; }
+      drawBoard(); bowls(); all('.rg-dot').forEach(function (d) { d.disabled = true; });
+      var nd = kol ? 0 : keys(pattern).length, g = gen, orb = [], seen = {};
+      say(cfg.trad ? cfg.trad.name : 'Look', cfg.trad ? cfg.trad.region : nd + ' dots, folded ' + (cfg.mode === 'v' ? 'once' : 'twice'));
+      if (kol) { buttons('', ''); layout(ST.room()); kolShow(g); return; }
+      buttons('I’ve got it', 'ready', '', '', !opts.calm); layout(ST.room());
+      focusSoft($('[data-go="ready"]'));
+      keys(pattern).forEach(function (k) { if (!seen[k]) { var o = rgOrbit(cfg, k).filter(function (q) { return pattern[q]; }); o.forEach(function (q) { seen[q] = 1; }); orb.push(o); } });
+      var steps = []; orb.forEach(function (o) { o.forEach(function (k) { steps.push(k); }); });
+      var clock = function () {
+        if (opts.calm) { return; }
+        var secs = again ? (slow ? 4 : 3) : Math.max(3, Math.round(nd * 0.5) + 2) + (slow ? 2 : 0), bar = $('.rg-left');
+        run(secs * 1000, g, function (t) { if (bar) bar.style.setProperty('--left', (1 - t).toFixed(3)); }, function () { drawPhase(g); });
+      };
+      if (still || again) { steps.forEach(function (k) { paint(k, pattern[k]); }); redraw(); clock(); return; }
+      /* it draws itself in, once: a dot, and then what the fold makes of it */
+      var ms = orb.length * 210 + 200, shown = 0, lw = cfg.mode === 'curve' || cfg.mode === 'geo' ? rgWalk(cfg.mode === 'curve' ? curvePts() : geoPts()) : null, lt = 0, cg = ctx();
+      run(ms, g, function (t) {
+        var upto = Math.min(steps.length, Math.ceil(t * steps.length)); while (shown < upto) { paint(steps[shown], pattern[steps[shown]]); shown++; }
+        if (lw && cg) { var u = Math.floor(t * lw.length); if (u > lt) { rgLine(cg, lw, lt, u, S * 0.018, COL[0]); lt = u; } }
+      }, clock);
     }
     function drawPhase(g) {
       if (g !== gen || phase !== 'show') return;      /* only the show it belongs to may end */
       stopClock();
-      phase = 'draw';
-      if (resume) { mine = resume; resume = null; }
-      layout(cfg.given ? 'Lay the other three quarters' : 'Now lay it back', 'Check my ' + (cfg.trad ? cfg.trad.name.toLowerCase() : 'rangoli'), 'check',
-        'Show me again', 'peek',
-        (nColors() > 1 ? 'Pick a chalk below (or 1–' + nColors() + '), then tap the dots. ' : 'Tap the dots. ') + 'Tap a dot again to lift it. Enter checks.',
-        paletteHTML());
-      paintMine();
-      countLine();
-      ref.say('');
-      sc.later(function () {
-        var first = ref.stage.querySelector('.rg-dot:not(:disabled)');
-        if (first) { first.setAttribute('tabindex', '0'); focusSoft(first); }
-      }, 60);
+      phase = 'draw'; over = true; g = gen;
+      var lay = function () {
+        wrap.classList.remove('blow'); redraw();
+        all('.rg-dot').forEach(function (d) { var k = d.getAttribute('data-k'), gv = isGiven(k); paint(k, gv ? pattern[k] : mine[k], gv ? 'given' : ''); d.disabled = gv; });
+        var f = $('.rg-dot:not(:disabled)'); if (f) { f.setAttribute('tabindex', '0'); focusSoft(f); }
+        hint();
+      };
+      buttons('Check', 'check', 'Look again', 'peek'); pickColor(palIdx, true); say(cfg.given ? 'Turn it round' : 'Now you'); count(); layout(ST.room());
+      if (still) lay();
+      else { all('.rg-dot').forEach(function (d) { d.disabled = false; }); wrap.classList.add('blow'); sc.later(function () { if (g === gen && phase === 'draw') lay(); }, 330); }
     }
-    function report(right) {
-      var id = 'level-' + (lvl + 1);
-      if (reported[lvl]) return;
-      reported[lvl] = true;
-      asked++; if (right) firstRight++;
+    /* the first doorstep of all shows the move: a hand on one dot, once */
+    function hint() {
+      if (from0 || slot || attempt > 1 || peeks || opts.scope || keys(mine).length) return;
+      var k = need()[0], b = rel(dot(k)), h = D.createElement('span'), gone = function () { if (h.parentNode) h.remove(); };
+      pickColor(pattern[k] - 1, true);
+      h.className = 'rg-hand'; h.setAttribute('aria-hidden', 'true'); h.innerHTML = '<svg viewBox="0 0 48 48"><path d="M20 4c3 0 4 2 4 4v12l12 3c4 1 6 4 5 8l-2 10c-1 3-3 5-6 5H22c-3 0-5-1-7-4L6 30c-2-3 2-6 5-4l5 4V8c0-2 1-4 4-4z" fill="#FFFDF8" stroke="#14161A" stroke-width="3" stroke-linejoin="round"/></svg>';
+      wrap.appendChild(h); put(h, b.x + b.w / 2 - 24, b.y + b.h / 2 - 6, 58, 58);
+      if (!still && h.animate) h.animate([{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }, { transform: 'scale(.82)' }, { transform: 'none' }, { transform: 'scale(.82)' }, { transform: 'none', opacity: 1 }], { duration: 1700 });
+      sc.on(wrap, 'pointerdown', gone); sc.on(D, 'keydown', gone); sc.later(gone, 3200);
+    }
+    function rel(el) { var a = el.getBoundingClientRect(), b = wrap.getBoundingClientRect(); return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height }; }
+    function count() {
+      var nd = need().length, got = keys(mine).length, x = got - nd, ck = $('[data-go="check"]');
+      sign.lastChild.textContent = got <= nd ? got + ' of ' + nd + ' dots placed' : nd + ' of ' + nd + ' dots placed, and ' + x + ' extra';
+      if (ck) ck.disabled = !got;
+    }
+    /* ONE DOT IS THE WHOLE OF ITS FOLD: it lands under the finger, and the other side fills in after it */
+    function lay(k, only) {
+      if (phase !== 'draw' || isGiven(k)) return;
+      var c = palIdx + 1, o = rgOrbit(cfg, k).filter(function (q) { return !isGiven(q); }), now = Date.now(), g = gen;
+      if (mine[k] === c) {
+        /* a tap on what the fold has only just laid is the child laying it too, not lifting it */
+        if (only || (laidAt[k] && now - laidAt[k] < 900)) return;
+        o.forEach(function (q) { delete mine[q]; paint(q, 0); }); sfx('tap'); count(); return;
+      }
+      o.forEach(function (q, i) {
+        mine[q] = c; laidAt[q] = i ? now : 0;
+        if (!i || still) paint(q, c); else sc.later(function () { if (g === gen && phase === 'draw' && mine[q]) paint(q, mine[q]); }, 80 * i);
+      });
+      sfx('tap'); count();
+      all('.rg-fold,.rg-turn').forEach(function (f) { f.classList.remove('flash'); void f.getBoundingClientRect(); f.classList.add('flash'); });
+    }
+    function report(right, first) {
+      if (reported[lvl]) return false;
+      reported[lvl] = true; asked++; if (right && first) firstRight++;
       if (typeof opts.answer === 'function') {
-        try { opts.answer({ id: id, right: !!right, firstTry: true, skill: 'memory.pattern', objective: null }); } catch (e) {}
+        try { opts.answer({ id: 'level-' + (lvl + 1), right: !!right, firstTry: !!first, skill: 'memory.pattern', objective: null, label: (cfg.trad ? cfg.trad.name + ' · ' : '') + 'doorstep ' + (lvl + 1), door: cfg.trad ? '#/state/' + cfg.trad.door : undefined }); } catch (e) {}
       }
+      return true;
     }
-    function checkPhase() {
-      if (phase !== 'draw') return;
+    function check() {
+      if (phase !== 'draw' || !keys(mine).length) return;
       stopClock();
-      phase = 'checked';
-      var nd = need(), got = keys(mine), i, hit = 0, wrongC = 0, extra = 0;
-      var ds = allDots();
-      for (i = 0; i < ds.length; i++) {
-        var d = ds[i], k = d.getAttribute('data-k');
+      var nd = need(), got = keys(mine), hit = 0, bad = 0;
+      got.forEach(function (k) { if (pattern[k] === mine[k]) hit++; else bad++; });
+      var clear = nd.length ? hit / (nd.length + bad) >= RG_CLEAR : false;
+      phase = clear ? 'fin' : 'miss';
+      all('.rg-dot').forEach(function (d) {
+        var k = d.getAttribute('data-k'), w = pattern[k], m = mine[k];
+        if (clear || isGiven(k)) paint(k, w); else if (w && m === w) paint(k, w, 'hit', RG_TICK); else if (w) paint(k, w, m ? 'near' : 'miss'); else if (m) paint(k, m, 'extra', RG_X); else paint(k, 0);
         d.disabled = true;
-        if (isGiven(k)) continue;
-        var inP = !!pattern[k], inM = !!mine[k];
-        if (inP && inM && pattern[k] === mine[k]) paintDot(d, 'hit', pattern[k]);
-        else if (inP && inM) paintDot(d, 'near', pattern[k]);
-        else if (inP) paintDot(d, 'miss', pattern[k]);
-        else if (inM) paintDot(d, 'extra', mine[k]);
-        else paintDot(d, '', null);
-      }
-      for (i = 0; i < got.length; i++) {
-        if (!pattern[got[i]]) extra++;
-        else if (pattern[got[i]] === mine[got[i]]) hit++;
-        else wrongC++;
-      }
-      var acc = nd.length ? hit / (nd.length + extra + wrongC) : 0;
-      settle(acc >= RG_CLEAR, hit === nd.length && !extra && !wrongC, acc,
-        hit + ' of ' + nd.length + ' dots right in the right chalk' + (wrongC ? ', ' + wrongC + ' in another chalk' : '') + (extra ? ', ' + extra + ' extra' : '') + '.');
-      setAxis(true); overlay(true);
+      });
+      settle(clear, hit + ' of ' + nd.length + ' dots right', hit === nd.length && !bad, hit);
     }
-    /* every level, dots or kolam, ends through this one door */
-    function settle(cleared, perfect, acc, line) {
+    /* every doorstep, dots or kolam, ends through this one door */
+    function settle(clear, line, perfect, hits) {
       var first = attempt === 1 && peeks === 0;
-      report(cleared && first);
-      var pts = first ? Math.max(0, Math.round(100 * acc)) : 0;    /* a retry is for learning: it never scores */
-      score += pts;
-      var stars = perfect && first ? 3 : perfect ? 2 : cleared ? 1 : 0;
-      lvlResult = { pass: cleared, stars: stars };
-      var qEl = ref.stage.querySelector('.mela-q');
-      if (qEl) qEl.textContent = cleared ? (perfect ? 'Exactly right — every chalk in its place' : 'Cleared — the threshold is dressed') : 'Here it is again';
-      var cEl = ref.stage.querySelector('[data-role="count"]');
-      if (cEl) cEl.textContent = [pts ? '+' + pts + ' points' : '', stars ? Array(stars + 1).join('★') : ''].filter(Boolean).join(' · ');
-      var row = ref.stage.querySelector('.mela-row'), miss = ref.stage.querySelector('.rg-miss');
-      if (cleared) {
-        if (row) row.innerHTML = '<button type="button" class="mela-btn" data-go="lvlnext">Level cleared →</button>';
-        if (miss) miss.innerHTML = '';
-        ref.say(line);
-        sc.later(function () { focusSoft(ref.stage.querySelector('[data-go="lvlnext"]')); }, 60);
-      } else {
-        if (row) row.innerHTML = '';
-        if (miss) miss.innerHTML = '<div class="gm-miss" role="status"><b>Not quite.</b> <span class="gm-ans">' + esc(line) +
-          ' The ' + (cfg.trad ? cfg.trad.name.toLowerCase() : 'rangoli') + ' is back on the board.</span>' +
-          '<p class="gm-teach">' + esc(teachLine()) + '</p>' +
-          '<div class="mela-row" style="justify-content:flex-start;margin-top:0"><button type="button" class="btn mela-btn gm-aage" data-gm="aage">Aage →</button>' +
-          '<button type="button" class="mela-btn ghost" data-go="retry">Try this one again</button></div></div>';
-        ref.say('');
-        sc.later(function () { focusSoft(ref.stage.querySelector('[data-gm="aage"]')); }, 60);
+      if (!report(clear, first)) ST.mood(still ? '' : clear ? 'cheer' : 'oops');
+      if (clear) {
+        passed++;
+        var tr = cfg.trad, o = kol ? 0 : (function () { var s = {}, n = 0; need().forEach(function (k) { if (!s[k]) { n++; rgOrbit(cfg, k).forEach(function (q) { s[q] = 1; }); } }); return n; })(), nd = kol ? 0 : need().length;
+        credit.innerHTML = tr ? '<b>' + esc(tr.name) + '</b><span>' + esc(tr.region) + (tr.how ? ' · ' + esc(tr.how) : '') + '</span>'
+          : '<b>' + (perfect ? 'Just as it was' : 'Drawn') + '</b><span>You laid ' + o + '. The ' + (cfg.mode === 'v' ? 'fold' : 'folds') + ' laid ' + (nd - o) + '.</span>';
+        buttons(slot + 1 >= SLOTS ? 'See all ' + SLOTS : 'Next doorstep', 'next');
+        layout(ST.room()); thumb();
+        sc.later(function () { focusSoft($('[data-go="next"]')); }, 60);
+        return;
       }
+      row.innerHTML = ''; say('Here it is', kol ? '' : hits ? 'The ticks were right' : 'The rings show where');
+      layout(ST.room()); redraw();
+      ST.miss({ answer: line, teach: teachLine() }, function () {
+        if (attempt === 1) { attempt = 2; mine = {}; laidAt = {}; peeks = 0; showPhase(false); return; }
+        next(false);
+      });
     }
     function teachLine() {
-      if (cfg.kind === 'kolam') return 'The line goes round the dots in one order. Watch where it turns, and follow it from the bright dot.';
-      if (cfg.mode === 'rot') return 'Turn the quarter you were given a quarter-turn at a time — each turn lands on the next corner.';
-      if (cfg.mode === 'curve') return 'The two halves mirror each other: follow the curve down one side, and the other side copies it.';
-      if (cfg.mode === 'geo') return 'Count the dots from the centre to each corner: a diamond is the same count every way.';
-      return cfg.mode === 'v' ? 'Remember one half and its chalks — the mirror makes the other.' : 'Remember one quarter: fold it left-right, then top-bottom.';
+      if (kol) return 'The line goes round the dots in one order. Count how many it passes each time.';
+      if (cfg.mode === 'rot') return 'Turn the quarter you were given. Each turn lands on the next corner.';
+      if (cfg.mode === 'curve') return 'Follow the curve down one side. The other side copies it.';
+      if (cfg.mode === 'geo') return 'Count the dots from the middle to a corner: it is the same every way.';
+      return cfg.mode === 'v' ? 'Remember one half. The fold makes the other.' : 'Remember one quarter. The two folds make the rest.';
     }
-    function toggle(d) {
-      if (phase !== 'draw' || !d || d.disabled) return;
-      var k = d.getAttribute('data-k'), col = RG_COLOURS[palIdx];
-      if (mine[k] === col) { delete mine[k]; paintDot(d, '', null); d.setAttribute('aria-pressed', 'false'); }
-      else { mine[k] = col; paintDot(d, 'mine', col); d.setAttribute('aria-pressed', 'true'); }
-      countLine();
-    }
-    function moveDot(from, dr, dc) {
-      var pq = (from.getAttribute('data-k') || '0,0').split(',');
-      var r = Math.min(cfg.n - 1, Math.max(0, parseInt(pq[0], 10) + dr));
-      var c = Math.min(cfg.n - 1, Math.max(0, parseInt(pq[1], 10) + dc));
-      var next = dot(r + ',' + c);
-      if (!next) return;
-      var ds = allDots();
-      for (var i = 0; i < ds.length; i++) ds[i].setAttribute('tabindex', '-1');
-      next.setAttribute('tabindex', '0');
-      focusSoft(next);
-    }
-    function pickColor(i) {
-      if (i < 0 || i >= nColors()) return;
-      palIdx = i;
-      var sws = ref.stage.querySelectorAll('.rg-sw');
-      for (var k = 0; k < sws.length; k++) { sws[k].classList.toggle('on', k === i); sws[k].setAttribute('aria-checked', String(k === i)); }
+    function thumb() {
+      var c = $('.rg-board canvas'), t = D.createElement('canvas'), g; t.width = t.height = 168; g = t.getContext('2d');
+      try { g.drawImage(c, 0, 0, 168, 168); } catch (e) {} made.push(t);
     }
 
     /* ---- KOLAM: one continuous line around the dots; the order is shown, then hidden ---- */
-    function kolamStart() {
-      var k = 8 + 2 * Math.min(4, cfg.d), steps = [3, 5, 7].filter(function (s) { return gcd(s, k) === 1 && s < k / 2; });
-      var step = steps[Math.min(steps.length - 1, cfg.d - 1)] || 3, i;
-      var pts = [];
-      for (i = 0; i < k; i++) {
-        var a = (i / k) * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 112 : 132;
-        pts.push({ x: 170 + Math.cos(a) * r, y: 158 + Math.sin(a) * r });
-      }
-      var order = [], at = 0;
-      for (i = 0; i < k; i++) { order.push(at); at = (at + step) % k; }
-      kol = { pts: pts, order: order, next: 1, miss: 0 };
-      kolamBoard();
-      kolamShow();
-    }
     function gcd(a, b) { return b ? gcd(b, a % b) : a; }
-    function kolamBoard() {
-      ref.stage.innerHTML = '<div class="rg-stagebox">' + head('Watch the line go round — then trace it') + plateOpen() +
-        '<svg class="rg-kolam" viewBox="0 0 340 320" role="group" aria-label="Kolam dots"><path class="rg-kline" d=""/>' +
-        kol.pts.map(function (pt, j) {
-          return '<g class="rg-kdot" data-kd="' + j + '" role="button" tabindex="' + (j === kol.order[0] ? '0' : '-1') + '" aria-label="Dot ' + (j + 1) + '">' +
-            '<circle class="kh" cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="24"/>' +
-            '<circle class="kd" cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="8"/></g>';
-        }).join('') + '</svg></div>' +
-        '<p class="mela-count" data-role="count"></p><div class="mela-row"></div><div class="rg-miss"></div>' +
-        '<p class="mela-hint">Tap the dots in the order the line went — Tab and Enter work too. Two slips are allowed; a third ends the level.</p></div>';
+    function kolMake() {
+      var k = 8 + 2 * Math.min(4, cfg.d), steps = [3, 5, 7].filter(function (s) { return gcd(s, k) === 1 && s < k / 2; }), step = steps[Math.min(steps.length - 1, cfg.d - 1)] || 3, i, order = [], a = 0;
+      for (i = 0; i < k; i++) { order.push(a); a = (a + step) % k; }
+      kol = { k: k, order: order, next: 1, miss: 0, shown: 0, pts: [], walk: [], stop: [] }; pattern = null;
     }
-    function kolamPath(n) {
-      var d = '';
-      for (var j = 0; j < n; j++) { var p = kol.pts[kol.order[j % kol.order.length]]; d += (j ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); }
-      return d;
-    }
-    function kolamShow() {
-      stopClock();
-      phase = 'show';
-      var g = gen, n = 0, total = kol.order.length + 1;
-      var line = ref.stage.querySelector('.rg-kline');
-      var el = ref.stage.querySelector('[data-role="count"]');
-      if (el) el.textContent = 'Watch the line…';
-      ref.say('The line starts at the bright dot.');
-      markKolam();
-      (function grow() {
-        if (g !== gen || phase !== 'show' || sc.dead) return;
-        n++;
-        if (line) line.setAttribute('d', kolamPath(Math.min(n, total)));
-        if (n < total) { sc.later(grow, slow ? 700 : 480); return; }
-        sc.later(function () {
-          if (g !== gen || phase !== 'show') return;
-          phase = 'trace';
-          if (line) line.setAttribute('d', '');
-          kol.next = 1;
-          markKolam();
-          if (el) el.textContent = 'Now trace it from the bright dot · ' + (kol.order.length - 1) + ' dots to go';
-          ref.say('Your turn — the order is hidden now.');
-          focusSoft(ref.stage.querySelector('.rg-kdot.first'));
-        }, slow ? 1600 : 1100);
-      })();
-    }
-    function markKolam() {
-      var gs = ref.stage.querySelectorAll('.rg-kdot');
-      for (var j = 0; j < gs.length; j++) {
-        var idx = +gs[j].getAttribute('data-kd'), pos = kol.order.indexOf(idx);
-        gs[j].setAttribute('class', 'rg-kdot' + (idx === kol.order[0] ? ' first' : '') + (phase === 'trace' && pos > 0 && pos < kol.next ? ' done' : ''));
+    /* where the dots stand on this screen, and the line: it goes round the outside of each dot and on to the next */
+    function kolGeo() {
+      var part = kol.walk.length ? kol.shown / kol.walk.length : 0, k = kol.k, i, a, j, mid = S / 2, rho = S * 0.052, P = [], out = [], n = [], stops = [];
+      kol.pts = []; for (i = 0; i < k; i++) { a = i / k * Math.PI * 2 - Math.PI / 2; j = S * (i % 2 ? 0.315 : 0.385); kol.pts.push({ x: mid + Math.cos(a) * j, y: mid + Math.sin(a) * j }); }
+      P = kol.order.map(function (x) { return kol.pts[x]; });
+      for (i = 0; i < k; i++) { var p = P[i], q = P[(i + 1) % k], d = Math.sqrt((q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y)); n.push({ x: (q.y - p.y) / d, y: -(q.x - p.x) / d }); }
+      for (i = 0; i <= k; i++) {
+        var c = P[i % k], a0 = Math.atan2(n[(i + k - 1) % k].y, n[(i + k - 1) % k].x), a1 = Math.atan2(n[i % k].y, n[i % k].x); while (a1 < a0) a1 += Math.PI * 2;
+        if (!i) a0 = (a0 + a1) / 2; if (i === k) a1 = (a0 + a1) / 2;
+        for (j = 0; j <= 12; j++) { if (j === (i === k ? 12 : i ? 6 : 0)) stops.push(out.length); a = a0 + (a1 - a0) * j / 12; out.push({ x: c.x + Math.cos(a) * rho, y: c.y + Math.sin(a) * rho }); }
       }
+      kol.walk = rgWalk(out);
+      /* how far along the line each dot is reached */
+      var len = [0]; for (i = 1; i < out.length; i++) len.push(len[i - 1] + Math.max(1, Math.round(Math.sqrt(Math.pow(out[i].x - out[i - 1].x, 2) + Math.pow(out[i].y - out[i - 1].y, 2)) / 2)));
+      kol.stop = stops.map(function (x) { return len[x]; }); kol.shown = Math.round(part * kol.walk.length);
+      var kd = Math.max(44, Math.min(S * 0.13, 88)); board.style.setProperty('--kd', kd + 'px');
+      all('.rg-kdot').forEach(function (b) { var p = kol.pts[+b.getAttribute('data-kd')]; b.style.left = p.x + 'px'; b.style.top = p.y + 'px'; });
     }
-    function kolamTap(idx) {
+    function kolTo(upto, ms, g, then) {
+      var a = kol.shown, c = $('.rg-board canvas').getContext('2d');
+      var step = function (t) { var u = Math.round(a + (upto - a) * t); if (u > kol.shown) { rgLine(c, kol.walk, kol.shown, u, S * 0.022, COL[0]); kol.shown = u; } kolMark(); };
+      if (still) { step(1); if (then) then(); } else run(ms, g, step, then);
+    }
+    function kolMark() {
+      var tr = phase !== 'show', j = 0; if (!tr) while (j < kol.k && kol.stop[j] <= kol.shown) j++;
+      all('.rg-kdot').forEach(function (b) {
+        var i = +b.getAttribute('data-kd'), p = kol.order.indexOf(i);
+        b.classList.toggle('first', !p); b.classList.toggle('done', p > 0 && p < (tr ? kol.next : j)); b.classList.toggle('next', phase === 'miss' && p === kol.next); b.disabled = phase !== 'trace';
+        b.setAttribute('tabindex', !p ? '0' : '-1');
+      });
+    }
+    function kolShow(g) {
+      kolMark();
+      var hand = function () {
+        if (g !== gen || phase !== 'show') return;
+        phase = 'trace'; kol.shown = 0; kol.next = 1; redraw(); kolMark();
+        buttons('', '', 'Look again', 'peek'); say('Now you', ''); kolCount(); layout(ST.room()); focusSoft($('.rg-kdot.first'));
+      };
+      if (still) {
+        /* no travelling line: it goes on dot by dot, at a pace that can be followed */
+        var i = 0; (function one() { if (g !== gen || phase !== 'show') return; i++; kolTo(i < kol.k ? kol.stop[i] : kol.walk.length, 0, g); if (i < kol.k) sc.later(one, slow ? 700 : 560); else sc.later(hand, 1700); })(); return;
+      }
+      sc.later(function () { if (g === gen && phase === 'show') kolTo(kol.walk.length, 520 * kol.k, g, function () { sc.later(hand, 1100); }); }, 450);
+    }
+    function kolCount() { var left = kol.k - kol.next; sign.lastChild.textContent = kol.miss ? 'Not that one. ' + (3 - kol.miss) + (kol.miss === 2 ? ' slip' : ' slips') + ' left' : left > 0 ? left + ' dots to go' : 'Back to the first dot'; }
+    function kolTap(idx, swept) {
       if (phase !== 'trace') return;
-      var want = kol.order[kol.next], line = ref.stage.querySelector('.rg-kline');
-      var g = ref.stage.querySelector('.rg-kdot[data-kd="' + idx + '"]');
-      if (idx === kol.order[0] && kol.next === kol.order.length) want = idx;
+      var want = kol.next === kol.k ? kol.order[0] : kol.order[kol.next], b = $('.rg-kdot[data-kd="' + idx + '"]');
       if (idx !== want) {
-        kol.miss++;
-        if (g) { g.classList.remove('shake'); void g.getBoundingClientRect(); g.classList.add('shake'); }
-        if (kol.miss >= 3) return kolamEnd(false);
-        ref.say('Not that one — ' + (3 - kol.miss) + ' slip' + (3 - kol.miss === 1 ? '' : 's') + ' left.');
-        return;
+        if (swept) return;                              /* a finger drawing past a dot is not choosing it */
+        kol.miss++; b.classList.remove('shake'); void b.getBoundingClientRect(); b.classList.add('shake');
+        if (kol.miss >= 3) { kolEnd(false); return; }
+        kolCount(); return;
       }
-      kol.next++;
-      if (line) line.setAttribute('d', kolamPath(kol.next));
-      markKolam();
-      var el = ref.stage.querySelector('[data-role="count"]');
-      if (kol.next > kol.order.length) return kolamEnd(true);
-      if (el) el.textContent = kol.next === kol.order.length ? 'Close the loop — back to the bright dot' : (kol.order.length - kol.next) + ' dots to go';
+      var to = kol.next === kol.k ? kol.walk.length : kol.stop[kol.next];
+      kol.next++; sfx('tap'); stopClock();
+      if (kol.next > kol.k) { phase = 'closing'; kolTo(to, 260, gen, function () { kolEnd(true); }); return; }
+      kolTo(to, 200, gen); kolMark(); kolCount();
     }
-    function kolamEnd(ok) {
-      phase = 'checked';
-      var line = ref.stage.querySelector('.rg-kline');
-      if (line) line.setAttribute('d', kolamPath(kol.order.length + 1));
-      var acc = ok ? Math.max(0, 1 - kol.miss * 0.15) : Math.max(0, (kol.next - 1) / kol.order.length - 0.3);
-      settle(ok, ok && kol.miss === 0, acc, ok ? (kol.miss ? 'The loop closed, with ' + kol.miss + ' slip' + (kol.miss > 1 ? 's' : '') + '.' : 'One unbroken line — the loop closed true.')
-        : 'Three slips — ' + (kol.next - 1) + ' of ' + kol.order.length + ' turns traced.');
+    function kolEnd(ok) {
+      stopClock(); phase = ok ? 'fin' : 'miss'; kol.shown = kol.walk.length; redraw(); kolMark();
+      settle(ok, (kol.next - 1) + ' of ' + kol.k + ' turns traced', ok && !kol.miss);
     }
 
-    /* --------------------------------------------- the ladder itself ---- */
-    function levelUp() {
-      var res = lvlResult || { pass: false, stars: 0 };
-      if (res.pass) {
-        passedN++;
-        if (lvl + 1 > rgLoad()) rgSave(lvl + 1);
-        lvl++;
-      }
+    /* --------------------------------------------- the path itself ---- */
+    function next(ok) {
+      if (ok && lvl + 1 > rgLoad()) rgSave(lvl + 1);
       slot++;
-      ref.mark(slot > SLOTS ? SLOTS : slot, slot >= SLOTS ? 'end' : undefined);
-      if (lvl >= 100 && res.pass) return finish(true);
-      if (slot >= SLOTS) return finish(false);
-      var nxt = rgLevel(lvl);
-      ref.stage.innerHTML = '<div class="mela-done">' + ladderHTML(lvl) +
-          '<h3>' + (res.pass ? 'Level up!' : 'Level ' + (lvl + 1) + ' waits') + '</h3>' +
-          '<p>' + (res.pass ? 'Cleared. The ladder remembers between sittings.' : 'The same level comes round again — look for the fold.') + '</p>' +
-          '<div class="mela-row"><button type="button" class="mela-btn" data-go="startlvl">' +
-          (nxt.trad ? nxt.trad.name + ' · ' + nxt.trad.region : 'Next rangoli') + ' →</button></div></div>';
-      sc.later(function () { focusSoft(ref.stage.querySelector('[data-go="startlvl"]')); }, 60);
+      if (slot >= SLOTS || (ok && lvl >= 99)) { finish(); return; }
+      if (queue.length) { lvl = queue.shift(); startLevel(); return; }
+      if (ok && lvl === home) home = Math.min(99, home + 1);
+      if (!ok && lvl > 0) {
+        /* twice missed: one from a little way back, then this one again */
+        for (var i = 0, b; i < 20; i++) { b = Math.max(0, lvl - 1 - Math.floor(Math.random() * 8)); if (!rgIsTwist(b) && !reported[b]) { lvl = b; startLevel(); return; } }
+      }
+      lvl = home; startLevel();
     }
-    function startLevel() {
-      stopClock();
-      cfg = rgLevel(lvl);
-      lvlResult = null; palIdx = 0; kol = null; attempt = 1; peeks = 0; resume = null;
-      if (cfg.kind === 'kolam') { kolamStart(); return; }
-      pattern = rangoliPattern(cfg);
-      if (!need().length) pattern = rangoliPattern(cfg);
-      mine = {};
-      showPhase();
+    /* the sitting's last beat: what was drawn today, and the path a little longer */
+    function finish() {
+      stopClock(); phase = 'over'; cfg = null; ST.progress(SLOTS, SLOTS); ST.title('Drawn today', made.length + (made.length === 1 ? ' doorstep' : ' doorsteps')); ST.mood(still ? '' : 'cheer');
+      buttons('Done', 'out');
+      var h = D.createElement('div'); h.className = 'rg-made'; h.setAttribute('role', 'img'); h.setAttribute('aria-label', made.length + ' drawn today'); made.forEach(function (c) { h.appendChild(c); }); wrap.appendChild(h);
+      layout(ST.room());
+      sc.later(function () { focusSoft($('[data-go="out"]')); }, 60);
     }
-    function finish(summit) {
+    function endLayout(Wd, H, wide) {
+      var h = $('.rg-made'), n = Math.max(1, made.length), mk = Math.min(Wd > 600 ? 150 : 110, (Math.min(Wd, 900) - 40 - (n - 1) * 8) / n), z = Math.min(Wd - 40, H - mk - 60 - 60, 660), at_ = Math.min(100, rgLoad()), mz = z * 0.36;
+      if (!made.length) mk = 0;
+      put(pathEl, (Wd - z) / 2, 14, z, z); pathEl.innerHTML = rgPath(at_, false, from0); vis(sign, false);
+      if (h) { h.style.setProperty('--mk', mk + 'px'); put(h, 0, 14 + z + 14, Wd, mk); }
+      put(mor, Math.min(Wd - mz, (Wd + z) / 2 - mz * 0.62), 14 + z - mz * 0.9, mz, mz);
+      put(row, 14, H - 68, Wd - 28, 60); vis(row, true);
+    }
+    function bail() {
       if (finished) return;
-      stopClock();
-      phase = 'over';
-      ref.say('');
-      ref.stage.innerHTML = '<div class="mela-done">' + ladderHTML(lvl) +
-          '<div class="mela-art">' + (motifHTML('lotus') || mascotHTML('happy', 100)) + '</div>' +
-          '<h3>' + (summit ? 'The hundredth threshold!' : passedN ? 'Thresholds dressed' : 'The chalk will wait') + '</h3>' +
-          '<p>' + (summit ? 'A hundred thresholds — kolam, muggu, alpana, mandana and rangoli.'
-            : passedN + ' of ' + SLOTS + ' levels cleared this sitting. You stand at level ' + (rgLoad() + 1) + ' of 100 — the ladder keeps your place.') + '</p>' +
-          '<div class="mela-tally"><span class="mela-chip"><b>' + score + '</b> points</span></div>' +
-          '<div class="mela-row"><button type="button" class="mela-btn" data-go="out">Finish</button>' +
-          '<button type="button" class="mela-btn ghost" data-go="again">Climb on</button></div></div>';
-      sc.later(function () { focusSoft(ref.stage.querySelector('[data-go="out"]')); }, 60);
-    }
-    function bail(win) {
-      if (finished) return;
-      finished = true;
-      stopClock();
-      sc.kill();
-      if (typeof done === 'function') done({ win: !!win, score: score, asked: asked, firstTryRight: firstRight, level: rgBand(lvl) });
+      finished = true; teardown();
+      if (typeof done === 'function') done({ win: passed > 0, asked: asked, firstTryRight: firstRight, level: rgBand(lvl) });
     }
 
-    sc.on(ref.stage, 'click', function (e) {
-      var t = e.target;
-      var sw = t.closest ? t.closest('.rg-sw[data-sw]') : null;
-      if (sw) { pickColor(parseInt(sw.getAttribute('data-sw'), 10)); return; }
-      var kd = t.closest ? t.closest('.rg-kdot') : null;
-      if (kd) { kolamTap(+kd.getAttribute('data-kd')); return; }
-      var d = t.closest ? t.closest('.rg-dot') : null;
-      if (d) { toggle(d); return; }
-      if (t.closest && t.closest('[data-gm="aage"]')) { levelUp(); return; }
-      var go = t.closest ? t.closest('[data-go]') : null;
-      if (!go) return;
-      var what = go.getAttribute('data-go');
+    /* ------------------------------------------------------------ hands and keys */
+    var sweep = null, swept = false;
+    sc.on(wrap, 'pointerdown', function (e) { swept = false; if ((phase === 'draw' || phase === 'trace') && e.target.closest('.rg-board')) sweep = { id: e.pointerId, el: e.target.closest('.rg-dot,.rg-kdot') }; });
+    sc.on(W, 'pointermove', function (e) {
+      if (!sweep || e.pointerId !== sweep.id) return;
+      var el = D.elementFromPoint(e.clientX, e.clientY); el = el && el.closest && el.closest('.rg-dot,.rg-kdot'); if (!el || el === sweep.el || !wrap.contains(el)) return;
+      /* a finger drawn across the doorstep sprinkles as it goes */
+      if (el.hasAttribute('data-k')) { if (!swept && sweep.el) lay(sweep.el.getAttribute('data-k'), true); swept = true; lay(el.getAttribute('data-k'), true); }
+      else { swept = true; kolTap(+el.getAttribute('data-kd'), true); }
+      sweep.el = el;
+    });
+    sc.on(W, 'pointerup', function () { sweep = null; W.setTimeout(function () { swept = false; }, 40); });
+    sc.on(W, 'pointercancel', function () { sweep = null; swept = false; });
+    sc.on(wrap, 'click', function (e) {
+      if (swept) { swept = false; return; }
+      var t = e.target, x;
+      if ((x = t.closest('.rg-sw'))) { if (!x.disabled) pickColor(+x.getAttribute('data-sw')); return; }
+      if ((x = t.closest('.rg-kdot'))) { kolTap(+x.getAttribute('data-kd')); return; }
+      if ((x = t.closest('.rg-dot'))) { if (!x.disabled) lay(x.getAttribute('data-k')); return; }
+      x = t.closest('[data-go]'); if (x && !x.disabled) act(x.getAttribute('data-go'));
+    });
+    function act(what) {
       if (what === 'ready') drawPhase(gen);
-      else if (what === 'check') checkPhase();
-      else if (what === 'peek') { if (phase === 'draw') { peeks++; resume = mine; showPhase(); } }
-      else if (what === 'retry') {
-        attempt++;
-        if (cfg.kind === 'kolam') { kol.next = 1; kol.miss = 0; kolamBoard(); kolamShow(); }
-        else { mine = {}; resume = {}; showPhase(); }
-      }
-      else if (what === 'lvlnext') levelUp();
-      else if (what === 'startlvl') startLevel();
-      else if (what === 'again') { slot = 0; passedN = 0; lvl = rgLoad(); ref.mark(0); startLevel(); }
-      else if (what === 'out') bail(passedN > 0);
-    });
-
+      else if (what === 'check') check();
+      else if (what === 'peek') { if (phase === 'draw' || phase === 'trace') { peeks++; showPhase(true); } }
+      else if (what === 'next') { if (phase === 'fin') next(true); }
+      else if (what === 'out') bail();
+    }
     sc.on(D, 'keydown', function (e) {
-      if (sc.dead || !ref.stage) return;
-      if (detached(host)) { sc.kill(); return; }
-      var t = e.target;
-      if (phase === 'trace' && (e.key === 'Enter' || e.key === ' ')) {
-        var kd = t && t.closest && t.closest('.rg-kdot');
-        if (kd) { e.preventDefault(); kolamTap(+kd.getAttribute('data-kd')); }
-        return;
+      if (sc.dead || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (detached(host)) { teardown(); return; }
+      if (ST.busy()) return;
+      var t = e.target, key = e.key, d = t && t.classList && t.classList.contains('rg-dot') ? t : null, btn = t && t.closest && t.closest('button,a');
+      if (btn && !wrap.contains(btn)) return;
+      if (phase === 'draw' && key >= '1' && key <= '4') { e.preventDefault(); pickColor(+key - 1); return; }
+      if (phase === 'trace' && /^Arrow/.test(key)) { e.preventDefault(); var ks = all('.rg-kdot'), i = ks.indexOf(t); focusSoft(ks[(i + (/Right|Down/.test(key) ? 1 : -1) + ks.length) % ks.length]); return; }
+      if (phase === 'draw' && /^Arrow/.test(key)) {
+        e.preventDefault(); var p = (d ? d.getAttribute('data-k') : '0,-1').split(','), r = +p[0] + (key === 'ArrowDown') - (key === 'ArrowUp'), c = +p[1] + (key === 'ArrowRight') - (key === 'ArrowLeft'), n = dot(Math.max(0, Math.min(cfg.n - 1, r)) + ',' + Math.max(0, Math.min(cfg.n - 1, c)));
+        if (n && !n.disabled) { if (d) d.setAttribute('tabindex', '-1'); n.setAttribute('tabindex', '0'); focusSoft(n); } return;
       }
-      if (phase === 'checked' && e.key === 'Enter' && !(t && t.closest && t.closest('button'))) {
-        var aage = ref.stage.querySelector('[data-gm="aage"]'), nx = ref.stage.querySelector('[data-go="lvlnext"]');
-        if (aage || nx) { e.preventDefault(); levelUp(); }
-        return;
-      }
-      if (phase === 'draw' && e.key >= '1' && e.key <= '4') { e.preventDefault(); pickColor(+e.key - 1); return; }
-      var d = t && t.classList && t.classList.contains('rg-dot') ? t : null;
-      if (d && phase === 'draw') {
-        if (e.key === 'ArrowRight') { e.preventDefault(); moveDot(d, 0, 1); return; }
-        if (e.key === 'ArrowLeft') { e.preventDefault(); moveDot(d, 0, -1); return; }
-        if (e.key === 'ArrowDown') { e.preventDefault(); moveDot(d, 1, 0); return; }
-        if (e.key === 'ArrowUp') { e.preventDefault(); moveDot(d, -1, 0); return; }
-      }
-      if (e.key === 'Enter' && phase === 'draw' && !d && !(t && t.closest && t.closest('button'))) { e.preventDefault(); checkPhase(); }
+      /* Space lays the dot it stands on; Enter checks, from anywhere on the doorstep */
+      if (key === 'Enter' && !e.repeat && (d || !btn)) { e.preventDefault(); if (phase === 'draw') check(); else { var b = $('.rg-row [data-go="ready"],.rg-row [data-go="next"],.rg-row [data-go="out"]'); if (b) act(b.getAttribute('data-go')); } }
     });
 
-    startLevel();
+    function teardown() { finished = true; stopClock(); sc.kill(); if (ownST) ST.destroy(); }
     /* test handle for tools/check-rangoli.js: what the board holds, never shown */
-    host.__rangoli = { get phase() { return phase; }, get pattern() { return pattern; }, get cfg() { return cfg; }, get lvl() { return lvl; },
-      get kolam() { return kol; }, jump: function (i) { lvl = i; startLevel(); } };
-    return teardownOf(sc, function () { finished = true; stopClock(); });
+    host.__rangoli = { get phase() { return phase; }, get pattern() { return pattern; }, get mine() { return mine; }, get cfg() { return cfg; }, get lvl() { return lvl; }, get slot() { return slot; }, get attempt() { return attempt; },
+      get kolam() { return kol; }, orbit: function (k) { return rgOrbit(cfg, k); }, jump: function (i) { lvl = home = i; reported = {}; ST.shut(); startLevel(); } };
+    if (queue.length) lvl = queue.shift();
+    ST.onRoom(function (r) { layout(r); });
+    startLevel();
+    return teardownOf(sc, function () { finished = true; stopClock(); if (ownST) ST.destroy(); });
   }
 
   /* ==================================================================
@@ -1802,10 +1712,10 @@
      ================================================================== */
 
   W.IND_GAMES = [
-    { id: 'rangoli', name: 'Rangoli Rush', sub: 'remember the threshold', icon: 'star', minutes: 4, tag: 'Art',
+    { id: 'rangoli', name: 'Rangoli Rush', sub: 'remember the doorstep', icon: 'star', minutes: 4, tag: 'Art',
       teaches: true,
-      levels: RG_BANDS,
-      blurb: 'A hundred thresholds. The chalk pattern shows, the dust blows away — lay it back, every chalk in its place. Every fourth level is a tradition, credited by region: kolam, muggu, alpana, mandana, rangoli. The ladder remembers your place.',
+      levels: RG_BANDS, set: { of: 100, noun: 'doorsteps drawn first time' },
+      blurb: 'A rangoli draws itself on a doorstep, the wind takes it, and you draw it back. Every fourth doorstep is a tradition, named with its region: kolam, muggu, alpana, mandana, rangoli.',
       engine: rangoli },
     { id: 'statehunt', name: 'State Hunt', sub: 'which state is it?', icon: 'map', minutes: 4,
       blurb: 'A capital, a fort, a rhino, a mountain. Which state is it? Stops on a yatra across India.',
@@ -1844,8 +1754,8 @@
      games that predate a registration's own `how` / `practised` (docs/32). The host's frameOf() reads
      them on a game's page and on Play; build-feed reads them for a game's card (tools/lib/corpus.js). */
   W.IND_GAME_FRAME = {
-    rangoli:      ['Watch the pattern, then draw it back in colour before it blows away.',
-                   'Pattern memory and symmetry — remember half, complete the whole.'],
+    rangoli:      ['Watch the rangoli, then draw it back. One dot is mirrored for you.',
+                   'Pattern memory and symmetry: remember half, and the fold makes the whole.'],
     statehunt:    ['Read the clue — a capital, a fort, an animal, a mountain — and pick the state it points to.',
                    'Where India’s states are, and what each is known for.'],
     festival:     ['Match each festival to its month, its home state and the reason people keep it.',
@@ -1880,8 +1790,8 @@
                    'When festivals fall, and how one season has many names.'],
     kaalnadi:     ['Set history in order along the River of Time — tap or drag a card onto its stretch of river; on a keyboard, arrows and Enter.',
                    'Chronology and evidence — what came first, and how we know.'],
-    akshar:       ['Hear a letter, put its vowel sign on, build a word — tap or drag the tiles; on a keyboard, number keys and Enter.',
-                   'Reading your family’s script — letters, vowel signs, words and joined letters.'],
+    akshar:       ['Hear it, then tap or drag the right block onto the slate.',
+                   'Reading your family’s script: letters, vowel signs, words, look-alikes and joined letters.'],
     katha:        ['Put a tale back in order, say what happens next, and find its lesson — tap two panels to swap; on a keyboard, Space, arrows and Enter.',
                    'Reading a story closely — order, prediction, who said it, and the lesson.'],
     saga:         ['Follow Gattu and Mithu; each chapter is played as one of the games.',

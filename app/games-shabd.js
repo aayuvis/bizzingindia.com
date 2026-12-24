@@ -258,7 +258,7 @@
     elephant: 'art/pt_elephant.png', lion: 'art/av/sm/pt_lion.webp', monkey: 'art/av/sm/pt_monkey.webp',
     crow: 'art/av/sm/pt_crow.webp', tortoise: 'art/av/sm/pt_tortoise.webp', rabbit: 'art/av/sm/pt_rabbit.webp',
     mouse: 'art/av/sm/pt_mouse.webp', deer: 'art/pt_deer.png', crocodile: 'art/pt_crocodile.png',
-    peacock: 'art/av/sm/mor.webp', parrot: 'art/mithu-cut.webp',
+    peacock: 'art/av/sm/mor.webp', parrot: 'art/mithu.webp',
     cow: 'art/kit/an-cow/0.png', horse: 'art/kit/an-horse/0.png', camel: 'art/kit/an-camel/0.png',
     goat: 'art/kit/an-goat/0.png', buffalo: 'art/kit/an-buffalo/0.png', dog: 'art/kit/an-dog/3.png',
     tree: 'art/kit/tr-mango/1.png', boat: 'art/kit/vh-boat-river/0.png'
@@ -725,7 +725,7 @@
               score: 0, asked: 0, wroteBack: 0, final: false, said: [], result: null, words: RD ? RD.words.map(function (w) { return w.word; }) : [] };
     host.__shState = Z; host.__shPicOf = picOf;
 
-    host.innerHTML = '<div class="sw-wrap" tabindex="-1"><div class="sw-top"></div><div class="sw-main"></div><div class="sw-mithu" aria-hidden="true"><span><img src="art/mithu-cut.webp" alt="" draggable="false"></span></div></div>';
+    host.innerHTML = '<div class="sw-wrap" tabindex="-1"><div class="sw-top"></div><div class="sw-main"></div><div class="sw-mithu" aria-hidden="true"><span><img src="art/mithu.webp" alt="" draggable="false"></span></div></div>';
     el = { wrap: host.firstChild, top: host.querySelector('.sw-top'), main: host.querySelector('.sw-main'), bird: host.querySelector('.sw-mithu') };
 
     function L(x) { return ' lang="' + packLang(PK) + '"' + packDirAttr(PK); }

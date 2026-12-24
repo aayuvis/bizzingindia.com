@@ -686,7 +686,7 @@
   var FLAG = '<svg class="qz-flag" viewBox="0 0 24 30" aria-hidden="true"><path d="M5 2v27" stroke="var(--gi)" stroke-width="3.4" stroke-linecap="round"/><path d="M6 3h16l-5 5.5 5 5.5H6z" fill="#E4472E"/></svg>';
   var ICON = {
     two: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="5" fill="#8BE04E"/><rect x="22" y="22" width="16" height="16" rx="5" fill="#8FA8FF"/><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><rect x="23.5" y="3.5" width="13" height="13" rx="4" stroke-dasharray="3 5"/><rect x="3.5" y="23.5" width="13" height="13" rx="4" stroke-dasharray="3 5"/></g><path d="M25 5l10 10M35 5L25 15M5 25l10 10M15 25L5 35" stroke="#E4472E" stroke-width="3.4" stroke-linecap="round"/></svg>',
-    mithu: '<img src="art/mithu-cut.webp" alt="">',
+    mithu: '<img src="art/mithu.webp" alt="">',
     swap: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="9" width="20" height="25" rx="5" fill="#8FA8FF" transform="rotate(-10 14 21)"/><rect x="15" y="8" width="21" height="26" rx="5" fill="#FFFDF8" stroke="#14161A" stroke-width="2.6"/><path d="M20 21a6 6 0 0110-4l2 2M32 14v5h-5M31 23a6 6 0 01-10 4l-1-1M19 30v-4h4" fill="none" stroke="#14161A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     hand: '<svg viewBox="0 0 58 58" aria-hidden="true"><path d="M22 52c-6-6-12-14-15-21-2-5 4-8 7-4l6 7V9c0-7 9-7 9 0v16c1-5 9-5 9 1 1-4 8-4 8 2 2-3 7-2 7 3 0 9-2 15-6 21z" fill="#FFFDF8" stroke="#14161A" stroke-width="3" stroke-linejoin="round"/></svg>'
   };
@@ -1017,7 +1017,7 @@
         lifeButtons(); hook();
       } else if (which === 'mithu') {
         var c = clueOf(current); told[c] = 1;
-        el.hint.innerHTML = '<img src="art/mithu-cut.webp" alt=""><p role="status">' + esc(c) + '</p>'; el.hint.hidden = false; el.wrap.classList.add('hinted');
+        el.hint.innerHTML = '<img src="art/mithu.webp" alt=""><p role="status">' + esc(c) + '</p>'; el.hint.hidden = false; el.wrap.classList.add('hinted');
         if (young) sayAloud(c);
         lifeButtons(); hook(); fit();
       } else {

@@ -327,7 +327,7 @@
       tell(); return el;
     }
     function words(kind, h, x) {
-      return '<div class="' + (kind === 'miss' ? 'gm-miss' : 'gm-right') + '" role="status"><b>' + h + '</b> <span class="gm-ans"' + (x.lang ? ' lang="' + esc(x.lang) + '"' : '') + '>' + (x.answerHTML || esc(x.answer)) + '</span>' +
+      return '<div class="' + (kind === 'miss' ? 'gm-miss' : 'gm-right') + '" role="status"><b>' + h + '</b> <span class="gm-ans">' + (x.answerHTML || (x.lang ? '<span lang="' + esc(x.lang) + '">' + esc(x.answer) + '</span>' : esc(x.answer))) + '</span>' +
         (x.teach || x.teachHTML ? '<p class="gm-teach">' + (x.teachHTML || esc(x.teach)) + '</p>' : '') + (x.src ? '<p class="gm-src">' + esc(x.src) + '</p>' : '') +
         (kind === 'miss' || x.hold ? '<button type="button" class="btn gm-aage" data-gm="aage">Aage →</button>' : '') + '</div>';
     }

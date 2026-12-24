@@ -5,7 +5,7 @@
 
      window.IND_SAGA = { acts: [ {n, id, title, blurb, place, banner} ],
                          chapters: [ {n, act, title, world, blurb, skill,
-                                      engine, opts, retarget, script} ] }
+                                      engine, opts, fallback, script} ] }
      window.IND_SAGA_SCRIPT = { <script-key>: { title, intro[], win[], lose[] } }
 
    A dialogue beat is [speakerId, 'line']. Speaker ids are either avatar ids from
@@ -18,12 +18,12 @@
    `engine` is an id in window.IND_GAMES, played to docs/32-games-contract.md by app/saga.js:
    engine(host, { level, band, scope: <this chapter's opts>, answer, calm, reduced }, done).
    `opts` is the chapter's SCOPE, { mode, set }: ask only this. An empty `set` means the
-   engine's whole pool for that mode; an engine that does not know a mode yet ignores it
-   (the four shipped engines read no opts at all until the games-contract work lands).
-   `retarget` is where the games spec (§2.2) moves a chapter once that engine ships —
-   Naksha for State Hunt, Panchang for the festival round, Katha Chain for the endings.
-   Nothing is retargeted yet: the runner plays `engine`, and turns to `retarget` only when
-   `engine` is not on this device at all.
+   engine's whole pool for that mode.
+   Three chapters moved to the games that replaced the old quizzes (games spec §2.2; 24 Dec
+   2026, when all of them were on the stage): Naksha for State Hunt (ch2, its clue mode),
+   Panchang for the festival round (ch3, why it is kept) and Katha Chain for the endings
+   (ch4, the last line). `fallback` is the old engine, played only when `engine` is not on
+   this device at all.
 
    THERE IS NO REWARD FIELD (games spec §1.2, G4). The saga's old in-game currency was a
    second money, and the family has one wallet. A chapter restored pays `stop` 5, once per
@@ -35,8 +35,8 @@
      · Badge 🪔 katha throughout. This is a told story, and it says so.
      · Amwa and its festival, Kahani Raat, are INVENTED — a fictional village for a
        fictional saga. No real festival, date, text or tradition is described, claimed
-       or put in anyone's mouth. Chapter 3 and 4 lean on the festival/jataka engines,
-       whose content is sourced in games.js; the dialogue around them makes no factual
+       or put in anyone's mouth. Chapter 3 and 4 lean on the Panchang and Katha Chain
+       engines, whose content is sourced in their own data files; the dialogue around them makes no factual
        claim of its own.
      · Vismriti is an impersonal mist. It never threatens, never bargains, never
        addresses the child. It "speaks" only as village sentences coming apart —
@@ -81,8 +81,8 @@ window.IND_SAGA = {
       world: 'chitrakatha',
       blurb: 'Tonight is the night everybody comes home. The bus that brings them has been standing at the turning for two hours, because nobody can remember where its passengers live now.',
       skill: 'Working out a state from what somebody remembers about it.',
-      engine: 'statehunt', opts: { mode: 'clues', set: [] },
-      retarget: 'naksha',
+      engine: 'naksha', opts: { mode: 'clues', set: [] },
+      fallback: 'statehunt',
       script: 'ch2',
       badge: 'katha' },
 
@@ -91,8 +91,8 @@ window.IND_SAGA = {
       world: 'gond',
       blurb: 'Lamps, colours, kites, sugar and a bucket of water, all stacked outside one small shop — because the shopkeeper has given up asking what the festival needs.',
       skill: 'What a festival is for: why people keep it.',
-      engine: 'festival', opts: { mode: 'why', set: [] },
-      retarget: 'panchang',
+      engine: 'panchang', opts: { mode: 'why', set: [] },
+      fallback: 'festival',
       script: 'ch3',
       badge: 'katha' },
 
@@ -101,8 +101,8 @@ window.IND_SAGA = {
       world: 'chitrakatha',
       blurb: 'The old stories are still here, every animal and every joke. It is the last lines that have gone — and the last line is the part you are supposed to carry home.',
       skill: 'Finding the last line a story is meant to carry home.',
-      engine: 'jataka', opts: { mode: 'ending', set: [] },
-      retarget: 'katha',
+      engine: 'katha', opts: { mode: 'seekh', set: [] },
+      fallback: 'jataka',
       script: 'ch4',
       badge: 'katha' },
 

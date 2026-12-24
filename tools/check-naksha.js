@@ -36,6 +36,7 @@
                 next one answers; a mouse there answers at once
      phone      390 × 844 and 360 × 640: the map fills the width, the sheet never covers the state it is about,
                 nothing sideways; targets ≥ 44 px
+     side       844 × 390, a phone on its side: the whole of the miss card, Aage with it, beside the states it is about
      night      the question and the miss sheet read at AA on the pixels, day and night
      clock      nothing moves on while the tab is hidden, and it does once the tab is back
      alone      mounted with no stage (a chapter of the saga) it draws a board of its own height with the same map
@@ -574,6 +575,21 @@ check('phone', 'on a phone and a small phone the map fills the width and the she
   });
 });
 
+check('side', 'a phone on its side (844 × 390): the question, the map and the whole of the miss card, Aage with it', async ({ browser, base }) => {
+  await phone(browser, base, { width: 844, height: 390 }, async p => {
+    for (const [level, scope, tap] of [[1, { mode: 'find', set: ['MP'] }, 'KA'], [2, { mode: 'capital', set: ['MP', 'RJ', 'KL'] }, 'LA'], [3, { mode: 'clue', set: ['UP'] }, 'KA'], [4, { mode: 'neighbours', set: ['MP'] }, 'KA'], [5, { mode: 'rivers', set: ['krishna', 'mahi'] }, null]]) {
+      await mount(p, { level, scope }); await p.keyboard.press('0');
+      const w = await p.evaluate(() => window.__want()); await touchCode(p, tap || w[w.length - 1]);
+      if (!(await sheet(p, 2500)) || !(await p.$('.gx-sheet .gm-miss'))) throw new Error('L' + level + ': no miss card after ' + (tap || w[w.length - 1]));
+      await p.waitForTimeout(350);
+      const bad = await p.evaluate(w => ['.gx-sheet .gm-aage', '.gx-sheet .gm-ans'].filter(s => { const e = document.querySelector(s); if (!e) return true; const b = e.getBoundingClientRect(); return b.top < -1 || b.left < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1; })
+        .concat(w.filter(c => { const q = window.__pt(c), k = document.querySelector('.gx-sheet .gx-card').getBoundingClientRect(); return q.y < 0 || q.y > innerHeight || q.x > innerWidth || q.x < k.right; })), w);
+      if (bad.length) throw new Error(`L${level}: ${bad} is not wholly on the screen`);
+      if (shotDir) await p.screenshot({ path: path.join(shotDir, `naksha-side-L${level}.png`) });
+    }
+  });
+});
+
 check('night', 'the question and the miss sheet read at AA on the pixels, day and night', async ({ p }) => {
   for (const night of [false, true]) {
     await p.evaluate(n => { if (n) document.documentElement.setAttribute('data-mode', 'night'); else document.documentElement.removeAttribute('data-mode'); }, night);
@@ -825,6 +841,7 @@ check('copy', 'no streak copy in the engine', async () => {
      clues      the three-letter names let through — "GA: a clue names Goa"
      neighbours the near miss judged — "Haryana, a hair from Uttarakhand, was judged"
      crowd      the closer look off — "MZ: one touch in a crowd was taken as an answer"
+     side       the card at its upright size — ".gx-sheet .gm-aage is not wholly on the screen"
      alone      the board given no height of its own — "the map does not fill its own board"
      rivers     the Ganga's course typed UK, BR, UP… — "ganga: UK → BR do not touch on the map";
                 the Beas's URLs stripped — "beas: no source with a URL…"
@@ -832,4 +849,5 @@ check('copy', 'no streak copy in the engine', async () => {
    name out of its own clue began at four), N2 (an L2 round of one item — the capital filter dropped every capital
    as "leaking" its own name), L5 (the zoom column stood on Arunachal Pradesh's middle and swallowed the
    Brahmaputra's first tap), L5touch (on a phone the touch's own click pressed Aage on a sheet drawn under the
-   finger, so a miss there never held — every level). */
+   finger, so a miss there never held — every level), side (on a phone turned on its side Aage
+   stood half below the screen). */

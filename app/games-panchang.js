@@ -113,7 +113,7 @@
     '.pc-do.pc-win{background:var(--ok)}.pc-do.pc-no{background:#CFCABF;color:#14161A}.pc-do.pc-no .pc-disc{opacity:.55}',
     /* L5: this month's days */
     '.pc-tray{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:6px;box-sizing:border-box;padding:0 8px 10px}',
-    '.pc-chip{display:flex;flex-direction:column;align-items:center;gap:4px;box-sizing:border-box;width:84px;height:88px;margin:0;padding:5px 2px 2px;border:0;border-radius:18px;background:var(--soft);color:var(--gi);font:700 13px/1.08 var(--body);cursor:pointer;overflow:hidden}',
+    '.pc-chip{display:flex;flex-direction:column;align-items:center;gap:4px;box-sizing:border-box;width:84px;height:88px;margin:0;padding:5px 0 2px;border:0;border-radius:18px;background:var(--soft);color:var(--gi);font:700 13px/1.08 var(--body);letter-spacing:-.02em;cursor:pointer;overflow:hidden}',
     '[data-mode="night"] .pc-chip{background:rgba(255,255,255,.11)}[data-mode="night"] .pc-chip[aria-pressed="true"]{background:var(--block)}',
     '.pc-chip .pc-disc{flex:none;width:46px;height:46px;padding:6px}.pc-chip[aria-pressed="true"]{background:var(--block);color:var(--text);box-shadow:0 4px 0 var(--edge)}.pc-chip[aria-pressed="true"] .pc-disc{background:var(--ok)}',
     '.pc-chip.more .pc-disc{display:grid;place-items:center;background:var(--gi);color:var(--g);font:900 20px/1 var(--display)}',
@@ -124,10 +124,12 @@
     '.pc.wide .pc-row,.pc.wide .pc-names{justify-content:flex-start}.pc.wide .pc-row{flex-wrap:wrap}',
     '.pc.wide .pc-kick{font-size:19px}.pc.wide .pc-q{font-size:clamp(38px,3.9vw,62px)}.pc.wide .pc-q.long{font-size:clamp(30px,3vw,44px)}.pc.wide .pc-clue{font-size:18.5px}.pc.wide .pc-scr{font-size:24px}.pc.wide .pc-names li{font-size:18px}.pc.wide .pc-names .pc-disc{width:40px;height:40px;padding:5px}',
     '.pc.wide .pc-pal{width:112px;height:112px}.pc.wide .pc-do{font-size:19px}.pc.wide .pc-does{gap:16px}',
-    '.pc.wide .pc-tray{right:auto;width:var(--aw,360px);bottom:auto;justify-content:flex-start;padding:0 0 0 24px;gap:8px}.pc.wide .pc-chip{font-size:13.5px}',
+    '.pc.wide .pc-tray{right:auto;width:var(--aw,360px);bottom:auto;justify-content:flex-start;padding:0 0 0 24px;gap:8px}',
     '.pc.wide .pc-tip{left:26px;bottom:24px;transform:none;max-width:calc(var(--aw) - 20px);text-align:left}',
+    '.pc.low .pc-chip{width:84px;height:78px;padding:3px 0 1px;gap:2px}.pc.low .pc-chip .pc-disc{width:38px;height:38px;padding:5px}.pc.low .pc-done{min-width:0;min-height:44px;padding:4px 12px;font-size:16px;border-radius:15px}.pc.low[data-mode="mera"] .pc-row{flex-wrap:nowrap}.pc.low[data-mode="mera"] .pc-q{font-size:24px}.pc.low[data-mode="mera"] .pc-tip{display:none}',
     '.pc.low .pc-ask{gap:4px;padding-top:2px}.pc.low .pc-q{font-size:30px}.pc.low .pc-q.long{font-size:22px}.pc.low .pc-kick{font-size:15px}.pc.low .pc-clue{font-size:14.5px;line-height:1.25}.pc.low .pc-scr{font-size:16px}.pc.low .pc-pal{display:none}.pc.low .pc-do{font-size:14.5px;gap:4px;padding:5px 8px}.pc.low .pc-names li{font-size:14px;padding:2px 10px 2px 2px}.pc.low .pc-names .pc-disc{width:26px;height:26px;padding:3px}',
     '.pc-side>.gx-sheet{justify-content:flex-start;padding-left:calc(50vw - 50vw + 18px)}.pc-side>.gx-sheet .gx-card{width:var(--pc-aw,380px)}',
+    '@media (max-height:480px){.pc-side>.gx-sheet .gx-card{max-height:calc(100vh - 58px);margin-bottom:6px;padding:12px 14px;border-radius:22px}.pc-side .gx-card .gm-ans{font-size:21px}.pc-side .gx-card .gm-teach{margin-top:4px;font-size:14.5px;line-height:1.3}.pc-side .gx-card .gm-src{margin-top:4px;font-size:13px;line-height:1.25}.pc-side .gx-card .gm-aage{position:sticky;bottom:0;min-height:46px;margin-top:8px;font-size:19px;border-radius:16px}}',
     '@keyframes pc-walk{50%{transform:translateY(-7%) rotate(3deg)}}@keyframes pc-joy{35%{transform:translateY(-16%) rotate(-5deg)}}@keyframes pc-tilt{40%{transform:rotate(-10deg)}}@keyframes pc-pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}',
     '.pc.still *{animation:none!important;transition:none!important}',
     '@media (prefers-reduced-motion:reduce){.pc *{animation:none!important;transition:none!important}}'
@@ -669,7 +671,7 @@
         root.style.height = Math.max(430, Math.min(820, W.innerHeight - foot - Math.max(0, Math.min(W.innerHeight * 0.4, root.getBoundingClientRect().top)) - 12)) + 'px';
       }
       W0 = root.clientWidth || 360; H0 = root.clientHeight || 480;
-      wide = W0 >= 680 && W0 > H0 * 1.02; aw = Math.round(Math.max(270, Math.min(430, W0 * 0.31)));
+      wide = W0 >= 680 && W0 > H0 * 1.02; aw = Math.round(Math.max(270, Math.min(430, W0 * (H0 < 430 ? 0.37 : 0.31))));
       root.classList.toggle('wide', wide); root.classList.toggle('low', H0 < 430);
       root.style.setProperty('--aw', aw + 'px'); host.style.setProperty('--pc-aw', aw + 'px'); host.classList.toggle('pc-side', wide && full);
       measure();
@@ -996,7 +998,7 @@
       var t = $('.pc-tray'); if (!t) { t = D.createElement('div'); t.className = 'pc-tray'; t.setAttribute('role', 'group'); root.appendChild(t); }
       if (!it || it.kind !== 'mine') { t.innerHTML = ''; return; }
       if (wide) { t.style.top = (ask.offsetHeight + 4) + 'px'; t.style.height = (H0 - ask.offsetHeight - 14) + 'px'; } else { t.style.top = ''; t.style.height = trayH + 'px'; }
-      var w = (wide ? aw - 24 : W0 - 16), gap = wide ? 8 : 6, cols = Math.max(3, Math.floor((w + gap) / (84 + gap))), rows = Math.max(1, Math.floor(((wide ? H0 - ask.offsetHeight - 14 : trayH - 10) + gap) / (88 + gap)));
+      var w = (wide ? aw - 24 : W0 - 16), gap = wide ? 8 : 6, cw = 84, ch = H0 < 430 ? 78 : 88, cols = Math.max(3, Math.floor((w + gap) / (cw + gap))), rows = Math.max(1, Math.floor(((wide ? H0 - ask.offsetHeight - 14 : trayH - 10) + gap) / (ch + gap)));
       var all = order5(it.m), per = cols * rows, pages = 1, list = all;
       if (all.length > per) { pages = Math.ceil(all.length / (per - 1)); page = page % pages; list = all.slice(page * (per - 1), (page + 1) * (per - 1)); }
       t.setAttribute('aria-label', MONTHS[it.m].long);

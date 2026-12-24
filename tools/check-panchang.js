@@ -1,4 +1,58 @@
-/* head */
+#!/usr/bin/env node
+/* Bizzing India — Panchang, the festival year (games spec §4.4, §8 T12; docs/32, docs/34).
+
+     register   the IND_GAMES entry is docs/32's — and review: true (the year's windows and the Kyon? lines go to
+                the named reviewer, spec §7), opened to every child by the owner before review (9 Oct 2026) with
+                `open` — the host's page says so (check-games owner-open)
+     verbatim   every Kyon? line is that festival's own entry in data-utsav.js, word for word; every festival has an
+                emblem of its own and was weighed for who else does the same; every painting named is there
+     P2         every festival the game shows is a data-utsav.js entry, no question names a month, and the months
+                marked right are exactly that entry's months[]. REPORTS what is blocked: data-utsav carries no
+                sources[] and no dated year
+     P1         a random placer (seeded) scores under 15% at L1, and every round's own odds are under 15%
+     many       the last of L1 comes more than once a year by its own entry, says so, and wants every time
+     season     L2: three or more harvests and new years that share a month — the only one in every window; then each
+                goes home, once, to a lit state of its own; no clue names a state
+     keeptoo    L2: a lit state that keeps the festival too, or one already found, is told and never judged
+     map        L2's map is map-data.js's byte for byte (J&K whole); no boundary changes, moves or animates
+     P3         the drift test (T12): app/data-festival-dates.js — each year's date from that year's DoPT O.M., every
+                date sourced with a URL, its weekday and Saka date worked out again here — puts each moon holiday
+                EARLIER every year than the year before (9–13 days, so a mis-copied date shows); the game's step is
+                the data's own average, and re-dating the holidays in the page moves it (nothing typed). Lazy
+     turn       L3 opens on Diwali, turned by the button and by dragging the moon: early, early again, then late by
+                the extra month — the lists' own dates and distances; nothing is judged
+     L3         whole Chaand rounds by mouse: the listed date is right; the distance is not on screen before the
+                answer; the sheet gives the date, the distance, the moon line and the O.M.; one report each
+     half       right is nearer than half of a year's step, worked out here from the lists, and no further
+     L3miss     a wrong place holds: where the child put it, the listed date, "decided by the moon's sighting; the
+                government list may move by a day", the O.M.; Enter is Aage; every change the lists record is told
+     L3keys     a whole Chaand round with the arrows and Enter alone
+     kyon       L4: four different pictures with their own lines, the right one at any of the four places, and no
+                wrong one that the festival's families might do too
+     P4         equal weight: every festival's card one size and type; a colour belongs to a place, never to a
+                festival; the first changes from round to round; no "biggest" anywhere in the engine
+     holds      a wrong month holds with its card for 3 s and more; the pick is grey, the window green, and the
+                elephant has gone on to it; a second tap is not a second answer; Enter is Aage; a missed festival is
+                not set in the year for the child; no right/wrong sound from the engine
+     retry      levels 1–4: what was missed comes back once before the round ends, and is not reported again
+     again      what was missed last time comes first, up to three, and only this level's
+     reports    one report an item, with a label, a door that opens and a set; the sets are the forty of the long count
+     keyboard   whole rounds of L1, L2 and L4 with the arrows, Enter and the number keys alone
+     drag       the elephant follows the finger to its month and to its state; let go in the middle it goes back
+     touch      whole rounds of L1–L4 on a touch phone, every tap a touch; the click the browser sends after a touch
+                never presses the Aage that has just come up under the finger
+     mera       L5 is never marked: picks, taken back, months turned by tap and by keys, no answer(), no score, nothing
+                written to storage; an empty year is an ending too
+     phone      390 × 844 and 360 × 640: the board fills the width; the sheet never covers what it is about; nothing
+                sideways, no name cut; ≥ 44 px
+     side       844 × 390, a phone on its side: the whole of the miss card, Aage with it, beside the board
+     night      every level reads at AA on the pixels, day and night: the question, a miss, a right answer
+     clock      nothing moves on while the tab is hidden, a walk under way included
+     alone      with no stage passed (a chapter of the saga) it draws a board of its own height and plays through
+     copy       no streak copy, no emoji; "In many families" and "Ask your family" are there
+
+   Run:  CHROME=/opt/pw-browsers/chromium NODE_PATH=…/node_modules node tools/check-panchang.js [--only P1] [--shots DIR]
+*/
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -643,6 +697,14 @@ check('touch', 'whole rounds of all four judged levels on a touch phone, every t
       if (await sheetUp(p)) throw new Error('L' + level + ': a touch on Aage did nothing');
       const r = await play(p, true); if (!r.done || r.done.asked < 6 || r.done.firstTryRight !== r.done.asked - 1) throw new Error('L' + level + ' by touch: ' + JSON.stringify(r.done));
     }
+    /* THE GHOST CLICK: on a small phone Aage comes up under the finger that has just let July go */
+    await p.setViewportSize(SMALL); await p.emulateMedia({ reducedMotion: 'reduce' });      /* with no slide the sheet is there at once */
+    for (let k = 0, n = 0; k < 12 && n < 4; k++) {
+      await mount(p, { level: 1 }); const w = await want(p), at = await p.evaluate(() => window.__tile(6)); if (w.m.includes(6)) continue; n++;
+      await p.touchscreen.tap(at.x, at.y + 14); await p.waitForTimeout(450);
+      const s = await sheetUp(p), r = await rec(p); if (r.answers.length !== 1) throw new Error('a touch on July gave ' + r.answers.length + ' answers');
+      if (!s) throw new Error('the click after the touch pressed Aage: the miss was gone before it was read');
+    }
     if (p.errs.length) throw new Error('page error: ' + p.errs[0]);
   } finally { await ctx.close(); }
 });
@@ -659,7 +721,7 @@ check('mera', 'L5 is never marked, pays nothing, stores nothing: a family’s fe
   const w = await p.evaluate(() => [...document.querySelectorAll('.pc-chip')].map(e => e.getAttribute('data-id')).filter(id => window.__fest(id)).filter(id => !window.__win(window.__fest(id)).includes(9))); if (w.length) throw new Error('October offers ' + w);
   if ((await p.evaluate(() => ['own-birthday', 'own-wedding', 'own-journey'].filter(id => !document.querySelector('.pc-chip[data-id="' + id + '"]')))).length) throw new Error('the family’s own days are not offered');
   await p.click('.pc-chip[data-id="own-birthday"]'); await p.click('.pc-done');
-  const r = await ended(p);
+  await p.waitForFunction(() => window.__rec.done, null, { timeout: 9000 }).catch(() => {}); const r = await rec(p);      /* no Enter: the app's own title page behind this mount would take it as Start, and save */
   if (r.answers.length) throw new Error('Mera saal reported answers');
   if (!r.done || r.done.score != null || r.done.asked !== 0 || !r.done.unscored || !r.done.facts.some(f => f.n === 2)) throw new Error('Mera saal finished as ' + JSON.stringify(r.done));
   /* the app's own clock of active minutes may tick; nothing else may change, and nothing anywhere may name a day */
@@ -695,7 +757,7 @@ check('phone', '390 × 844 and 360 × 640: the board fills the width; the sheet 
         const view = { 1: '.pc-wheel', 2: '.pc-wheel', 3: '.pc-wheel', 4: '.pc-do', 5: '.pc-wheel' }[level], need = [view, '.pc-q'].concat(level === 5 ? ['.pc-chip', '.pc-done'] : level === 3 ? ['.pc-btn'] : []);
         let m = await lay(need); ok(m, `L${level}`); const b = m.need[0][1]; if (level !== 5 && b.r - b.l < Math.min(m.w * 0.9, 330) - 1) throw new Error(`${at} L${level}: the board is only ${Math.round(b.r - b.l)} px of ${m.w}`);
         if (shotDir) await p.screenshot({ path: path.join(shotDir, `panchang-${vp.width}-L${level}.png`) });
-        if (level === 5) continue;
+        if (level === 5) { for (let k = 0; k < 12; k++) { const cut = await p.evaluate(() => [...document.querySelectorAll('.pc-chip')].filter(e => [...e.children].some(x => x.scrollWidth > e.clientWidth)).map(e => e.textContent)); if (cut.length) throw new Error(`${at} L5: ${cut} is cut`); await p.evaluate(m => window.__tapMonth(m), k); } continue; }
         for (let i = 0; i < (level === 2 ? 3 : 4); i++) {
           const s = await answer(p, i === 2, true); await p.waitForTimeout(420);
           m = await lay([s.w.k === 'home' ? '.pc-st.pc-ok' : s.w.k === 'moon' ? '.pc-date1.win' : s.w.k === 'does' ? '.pc-do.pc-win' : '.pc-m.pc-win']); ok(m, `L${level} ${s.kind} (${s.w.id || s.w.ids})`, true);
@@ -707,6 +769,25 @@ check('phone', '390 × 844 and 360 × 640: the board fills the width; the sheet 
       if (p.errs.length) throw new Error('page error: ' + p.errs[0]);
     } finally { await ctx.close(); }
   }
+});
+
+check('side', 'a phone on its side (844 × 390): the board, the question and the whole of the miss card, Aage with it', async ({ browser, base }) => {
+  const { ctx, p } = await phonePage(browser, base, { width: 844, height: 390 });
+  try {
+    for (const level of [1, 2, 3, 4, 5]) {
+      await mount(p, { level });
+      const look = need => p.evaluate(need => { const out = []; need.forEach(s => { const l = [...document.querySelectorAll(s)]; if (!l.length) out.push('no ' + s); l.forEach(e => { const b = e.getBoundingClientRect(); if (b.width && (b.top < -1 || b.left < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1)) out.push(s + ' ' + Math.round(b.top) + '–' + Math.round(b.bottom)); if (/pc-chip/.test(s) && [...e.children].some(x => x.scrollWidth > e.clientWidth)) out.push('"' + e.textContent + '" is cut'); }); }); return out; }, need);
+      let bad = await look(['.pc-q', level === 4 ? '.pc-do' : '.pc-wheel'].concat(level === 5 ? ['.pc-chip', '.pc-done'] : [])); if (bad.length) throw new Error('L' + level + ': ' + bad[0]);
+      if (level === 5) { for (let m = 0; m < 12; m++) { await p.keyboard.press('ArrowRight'); bad = await look(['.pc-chip']); if (bad.length) throw new Error('L5: ' + bad[0]); } continue; }
+      for (let i = 0; i < 3; i++) {
+        const s = await answer(p, false, true); await p.waitForTimeout(350);
+        bad = await look(['.gx-sheet .gm-aage', '.gx-sheet .gm-ans', s.w.k === 'does' ? '.pc-do.pc-win' : s.w.k === 'home' ? '.pc-st.pc-ok' : s.w.k === 'moon' ? '.pc-date1.win' : '.pc-m.pc-win']); if (bad.length) throw new Error(`L${level}, a miss (${s.w.id || s.w.ids}): ${bad[0]}`);
+        if (shotDir) await p.screenshot({ path: path.join(shotDir, `panchang-side-L${level}-${i}.png`) });
+        await aage(p);
+      }
+    }
+    if (p.errs.length) throw new Error('page error: ' + p.errs[0]);
+  } finally { await ctx.close(); }
 });
 
 check('night', 'every level reads at AA on the pixels, day and night: the question, a miss, a right answer', async ({ p }) => {
@@ -794,3 +875,18 @@ check('copy', 'no streak copy in the engine, no emoji, and "in many families", "
 })();
 
 
+/* PROVED BY BREAKING (each watched to fail, then restored):
+     verbatim  a word added to the kite line · P2  only the first month marked · P1  rounds of two-month windows only
+     ("a round's own odds are 16.7%") · many  done after one of its times · season  names that share no month ·
+     keeptoo  the "keep it too" line taken out · map  one digit of J&K's outline; a transition on a state's stroke ·
+     P3  2026's Id-ul-Fitr mis-copied; the drift typed as 11 · turn  a run that starts a year late · L3  the average
+     said instead of the year's own distance · half  three days more allowed · L3miss  the moon line dropped ·
+     L3keys  Enter left out · kyon  the ALSO table ignored (Holi's colours offered as wrong for Hola Mohalla) · P4  the
+     chips unshuffled · holds  the miss moving on by itself · retry  the second go left out · again  only one brought
+     back · reports  a long count of 38 · keyboard  the 4 key left out · drag  the elephant left standing · touch  the
+     browser's own click let through · mera  a pick written to storage · phone  the board not moved clear of the sheet ·
+     side  the card at its upright size · night  the small line in brown · clock  the walk running in a hidden tab ·
+     alone  no height of its own · copy  "3 in a row" on a button.
+   Caught real faults while the game was built: holds (a missed festival's emblem stayed in the year), retry (Bihu,
+   in January and in April, was asked for its home twice in one round), night (13 px names on the chips at 4.48:1),
+   side (Aage half off the screen; "Vijayadashami" cut). */

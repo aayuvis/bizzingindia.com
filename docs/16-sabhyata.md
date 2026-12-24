@@ -471,7 +471,53 @@ the nearest target by itself (Safari does not), so the snap is tested with raw t
 a point checked to lie outside the town's own target; and the reveal test now checks that the
 town really was under the sheet before asserting that it no longer is.
 
-## 11. Phase 2 and beyond (not in this build)
+## 11. The look and the city (v9) — December 2026
+
+Three notes from the owner: *"are we happy with in city graphics of sabhyata..i am not..the city
+is limited"* · *"cant read the text in sabhyata cities"* · *"every action or click refreshes the
+game to home and then back"*. The game keeps its own screen (`own: true`), but it is drawn in the
+family's look (docs/33, docs/34). Where this section and §9, §10 disagree about how something
+*looks*, this one is the game; the rules engine, the badges and the sources are untouched.
+
+**The opening** is one painting and one big button — *Mithu's Lamps*, or the game you left. The
+short and the long game are two quieter rows under it with their honest lengths.
+
+**The map** is the whole window, and the bar lies on it. In the bar: the way out, the age, three
+stores, sound, menu. Mithu says the one next thing, and his line is the door to it. *Agla Saal* is
+the only filled button, and under its name is what the year will bring — the same arithmetic that
+pays. A chosen town's sheet has one filled button, *Enter*, and what each verb costs. Everything
+that is looked up rather than played (the works, the log, the thirteen ages) is in the menu.
+
+**The city** is as large as the window, and larger:
+
+- **It stands on country.** `IND_KIT.land()` runs the ground on past the board — grass, trees,
+  scrub, the river carried on — so a pan never finds the edge of a plate.
+- **What can be built stands on it.** Three places on a phone, four on a desk, that the stores can
+  pay for today: a faint building on the best ground for it, with a pill saying what it costs. What
+  the age's goal needs comes first and is marked. The shelf still has everything.
+- **A building's panel** is a picture, *Costs*, *Gives, every year*, and *Build it here*. The
+  rule behind the number is under *Know more*.
+- **Its streets are walked.** Up to sixteen people, cattle and carts pace the straight runs of its
+  roads, facing the way they go; under Calm or reduced motion they stand where they are. Nobody is
+  drawn who could be mistaken for a real person.
+- **It has an evening.** At night one veil lies on the land and every home has a lamp.
+- **Zooming is the + and − buttons, and panning is a finger.** A city opens on its whole
+  buildable reach (the founder's rule); there is no pinch.
+
+**Nothing jumps.** Every painter goes through `patch()`, which keeps the node a thing already has
+(`data-key`) and changes only what is different. A layer without a key is a layer that is drawn
+again: when `jumps` was first run it found the people, the outskirts' homes and the lamps being
+thrown away each time a piece was picked up. **A new layer on the board needs a `data-key`.**
+
+| check | holds |
+|---|---|
+| `look-open` `look-map` `look-city` `look-panel` `look-lamp` | at 390, 360, 820, 1280 and 844 on its side, and at night: every word ≥ 13px, every control ≥ 44px and under the finger at its middle, nothing off the window, AA on pixels, one filled button — and what each screen promises above |
+| `jumps` | fourteen things a child presses leave the map, the bar, the city, its buildings and its people the same nodes, and the view where it was |
+
+A drawn sign (`.si`, one flat coin per store) takes the place of the emoji the painters write;
+the character stays in the markup for a screen reader and for the checks.
+
+## 12. Phase 2 and beyond (not in this build)
 
 Narrated site cards in the app's own voice; more eras (Vijayanagara, the takeoff era
 bridging to Itihaas); a "visit the story" link from a woken site into the story library;

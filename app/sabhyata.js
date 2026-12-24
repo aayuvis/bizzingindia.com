@@ -146,1599 +146,845 @@
      STYLE — injected once, scoped under .sab-
      ================================================================== */
   var CSS = [
-    /* THE BOARD TAKES WHAT IS LEFT, and what is left is nearly everything. The wrap
-       is a column that knows its own height, so `flex:1` on the stage means "all the
-       room nobody else claimed" instead of "as tall as the picture happens to be". */
-    '.sab-wrap{display:flex;flex-direction:column;gap:6px;min-height:min(86vh,940px);color:var(--text);font-family:var(--body,system-ui,sans-serif);-webkit-tap-highlight-color:transparent}',
-    /* The stage knows its own size now (it is the map's ratio), so it must not also be
-       told a height by flex-grow: when both axes are definite, aspect-ratio is simply
-       ignored, which is how a phone kept a quarter of its board empty while the desktop
-       rule appeared to work. Height leads, width follows it, and max-width takes over
-       on anything narrow. */
-    '.sab-wrap>.sab-stage{flex:0 0 auto}',
-    /* the side wrapper does not exist as far as a narrow layout is concerned */
-    '.sab-side{display:contents}',
-    '.sab-bar,.sab-tray,#sab-cityhost{order:0}',
-    '.sab-stage{order:1}',
-    '.sab-rail,.sab-strip,.sab-realm,.sab-advise,.sab-guide,.sab-help{order:2}',
-    /* one line, and it does not wrap into two */
-    '.sab-bar{flex:0 0 auto}',
-    '.sab-strip{flex:0 0 auto}',
-    /* the fold-away drawer for everything that is not the map */
-    '.sab-more{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-radius:14px;background:var(--card);box-shadow:0 1px 2px rgba(30,20,64,.07),0 8px 26px rgba(30,20,64,.10)}',
-    '.sab-more[hidden]{display:none}',
-    /* ONE LINE RUNS THE GAME. Era, coins, the selected place and every verb
-       share a single strip; on a narrow screen it wraps, on a monitor it is
-       one line. The era and the coins are information and stay flat. */
-    '.sab-era{display:flex;flex-direction:column;justify-content:center;padding-right:4px}',
-    '.sab-era b{display:block;font:800 14.5px/1.1 var(--display,Georgia,serif);white-space:nowrap}',
-    '.sab-era span{font-size:9px;color:var(--muted);font-weight:700;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}',
-    '.sab-res{display:flex;gap:5px;flex-wrap:nowrap;min-width:0;overflow:hidden}',
-    /* NUMBERS ARE REFERENCE, NOT ACTION. Four chips with the same lift and shadow as
-       the buttons made the bar read as eight things to press, of which six do nothing
-       when pressed. They sit flat now and the eye goes past them to the verb. */
-    '.sab-chip{display:inline-flex;align-items:center;gap:3px;padding:4px 8px;border:0;border-radius:999px;background:var(--card2,var(--card));box-shadow:none;font-weight:800;font-size:12.5px;white-space:nowrap;color:var(--text2,var(--text))}',
-    '.sab-chip small{font-weight:600;color:var(--muted)}',
-    '.sab-restless{background:#fdf0e6;cursor:pointer}',
-    /* the chip that moved, and by how much */
-    '.sab-chip{position:relative}',
-    '.sab-chip.sab-moved{animation:sabbump .5s cubic-bezier(.2,.8,.3,1.2)}',
-    '.sab-delta{position:absolute;left:50%;top:-2px;transform:translateX(-50%);font:900 11px/1 var(--body,system-ui,sans-serif);' +
-      'color:var(--accent3,#2f6f5e);pointer-events:none;animation:sabfloat 1.1s ease-out forwards}',
-    '.sab-delta.down{color:var(--muted)}',
-    '@keyframes sabbump{0%{transform:scale(1)}38%{transform:scale(1.11)}100%{transform:scale(1)}}',
-    '@keyframes sabfloat{0%{opacity:0;transform:translate(-50%,4px)}' +
-      '22%{opacity:1}100%{opacity:0;transform:translate(-50%,-16px)}}',
-    /* THE PRESS IS ACKNOWLEDGED. A button that does something big should feel like it
-       was pressed, or a child presses it twice. */
-    '.sab-act.go:active{transform:scale(.96)}',
-    '.sab-act{transition:transform .12s ease}',
-    /* a row that arrives should arrive, not blink into being */
-    '.sab-railrow{animation:sabslide .22s ease-out}',
-    '@keyframes sabslide{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}',
-    /* AND ALL OF IT STOPS when a child has asked for less motion. Feedback is the one
-       kind worth keeping, so the delta still appears — it simply does not travel. */
-    '@media (prefers-reduced-motion: reduce){' +
-      '.sab-chip.sab-moved,.sab-railrow{animation:none}' +
-      '.sab-act{transition:none}' +
-      '.sab-delta{animation:none;opacity:1;transform:translate(-50%,-14px)}' +
-    '}',
-    /* A CHIP THAT CAN BE TAPPED IS A BUTTON and takes a button's target, however
-       small the numbers beside it get. Shrinking the resource chips for the phone
-       took khushi down to 25px with it — it is the one chip that opens something. */
-    '.sab-chip[data-sab-act]{min-height:40px;padding-left:10px;padding-right:10px}',
-    /* PINNED TO THE CITY FRAME, bottom centre, where a thumb already is and where the
-       board has its emptiest ground. It keeps clear of Build (bottom left), Grow
-       (bottom right) and the zoom row. */
-    /* IT MUST NOT WRAP AND IT MUST NOT LAND ON ANYTHING. The first cut sat bottom
-       centre, which on a phone is exactly where Grow already is: the coins broke to
-       two rows, "Agla Saal" broke to two lines with its count clipped off, and the
-       whole thing sat under the Grow button. nowrap everywhere, and on a narrow
-       screen it moves to the clear column under the map button instead of fighting
-       for the bottom edge with the two verbs that were there first. */
-    '.sab-cityturn{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;' +
-      'display:flex;align-items:center;gap:6px;padding:5px;border-radius:999px;white-space:nowrap;' +
-      'flex-wrap:nowrap;background:color-mix(in srgb,var(--card) 94%,transparent);' +
-      'box-shadow:0 2px 6px rgba(30,20,64,.14),0 10px 30px rgba(30,20,64,.18)}',
-    '.sab-cityres{gap:3px;flex-wrap:nowrap}',
-    '.sab-cityturn .sab-chip{box-shadow:none;background:transparent;font-size:12.5px;padding:2px 5px;white-space:nowrap}',
-    '.sab-cityturn .sab-act{min-height:42px;white-space:nowrap}',
-    '.sab-cityturn .sab-act .lbl{flex-direction:row;gap:5px;align-items:baseline}',
-    '.sab-cityturn .sab-act em{font-style:normal;font-weight:800;opacity:.85;font-size:11px}',
-    '@media (max-width:620px){' +
-      '.sab-cityturn{left:8px;right:auto;top:108px;bottom:auto;transform:none;gap:3px;padding:4px;' +
-        'flex-direction:column;align-items:stretch;border-radius:16px}' +
-      '.sab-cityres{justify-content:center}' +
-      '.sab-cityturn .sab-chip{font-size:11.5px;padding:1px 3px}' +
-      '.sab-cityturn .sab-act{min-height:38px;font-size:12px;padding:5px 9px;justify-content:center}' +
-      '.sab-cityturn .sab-act em{display:none}' +
-    '}',
-    '.sab-ages{display:flex;align-items:center;gap:2.5px;border:0;background:none;padding:6px 4px;min-height:44px;cursor:pointer;flex:0 1 auto;min-width:0;overflow:hidden}',
-    '.sab-ages i{width:7px;height:7px;border-radius:50%;background:var(--line);display:block}',
-    '.sab-ages i.g{background:var(--accent2)}',
-    '.sab-ages i.q{background:var(--muted);opacity:.6}',
-    '.sab-ages i.now{background:var(--accent);box-shadow:0 0 0 2px rgba(0,0,0,.06)}',
-    '.sab-advise{flex:0 0 auto;display:flex;gap:6px;align-items:stretch;margin:0}',
-    '.sab-advisebtn{flex:1;display:flex;gap:7px;align-items:center;text-align:left;border:0;border-radius:12px;background:var(--card);box-shadow:0 1px 2px rgba(30,20,64,.08);padding:9px 11px;min-height:44px;font:inherit;color:var(--text);cursor:pointer}',
-    '.sab-advisebtn em{font-style:normal;font-weight:900;color:var(--accent2)}',
-    '.sab-advisebtn span{font-size:12.5px;font-weight:700}',
-    '.sab-brk{padding:7px 0;border-bottom:1px solid var(--line)}',
-    '.sab-brk b{display:block;font-size:15px}',
-    '.sab-brk span{display:block;font-size:11.5px;color:var(--muted);font-weight:700}',
-    '.sab-brk i{font-style:normal;font-weight:600}',
-    /* THE RAIL sits above the board, never over it */
-    /* FLOATING, TOP RIGHT, over sea. Narrow enough to leave the land visible behind
-       it and capped so it can never become a wall down the side of the board. */
-    '.sab-rail{display:flex;flex-direction:column;gap:4px;width:auto}',
-    '.sab-realm{display:none;flex-direction:column;gap:4px}',
-    '.sab-realmhd{font:800 11px/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 0}',
-    '.sab-realmrow{display:flex;align-items:baseline;gap:8px;text-align:left;border:0;width:100%;' +
-      'background:var(--card);border-radius:10px;padding:7px 11px;min-height:40px;cursor:pointer;' +
-      'box-shadow:0 1px 2px rgba(30,20,64,.07)}',
-    '.sab-realmrow b{font:800 12.5px/1.3 var(--body);color:var(--text);white-space:nowrap}',
-    '.sab-realmrow i{font:700 10.5px/1.3 var(--body);color:var(--muted);font-style:normal;white-space:nowrap}',
-    '.sab-realmrow s{flex:1;text-align:right;font:700 11px/1.3 var(--body);color:var(--muted);' +
-      'text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-    '.sab-realmrow.idle s{color:var(--accent2)}',
-    '.sab-realmasleep{font:700 11px/1.35 var(--body);color:var(--muted);padding:2px 2px 0}',
-    '.sab-railgo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    /* ON A PHONE A RAIL THAT WRAPS TO FIVE LINES IS A WALL ACROSS THE COUNTRY. It keeps
-       one line each and the rest is the tap. */
-    '@media (max-width:620px){' +
-      '.sab-railgo{font-size:11.5px;padding:6px 9px;min-height:34px}' +
-      '.sab-railx{width:34px;min-height:34px;font-size:13px}}',
-    '.sab-rail[hidden]{display:none}',
-    '.sab-railgo,.sab-railx{backdrop-filter:saturate(1.2)}',
-    '.sab-railrow{display:flex;gap:4px;align-items:stretch}',
-    '.sab-railgo{flex:1;text-align:left;border:0;border-radius:10px;background:var(--card);box-shadow:0 1px 2px rgba(30,20,64,.08);padding:8px 11px;min-height:40px;font:700 12px/1.3 var(--body,system-ui,sans-serif);color:var(--text);cursor:pointer}',
-    /* ==================================================================
-       COLOUR MEANS ONE THING AT A TIME
-       ==================================================================
-       Two problems, and the second is the editorial one.
-
-       In this app's warm theme --accent is #c63c28, a red, and it is what every GO
-       button wears: Agla Saal, Grow, the primary of every card. I then made the rail's
-       top row red too. So on one screen red meant both "press this" and "worry about
-       this", and a child has no way to tell those apart by colour -- which is the only
-       thing colour is for.
-
-       And an alarm-red warning is the wrong register for this game entirely. docs/16
-       §3: no combat, no lives, no shaming; a fading site is SAD, NOT SCARY, and
-       Vismriti follows docs/04 -- soft-edged, slow, never a face. A boar in the wheat
-       is not an emergency. The mist is grey, so urgency here is the mist's own grey
-       with weight behind it: a solid edge, a darker ground, heavier type. It reads as
-       "this wants you" without once reading as "something terrible is happening".
-
-       Red is left to mean exactly one thing: this is the thing to press. */
-    '.sab-railrow .sab-railgo{border-left:4px solid transparent}',
-    '.sab-railrow.p0 .sab-railgo{background:#eceaf0;color:var(--text);border-left-color:#6f6880;font-weight:800}',
-    '.sab-railrow.p1 .sab-railgo{background:#f6f1e8;border-left-color:var(--accent2)}',
-    '.sab-railrow.p2 .sab-railgo{border-left-color:rgba(120,110,140,.45)}',
-    '.sab-railx{border:0;border-radius:10px;background:var(--card);box-shadow:0 1px 2px rgba(30,20,64,.08);width:40px;min-height:40px;font-size:15px;font-weight:800;color:var(--muted);cursor:pointer}',
-    /* the road somebody overseas is waiting on */
-    '.sab-route.asked{stroke:#d9a23d;stroke-width:4.5}',
-    '@media (prefers-reduced-motion: reduce){.sab-route.asked{stroke-dasharray:none}}',
-    '.sab-btn{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:700 14px var(--body,system-ui);cursor:pointer}',
-    '.sab-btn:disabled{opacity:.45;cursor:default}',
-    '.sab-btn.go{background:var(--accent);border-color:var(--accent);color:#fff}',
-    '.sab-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}',
-
-    /* [hidden] LOSES TO AN AUTHOR display RULE, AND IT COST THIS FILE THREE TIMES —
-       the rail, then a hidden tray that kept 14 pixels and read as a mystery progress
-       bar above the map, then the New era button, which stayed on screen as an empty
-       red blob because the branch that hides it never sets its text. Three is enough:
-       the rule goes in once, for everything under the wrapper, rather than being
-       remembered for each new element. `hidden` is not a suggestion. */
+    /* ============================== THE TOKENS — the stage's own (docs/33, docs/34; app/stage.js), day and night */
+    '.sab-wrap{--g:#D8C08A;--g2:#E4D1A6;--g3:#C9AE72;--gi:#14161A;--btn:#14161A;--btn-t:#FFFDF8;--block:#FFFDF8;--edge:rgba(20,22,26,.2);--soft:rgba(20,22,26,.1);--ok:#8BE04E;--ok-t:#14161A;--no:#B3261E;--no-soft:#FFE0DA;--text:#14161A;--text2:#343A44;--muted:#50555F;--card:#FFFDF8;--card2:#F1EDE3;--mistc:#CFD2DA;--mist-t:#2C313B;--up:#1E6B2B;--down:#8A3B12;--line:rgba(20,22,26,.16);--accent:#14161A;--accent2:#8A5A00;--accent3:#1E6B2B;--warnb:#DED7F4;--warnt:#2E2456;--sun:#FFC233}',
+    '.sab-wrap{font-family:var(--body,system-ui,sans-serif);color:var(--text);-webkit-tap-highlight-color:transparent;letter-spacing:0}',
+    '[data-mode="night"] .sab-wrap{--g:#43371A;--g2:#554722;--g3:#332A13;--gi:#F7F5EF;--btn:#FFC233;--btn-t:#14161A;--block:#1D2127;--edge:rgba(0,0,0,.42);--soft:rgba(255,255,255,.13);--no:#FF9A8F;--no-soft:#4A2320;--text:#F7F5EF;--text2:#D9DCE2;--muted:#B9BEC8;--card:#1D2127;--card2:#2B3038;--mistc:#3A414B;--mist-t:#E3E6EC;--up:#A6E88A;--down:#FFB48F;--line:rgba(255,255,255,.18);--accent:#FFC233;--accent2:#FFD27A;--accent3:#A6E88A;--warnb:#3B3366;--warnt:#ECE6FF}',
+    '.sab-wrap *,.sab-wrap *::before,.sab-wrap *::after{box-sizing:border-box}',
     '.sab-wrap [hidden],.sab-wrap[hidden]{display:none !important}',
-    /* THE STAGE IS THE MAP'S OWN SHAPE. It used to be whatever height the column had
-       spare and whatever width the page was, and the svg's default preserveAspectRatio
-       (xMidYMid meet) then pillarboxed a 1000x1100 portrait map inside it. On a 1440
-       desktop that drew India at 39% of the stage width with 416px of dead ground on
-       each side; on a phone it wasted a quarter of the height. Giving the stage the
-       viewBox's own ratio means there is no letterbox to waste, at any size.
-       Two rules used to set this svg's height and the second won by source order, so
-       `height:100%` in the first was dead text that read as if it were doing the job.
-       They are one rule now.
-       WIDTH IS THE ONLY DIAL, and it is a min() of both limits. aspect-ratio is ignored
-       outright when width and height are both definite, so setting a height as well
-       silently reinstates the letterbox on whichever orientation it does not suit --
-       that cost two rounds here, one wasting a phone's height and one a tablet's.
-       min(100%, 72vh*10/11) is bound by the page on a phone and by the viewport on a
-       desktop, and the height follows from the ratio in both. */
-    '.sab-stage{position:relative;background:var(--ground2);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;display:flex;aspect-ratio:10/11;width:min(100%,calc(72vh*10/11));height:auto;margin-inline:auto}',
-    '.sab-stage>svg{flex:1 1 auto;display:block;width:100%;height:100%}',
-    '.sab-terr{fill:var(--mist);stroke:var(--line);stroke-width:1;pointer-events:none}',
-    '.sab-river{fill:none;stroke:#7ba6c9;stroke-width:4.5;stroke-linecap:round;opacity:.6;pointer-events:none}',
-
-    /* a road is two strokes: a quiet solid bed, and marigold beads walking it —
-       one animated stroke alone vanished into the land at map scale */
-    '.sab-bed{fill:none;stroke:var(--accent2);stroke-width:7;stroke-linecap:round;opacity:.35}',
-    '.sab-route{fill:none;stroke:var(--accent2);stroke-width:5;stroke-linecap:round;stroke-dasharray:1 12}',
-    '.sab-route.live{animation:sabflow 1.6s linear infinite}',
-    '@keyframes sabflow{to{stroke-dashoffset:-13}}',
-
-    /* THE TAP TARGET IS THE LAMP, NOT THE LABEL. The group's natural hit area is its
-       bounding box — mist halo plus a west-hanging name — whose centre can sit out at
-       sea, which is where a fat thumb aimed "at Muziris" actually lands. One generous
-       invisible circle on the dot takes every pointer; nothing else in the group does. */
-    '.sab-site{cursor:pointer;pointer-events:none}',
+    '.sab-wrap button{font-family:inherit;letter-spacing:0;text-transform:none}',
+    '.sab-wrap :focus-visible{outline:3px solid var(--gi);outline-offset:3px}',
+    '.sab-wrap .mono,.sab-wrap .tiny{font-family:inherit;letter-spacing:0;text-transform:none}',
+    '.sab-wrap .tiny{font-size:14px;line-height:1.45;color:var(--muted)}',
+    '.sab-wrap .mono{font-weight:800;font-size:14px;line-height:1.3;color:var(--muted)}',
+    /* a sign: one drawn coin where the painters wrote one character. The character stays for a reader, at no size */
+    '.si{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.27em;font-style:normal;flex:none}',
+    '.si svg{display:block;width:100%;height:100%}',
+    '.si u{position:absolute;width:0;height:0;overflow:hidden;font-size:0;text-decoration:none}',
+    /* ============================== BUTTONS — one filled button on a screen, everything else a quiet block */
+    '.sab-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 20px;border:0;border-radius:18px;background:var(--card2);color:var(--text);font-weight:800;font-size:16px;line-height:1.2;text-align:center;cursor:pointer;transition:transform .15s}',
+    '.sab-btn:active,.sab-act:active,.sab-tile:active{transform:translateY(2px)}',
+    '.sab-btn:disabled,.sab-act:disabled{opacity:.5;cursor:default;transform:none}',
+    '.sab-btn.go{background:var(--btn);color:var(--btn-t);min-height:60px;padding:12px 26px;font-size:19px;font-weight:900;border-radius:20px;border-bottom:5px solid var(--edge)}',
+    '.sab-act{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:8px 18px;border:0;border-radius:18px;background:var(--block);color:var(--text);font-weight:800;font-size:16px;line-height:1.15;cursor:pointer;transition:transform .15s}',
+    '.sab-act.sq{width:48px;height:48px;padding:0;flex:none}',
+    '.sab-tico{width:44px;height:44px;border-radius:16px;display:grid;place-items:center;flex:none;background:var(--soft);color:var(--text)}',
+    '.sab-tico svg{width:26px;height:26px}',
+    '.sab-badge{position:absolute;top:-6px;right:-4px;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:var(--sun);color:#14161A;font-weight:900;font-size:14px;line-height:26px;text-align:center}',
+    '.sab-ib{display:grid;place-items:center;width:48px;height:48px;flex:none;border:0;border-radius:50%;background:var(--block);color:var(--text);cursor:pointer;padding:0;transition:transform .15s}',
+    '.sab-ib:active{transform:translateY(2px)}',
+    /* ============================== THE MAP, THE WHOLE WINDOW */
+    'body.sab-mapfull,body.sab-full{overflow:hidden}',
+    'body.sab-mapfull #gamehost,body.sab-full #gamehost{z-index:auto}',
+    '.sab-wrap{position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;margin:0;background:var(--g);--bar:76px;--dock:0px;--safe:env(safe-area-inset-bottom,0px)}',
+    '.sab-side{display:contents}',
+    '.sab-stage{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;background:#BFDDE2;touch-action:none}',
+    '[data-mode="night"] .sab-stage{background:#1B2A3A}',
+    '.sab-stage>svg{display:block;width:100%;height:100%}',
+    /* the top band: the way out, the age, what you have, and the few doors */
+    '.sab-bar{position:absolute;top:0;left:0;right:0;height:var(--bar);z-index:6;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--g);color:var(--gi)}',
+    '.sab-exit{display:grid;place-items:center;width:48px;height:48px;flex:none;border:0;border-radius:50%;background:var(--block);color:var(--text);cursor:pointer;padding:0}',
+    '.sab-exit span{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}',
+    '.sab-era{min-width:0}',
+    '.sab-era b{display:block;font-weight:900;font-size:27px;line-height:1;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.sab-era>span{display:block;margin-top:5px;font-weight:700;font-size:14px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.sab-gap,.sab-ctop .gap{flex:1 1 auto}',
+    '.sab-res,.sab-cityres{display:flex;gap:8px;flex:none;min-width:0}',
+    '.sab-chip{position:relative;display:inline-flex;align-items:center;gap:9px;min-height:52px;padding:4px 16px 4px 8px;border:0;border-radius:18px;background:var(--block);color:var(--text);font-weight:900;font-size:24px;line-height:1;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums}',
+    '.sab-chip .si{width:36px;height:36px;vertical-align:0}',
+    '.sab-chip small{font-weight:800;font-size:14px;letter-spacing:0;color:var(--up)}',
+    '.sab-chip small.neg{color:var(--down)}',
+    '.sab-chip small.cap{display:none}',
+    '.sab-chip.full small.cap{display:inline;color:var(--down)}',
+    '.sab-chip.sab-moved{animation:sabbump .42s ease-out}',
+    '.sab-delta{position:absolute;right:8px;top:100%;z-index:3;margin-top:4px;padding:5px 10px;border-radius:12px;background:var(--btn);color:var(--btn-t);font-weight:900;font-size:16px;line-height:1;pointer-events:none;animation:sabdelta 1.7s ease-out forwards}',
+    '@keyframes sabbump{0%{transform:scale(1)}40%{transform:scale(1.1)}100%{transform:scale(1)}}',
+    '@keyframes sabdelta{0%{opacity:0;transform:translateY(-8px)}14%,74%{opacity:1;transform:none}100%{opacity:0;transform:translateY(6px)}}',
+    '.sab-restless{background:var(--warnb);color:var(--warnt)}',
+    '.sab-restless small{color:var(--warnt)}',
+    '.sab-tabs{display:flex;gap:8px;flex:none}',
+    '.sab-tab{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px 0 12px;border:0;border-radius:18px;background:var(--block);color:var(--text);font-weight:800;font-size:16px;cursor:pointer}',
+    '.sab-tab[aria-pressed="true"]{background:var(--btn);color:var(--btn-t)}',
+    '.sab-globals{display:flex;align-items:center;gap:8px;flex:none}',
+    '.sab-ages{display:flex;align-items:center;gap:5px;flex:none;margin-left:6px}',
+    '.sab-ages i{width:13px;height:13px;border-radius:50%;background:var(--soft)}',
+    '.sab-ages i.q{background:var(--muted)}',
+    '.sab-ages i.g{background:var(--sun)}',
+    '.sab-ages i.now{width:19px;height:19px;background:var(--btn)}',
+    '@media (max-width:1560px){.sab-ages{display:none}}',
+    '.gm .sab-ages{display:none}',
+    '.sab-more{position:absolute;top:calc(100% + 8px);right:16px;z-index:9;display:flex;flex-direction:column;gap:8px;width:280px;padding:14px;border-radius:24px;border-bottom:6px solid var(--edge);background:var(--block)}',
+    '.sab-more .sab-act{justify-content:flex-start;background:var(--card2);width:100%}',
+    '.sab-more .sab-speed{min-height:48px;width:100%;padding:0 14px;border:0;border-radius:18px;background:var(--card2);color:var(--text);font:800 16px/1.2 inherit;font-family:inherit}',
+    /* MITHU, ONE LINE AT A TIME: what he says, and the one tap that does it */
+    '.sab-coach{position:absolute;left:16px;bottom:16px;z-index:5;width:min(430px,30vw);display:flex;flex-direction:column;gap:8px;pointer-events:none}',
+    '.sab-coach>*{pointer-events:auto}',
+    '.sab-goal{display:flex;flex-wrap:wrap;gap:6px;align-items:center;order:-1}',
+    '.sab-goal .sab-ghead{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}',
+    '.sab-gchip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:4px 13px 4px 5px;border-radius:17px;background:var(--block);color:var(--text);font-weight:800;font-size:15px;line-height:1.1}',
+    '.sab-gchip .si{width:24px;height:24px;vertical-align:0}',
+    '.sab-gchip.ok{background:var(--ok);color:var(--ok-t);padding-left:8px}',
+    '.sab-gchip.ok .si{width:18px;height:18px}',
+    '.sab-gchip.pad{padding-left:13px}',
+    '.sab-gchip b{font-weight:900}',
+    '.sab-gnext{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}',
+    '.sab-advise{display:flex}',
+    '.sab-advise>.sab-btn{display:none}',
+    '.sab-advisebtn{flex:1;display:flex;align-items:center;gap:12px;min-height:88px;padding:10px 14px 10px 10px;border:0;border-radius:24px;border-bottom:6px solid var(--edge);background:var(--block);color:var(--text);text-align:left;cursor:pointer;transition:transform .15s}',
+    '.sab-advisebtn:active{transform:translateY(2px)}',
+    '.sab-advisebtn .face{width:64px;height:64px;flex:none;object-fit:contain}',
+    '.sab-advisebtn .tx{flex:1;min-width:0;font-weight:700;font-size:16px;line-height:1.25;color:var(--text2)}',
+    '.sab-advisebtn .sab-doit{display:block;margin-bottom:3px;font-weight:900;font-size:21px;line-height:1.08;letter-spacing:-.02em;color:var(--text)}',
+    '.sab-advisebtn .ar{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--soft)}',
+    '.sab-guide{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;margin:0}',
+    /* the turn: the one filled button, and it says what the year will bring */
+    '#sab-turn{position:fixed;right:16px;bottom:16px;z-index:8;min-width:224px;min-height:88px;padding:12px 26px 10px;border-radius:26px;border-bottom:6px solid var(--edge);background:var(--btn);color:var(--btn-t)}',
+    '#sab-turn .lbl{display:flex;flex-direction:column;align-items:center;gap:7px;font-weight:900;font-size:27px;line-height:1;letter-spacing:-.03em;white-space:nowrap}',
+    '#sab-turn .lbl em{display:flex;gap:10px;font-style:normal;font-weight:800;font-size:15px;letter-spacing:0;font-variant-numeric:tabular-nums}',
+    '#sab-turn .si{width:20px;height:20px;vertical-align:-.3em;margin-left:3px}',
+    '.sab-now{position:fixed;right:16px;bottom:116px;z-index:8;display:flex;flex-direction:column;align-items:flex-end;gap:10px}',
+    '#sab-next{min-width:0;height:52px;width:auto;padding:0 16px 0 18px;border-radius:26px;background:var(--sun);color:#14161A;font-weight:900;font-size:17px;gap:8px}',
+    '#sab-next:disabled{display:none}',
+    '[data-mode="night"] #sab-next{background:var(--block);color:var(--sun)}',
+    '#sab-adv{min-height:60px;background:var(--ok);color:var(--ok-t);font-size:19px;font-weight:900;border-bottom:5px solid var(--edge)}',
+    '#sab-adv em{font-style:normal;font-size:15px;margin-left:8px}',
+    '.sab-zoom{position:fixed;right:16px;top:calc(var(--bar) + var(--demo,0px) + 16px);z-index:4;display:flex;flex-direction:column;gap:8px}',
+    '.sab-zoom .sab-btn{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;background:var(--block)}',
+    /* what wants you, worst first: a colour for a warning, and it is never red */
+    '.sab-rail{position:absolute;right:16px;bottom:252px;z-index:5;width:min(300px,20vw);display:flex;flex-direction:column;gap:8px}',
+    '.sab-railrow{display:flex;border-radius:18px;background:var(--block);color:var(--text);overflow:hidden;animation:sabslide .25s ease-out}',
+    '.sab-railgo{flex:1;min-width:0;min-height:52px;padding:8px 4px 8px 12px;border:0;background:none;color:inherit;font-weight:800;font-size:15px;line-height:1.25;text-align:left;cursor:pointer}',
+    '.sab-railgo .si{width:26px;height:26px;margin-right:4px;vertical-align:-.5em}',
+    '.sab-railx{width:44px;flex:none;border:0;background:none;color:inherit;font-weight:800;font-size:22px;line-height:1;cursor:pointer}',
+    '.sab-railrow.p0,.sab-railrow.p0 .sab-railgo{background:var(--warnb);color:var(--warnt)}',
+    '@keyframes sabslide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}',
+    /* what just happened, said once under the band and then gone */
+    '.sab-strip{position:absolute;left:50%;top:calc(var(--bar) + 12px);transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:min(620px,calc(100% - 640px));pointer-events:none}',
+    '.sab-feed{margin:0;padding:11px 18px;border-radius:20px;background:var(--block);color:var(--text);font-weight:700;font-size:16px;line-height:1.3;text-align:center;transition:opacity .3s}',
+    '.sab-feed:empty,.sab-reportslot:empty{display:none}',
+    '.sab-feed .si{width:20px;height:20px}',
+    '.sab-feed.mist{background:var(--mistc);color:var(--mist-t)}',
+    '.sab-strip.gone .sab-feed{opacity:0}',
+    '.sab-report{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:4px 10px;min-height:44px;padding:8px 18px;border:0;border-radius:20px;background:var(--block);color:var(--text);font-weight:700;font-size:15px;line-height:1.3;cursor:pointer;pointer-events:auto}',
+    '.sab-report i{font-style:normal;font-weight:900}',
+    '.sab-report b{font-weight:900}',
+    '.sab-report .si{width:20px;height:20px}',
+    '.sab-report .up{color:var(--up)}',
+    '.sab-report .dn{color:var(--down)}',
+    /* the places awake, on a wide screen */
+    '.sab-realm{position:absolute;left:16px;top:calc(var(--bar) + 16px);z-index:5;width:260px;max-height:calc(100% - var(--bar) - 210px);overflow:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:24px;border-bottom:6px solid var(--edge);background:var(--block)}',
+    '.sab-realm::-webkit-scrollbar{display:none}',
+    '.sab-realmhd{margin:0 0 4px 4px;font-weight:900;font-size:19px;letter-spacing:-.02em;line-height:1.1;color:var(--text)}',
+    '.sab-realmrow{display:grid;grid-template-columns:44px 1fr auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;min-height:56px;padding:6px 10px 6px 6px;border:0;border-radius:16px;background:var(--card2);color:var(--text);text-align:left;cursor:pointer}',
+    '.sab-realmrow img{grid-row:1/3;width:44px;height:40px;object-fit:contain}',
+    '.sab-realmrow b{align-self:end;font-weight:900;font-size:16px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.sab-realmrow i{grid-column:3;grid-row:1/3;font-style:normal;font-weight:900;font-size:20px;line-height:1;color:var(--text)}',
+    '.sab-realmrow s{grid-column:2;align-self:start;margin-top:2px;text-decoration:none;font-weight:700;font-size:13px;line-height:1.2;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.sab-realmasleep{margin:4px 4px 0;font-weight:700;font-size:14px;line-height:1.35;color:var(--muted)}',
+    /* the chosen place */
+    '.sab-tray{position:absolute;left:16px;bottom:16px;z-index:7;width:min(560px,calc(100% - 280px));display:flex;flex-wrap:wrap;gap:8px;padding:18px;border-radius:28px;border-bottom:6px solid var(--edge);background:var(--block);animation:sabrisein .22s ease-out}',
+    '@keyframes sabrisein{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}',
+    '.sab-tray .sab-who{flex:1 0 100%;padding-right:56px}',
+    '.sab-who b{display:block;font-weight:900;font-size:30px;line-height:1;letter-spacing:-.035em}',
+    '.sab-who span{display:block;margin-top:6px;font-weight:700;font-size:15px;line-height:1.3;color:var(--muted)}',
+    '.sab-who .si{width:20px;height:20px}',
+    '.sab-tray .sab-act{flex:1 1 0;min-width:92px;min-height:84px;flex-direction:column;gap:6px;padding:10px 6px;background:var(--card2);font-size:15px}',
+    '.sab-tray .sab-act .sab-tico{width:34px;height:34px;border-radius:0;background:none}',
+    '.sab-tray .sab-act .lbl{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}',
+    '.sab-tray .sab-act .lbl em{font-style:normal;font-weight:700;font-size:13px;line-height:1.2;color:var(--muted)}',
+    '.sab-tray .sab-act .lbl .si{width:18px;height:18px}',
+    '.sab-tray .sab-act.go{background:var(--ok);color:var(--ok-t)}',
+    '.sab-tray .sab-act.go .lbl em{color:var(--ok-t)}',
+    '.sab-tray .sab-act.go .sab-tico{color:var(--ok-t)}',
+    '.sab-tray .sab-act.sq{position:absolute;top:14px;right:14px;width:44px;min-width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;flex:none}',
+    '.sab-enter{order:-1;flex:1 0 100%;display:flex;align-items:center;gap:12px;min-height:68px;padding:8px 20px 8px 12px;border:0;border-radius:22px;border-bottom:5px solid var(--edge);background:var(--btn);color:var(--btn-t);font-weight:900;font-size:22px;letter-spacing:-.02em;text-align:left;cursor:pointer}',
+    '.sab-tray .sab-who{order:-2}',
+    '.sab-enter .sab-tico{background:none;color:inherit}',
+    '.sab-enter .lbl{flex:1;display:flex;flex-direction:column;gap:3px}',
+    '.sab-enter .lbl em{font-style:normal;font-weight:700;font-size:14px;letter-spacing:0}',
+    '.sab-help{display:none}',
+    /* ============================== THE LAND ON THE MAP: one wash, no line inside it, nothing on it that moves */
+    '.sab-terr{fill:#EBD59C;stroke:#EBD59C;stroke-width:1.2;pointer-events:none}',
+    '[data-mode="night"] .sab-terr{fill:#5C5230;stroke:#5C5230}',
+    '.sab-river{fill:none;stroke:#6FB7D0;stroke-width:3px;vector-effect:non-scaling-stroke;stroke-linecap:round;pointer-events:none}',
+    '[data-mode="night"] .sab-river{stroke:#3F6E88}',
+    '.sab-bed{fill:none;stroke:#FFFDF8;stroke-width:9px;vector-effect:non-scaling-stroke;stroke-linecap:round}',
+    '.sab-route{fill:none;stroke:#B4713A;stroke-width:5px;vector-effect:non-scaling-stroke;stroke-linecap:round}',
+    '.sab-route.asked{stroke:#E8590C}',
+    '.sab-seabed{fill:none;stroke:#FFFDF8;stroke-width:4px;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-dasharray:1 11}',
+    '.sab-site{cursor:pointer;pointer-events:none;outline:none}',
     '.sab-site .hit{pointer-events:all}',
-    '.sab-site:focus{outline:none}',
-    '.sab-site circle.core{fill:var(--accent);stroke:#fff;stroke-width:2.5}',
-    '.sab-site.asleep circle.core{fill:var(--muted);opacity:.55}',
-    '.sab-site.fading circle.core{fill:var(--accent2)}',
-    '.sab-site text{font:800 24px var(--body,system-ui);fill:var(--text);paint-order:stroke;stroke:var(--card);stroke-width:5px;pointer-events:none}',
-    '.sab-site.asleep text{opacity:.6}',
-    '.sab-site .ring{fill:none;stroke:var(--accent);stroke-width:2;opacity:.8}',
-    '.sab-site.sel circle.core{stroke:var(--accent3);stroke-width:5}',
-    '.sab-site.kbd circle.halo{fill:none;stroke:var(--accent3);stroke-width:3;stroke-dasharray:6 6}',
-    '.sab-mist{fill:url(#sabmist);pointer-events:none}',
-    '.sab-lamp{animation:sablamp 2.6s ease-in-out infinite}',
-    '@keyframes sablamp{0%,100%{opacity:.85}50%{opacity:1}}',
-
-    '.sab-feed{min-height:0;margin:0;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.sab-feed:empty{display:none}',
-    '.sab-feed.sab-good{color:var(--good)}',
-    '.sab-feed.mist{color:var(--accent2)}',
-
-    /* ONE BAR OF VERBS. There were two rows of buttons — the HUD's own
-       (New era, Vidya, restart, pause) and the selection's big tiles below.
-       They share a single compact bar now: the selection's name and state
-       stand flat and boxless on the left (info wears no button clothes),
-       the selection's verbs follow as small round pills — icon chip, word,
-       cost tucked underneath — and the game's own verbs keep the right
-       edge, always in reach. */
-    '.sab-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;row-gap:6px}',
-    '.sab-res{display:flex;gap:6px;flex-wrap:wrap;padding-right:4px}',
-    /* THE SELECTION TRAY, the second line: it exists only while a place is
-       chosen — tap a lamp and it slides in under the game strip, wearing the
-       accent's rule so it clearly belongs to the lamp, not to the game. */
-    '.sab-tray{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 12px;' +
-      'border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;' +
-      'background:var(--card);box-shadow:0 2px 8px rgba(30,20,64,.06);animation:sabtray .22s ease}',
-    '@keyframes sabtray{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}',
-    '.sab-gap{flex:1}',
-    /* THE BAR WRAPS; THE GLOBALS DID NOT, and adding the turn strip to them pushed a
-       390px phone 146px sideways. A row that cannot wrap inside a row that can is a
-       row that overflows the moment anything is added to it. */
-    '.sab-globals{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;min-width:0}',
-    '.sab-who{display:flex;flex-direction:column;justify-content:center;padding:0 10px 0 2px;max-width:300px}',
-    '.sab-who b{font:800 15.5px/1.1 var(--display,Georgia,serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.sab-who span{font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}',
-    '.sab-act{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:4px 13px 4px 8px;' +
-      'border:1px solid var(--line);border-radius:999px;cursor:pointer;color:var(--text);background:var(--card);' +
-      'box-shadow:0 1px 3px rgba(30,20,64,.08);font:700 12.5px/1.15 var(--body,system-ui);' +
-      'transition:transform .15s,box-shadow .15s}',
-    '.sab-act:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(30,20,64,.13)}',
-    '.sab-act:active{transform:scale(.97)}',
-    '.sab-act:disabled{opacity:.4;cursor:default;transform:none}',
-    '.sab-act:focus-visible{outline:3px solid var(--accent);outline-offset:2px}',
-    '.sab-act .sab-tico{width:27px;height:27px;border-radius:999px}',
-    '.sab-act .lbl{display:flex;flex-direction:column;align-items:flex-start;text-align:left}',
-    '.sab-act .lbl em{font-style:normal;font-size:9.5px;font-weight:700;color:var(--muted);white-space:nowrap}',
-    '.sab-act.go{background:var(--accent);border-color:var(--accent);color:#fff}',
-    '.sab-act.go .sab-tico{background:rgba(255,255,255,.2);color:#fff}',
-    '.sab-act.go .lbl em{color:rgba(255,255,255,.85)}',
-    '.sab-act.txt{padding:4px 15px}',   /* the game's own text verbs (Vidya) */
-    '.sab-act.sq{width:44px;justify-content:center;padding:4px;font-size:16px}',   /* icon verbs: pause, restart, close */
-    '.sab-act.sq[disabled]{opacity:.35}',
-    '.sab-speed{border:0;border-radius:999px;background:var(--card);box-shadow:0 1px 2px rgba(30,20,64,.07);font:800 12px/1 var(--body,system-ui,sans-serif);color:var(--text);padding:7px 8px;min-height:44px}',
-    /* THE PLOT PREVIEW sits with the held piece, above the shelf, because that is
-       where the eye already is while a child is deciding where to put it. */
-    '.sab-plotpv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 0;padding:7px 10px;border-radius:12px;background:var(--card);box-shadow:0 1px 2px rgba(30,20,64,.08);font-size:12px}',
-    '.sab-plotpv.no{background:#fbeceb}',
-    '.sab-plotpv b{font-size:13.5px;font-weight:900}',
-    '.sab-plotpv i{font-style:normal;color:var(--muted);font-weight:700;margin-left:4px}',
-    '.sab-pvwhy{flex:1 1 100%;color:var(--muted);line-height:1.35}',
-    '.sab-pvno{color:#8a3a2e;font-weight:700}',
-    /* the trees: a locked row is shown and greyed, never hidden */
-    '.sab-work.sab-shut{opacity:.55}',
-    /* THE AGE IS THE RUNG. Without it the two trees are one column of twenty-three
-       rows and the ladder a child is climbing is invisible. */
-    '.sab-rung{margin:12px 0 4px;font:800 11px/1 var(--body,system-ui,sans-serif);letter-spacing:.09em;' +
-      'text-transform:uppercase;color:var(--muted)}',
-    '.sab-rung.next{opacity:.55}',
-    '.sab-works>.sab-rung:first-child{margin-top:2px}',
-    /* AND A THING THAT WAITS ON ANOTHER HANGS OFF IT. A dependency written as a
-       sentence ("after Iron Tools") is a fact a child has to hold in their head while
-       looking somewhere else; indented, with a rule running back up to what it waits
-       on, it is a shape they can see. */
-    '.sab-work.sab-branch{margin-left:18px;position:relative}',
-    '.sab-work.sab-branch::before{content:"";position:absolute;left:-12px;top:-7px;bottom:50%;' +
-      'width:10px;border-left:2px solid var(--line);border-bottom:2px solid var(--line);' +
-      'border-bottom-left-radius:8px}',
-    '.sab-need{display:block;font-size:11px;font-weight:800;color:var(--muted);margin-top:2px}',
-    '.sab-eu{display:block;font-size:11px;font-weight:800;color:var(--accent2);margin-top:2px}',
-    '.sab-slots{display:flex;flex-direction:column;gap:8px;margin-top:4px}',
-    '.sab-slot{padding:9px 11px;border-radius:12px;background:var(--card);box-shadow:0 1px 2px rgba(30,20,64,.08)}',
-    '.sab-slot b{display:block;font-size:13.5px}',
-    '.sab-slot>span{display:block;font-size:11.5px;color:var(--muted);margin:1px 0 6px}',
-    '.sab-polpick{display:flex;flex-wrap:wrap;gap:6px}',
-    '.sab-polpick .sab-btn{font-size:11.5px;padding:6px 9px;min-height:32px}',
-    /* AGLA SAAL IS THE BIGGEST THING ON THE BAR, because in Sochna pressing it is
-       the game. It carries a count of what is still waiting, so a child learns to
-       clear the board before spending the year. */
-    '#sab-turn{font-size:14px;padding:7px 14px;min-height:44px}',
-    /* on a phone the strip keeps every target a finger can hit and drops the words
-       it can do without — the house rule is 44px, not 44px on a monitor */
-    /* ON A PHONE the numbers keep their icons and drop their per-turn tails: four
-       chips reading "260 +44/turn of 180" is a sentence, and a sentence does not fit
-       on one line beside a turn button that has to stay thumb-sized. */
-    '@media (max-width:620px){' +
-      '.sab-speed{font-size:11px;padding:7px 4px}' +
-      '#sab-turn{font-size:13px;padding:7px 10px}' +
-      '.sab-chip{font-size:12px;padding:3px 7px}' +
-      '.sab-chip small{display:none}' +
-      '.sab-era span{display:none}' +
-      '.sab-wrap{min-height:min(88vh,860px)}' +
-      /* the ages ribbon is the one thing on the line that can be read later: it is a
-         history, not a decision, and it stays one tap away under the menu */
-      '.sab-ages{display:none}' +
-      '.sab-act.sq{width:40px;min-height:40px}' +
-    '}',
-    '#sab-turn em{font-style:normal;opacity:.8;font-weight:800;margin-left:6px}',
-    '.sab-tico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;' +
-      'background:var(--accent-soft,rgba(91,63,214,.1));color:var(--accent)}',
-    '.sab-badge{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;' +
-      'background:var(--accent2);color:#fff;font:800 12px/21px var(--body,system-ui);border:2px solid var(--card);box-shadow:0 2px 6px rgba(0,0,0,.18)}',
-    '.sab-badge.hot{background:var(--accent3)}',
-    '@keyframes sabflash{0%,100%{box-shadow:0 4px 14px rgba(30,20,64,.06)}35%{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent2) 55%,transparent),0 4px 14px rgba(30,20,64,.06)}}',
-    '.sab-flash{animation:sabflash 1s ease 2}',
-
-    /* z-index 80: the built city is a fixed surface at 70, and a card raised
-       from inside it has to land ON it rather than behind it */
-    '.sab-over{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;align-items:flex-start;justify-content:center;background:color-mix(in srgb,var(--ground) 82%,transparent);padding:18px;z-index:80;overflow:auto}',
-    '.sab-over .sab-card{margin:auto}',
-    /* the fact / era / wake cards: SMALL on purpose — a note held up over the
-       game, not a page replacing it. The map stays visible around them. */
-    '.sab-card{max-width:min(560px,86vw);background:var(--card);border:0;border-radius:18px;padding:14px 18px;box-shadow:0 14px 40px rgba(0,0,0,.25)}',
-    '.sab-card h3{margin:0 0 6px;font:800 16.5px/1.2 var(--display,Georgia,serif)}',
-    '.sab-card p{margin:0 0 9px;font-size:13.5px;line-height:1.5}',
-    '.sab-card .row{display:flex;gap:8px;flex-wrap:wrap}',
-
-    '.sab-help{font-size:12.5px;color:var(--muted)}',
-    '.sab-guide{margin:0;font-size:13.5px;font-weight:700;color:var(--text2,var(--text));background:color-mix(in srgb,var(--card) 72%,transparent);border:0;border-radius:14px;padding:8px 12px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 16%,transparent)}',
-    '.sab-guide b{color:var(--accent)}',
-
-    /* the quest scroll on the map: a small marigold badge riding the lamp */
-    '.sab-qb circle{fill:var(--accent2);stroke:#fff;stroke-width:2}',
-    '.sab-qb text{font:800 15px var(--body,system-ui);fill:#fff;stroke:none;text-anchor:middle}',
-    '.sab-db circle{fill:var(--accent3);stroke:#fff;stroke-width:2}',
-    '.sab-db text{font:800 12px var(--body,system-ui);fill:#fff;stroke:none;text-anchor:middle}',
-    '.sab-cb circle{fill:var(--accent);stroke:#fff;stroke-width:2}',
-    '.sab-cb text{font:800 12px var(--body,system-ui);fill:#fff;stroke:none;text-anchor:middle}',
-
-    /* THE CITY, FROM INSIDE — a full-stage panel, not a small modal */
-    /* THE PANEL SCROLLS, NOT THE PAGE.
-       `position:sticky` on the head did nothing, and it could not: sticky pins to the
-       nearest scrolling ancestor, and the scrolling ancestor here was the document —
-       so a screen into Vidya the whole panel, title and exit included, had simply gone
-       up past the top of the window. A child was in a long list with no name on it and
-       no door, which is the thing sticky was supposed to prevent.
-
-       Bounding the panel makes it its own scroller: the head stays because there is now
-       something for it to stay inside, and the page behind stops sliding the game away. */
-    '.sab-city{background:var(--card);border:0;border-radius:20px;padding:12px 12px 16px;box-shadow:0 2px 6px rgba(30,20,64,.05),0 14px 40px rgba(30,20,64,.08);max-height:min(82vh,900px);overflow:auto;overscroll-behavior:contain}',
-    /* THE HEAD STAYS. A screen into Vidya, the title and the way out had both gone off
-       the top: a child was in a long list with no name on it and no door. */
-    '.sab-city .chead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:5;' +
-      'background:var(--card);padding:6px 0 8px;box-shadow:0 8px 12px -8px rgba(30,20,64,.18)}',
-    '.sab-city h3{margin:0;font:800 20px/1.1 var(--display,Georgia,serif)}',
-    '.sab-city .mono{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase}',
-    '.sab-works{display:flex;flex-direction:column;gap:5px;margin:8px 0}',
-    '.sab-work{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:7px 11px;border:0;border-radius:13px;background:var(--card2,var(--card));box-shadow:0 1px 2px rgba(30,20,64,.05),0 4px 14px rgba(30,20,64,.06);font-size:13.5px;opacity:.5}',
-    '.sab-work.built{opacity:1;font-weight:700}',
-    '.sab-work.now{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft,rgba(0,0,0,.05))}',
-    '.sab-work i{font-style:normal;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}',
-    /* the praja: four compact tiles, not four banners — icon, name, a count flanked
-       by round +/- , the explainer as a whisper underneath */
-    '.sab-jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:7px;margin:6px 0}',
-    '.sab-job{display:flex;flex-direction:column;gap:3px;align-items:center;text-align:center;padding:7px 6px;border-radius:12px;' +
-      'background:linear-gradient(165deg,var(--card),var(--card2,var(--card)));box-shadow:0 1px 2px rgba(30,20,64,.06),0 6px 18px rgba(30,20,64,.07)}',
-    '.sab-job b{font:800 12px var(--body,system-ui)}',
-    '.sab-job .row2{display:flex;align-items:center;gap:10px}',
-    '.sab-job .n{font:800 17px var(--display,Georgia,serif);min-width:22px}',
-    '.sab-job .pm{width:40px;height:40px;border-radius:50%;border:0;background:var(--accent-soft,rgba(91,63,214,.1));color:var(--accent);font:800 20px/1 var(--body,system-ui);cursor:pointer;box-shadow:0 1px 3px rgba(30,20,64,.1)}',
-    '.sab-job .pm:disabled{opacity:.35;cursor:default}',
-    '.sab-job .what{font-size:10px;color:var(--muted);line-height:1.3}',
-    '.sab-work.built i{background:var(--accent);border-color:var(--accent);color:#fff}',
-    '.sab-quest{background:linear-gradient(165deg,var(--card),color-mix(in srgb,var(--accent2) 7%,var(--card)));border:0;border-left:4px solid var(--accent2);border-radius:14px;padding:9px 12px;margin:5px 0;box-shadow:0 4px 14px rgba(30,20,64,.06)}',
-    '.sab-quest .who{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent2)}',
-    '.sab-quest p{margin:6px 0 10px;font-size:15px;line-height:1.5}',
-    '.sab-cfact{font-size:14px;line-height:1.55;color:var(--text2,var(--text));background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);padding:12px;margin:6px 0}',
-    '.sab-hero{width:100%;aspect-ratio:3/1.35;object-fit:cover;border-radius:var(--radius-lg);border:1px solid var(--line);margin:10px 0 2px;display:block}',
-    '.sab-hero.dim{filter:grayscale(.85) sepia(.15) brightness(.92)}',
-    '.sab-herocap{font-size:12px;color:var(--muted);margin:4px 0 8px}',
-    '.sab-vthumb{width:112px;height:75px;object-fit:cover;border-radius:10px;border:1px solid var(--line);flex:none}',
-    '.sab-cardart{width:100%;max-height:96px;object-fit:cover;border-radius:12px;margin:0 0 8px;display:block}',
-    /* DESKTOP FIT. On a monitor the HUD, the action row, the map and the guide should
-       share one screen without the page scrolling — the map gives a little height and
-       the paintings stop being posters. Phones keep the tall map. */
-    '@media (min-width: 900px){' +
-      '.sab-wrap{gap:8px}' +
-      /* A DESKTOP HAS ROOM FOR THE RAIL BESIDE THE MAP, so it stops being an overlay.
-         While the board was letterboxed the rail happened to land in the dead ground
-         and cleared the land by accident; taking the letterbox away put it over the
-         northeast. Reserving the strip as padding means the map's own box ends where
-      /* A PORTRAIT MAP ON A LANDSCAPE SCREEN IS BOUND BY HEIGHT, so height is what to
-         spend: the width follows from the map's own ratio, and that is the only way a
-         1000x1100 map gets bigger on a wide screen without being cropped.
-         There is no reserved strip here any more. The rail used to float over the board
-         and pass F bought it room by taking 280px of board -- on every screen, whether
-         or not anything was live. The rail is simply not on the map now. */
-      '.sab-stage{width:min(100%,calc(84vh*10/11))}' +
-    '}',
-    /* THE HUD GOES BESIDE THE MAP, NOT ABOVE IT, ONCE THERE IS ROOM.
-       India is taller than it is wide, so on a landscape screen the board is bound by
-       height and can never fill the width without being cropped -- and cropping India
-       is not on the table. Stacking the bar on top then spent the one axis that was
-       actually scarce: the board lost ~110px of height to a row that had 500px of
-       empty space beside it, and the map sat narrow in the middle of a wide card with
-       dead ground either side. That is what "the map is a quarter of the page" is.
-       Beside it, the bar costs the board nothing and the board takes the whole column.
-       Below 1100px there is no room for a second column and the bar goes back on top. */
-    '@media (min-width: 1100px){' +
-      /* THE BOARD'S COLUMN IS SIZED HERE, NOT BY THE BOARD. An `auto` column sizes to
-         its content while the stage sizes itself from `100%` of that column, which is
-         circular: the pair collapsed to 609px and the map got SMALLER than it had been
-         stacked. The column is the dial now and the stage simply fills it. */
-      '.sab-wrap{display:grid;' +
-        'grid-template-columns:min(64vw,calc(96vh*10/11)) minmax(240px,1fr);' +
-        'column-gap:12px;align-content:start;grid-auto-rows:min-content}' +
-      '.sab-wrap>.sab-stage{grid-column:1;grid-row:1;align-self:start;width:100%}' +
-      '.sab-side{display:flex;flex-direction:column;gap:8px;grid-column:2;grid-row:1;' +
-        'align-self:start;position:sticky;top:138px}' +
-      '.sab-realm{display:flex}' +
-
-      '.sab-wrap>.sab-tray,.sab-wrap>#sab-cityhost{grid-column:1/-1;grid-row:1}' +
-      /* a column, not a strip: it may wrap now, and the turn button is the widest thing */
-      '.sab-bar{flex-wrap:wrap;row-gap:8px}' +
-      '.sab-bar .sab-gap{display:none}' +
-      '.sab-globals{flex-wrap:wrap}' +
-      '.sab-stage{width:100%}' +
-      '.sab-hero{max-height:180px;aspect-ratio:auto}' +
-      '.sab-cardart{max-height:170px;object-fit:cover}' +
-      '.sab-vthumb{width:96px;height:64px}' +
-    '}',
-    /* ============ SABHYATA ALIVE — the sprite and motion layer ============ */
-    /* towns as painted sprites that grow with level; the lamp stays lit at
-       their foot. Selection and keyboard cues move to the halo ring. */
-    '.sab-cityimg{pointer-events:none;filter:drop-shadow(0 3px 3px rgba(30,20,64,.28))}',
-    '.sab-site.asleep .sab-cityimg{filter:grayscale(.92) brightness(.9);opacity:.7}',
-    '.sab-site.dustyv .sab-cityimg{filter:grayscale(.45) brightness(.95) drop-shadow(0 3px 3px rgba(30,20,64,.2))}',
-    /* a remembered city: golden, quiet, and never in anyone\'s way */
-    '.sab-site.hercity .sab-cityimg{filter:sepia(.55) saturate(.75) brightness(1.03) drop-shadow(0 2px 3px rgba(160,120,40,.35));opacity:.9}',
-    '.sab-site.hercity circle.core{fill:#c9a24b;animation-duration:5s}',
-    '.sab-site.hercity circle.halo{stroke:#c9a24b;stroke-width:2;opacity:.5}',
-    '.sab-site.hercity text{opacity:.75}',
-    '.sab-site.sel circle.halo{stroke:var(--accent3);stroke-width:3.5;opacity:.9}',
-    /* the movers: carts on roads, boats on rivers, walkers in the mist */
-    '.sab-cart image,.sab-boat image,.sab-exwalk image{pointer-events:none}',
-    '.sab-exwalk image{animation:sabbob 1.05s ease-in-out infinite}',
+    '.sab-site .halo{display:none}',
+    '.sab-site.sel .halo,.sab-site.kbd .halo,.sab-site:focus-visible .halo{display:inline;fill:#FFC233;stroke:none;opacity:.95}',
+    '.sab-site.kbd .halo,.sab-site:focus-visible .halo{fill:#FFFDF8;stroke:#14161A;stroke-width:3}',
+    '.sab-site.asleep .sab-cityimg{opacity:.62;filter:grayscale(1)}',
+    '.sab-site.dustyv .sab-cityimg,.sab-site.fading .sab-cityimg{filter:grayscale(.55)}',
+    '.sab-lab rect{fill:#FFFDF8}',
+    '.sab-lab text{fill:#14161A;font-weight:900;font-size:16px;letter-spacing:-.01em;font-family:var(--body,system-ui,sans-serif)}',
+    '.sab-site.asleep .sab-lab rect{fill:#E3E5EB}',
+    '.sab-site.sel .sab-lab rect{fill:#FFC233}',
+    '.sab-mk{pointer-events:none}',
+    '.sab-mist{pointer-events:none}',
+    '#sab-fogrect{fill:#CDD1D9}',
+    '[data-mode="night"] #sab-fogrect{fill:#272D38}',
+    '.sab-cloud path{fill:#E9EBF0}',
+    '[data-mode="night"] .sab-cloud path{fill:#343B48}',
+    '.sab-cloud{animation:sabcloud 34s ease-in-out infinite alternate}',
+    '.sab-cloud.b{animation-duration:47s;animation-direction:alternate-reverse}',
+    '@keyframes sabcloud{from{transform:translateX(-26px)}to{transform:translateX(26px)}}',
+    '.sab-exwalk image{animation:sabbob 1s ease-in-out infinite}',
     '@keyframes sabbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}',
-    /* Vismriti breathes: two soft wisps drifting inside the fog’s own mask */
-    '.sab-mistdrift ellipse{animation:sabdrift 46s ease-in-out infinite alternate}',
-    '.sab-mistdrift ellipse:nth-child(2){animation-duration:61s;animation-delay:-20s}',
-    '@keyframes sabdrift{from{transform:translate(-60px,20px)}to{transform:translate(70px,-30px)}}',
-    /* event sparks: diyas rising at an utsav, a grey swirl for the mist, rings for growth */
-    '.sab-diya{animation:sabdiya 2.4s ease-out forwards}',
-    '@keyframes sabdiya{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-75px) scale(.7)}}',
-    '.sab-swirl{animation:sabswirl 2.8s ease-in-out forwards}',
-    '@keyframes sabswirl{0%{opacity:0;transform:scale(.4) rotate(0deg)}30%{opacity:.75}100%{opacity:0;transform:scale(1.5) rotate(150deg)}}',
-    '.sab-ringfx{fill:none;stroke:var(--accent2);stroke-width:3;animation:sabringfx 1.6s ease-out forwards}',
-    '@keyframes sabringfx{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(2.2)}}',
-    /* the city painting becomes a stage: praja walk it, birds cross it,
-       the unbuilt monument stands in bamboo */
-    '.sab-scene{position:relative;overflow:hidden;border-radius:var(--radius-lg);border:1px solid var(--line);margin:10px 0 2px}',
-    /* the kit board is a fixed-size diamond scaled to the scene, so every
-       percent the game already speaks in still means the same place */
-    '.sab-kitbar{position:absolute;right:8px;top:8px;z-index:7;display:flex;gap:6px;align-items:center;',
-    '  flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 16px)}',
-    '.sab-kitbar .z{font:700 11px/1 var(--body);color:#f6efe1;background:rgba(24,16,34,.72);',
-    '  min-height:36px;display:flex;align-items:center;justify-content:center;padding:0 7px;',
-    '  border-radius:9px;min-width:44px;font-variant-numeric:tabular-nums}',
-    /* the shop: one row per thing, and every row says its price and its point */
-    /* the handle sits on the board; the shelf slides over its bottom third */
-    '.sab-dhandle{position:absolute;left:8px;bottom:8px;z-index:8;display:flex;align-items:center;',
-    '  min-height:40px;',
-    '  gap:7px;border:1px solid rgba(255,255,255,.35);background:rgba(24,16,34,.82);color:#f6efe1;',
-    '  font:800 12.5px/1 var(--body);padding:9px 13px 9px 10px;border-radius:11px;cursor:pointer;',
-    '  backdrop-filter:blur(5px);max-width:62%}',
-    '.sab-dhandle img{width:26px;height:26px;object-fit:contain;object-position:50% 100%}',
-    '.sab-dhandle em{font-style:normal;font-size:15px;line-height:1}',
-    '.sab-dhandle b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-    '.sab-dhandle:hover{border-color:var(--accent2)}',
-    '.sab-dhandle:focus-visible{outline:3px solid var(--accent);outline-offset:2px}',
-    /* A shelf that covers the city is a shelf you cannot build on. It is now
-       a band you can see the board through, and only as tall as its tiles. */
-    '.sab-drawer{position:absolute;left:0;right:0;bottom:0;z-index:9;',
-    '  display:flex;flex-direction:column;background:rgba(18,12,26,.34);',
-    '  backdrop-filter:blur(4px) saturate(1.15);',
-    '  border-top:1px solid rgba(255,255,255,.13);border-radius:13px 13px 0 0;color:#f6efe1;',
-    /* the board shows through, so the text needs its own contrast rather than
-       a panel behind it */
-    '  text-shadow:0 1px 3px rgba(12,8,18,.95),0 0 10px rgba(12,8,18,.7)}',
-    '.sab-dhead{display:flex;align-items:center;gap:5px;padding:5px 6px 3px}',
-    '.sab-dtabs{display:flex;gap:5px;overflow-x:auto;flex:1;scrollbar-width:none}',
-    '.sab-dtabs::-webkit-scrollbar{display:none}',
-    '.sab-dtab{flex:0 0 auto;border:1px solid rgba(255,255,255,.26);background:rgba(18,12,26,.42);',
-    '  color:#e4d9c4;font:700 10.5px/1 var(--body);min-height:32px;padding:0 10px;',
-    '  border-radius:8px;cursor:pointer;white-space:nowrap}',
-    '.sab-dtab i{font-style:normal;opacity:.6;margin-left:5px}',
-    '.sab-dtab.on{background:var(--accent);border-color:var(--accent);color:#2a1a10}',
-    '.sab-dtab:focus-visible,.sab-dclose:focus-visible,.sab-tile:focus-visible{outline:3px solid var(--accent);outline-offset:2px}',
-    '.sab-dclose{flex:0 0 auto;border:0;background:none;color:#d9cdb8;font-size:16px;cursor:pointer;',
-    '  min-width:36px;min-height:32px}',
-    '.sab-dhint{flex:0 0 auto;font:700 10px/1 var(--body);color:#a2937c;white-space:nowrap}',
-    '.sab-drow{padding:0 7px 5px}',
-    '.sab-drow .sab-grow{width:100%;justify-content:center}',
-    /* Grow lives with the city it grows, not on the realm map beside Route */
-    '.sab-grow{position:absolute;right:8px;bottom:8px;z-index:8;display:flex;align-items:center;',
-    '  min-height:40px;',
-    '  gap:8px;border:1px solid rgba(255,255,255,.3);background:rgba(24,16,34,.82);color:#f6efe1;',
-    '  font:800 12.5px/1 var(--body);padding:9px 12px;border-radius:11px;cursor:pointer;',
-    '  backdrop-filter:blur(5px)}',
-    '.sab-grow em{font-style:normal;font-weight:700;color:var(--accent2)}',
-    '.sab-grow.can{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}',
-    '.sab-grow:disabled{opacity:.5;cursor:default}',
-    '.sab-grow:focus-visible{outline:3px solid var(--accent);outline-offset:2px}',
-    '.sab-drawer .sab-grow{position:static;flex:0 0 auto;min-height:32px;padding:0 10px;',
-    '  font-size:10.5px;border-radius:8px;gap:6px;background:rgba(18,12,26,.5)}',
-    '.sab-dhold{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:0 8px 5px;font-size:11.5px}',
-    '.sab-dhold .sab-btn{padding:4px 8px;font-size:10.5px}',
-    '.sab-dtiles{display:flex;gap:6px;overflow-x:auto;padding:1px 7px 7px;',
-    '  scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}',
-    '.sab-tile{flex:0 0 74px;scroll-snap-align:start;display:grid;gap:1px;justify-items:center;',
-    '  border:1px solid rgba(255,255,255,.22);background:rgba(18,12,26,.42);color:#f6efe1;',
-    '  border-radius:9px;padding:5px 3px 5px;cursor:pointer;font:inherit;text-align:center}',
-    '.sab-tile .art{position:relative;width:42px;height:34px;display:flex;align-items:flex-end;justify-content:center}',
-    '.sab-tile .art img{max-width:42px;max-height:34px;object-fit:contain}',
-    '.sab-tile .art.crop{border-radius:8px;overflow:hidden;height:44px;width:52px}',
-    '.sab-tile .art.crop img{width:52px;height:44px;max-width:none;max-height:none;',
-    '  object-fit:cover;object-position:50% 50%}',
-    '.sab-tile .art u{position:absolute;right:-3px;top:-3px;text-decoration:none;font:800 9px/1 var(--body);',
-    '  background:var(--accent);color:#2a1a10;border-radius:6px;padding:1px 3px}',
-    '.sab-tile b{font:800 9.5px/1.15 var(--body);max-width:70px;overflow:hidden;',
-    '  text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}',
-    '.sab-tile .c{font:700 9.5px/1 var(--body);color:var(--accent2);white-space:nowrap}',
-    '.sab-tile .g{font:700 9px/1 var(--body);color:#7fd6a8;white-space:nowrap}',
-    '.sab-tile.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}',
-    /* A LOCKED THING IS SHOWN, NOT HIDDEN. Greyed, with the research that
-       would open it in place of the price, so the shop is where a child finds
-       out what the plough is FOR. */
-    '.sab-tile.locked{opacity:.55;cursor:default;border-style:dashed}',
-    '.sab-tile.locked .art img{filter:grayscale(1)}',
-    '.sab-tile .c.lock{color:#d8c9a8;font-weight:700;max-width:70px;overflow:hidden;',
-    '  text-overflow:ellipsis;white-space:nowrap}',
-    /* people are counted, not bought: the tile carries the same two buttons
-       the corner chips do, sized for a thumb like everything else here */
-    '.sab-ptile{flex:0 0 78px}',
-    '.sab-ptile .pmrow{display:flex;gap:4px;margin-top:1px}',
-    '.sab-ptile .pm{min-width:26px;min-height:22px;border-radius:7px;',
-    '  border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.08);',
-    '  color:#f6efe1;font:800 12px/1 var(--body);cursor:pointer;padding:0}',
-    '.sab-ptile .pm:disabled{opacity:.35;cursor:default}',
-    '.sab-ptile .pm:hover:not(:disabled){border-color:var(--accent2)}',
-    /* the card a building opens */
-    '.sab-pcart{display:block;margin:6px auto 2px;max-width:120px;max-height:96px;object-fit:contain}',
-    '.sab-pgive{font:800 14px/1.3 var(--body);color:#7fd6a8;margin:4px 0 2px}',
-    '.sab-pgive span{font:600 11px/1 var(--body);color:var(--muted)}',
-    '.sab-pcrews{margin-top:8px;border-top:1px solid var(--line);padding-top:6px;text-align:left}',
-    '.sab-pcrew{display:flex;align-items:center;gap:8px;padding:4px 0}',
-    '.sab-pcrew img{width:30px;height:30px;object-fit:contain;flex:0 0 30px}',
-    '.sab-pcrew>span{flex:1 1 auto;min-width:0}',
-    '.sab-pcrew b{display:block;font:800 12px/1.2 var(--body)}',
-    '.sab-pcrew i{display:block;font:400 10.5px/1.3 var(--body);color:var(--muted);font-style:normal}',
-    '.sab-pcrew .pmrow{flex:0 0 auto;display:flex;align-items:center;gap:5px}',
-    '.sab-pcrew .pmrow em{font:800 13px/1 var(--body);font-style:normal;min-width:14px;text-align:center}',
-    '.sab-pcrew .pm{min-width:30px;min-height:30px;border-radius:8px;',
-    '  border:1px solid var(--line);background:transparent;color:inherit;',
-    '  font:800 15px/1 var(--body);cursor:pointer;padding:0}',
-    '.sab-pcrew .pm:disabled{opacity:.35;cursor:default}',
-    /* the crew, standing on the board where they work. Anchored at the south
-       corner of the cell, so the sprite is nudged up by its own height and
-       half a tile left to sit ON the diamond rather than beside it. */
-    '.sab-kcrowd{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}',
-    '.sab-kworker{position:absolute;width:38px;height:48px;object-fit:contain;',
-    '  object-position:50% 100%;transform:translate(-50%,-100%);',
-    '  filter:drop-shadow(0 2px 2px rgba(24,16,34,.45))}',
-    '.sab-tile.poor{opacity:.5}',
-    '.sab-tile:disabled{opacity:.35;cursor:default}',
-    '@media (max-width:560px){.sab-tile{flex:0 0 68px}}',
-    /* The built board gets a WINDOW, not the whole page. Bounded height means
-       the board scrolls inside it, the build handle at its bottom edge is
-       always reachable, and the city never pushes everything else off screen. */
-    /* THE BUILT CITY IS THE WHOLE SCREEN.
-       It used to be a panel with a page under it: the board at the top and the
-       master builder's question somewhere below the fold, so the city was a
-       thing you scrolled past to reach its own questions. Nothing hangs under
-       it now — the tellings and the works are tabs, the questions are the
-       bell — so it takes the window, and the window does not scroll. */
-    '.sab-scene.iskit.full{position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;margin:0;border:0;',
-    '  border-radius:0;height:100vh;height:100dvh;max-height:none;background:#e6dbc2}',
-    '.sab-scene.iskit.full .sab-view{height:100%}',
-    'body.sab-full{overflow:hidden}',
-    /* A FIXED ELEMENT IS ONLY AS HIGH AS THE CONTEXT IT IS TRAPPED IN.
-       #gamehost carries z-index:1, so the city's own z-index:70 was being
-       compared against its siblings INSIDE gamehost and capped at 1 — and the
-       sticky topbar, at 40 in the context above, painted straight over a city
-       that was supposed to be the whole screen. Dropping gamehost's index
-       while a city is open lets the city compete with the bar directly. It is
-       put back the moment the city closes. */
-    'body.sab-full #gamehost{z-index:auto}',
-    /* the wrapper's own padding is all that is left under a full city */
-    'body.sab-full .sab-city{padding:0}',
-    /* a way out that does not depend on knowing about Escape */
-    '.sab-leave{position:absolute;left:8px;top:8px;z-index:9;display:flex;align-items:center;gap:6px;',
-    '  min-height:36px;padding:0 12px;border-radius:11px;cursor:pointer;font:800 12px/1 var(--body);',
-    '  border:1px solid rgba(255,255,255,.35);background:rgba(24,16,34,.72);color:#f6efe1}',
-    '.sab-leave:hover{border-color:var(--accent2)}',
-    '.sab-leave:focus-visible{outline:3px solid var(--accent);outline-offset:2px}',
-    /* THE BELL — how many things in this city want a decision */
-    '.sab-bell{position:absolute;left:8px;top:52px;z-index:9;min-width:36px;min-height:36px;',
-    '  border-radius:11px;cursor:pointer;font:800 16px/1 var(--body);',
-    '  border:1px solid rgba(255,255,255,.35);background:rgba(24,16,34,.72);color:#f6efe1}',
-    '.sab-bell:hover{border-color:var(--accent2)}',
-    '.sab-bell:focus-visible{outline:3px solid var(--accent);outline-offset:2px}',
-    '.sab-bell.hot{border-color:var(--accent);box-shadow:0 0 0 2px rgba(230,160,60,.35)}',
-    '.sab-bell u{text-decoration:none;position:absolute;right:-5px;top:-5px;background:var(--accent);',
-    '  color:#2a1a10;border-radius:7px;padding:1px 4px;font:800 9px/1.3 var(--body)}',
-    /* NO BACKDROP FILTER, NO SCROLL BOX. Both were decoration, and both are
-       ways an overlay can stop taking taps on an engine I cannot test here —
-       a blurred backdrop inside a position:fixed ancestor has a long history
-       of eating pointer events in WebKit. The background is nearly opaque
-       anyway, and six rows fit the shortest screen without scrolling. */
-    '.sab-calllist{position:absolute;left:8px;top:94px;z-index:12;width:min(278px,72vw);',
-    '  display:flex;flex-direction:column;gap:4px;padding:7px;border-radius:13px;',
-    '  border:1px solid rgba(255,255,255,.28);background:#241429}',
-    '.sab-callhead{font:800 9.5px/1 var(--body);letter-spacing:.09em;text-transform:uppercase;',
-    '  color:var(--accent2);padding:3px 6px 5px}',
-    /* A ROW IS A DOOR AND HAS TO LOOK LIKE ONE: an icon, what pressing it
-       does, a line saying why, and a chevron. The first version was a bare
-       phrase on a dark strip, which reads as a caption — something to be told,
-       not something to press. */
-    '.sab-callrow{display:flex;align-items:center;gap:9px;min-height:46px;padding:5px 9px;',
-    '  border-radius:10px;cursor:pointer;text-align:left;color:#f6efe1;font:inherit;',
-    '  border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07)}',
-    '.sab-callrow:hover{border-color:var(--accent2);background:rgba(255,255,255,.12)}',
-    '.sab-callrow:active{transform:translateY(1px)}',
-    '.sab-callrow:focus-visible{outline:3px solid var(--accent);outline-offset:2px}',
-    '.sab-callrow .ic{flex:0 0 auto;display:flex;opacity:.9}',
-    '.sab-callrow .tx{flex:1 1 auto;min-width:0}',
-    '.sab-callrow b{display:block;font:700 12.5px/1.25 var(--body);',
-    '  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-    '.sab-callrow i{display:block;font:400 10px/1.3 var(--body);font-style:normal;opacity:.68;',
-    '  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-    '.sab-callrow em{flex:0 0 auto;font-style:normal;color:var(--accent);font-size:11px}',
-    '.sab-callrow .go{flex:0 0 auto;font:700 17px/1 var(--body);opacity:.5}',
-    '.sab-callrow.hot{background:rgba(230,160,60,.18);border-color:rgba(230,160,60,.5)}',
-    /* the card, in the panel's own place */
-    '.sab-calllist.iscard{width:min(340px,86vw);max-height:calc(100% - 158px);overflow:auto;',
-    '  -webkit-overflow-scrolling:touch}',
-    '.sab-callback{align-self:flex-start;min-height:34px;padding:0 10px;border-radius:9px;',
-    '  border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#f6efe1;',
-    '  font:700 11px/1 var(--body);cursor:pointer;margin-bottom:2px}',
-    '.sab-callback:hover{border-color:var(--accent2)}',
-    '.sab-cardtitle{margin:2px 4px 4px;font:800 15px/1.25 var(--display,Georgia,serif);color:#f6efe1}',
-    '.sab-cardbody{padding:0 4px 4px;color:#f6efe1;font-size:12.5px;line-height:1.5}',
-    '.sab-cardbody p{margin:6px 0}',
-    '.sab-cardbody .sab-btn{margin:4px 0}',
-    /* THE CARD IS DARK, SO ITS WORDS ARE LIGHT — every one of them, said here. A fact tile
-       took the page's own .sab-cfact colour (the world's dark brown, made for a light card)
-       and sat at about 2:1 on the teak; the whisper and the notes took --muted the same way
-       (owner, 8 Oct 2026: "can't read the text in Sabhyata cities"). check-sabhyata
-       `cardtext` measures every line of every card, day and night. */
-    '.sab-cardbody .sab-cfact{background:rgba(255,255,255,.06);border-radius:9px;padding:7px 9px;',
-    '  margin:6px 0;font-size:12.5px;line-height:1.5;color:var(--hud-tx,#f6efe1)}',
-    '.sab-note{color:var(--muted)}',
-    '.sab-cardbody .sab-note,.sab-cardbody .tiny{color:rgba(248,240,225,.84)}',
-    '.sab-cardbody img{max-width:100%;border-radius:9px}',
-    '.sab-cardbody .mch{display:inline-block;margin:2px 3px 2px 0;padding:3px 7px;border-radius:8px;',
-    '  background:rgba(255,255,255,.08);font:700 10.5px/1.3 var(--body);color:var(--hud-tx,#f6efe1);',
-    '  border:1px solid rgba(255,255,255,.22)}',
-    /* the milestone chips' own colours are made for a light card (.mch.done is the world's accent,
-       .mch.next its ink) and outrank the line above — so on the teak card each says it again */
-    '.sab-cardbody .mch.done{color:var(--hud-up,#a9df9e);border-color:rgba(169,223,158,.55)}',
-    '.sab-cardbody .mch.next{color:var(--hud-tx,#f8f0e1);border-color:var(--brass,#d4a650)}',
-    '.sab-cardbody .mch.star{color:#f3d48c;border-color:var(--brass,#d4a650)}',
-    '.sab-cardbody .sab-treshint{background:rgba(230,160,60,.14);border-radius:9px;padding:7px 9px;',
-    '  margin:6px 0;font-size:12px;font-style:italic;color:#f5dcaa}',
-    '.sab-scene.iskit{overflow:hidden;position:relative;',
-    '  height:min(66vh,620px);min-height:340px;touch-action:none}',
-    '@media (max-width:560px){.sab-scene.iskit{height:min(60vh,480px)}}',
-    '.sab-view{position:absolute;top:0;right:0;bottom:0;left:0;overflow:auto;-webkit-overflow-scrolling:touch;',
-    '  cursor:grab;scrollbar-width:thin}',
+    '.sab-ringfx{fill:none;stroke:#FFC233;stroke-width:5;animation:sabringfx .9s ease-out forwards}',
+    '@keyframes sabringfx{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(2.4)}}',
+    '.sab-diya{animation:sabdiya 1.6s ease-out forwards}',
+    '@keyframes sabdiya{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-60px) scale(.8)}}',
+    '.sab-swirl{animation:sabswirl 1.8s ease-in-out forwards}',
+    '@keyframes sabswirl{0%{opacity:0;transform:scale(.4)}30%{opacity:.8}100%{opacity:0;transform:scale(1.5)}}',
+    '.sab-o1{stop-color:#F1E8D0}',
+    '.sab-o2{stop-color:#9FD2DF}',
+    '[data-mode="night"] .sab-o1{stop-color:#2B2A26}',
+    '[data-mode="night"] .sab-o2{stop-color:#1B3346}',
+    '.sab-era i{font-style:normal}',
+    /* ============================== THE CARD — a sheet that comes up on a phone, a solid block in the middle on a desk */
+    '.sab-over{position:fixed;top:0;right:0;bottom:0;left:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(20,22,26,.6);overflow:auto;overscroll-behavior:contain}',
+    '.sab-card{position:relative;width:100%;max-width:560px;max-height:100%;overflow:auto;scrollbar-width:none;margin:auto;padding:28px;border-radius:30px;background:var(--card);color:var(--text);animation:sabrisein .22s ease-out}',
+    '.sab-card::-webkit-scrollbar{display:none}',
+    '.sab-card.w1{max-width:620px}',
+    '.sab-card.w2{max-width:1000px}',
+    '.sab-card h3{margin:2px 0 12px;font-weight:900;font-size:36px;line-height:1;letter-spacing:-.035em;text-wrap:balance}',
+    '.sab-card h4{margin:14px 0 6px;font-weight:900;font-size:20px;line-height:1.1;letter-spacing:-.02em}',
+    '.sab-card p{margin:0 0 12px;font-size:17px;line-height:1.45;color:var(--text2);text-wrap:pretty}',
+    '.sab-card p.tiny{font-size:15px;color:var(--muted)}',
+    '.sab-card p b,.sab-card p strong{color:var(--text)}',
+    '.sab-card .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}',
+    '.sab-card .row .sab-btn{flex:1 1 180px}',
+    '.sab-card .row .sab-btn.go{flex:2 1 220px}',
+    '.sab-cardart{display:block;width:calc(100% + 56px);max-width:none;margin:-28px -28px 20px;height:min(230px,22vh);object-fit:cover;border-radius:30px 30px 0 0}',
+    '.sab-badgel{display:inline-block;margin:0 0 12px;padding:7px 13px 7px 8px;border-radius:14px;background:var(--card2);color:var(--text);font-weight:800;font-size:14px;line-height:1.25}',
+    '.sab-cbadge2{display:inline-block;margin:0 0 8px;font-weight:800;font-size:14px;line-height:1.3;color:var(--muted)}',
+    '.sab-cbadge2 .si,.sab-badgel .si{width:22px;height:22px}',
+    '.sab-made{display:inline-block;padding:3px 9px;border-radius:9px;background:var(--card2);color:var(--muted);font-weight:700;font-size:13px;line-height:1.3}',
+    '.sab-unchecked{display:block;margin:0 0 12px;font-style:normal;font-weight:700;font-size:14px;line-height:1.4;color:var(--muted)}',
+    /* a fact: its first line, and the rest of it behind "Know more" */
+    '.sab-cfactbox,.sab-cfact{margin:0 0 12px;padding:16px 18px;border-radius:20px;background:var(--card2);color:var(--text)}',
+    '.sab-card .row+.sab-cfactbox{margin-top:16px}',
+    '.sab-cfactbox p,.sab-cfact,.sab-cfact p{margin:0;font-size:16px;line-height:1.45;color:var(--text)}',
+    '.sab-cfact{line-height:1.45}',
+    '.sab-cfactbox details,.sab-cfact details{margin-top:4px}',
+    '.sab-cfactbox summary,.sab-cfact summary,.sab-know summary{display:inline-flex;align-items:center;min-height:44px;font-weight:900;font-size:16px;color:var(--text);cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}',
+    '.sab-cfactbox summary::-webkit-details-marker,.sab-cfact summary::-webkit-details-marker,.sab-know summary::-webkit-details-marker{display:none}',
+    '.sab-csrc{margin-top:8px !important;font-weight:700;font-size:14px !important;line-height:1.4 !important;color:var(--muted) !important}',
+    '.sab-know{margin:0 0 4px}',
+    /* the story: a face, a few big words */
+    '.sab-beat{display:flex;gap:18px;align-items:flex-start;margin-bottom:14px}',
+    '.sab-beat>div:first-child,.sab-camphead>div:first-child{flex:none;margin:0 !important}',
+    '.sab-beat>div:last-child,.sab-camphead>div:last-child{flex:1;min-width:0}',
+    '.sab-say{margin:6px 0 0 !important;font-weight:800;font-size:23px !important;line-height:1.24 !important;letter-spacing:-.015em;color:var(--text) !important}',
+    '.sab-riddleq{margin:6px 0 0 !important;font-weight:900;font-size:27px !important;line-height:1.14 !important;letter-spacing:-.025em;color:var(--text) !important}',
+    '.sab-riddleq b{font-weight:900}',
+    '.sab-told{padding:14px 18px;border-radius:20px;background:var(--mistc);color:var(--mist-t) !important;font-weight:700}',
+    '.sab-gface{width:84px;height:84px;display:grid;place-items:center;border-radius:28px;background:var(--sun);color:#14161A;font-weight:900;font-size:44px;line-height:1}',
+    '.sab-camphead{display:flex;gap:18px;align-items:center;margin-bottom:12px}',
+    '.sab-camphead h3{margin:4px 0 6px}',
+    '.sab-hook{font-weight:800;font-size:21px !important;line-height:1.28 !important;letter-spacing:-.01em;color:var(--text) !important}',
+    '.sab-guidecard{display:flex;gap:14px;align-items:center;margin:0 0 12px;padding:14px 16px;border-radius:22px;background:var(--card2)}',
+    '.sab-guidecard .sab-gface{width:64px;height:64px;border-radius:22px;font-size:34px;flex:none}',
+    '.sab-guidecard b{font-weight:900;font-size:19px}',
+    '.sab-guidecard p{margin:4px 0 0;font-size:15px;line-height:1.35}',
+    '.sab-goalline{padding:14px 18px;border-radius:20px;background:var(--g2);color:var(--gi) !important;font-weight:700}',
+    '.sab-goalline b{color:inherit !important}',
+    '.sab-goalline span{display:block;margin-top:4px;font-weight:700;font-size:15px}',
+    '.sab-ropts{display:grid;gap:10px;margin-top:18px}',
+    '.sab-ropt{justify-content:flex-start;min-height:68px;padding:12px 20px 12px 12px;border-radius:22px;background:var(--card2);border-bottom:5px solid var(--edge);font-size:19px;text-align:left}',
+    '.sab-ropt i{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:14px;background:var(--card);font-style:normal;font-weight:900;font-size:18px}',
+    '[class].gm-miss.sab-miss{position:static;margin:0;border:0;box-shadow:none;animation:none;padding:20px;border-radius:24px;background:var(--no-soft);color:var(--text);font-size:18px;line-height:1.35}',
+    '.sab-miss>b{color:var(--no);font-weight:900}',
+    '.sab-miss .gm-ans{display:block;margin:4px 0 8px;font-weight:900;font-size:28px;line-height:1.08;letter-spacing:-.025em}',
+    '.sab-miss .gm-teach{margin:0 0 8px;font-size:16px;line-height:1.42;color:var(--text)}',
+    '.sab-miss .gm-teach.sab-csrc{color:var(--text2) !important}',
+    '.sab-miss .gm-aage{margin-top:10px;width:100%}',
+    '.sab-yes{display:flex;align-items:center;gap:16px;margin:0 0 14px;padding:18px 20px;border-radius:24px;background:var(--ok);color:var(--ok-t)}',
+    '.sab-yes b{display:block;font-weight:900;font-size:30px;line-height:1.05;letter-spacing:-.03em}',
+    '.sab-yes span{display:block;margin-top:5px;font-weight:800;font-size:17px}',
+    '.sab-coinline{margin-top:10px !important}',
+    '.sab-heroface{width:110px;height:120px;object-fit:contain;float:right;margin:0 0 8px 14px}',
+    '.sab-log{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:6px}',
+    '.sab-log li{padding:11px 14px;border-radius:16px;background:var(--card2);font-weight:700;font-size:15px;line-height:1.35;color:var(--text2)}',
+    '.sab-log li b{font-weight:900;color:var(--text);margin-right:6px}',
+    '.sab-gain{font-weight:900 !important;font-size:19px !important;color:var(--text) !important}',
+    '.sab-or{margin:22px 0 0 !important;font-weight:800;color:var(--text) !important}',
+    '.sab-ropt span b{display:block;font-weight:900;font-size:19px;line-height:1.15}',
+    '.sab-ropt span small{display:block;margin-top:4px;font-weight:700;font-size:15px;line-height:1.3;color:var(--muted)}',
+    '.sab-card .sab-works{grid-template-columns:1fr;margin-bottom:14px}',
+    '.sab-card .sab-work{background:var(--card2);border-bottom:0}',
+    '.sab-card .sab-work .mk{background:var(--card)}',
+    '.sab-brk{padding:12px 0;border-bottom:2px solid var(--soft)}',
+    '.sab-brk b{display:block;font-weight:900;font-size:19px;line-height:1.2}',
+    '.sab-brk span{display:block;font-size:15px;font-weight:700;color:var(--muted);line-height:1.4}',
+    '.sab-brk i{font-style:normal}',
+    /* the opening: a picture, a name, one big button */
+    '.sab-over.open{padding:0;background:var(--g);display:block;overflow:auto}',
+    '.sab-over.open .sab-card{max-width:none;min-height:100%;max-height:none;margin:0;padding:0;border-radius:0;background:var(--g);color:var(--gi);display:grid;grid-template-columns:1.15fr 1fr;animation:none;overflow:visible}',
+    '.sab-opic{position:relative;overflow:hidden;min-height:260px;background:var(--g3)}',
+    '.sab-opic .k{position:absolute;left:0;top:0;transform-origin:0 0}',
+    '.sab-opic .mithu{position:absolute;right:5%;bottom:-2%;width:clamp(150px,19vw,280px)}',
+    '.sab-opic .pic{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transform:scale(1.1)}',
+    '.sab-modes2.one{grid-template-columns:1fr}',
+    '.sab-modebtn.q{min-height:72px;grid-template-columns:1fr}',
+    '.sab-modebtn.q b{font-size:20px}',
+    '.sab-lampline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}',
+    '.sab-lampline>b{font-weight:800;font-size:16px}',
+    '.sab-mface{flex:none}',
+    '.sab-mface img{display:block;width:100%;height:auto}',
+    '.sab-cardart{object-position:50% 40%}',
+    '.sab-cardart.asleep{filter:grayscale(1) brightness(1.08)}',
+    '.sab-cardart.woke{animation:sabwake 1s ease-out}',
+    '@keyframes sabwake{0%,20%{filter:grayscale(1) brightness(1.1)}100%{filter:none}}',
+    '.sab-woke{display:flex;align-items:center;gap:12px}',
+    '.sab-woke svg{flex:none;animation:sabflame .5s cubic-bezier(.2,.9,.3,1.25) both .3s;transform-origin:50% 80%}',
+    '.sab-dirs .sab-btn{flex:1 1 40% !important}',
+    '.sab-resface .si{width:84px;height:84px}',
+    '.sab-over.lit .sab-know{width:100%}',
+    '.sab-over.lit .sab-know p{color:var(--gi)}',
+    '.sab-over.lit .sab-souv .sab-know p{color:var(--text2)}',
+    '.sab-otop{position:absolute;top:14px;right:16px;left:16px;z-index:3;display:flex;justify-content:space-between;pointer-events:none}',
+    '.sab-otop>*{pointer-events:auto}',
+    '.sab-ot{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:84px clamp(24px,4.5vw,72px) 32px}',
+    '.sab-ot h1{margin:0;font-weight:900;font-size:clamp(56px,7.4vw,104px);line-height:.86;letter-spacing:-.055em}',
+    '.sab-ot .one{margin:0 0 6px;font-weight:700;font-size:20px;line-height:1.35;color:var(--gi)}',
+    '.sab-modes{display:grid;gap:12px;margin:0}',
+    '.sab-modebtn{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 14px;width:100%;min-height:76px;padding:14px 20px;border-radius:24px;border-bottom:6px solid var(--edge);background:var(--block);text-align:left}',
+    '.sab-modebtn b{font-weight:900;font-size:23px;line-height:1.05;letter-spacing:-.025em}',
+    '.sab-modebtn span{grid-column:1;font-weight:700;font-size:15px;line-height:1.35;color:var(--muted)}',
+    '.sab-modebtn .ar{grid-column:2;grid-row:1/3;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:var(--soft);color:inherit}',
+    '.sab-modebtn.go{min-height:116px;padding:20px 24px;border-radius:28px;background:var(--btn);color:var(--btn-t)}',
+    '.sab-modebtn.go b{font-size:34px;letter-spacing:-.035em}',
+    '.sab-modebtn.go span{color:var(--btn-t);font-size:16px}',
+    '.sab-modebtn.go .ar{background:var(--btn-t);color:var(--btn);width:60px;height:60px}',
+    '.sab-lamps{display:flex;flex-wrap:wrap;gap:5px;align-items:center}',
+    '.sab-lamps i{width:26px;height:26px;display:block}',
+    '.sab-lamps i svg{display:block;width:100%;height:100%}',
+    '.sab-lamps b{margin-left:8px;font-weight:800;font-size:16px}',
+    '.sab-modes2{display:grid;grid-template-columns:1fr 1fr;gap:12px}',
+    '.sab-bandline{margin:0;font-weight:700;font-size:14px !important;line-height:1.4;color:var(--gi) !important}',
+    /* a lamp is lit: the whole screen, the flame first */
+    '.sab-over.lit{padding:0;background:var(--g);display:block;overflow:auto}',
+    '.sab-over.lit .sab-card{max-width:760px;max-height:none;min-height:100%;margin:0 auto;padding:28px 24px 32px;border-radius:0;background:var(--g);color:var(--gi);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:none}',
+    '.sab-over.lit h3{font-size:clamp(44px,7vw,76px);line-height:.92;letter-spacing:-.05em;margin:8px 0 10px;color:var(--gi)}',
+    '.sab-over.lit p{color:var(--gi)}',
+    '.sab-flame{position:relative;width:200px;height:200px;margin:0 auto}',
+    '.sab-flame svg{display:block;width:100%;height:100%}',
+    '.sab-flame .f{transform-origin:50% 62%;animation:sabflame .7s cubic-bezier(.2,.9,.3,1.25) both .15s}',
+    '.sab-flame .r{transform-origin:50% 40%;animation:sabglowup .7s ease-out both .25s}',
+    '@keyframes sabflame{from{transform:scale(0)}to{transform:none}}',
+    '@keyframes sabglowup{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}',
+    '.sab-over.lit .sab-lamps{justify-content:center;margin:4px 0 14px}',
+    '.sab-over.lit .sab-lamps i{width:36px;height:36px}',
+    '.sab-over.lit .sab-lamps i.new{animation:sabbump .5s ease-out .5s}',
+    '.sab-tally{font-weight:800;font-size:18px !important;margin:0 0 16px !important}',
+    '.sab-souv{display:flex;gap:16px;align-items:flex-start;width:100%;margin:0 0 12px;padding:18px 20px;border-radius:26px;border-bottom:6px solid var(--edge);background:var(--block);color:var(--text);text-align:left}',
+    '.sab-souvart{flex:none;width:128px;height:128px;border-radius:20px;overflow:hidden;background:var(--card2);display:grid;place-items:center}',
+    '.sab-souvart img{width:100%;height:100%;object-fit:cover}',
+    '.sab-souv b{display:block;font-weight:900;font-size:22px;line-height:1.1;letter-spacing:-.02em;margin:3px 0 6px}',
+    '.sab-souv p,.sab-over.lit .sab-souv p{margin:0;font-size:16px;line-height:1.4;color:var(--text2)}',
+    '.sab-over.lit .sab-cfactbox{width:100%;background:var(--block);text-align:left}',
+    '.sab-over.lit .row{width:100%;justify-content:center}',
+    /* the lamp-map */
+    '.sab-lampmap{display:grid;grid-template-columns:minmax(260px,1fr) 1.2fr;gap:20px;align-items:start}',
+    '.sab-lampmap>svg{width:100%;height:auto;border-radius:24px;background:#BFDDE2}',
+    '[data-mode="night"] .sab-lampmap>svg{background:#1B2A3A}',
+    '.sab-lmland path{fill:#EBD59C;stroke:#EBD59C;stroke-width:1.2}',
+    '[data-mode="night"] .sab-lmland path{fill:#5C5230;stroke:#5C5230}',
+    '.sab-lmn{font-weight:900;font-size:34px;fill:#14161A;font-family:var(--body,system-ui,sans-serif)}',
+    '[data-mode="night"] .sab-lmn{fill:#F7F5EF}',
+    '.sab-lmlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}',
+    '.sab-lmrow{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;min-height:64px;padding:8px 10px;border-radius:20px;background:var(--card2)}',
+    '.sab-lmrow .n{width:44px;height:44px;display:grid;place-items:center;border-radius:15px;background:var(--card);font-weight:900;font-size:20px}',
+    '.sab-lmrow.lit .n{background:var(--sun);color:#14161A}',
+    '.sab-lmrow .t b{display:block;font-weight:900;font-size:17px;line-height:1.15}',
+    '.sab-lmrow .t i{display:block;margin-top:3px;font-style:normal;font-weight:700;font-size:14px;line-height:1.3;color:var(--muted)}',
+    '.sab-lmrow .sab-btn{min-height:48px;padding:8px 18px;font-size:16px;background:var(--card);border-bottom:0;border-radius:16px}',
+    '.sab-lmrow .sab-btn.go{background:var(--btn)}',
+    '.sab-hall{margin-top:18px}',
+    '.sab-hall ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}',
+    '.sab-hall li{padding:14px 16px;border-radius:20px;background:var(--card2);font-size:16px;line-height:1.35}',
+    '.sab-hall li p{margin:6px 0 0}',
+    /* a list of small things said as chips */
+    '.sab-mile{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}',
+    '.mch{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 14px;border-radius:14px;background:var(--card2);color:var(--text);font-weight:800;font-size:15px;line-height:1.2}',
+    '.mch.done{background:var(--ok);color:var(--ok-t)}',
+    '.mch.star{background:var(--sun);color:#14161A}',
+    '.mch.next{background:var(--g2);color:var(--gi)}',
+    /* ============================== THE CITY, THE WHOLE WINDOW */
+    '#sab-cityhost{position:absolute;top:0;right:0;bottom:0;left:0;z-index:20;overflow:hidden}',
+    '#sab-cityhost:empty{display:none}',
+    '.sab-city{position:absolute;top:0;right:0;bottom:0;left:0}',
+    '.sab-scene{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;background:#E6D3A2}',
+    '.sab-ctop{position:absolute;top:0;left:0;right:0;height:var(--bar);z-index:14;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--g);color:var(--gi)}',
+    '.sab-leave{flex:none;display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;background:var(--block);color:var(--text);cursor:pointer;padding:0}',
+    '.sab-leave span{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}',
+    '.sab-nameplate{min-width:0;flex:0 1 auto}',
+    '.sab-nameplate b{display:block;font-weight:900;font-size:30px;line-height:1;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.sab-nameplate span{display:block;margin-top:5px;font-weight:700;font-size:14px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.sab-nameplate span .si{width:18px;height:18px}',
+    '.sab-bell{position:relative;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px 0 12px;border:0;border-radius:18px;background:var(--block);color:var(--text);font-weight:800;font-size:16px;cursor:pointer}',
+    '.sab-bell u{min-width:28px;height:28px;padding:0 7px;border-radius:14px;background:var(--sun);color:#14161A;font-weight:900;font-size:16px;line-height:28px;text-align:center;text-decoration:none}',
+    '.sab-view{position:absolute;top:var(--bar);right:0;bottom:0;left:0;overflow:auto;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}',
+    '.sab-view::-webkit-scrollbar{display:none}',
     '.sab-view.grabbing{cursor:grabbing}',
-    '.sab-view.placing{cursor:crosshair}',
-    '.sab-scene.iskit .sab-cam{transform:none!important}',
-    /* A four-year-old's finger is the smallest thing that has to hit these,
-       so nothing on the board is under 36px in its short dimension. */
-    '.sab-kitbar button{border:1px solid rgba(255,255,255,.35);background:rgba(24,16,34,.72);',
-    '  color:#f6efe1;font:700 11px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;',
-    '  min-height:36px;min-width:36px;padding:0 11px;border-radius:9px;cursor:pointer;',
-    '  backdrop-filter:blur(4px)}',
-    '.sab-kitbar button:hover{border-color:var(--accent2)}',
-    '.sab-kitbar button i{font-style:normal;font-size:13px}',
-    '.sab-kitbar button u{text-decoration:none;margin-left:5px}',
-    /* NARROW: the bar keeps its icons and drops its words, the crew stands in
-       a strip across the top, and the city gets the rest of the screen. */
-    '@media (max-width:700px){',
-    /* These sit earlier in the sheet than the rules they are correcting, so
-       every one of them is written against .sab-scene.tight — a plain
-       .sab-nameplate here loses to the .sab-nameplate defined further down,
-       and the banner stayed in the middle of the top edge on a phone. */
-    '  .sab-scene.tight .sab-kitbar button u{display:none}',
-    '  .sab-scene.tight .sab-kitbar button{padding:0 9px}',
-    '  .sab-scene.tight .sab-kitbar .z{min-width:40px;font-size:10px}',
-    '  .sab-scene.tight .sab-kitbar{top:auto;bottom:8px;right:8px}',
-    /* bottom-left is where the zoom bar lives on a phone, so the banner goes
-       just under the crew strip instead of underneath the buttons */
-    /* on a phone the left edge is the leave button, the bell and the list it
-       opens, so the city's name goes to the other side */
-    '  .sab-scene.tight .sab-nameplate{left:auto;right:8px;top:8px;bottom:auto;transform:none;',
-    '    max-width:56vw;text-align:right;padding:4px 10px}',
-    '  .sab-scene.tight .sab-nameplate b{font-size:13px}',
-    '  .sab-scene.tight .sab-dhandle{left:8px;bottom:54px;min-height:38px;padding:0 11px}',
-    '  .sab-scene.tight .sab-grow{right:8px;bottom:8px;min-height:38px;font-size:11px}',
-    '  .sab-scene.tight.iskit .sab-grow{bottom:54px}',
-    '  .sab-scene.tight .sab-station{transform:scale(.82);transform-origin:0 0}',
-    '  .sab-scene.tight.shelfup .sab-nameplate,',
-    '  .sab-scene.tight.shelfup .sab-kitbar{display:none}',
-    '  .sab-scene.iskit{height:min(46vh,380px);min-height:280px}',
-    '  .sab-scene.tight .sab-cbadge{display:none}',
-    '}',
-    '.sab-kitboard{position:relative;width:100%;display:block;overflow:hidden;',
-    '  background:radial-gradient(ellipse 72% 58% at 50% 58%,#e8dcc4 0%,#d8c9ab 78%)}',
+    '.sab-cam{position:relative;overflow:hidden}',
+    '.iskit .sab-cam{display:grid;place-items:center;min-width:100%;min-height:100%;width:max-content;padding:190px 210px 230px;transform:none !important}',
+    '.sab-kitboard{position:relative;overflow:visible}',
     '.sab-kitinner{position:absolute;left:0;top:0;transform-origin:0 0}',
-    /* the layer that holds whatever is placed by board percentage: sized to
-       the board, so it moves and grows with it, but NOT inside the scaled
-       box, so a label does not shrink to nothing at 60% */
     '.sab-kitpins{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}',
     '.sab-kitpins>*{pointer-events:auto}',
     '.sab-kitpins .sab-plots{pointer-events:none}',
-    /* the plate's crop rules are for a painting; the board sets its own height
-       from the grid, and a max-height cuts the south half of the city off */
-    '.sab-scene.iskit .sab-hero{aspect-ratio:auto;max-height:none}',
-    '.sab-scene.iskit{background:#e6dbc2}',
-    '.kit-f{position:absolute;display:block;pointer-events:none;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}',
-    '.kit-g{position:absolute;transform:translate(-50%,-100%);pointer-events:none}',
+    '.kit-land{position:absolute;display:block;pointer-events:none;z-index:0}',
     '.kit-p{position:absolute;transform:translate(-50%,-100%);pointer-events:none}',
-    '.kit-shadow{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:rgba(20,12,26,.26);pointer-events:none;filter:blur(1.5px)}',
-    '.sab-scene .sab-hero{margin:0;border:0;border-radius:0}',
-    '.sab-praja{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}',
-    /* A WALKER PINNED TO A ROAD. The keyframes carry left/top along the
-       plate's own traced street, so the sprite's feet land on the road. */
-    '.sab-walker.onroad,.sab-stand.onroad,.sab-cross.onroad{bottom:auto;transform:translate(-50%,-100%)}',
-    '.sab-walker.onroad,.sab-cross.onroad{left:auto}',
-    /* the green places breathe under the paint — a soft leaf wash, never a
-       shape a child must read, just the land looking alive */
-    '.sab-greens{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;' +
-      'mix-blend-mode:soft-light}',
-    '.sab-greens polygon{fill:#3f9c5c;opacity:.26;animation:sabgreen 7s ease-in-out infinite alternate}',
-    '@keyframes sabgreen{from{opacity:.18}to{opacity:.34}}',
-    '.sab-walker{position:absolute;left:-14%;bottom:2%;height:12%;width:auto;' +
-      'filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));' +
-      'animation:sabwalk 18s linear infinite,sabwbob .7s ease-in-out infinite alternate}',
-    '@keyframes sabwalk{from{left:-14%}to{left:104%}}',
-    '@keyframes sabwbob{from{transform:translateY(0)}to{transform:translateY(-1.5%)}}',
-    /* the bamboo climbs: stage one is a frame, stage three is nearly a
-       monument, and the bar beneath fills as the masons work */
-    /* THE CITY'S TWO WARNINGS, IN THE MIST'S REGISTER AND NOT AN ALARM'S.
-       Pass C took alarm red off the notification rail and left these two behind,
-       which a screenshot of the city caught: the gate banner and this chip were the
-       same red as Agla Saal, so on one screen red meant both `worry about this` and
-       `press this` -- the exact fault pass C existed to fix, on a surface its check
-       did not look at. The check reads every warning surface now, not one.
-       The pulse went with it. docs/16 §3: no combat, no lives, no shaming, and a
-       fading site is SAD, NOT SCARY. A throbbing red chip is an alarm in costume,
-       and a boar in the wheat is not an emergency.
-       Grey with weight behind it says `this wants you`. Green still means the gate
-       holds, which is not an alarm but its opposite, so it stays. */
-    '.sab-raksha{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:0;cursor:pointer;' +
-      'padding:5px 12px;border-radius:12px;color:#fff;text-align:left;' +
-      'background:rgba(74,70,88,.94)}',
-    '.sab-raksha.ready{background:rgba(24,110,66,.94);animation:none}',
-    '.sab-raksha b{font:800 12.5px/1.15 var(--body);white-space:nowrap}',
-    '.sab-raksha span{font:700 10px/1.15 var(--body);opacity:.92;white-space:nowrap}',
-    '.sab-raksha{min-height:34px;padding:0 10px}',
-    /* display:flex on the class outranks the browser's own [hidden] rule, so
-       the empty alarm chip sat in the bar for ever. Same trap as the gully
-       game covers; same one-line answer. */
-    '.sab-raksha[hidden]{display:none}',
-    '.sab-alarm{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:7;pointer-events:none;' +
-      'display:grid;justify-items:center;gap:1px;padding:6px 14px;border-radius:12px;text-align:center;' +
-      'background:rgba(74,70,88,.94);color:#fff;box-shadow:0 4px 14px rgba(30,24,44,.38);max-width:88%}',
-    '.sab-alarm.ready{background:rgba(24,110,66,.93)}',
-    '.sab-alarm b{font:800 13px/1.2 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}',
-    '.sab-alarm span{font:700 10.5px/1.2 var(--body);opacity:.9}',
-    '.sab-scafbtn.building{cursor:pointer}',
-    '.sab-scafbtn.building img{transition:transform .8s ease,opacity .8s ease;transform-origin:50% 100%}',
-    '.sab-scafbtn.st1 img{transform:scaleY(.62);opacity:.82}',
-    '.sab-scafbtn.st2 img{transform:scaleY(.82);opacity:.92}',
-    '.sab-scafbtn.st3 img{transform:scaleY(1)}',
-    '.sab-scafbtn.building em{background:linear-gradient(90deg,var(--accent2) var(--pc,0%),' +
-      'rgba(255,255,255,.85) var(--pc,0%));color:var(--text);font-weight:800}',
-    '.sab-work.atwork{outline:2px solid var(--accent2);outline-offset:-2px}',
-    '.sab-projbar{display:block;margin-top:5px;height:9px;border-radius:99px;background:var(--line);' +
-      'position:relative;overflow:hidden;max-width:190px}',
-    '.sab-projbar i{position:absolute;top:0;right:0;bottom:0;left:0;width:var(--pc,0%);background:var(--accent2);' +
-      'border-radius:99px;transition:width .6s linear}',
-    '.sab-projbar b{position:absolute;right:-30px;top:-3px;font:800 10.5px var(--body);color:var(--accent)}',
-    '.sab-scaffold{position:absolute;left:50%;bottom:16%;height:52%;width:auto;transform:translateX(-50%);' +
-      'pointer-events:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}',
-    /* THE BUILD PLOTS — Civ\'s own move, made native: tap a plot on the city
-       painting and the building rises there, permanently. Unbuilt plots are
-       ghost outlines with the cost; built ones stand in colour with a name
-       chip. Real buttons in DOM order — keyboard and touch both, >=44px. */
+    '.kit-shadow{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:rgba(40,24,10,.24);pointer-events:none}',
+    '.kit-ghost{opacity:.85}',
+    '.sab-kitbar{position:absolute;right:16px;top:calc(var(--bar) + 16px);z-index:7;display:flex;flex-direction:column;align-items:center;gap:8px}',
+    '.sab-kitbar button{display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;background:var(--block);color:var(--text);font-weight:900;font-size:24px;line-height:1;cursor:pointer;padding:0}',
+    '.sab-kitbar button u{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;text-decoration:none}',
+    '.sab-kitbar .z{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}',
+    '.sab-compass{width:48px;height:48px}',
+    '.sab-compass svg{display:block;width:48px;height:48px}',
+    '.sab-compass circle{fill:var(--block)}',
+    '.sab-compass .n{fill:#D4380D}',
+    '.sab-compass .s{fill:var(--mistc)}',
+    '.sab-compass text{font-weight:900;font-size:15px;fill:var(--text);text-anchor:middle;font-family:var(--body,system-ui,sans-serif)}',
+    /* the foot of the city: build, grow, and the year */
+    '.sab-cbar{position:absolute;right:16px;bottom:16px;z-index:8;display:flex;align-items:stretch;gap:10px}',
+    '.sab-dhandle{display:flex;align-items:center;gap:10px;min-height:88px;padding:8px 24px 10px 16px;border:0;border-radius:26px;border-bottom:6px solid var(--edge);background:var(--block);color:var(--text);font-weight:900;font-size:24px;letter-spacing:-.025em;cursor:pointer}',
+    '.sab-dhandle em{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--ok);color:var(--ok-t);font-style:normal}',
+    '.sab-dhandle em .si{width:26px;height:26px;vertical-align:0}',
+    '.sab-dhandle img{width:44px;height:44px;object-fit:contain}',
+    '.sab-grow{display:flex;align-items:center;min-height:88px;padding:8px 20px 10px;border:0;border-radius:26px;border-bottom:6px solid var(--edge);background:var(--block);color:var(--text);cursor:pointer;text-align:left}',
+    '.sab-grow .gl{display:flex;flex-direction:column;gap:7px;min-width:148px}',
+    '.sab-grow b{font-weight:900;font-size:19px;line-height:1;letter-spacing:-.02em;white-space:nowrap}',
+    '.sab-grow b .si{width:18px;height:18px;margin-right:3px}',
+    '.sab-grow small{font-weight:700;font-size:14px;line-height:1.1;white-space:nowrap;color:var(--muted)}',
+    '.sab-grow small .si{width:18px;height:18px}',
+    '.sab-pros{display:block;height:12px;border-radius:6px;background:var(--soft);overflow:hidden}',
+    '.sab-pros i{display:block;height:100%;border-radius:6px;background:var(--ok);transition:width .4s ease-out}',
+    '.sab-grow.can,.sab-grow.earned{background:var(--ok);color:var(--ok-t)}',
+    '.sab-grow.can small{color:var(--ok-t)}',
+    '.sab-grow.can .sab-pros{background:rgba(20,22,26,.2)}',
+    '.sab-grow.can .sab-pros i{background:#14161A}',
+    '.sab-cityturn{display:flex}',
+    '.sab-cityturn .sab-act{min-width:210px;min-height:88px;flex-direction:column;gap:7px;padding:10px 24px;border-radius:26px;border-bottom:6px solid var(--edge);background:var(--btn);color:var(--btn-t)}',
+    '.sab-cityturn .lbl{font-weight:900;font-size:26px;line-height:1;letter-spacing:-.03em;white-space:nowrap}',
+    '.sab-cityturn em{display:flex;gap:9px;font-style:normal;font-weight:800;font-size:14px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}',
+    '.sab-cityturn em .si{width:18px;height:18px}',
+    '.sab-cityrep{position:absolute;left:50%;top:calc(var(--bar) + 12px);z-index:6;transform:translateX(-50%);max-width:calc(100% - 200px);width:max-content}',
+    '.sab-npgoal{position:absolute;left:16px;bottom:16px;z-index:7;display:flex;align-items:center;gap:12px;width:min(390px,30vw);min-height:88px;padding:10px 14px 10px 10px;border:0;border-radius:26px;border-bottom:6px solid var(--edge);background:var(--block);color:var(--text);text-align:left;cursor:pointer}',
+    '.sab-npgoal .face{width:60px;height:60px;object-fit:contain;flex:none}',
+    '.sab-npgoal .tx{flex:1;min-width:0}',
+    '.sab-npgoal b{display:block;font-weight:900;font-size:20px;line-height:1.08;letter-spacing:-.02em}',
+    '.sab-npgoal i{display:block;margin-top:5px;font-style:normal;font-weight:700;font-size:14px;line-height:1.2;color:var(--muted)}',
+    '.sab-npgoal i .si{display:inline-block;width:18px;height:18px;margin:0}',
+    /* things to do here, and a card in the same place */
+    '.sab-calllist{position:absolute;left:16px;top:calc(var(--bar) + 12px);z-index:13;width:380px;max-width:calc(100% - 32px);max-height:calc(100% - var(--bar) - 130px);overflow:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:28px;border-bottom:6px solid var(--edge);background:var(--block);color:var(--text);animation:sabrisein .2s ease-out}',
+    '.sab-calllist::-webkit-scrollbar{display:none}',
+    '.sab-callhead{margin:2px 4px 4px;font-weight:900;font-size:24px;line-height:1;letter-spacing:-.03em}',
+    '.sab-callrow{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;min-height:66px;padding:8px 14px 8px 10px;border:0;border-radius:20px;background:var(--card2);color:var(--text);text-align:left;cursor:pointer}',
+    '.sab-callrow .ic{display:grid;place-items:center;width:44px;height:44px;border-radius:15px;background:var(--card)}',
+    '.sab-callrow.hot .ic{background:var(--sun);color:#14161A}',
+    '.sab-callrow b{display:block;font-weight:900;font-size:18px;line-height:1.15;letter-spacing:-.01em}',
+    '.sab-callrow i{display:block;margin-top:3px;font-style:normal;font-weight:700;font-size:14px;line-height:1.3;color:var(--muted)}',
+    '.sab-callrow i.si{display:inline-block;margin:0;width:18px;height:18px}',
+    '.sab-callrow em{display:none}',
+    '.sab-callrow .go{font-size:26px;font-weight:900;line-height:1}',
+    '.sab-callbar{display:flex;align-items:center;justify-content:space-between;gap:10px}',
+    '.sab-callback{align-self:flex-start;min-height:44px;padding:0 16px;border:0;border-radius:16px;background:var(--card2);color:var(--text);font-weight:800;font-size:15px;cursor:pointer}',
+    '.sab-cardtitle{margin:6px 2px 4px;font-weight:900;font-size:28px;line-height:1.02;letter-spacing:-.035em}',
+    '.sab-cardbody{font-size:16px;line-height:1.42;color:var(--text2)}',
+    '.sab-cardbody p{margin:0 0 12px}',
+    '.sab-cardbody img{max-width:100%;border-radius:18px}',
+    '.sab-cardbody .sab-btn{width:100%;margin:0 0 8px !important}',
+    '.sab-note{color:var(--muted)}',
+    '.sab-treshint{margin:0 0 12px;padding:14px 16px;border-radius:20px;background:var(--g2);color:var(--gi);font-weight:700;font-size:16px;line-height:1.4}',
+    /* the shelf */
+    '.sab-drawer{position:absolute;left:0;right:0;bottom:0;z-index:12;padding:14px 16px calc(14px + var(--safe));background:var(--block);color:var(--text);border-radius:28px 28px 0 0;animation:sabrisein .2s ease-out}',
+    '.sab-dhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}',
+    '.sab-dtabs{display:flex;gap:8px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}',
+    '.sab-dtabs::-webkit-scrollbar,.sab-dtiles::-webkit-scrollbar{display:none}',
+    '.sab-dtab{flex:none;min-height:46px;padding:0 16px;border:0;border-radius:23px;background:var(--card2);color:var(--text);font-weight:800;font-size:16px;cursor:pointer;white-space:nowrap}',
+    '.sab-dtab i{margin-left:6px;font-style:normal;font-weight:700;font-size:14px;color:var(--muted)}',
+    '.sab-dtab.on{background:var(--btn);color:var(--btn-t)}',
+    '.sab-dtab.on i{color:var(--btn-t)}',
+    '.sab-dhint{display:none}',
+    '.sab-dclose{flex:none;width:48px;height:48px;border:0;border-radius:50%;background:var(--card2);color:var(--text);font-size:20px;cursor:pointer;display:grid;place-items:center;padding:0}',
+    '.sab-drow{display:none}',
+    '.sab-drawer .sab-grow{display:none}',
+    '.sab-dtiles{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}',
+    '.sab-tile{position:relative;flex:0 0 148px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:178px;padding:10px 10px 12px;border:0;border-radius:22px;background:var(--card2);color:var(--text);text-align:center;cursor:pointer;transition:transform .15s}',
+    '.sab-tile .art{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;height:82px}',
+    '.sab-tile .art img{max-width:100px;max-height:82px;object-fit:contain}',
+    '.sab-tile .art.crop{border-radius:16px;overflow:hidden;width:104px}',
+    '.sab-tile .art.crop img{width:104px;height:82px;max-width:none;max-height:none;object-fit:cover}',
+    '.sab-tile .art u{position:absolute;right:-4px;top:-2px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:var(--btn);color:var(--btn-t);font-weight:900;font-size:14px;line-height:26px;text-decoration:none}',
+    '.sab-tile b{font-weight:900;font-size:16px;line-height:1.08;letter-spacing:-.01em}',
+    '.sab-tile .c,.sab-tile .g{font-weight:800;font-size:15px;line-height:1.2;white-space:nowrap}',
+    '.sab-tile .c .si,.sab-tile .g .si{width:20px;height:20px}',
+    '.sab-tile .g{padding:3px 9px;border-radius:10px;background:var(--ok);color:var(--ok-t)}',
+    '.sab-tile .c.lock,.sab-tile .c.short{white-space:normal;font-size:14px;color:var(--muted)}',
+    '.sab-tile .c.struck{display:none}',
+    '.sab-tile.on{background:var(--sun);color:#14161A}',
+    '.sab-tile.poor .art img,.sab-tile.locked .art img{filter:grayscale(.75);opacity:.7}',
+    '.sab-tile.locked{cursor:default}',
+    '.sab-ptile .pmrow{display:flex;gap:8px}',
+    '.sab-ptile .pm,.sab-pcrew .pm,.sab-station .pm{display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:16px;background:var(--card);color:var(--text);font-weight:900;font-size:26px;line-height:1;cursor:pointer;padding:0}',
+    '.sab-ptile .pm:disabled,.sab-pcrew .pm:disabled,.sab-station .pm:disabled{opacity:.4;cursor:default}',
+    '.sab-plotpv{display:none}',
+    /* holding a piece */
+    '.sab-holdbar{position:absolute;left:16px;right:16px;bottom:16px;z-index:12;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:26px;border-bottom:6px solid var(--edge);background:var(--block);color:var(--text);max-width:980px;margin:0 auto}',
+    '.sab-holdbar>img{width:72px;height:72px;object-fit:contain;flex:none}',
+    '.sab-holdbar .hb{flex:1;min-width:0}',
+    '.sab-holdbar .hb>b{display:block;font-weight:900;font-size:21px;line-height:1.05;letter-spacing:-.02em}',
+    '.sab-holdbar .pv{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:5px;font-weight:700;font-size:15px;line-height:1.3;color:var(--text2)}',
+    '.sab-holdbar .pv .si{width:19px;height:19px}',
+    '.sab-holdbar .pv .ok,.sab-holdbar .pv .best{font-weight:900;color:var(--up)}',
+    '.sab-holdbar .pv .no{font-weight:900;color:var(--warnt)}',
+    '.sab-holdbar .keys{margin-top:5px;font-weight:700;font-size:14px;color:var(--muted)}',
+    '.sab-holdbar kbd{display:inline-block;padding:1px 7px;border-radius:7px;background:var(--card2);font:800 13px/1.5 inherit;font-family:inherit;color:var(--text)}',
+    '.sab-hbtn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:56px;padding:0 18px;border:0;border-radius:18px;background:var(--card2);color:var(--text);font-weight:800;font-size:16px;cursor:pointer}',
+    '.sab-hbtn.best{background:var(--btn);color:var(--btn-t);font-weight:900;font-size:18px}',
+    /* on the ground: where it may stand, where it stands best, how far the city reaches */
+    '.sab-glow,.sab-reachline{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}',
+    '.sab-reachline{z-index:900}',
+    '.sab-reachline path{fill:none;stroke:#FFFDF8;stroke-width:5;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:2 14;opacity:.85}',
+    '.sab-glow{z-index:950}',
+    '.sab-glowc{fill:#8BE04E;opacity:.42}',
+    '.sab-glowbest{fill:#FFC233;opacity:.95}',
+    '.sab-bestpin{position:absolute;z-index:4;transform:translate(-50%,-100%);display:flex;align-items:center;justify-content:center;gap:4px;min-width:44px;height:44px;padding:0 14px;border-radius:22px;background:#FFC233;color:#14161A;font-weight:900;font-size:16px;line-height:1;white-space:nowrap;border:0;cursor:pointer}',
+    /* a site: what could stand here now, standing there faintly, with its price */
+    '.sab-siteghost{position:absolute;transform:translate(-50%,-100%);opacity:.5;pointer-events:none}',
+    '.sab-sitebtn{position:absolute;z-index:3;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;min-height:54px;padding:4px 16px 4px 5px;border:0;border-radius:27px;background:#FFFDF8;color:#14161A;font-weight:900;font-size:17px;line-height:1;white-space:nowrap;cursor:pointer;border-bottom:5px solid rgba(20,22,26,.35)}',
+    '.sab-sitebtn .pl{position:relative;display:grid;place-items:center;width:46px;height:44px;flex:none}',
+    '.sab-sitebtn .pl img{max-width:44px;max-height:42px;width:auto;height:auto}',
+    '.sab-sitebtn .pl svg{position:absolute;right:-6px;bottom:-3px;width:22px;height:22px;padding:3px;border-radius:50%;background:#8BE04E;color:#14161A}',
+    '.sab-sitebtn .si{width:22px;height:22px}',
+    '.sab-btn .ct{white-space:nowrap}',
+    '.sab-btn.go .ct{padding:5px 8px 5px 12px;border-radius:15px;background:#FFFDF8;color:#14161A;font-size:16px}',
+    '.sab-sitebtn.want{background:#FFC233}',
+    '.gm .sab-sitebtn{padding:4px 7px 3px;border-radius:29px;min-width:58px;justify-content:center}',
+    '.gm .sab-sitebtn .ct{display:none}',
+    '.gm .iskit .sab-scafbtn em{display:block;width:max-content;font-size:14px;padding:6px 10px;text-align:center}',
+    '.gm .iskit .sab-scafbtn em .ct{display:block;margin-top:3px;font-size:13px}',
+    '.gm .iskit .sab-scafbtn em .si{width:15px;height:15px}',
+    '.sab-scafbtn .si svg>circle:first-child{fill:#FFFDF8}',          /* a gold coin on a gold pill is only its own ink */
+    '.shelfup .sab-siteghost,.shelfup .sab-sitebtn,.holding .sab-sitebtn,.shelfup .sab-cbar,.holding .sab-cbar,.shelfup .sab-npgoal,.holding .sab-npgoal{display:none}',
+    /* a building's own panel: picture, what it gives, what it costs, one button */
+    '.sab-panelart{display:grid;place-items:end center;height:190px;margin:-28px -28px 20px;padding:14px;background:var(--g2);border-radius:30px 30px 0 0;overflow:hidden}',
+    '.sab-panelart img{max-height:176px;max-width:70%;object-fit:contain}',
+    '.sab-panelart.crop{padding:0}',
+    '.sab-panelart.crop img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}',
+    '.sab-ledger{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}',
+    '.sab-ledger>div{padding:14px 16px;border-radius:20px;background:var(--card2)}',
+    '.sab-ledger span{display:block;font-weight:800;font-size:14px;line-height:1.2;color:var(--muted)}',
+    '.sab-ledger b{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-weight:900;font-size:25px;line-height:1.1;letter-spacing:-.02em;color:var(--text)}',
+    '.sab-ledger .si{width:27px;height:27px;margin-left:2px}',
+    '.sab-ledger b.say{display:block;font-weight:800;font-size:17px;line-height:1.3;letter-spacing:0}',
+    '.sab-ledger b.say .si{width:20px;height:20px}',
+    '.sab-ledger .up b{color:var(--up)}',
+    '.sab-why{margin:0 0 6px !important;font-weight:700}',
+    '.sab-pcart{display:block;height:150px;margin:0 auto 12px;object-fit:contain}',
+    '.sab-pgive{margin:0 0 12px;font-weight:900;font-size:24px;line-height:1.2;color:var(--up)}',
+    '.sab-pgive span{font-weight:700;font-size:15px;color:var(--muted)}',
+    '.sab-pcrews{display:grid;gap:8px;margin-top:12px}',
+    '.sab-pcrew{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:20px;background:var(--card2)}',
+    '.sab-pcrew img{width:48px;height:48px;object-fit:contain;flex:none}',
+    '.sab-pcrew>span{flex:1;min-width:0}',
+    '.sab-pcrew b{display:block;font-weight:900;font-size:17px;line-height:1.15}',
+    '.sab-pcrew i{display:block;font-style:normal;font-weight:700;font-size:14px;line-height:1.3;color:var(--muted)}',
+    '.sab-pcrew .pmrow{flex:none;display:flex;align-items:center;gap:8px}',
+    '.sab-pcrew .pmrow em{min-width:24px;font-style:normal;font-weight:900;font-size:22px;text-align:center}',
+    '.sab-pledger{display:grid;gap:6px;margin:0 0 12px}',
+    '.sab-pledger div{display:flex;gap:10px;align-items:baseline;padding:10px 14px;border-radius:16px;background:var(--card2)}',
+    '.sab-pledger b{flex:none;min-width:78px;font-weight:900;font-size:18px}',
+    '.sab-pledger .si{width:22px;height:22px}',
+    '.sab-pledger i{font-style:normal;font-weight:700;font-size:15px;line-height:1.35;color:var(--text2)}',
+    '.sab-pledger .bonus b{color:var(--up)}',
+    '.sab-pledger .per{display:block;padding:0;background:none;font-weight:800;font-size:14px;color:var(--muted)}',
+    /* what stands on the board and can be tapped: the monument, its scaffold, a hidden thing */
     '.sab-plots{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}',
-    '.sab-plot{pointer-events:auto;position:absolute;bottom:2%;width:15%;min-width:48px;min-height:44px;' +
-      'display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;' +
-      'padding:3px 2px;border:0;background:none;cursor:pointer;font:700 10px/1.15 var(--body,system-ui);color:#fff}',
-    '.sab-plot img{width:88%;height:auto;max-height:54px;object-fit:contain;' +
-      'filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}',
-    '.sab-plot img.ghost{opacity:.68;filter:grayscale(1) brightness(1.3) drop-shadow(0 2px 3px rgba(0,0,0,.3))}',
-    '.sab-plot:not(:disabled):not(.built):hover img.ghost{opacity:.95;filter:grayscale(.4) brightness(1.15) drop-shadow(0 2px 5px rgba(0,0,0,.4))}',
-    '.sab-plot i{font-style:normal;background:rgba(22,17,44,.6);padding:1px 7px;border-radius:999px;white-space:nowrap;text-shadow:none}',
-    '.sab-plot em{font-style:normal;background:rgba(255,251,238,.9);color:#4a3810;padding:1px 7px;border-radius:999px;font-size:9.5px}',
-    '.sab-plot:disabled{cursor:default;opacity:.55}',
-    '.sab-plot.built{pointer-events:none}',
-    '.sab-plot:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:12px}',
-    '.sab-plot.rise img{animation:sabrise .9s cubic-bezier(.2,.8,.3,1.15)}',
-    '@keyframes sabrise{from{transform:translateY(26px) scale(.4);opacity:0}to{transform:none;opacity:1}}',
-    /* a port city keeps a boat moored at the edge of its painting */
-    '.sab-moor{position:absolute;right:2%;bottom:3%;height:15%;width:auto;pointer-events:none;' +
-      'filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));animation:sabmoor 4.5s ease-in-out infinite}',
-    '@keyframes sabmoor{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-2.5px) rotate(1.5deg)}}',
-
-    /* ============ THE CITY, SCENE-FIRST (the Civ screen) ============
-       Inside a city the painting is no longer a banner — it is the whole
-       game surface. Full 3:2 frame; the people, the decisions and the doors
-       all live ON it; the text below is the detail layer, not the game. */
-    '.sab-scene .sab-hero{aspect-ratio:3/2;max-height:none}',
-    '@media (min-width:900px){.sab-scene .sab-hero{max-height:480px;width:100%;object-fit:cover}}',
-    /* the city banner, Civ-style, top centre */
-    '.sab-nameplate{position:absolute;top:2.2%;left:50%;transform:translateX(-50%);text-align:center;' +
-      'background:rgba(22,17,44,.58);color:#fff;padding:5px 16px;border-radius:999px;pointer-events:none;max-width:78%}',
-    '.sab-nameplate b{font:800 15px/1.15 var(--display,Georgia,serif);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.sab-nameplate span{font-size:10px;font-weight:700;opacity:.92;letter-spacing:.03em}',
-    /* job stations: the four kinds of praja stand at their corners of the
-       city, count on their shoulder — tap one to reach the allocation tiles */
-    '.sab-station{pointer-events:auto;position:absolute;width:17%;min-width:56px;min-height:52px;border:0;' +
-      'background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;padding:0;' +
-      'color:#fff;font:700 10px var(--body,system-ui)}',
-    '.sab-station img{height:46px;width:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.42));animation:sabbob 1.7s ease-in-out infinite}',
-    '.sab-station b{position:absolute;top:-6px;right:16%;min-width:21px;height:21px;border-radius:999px;padding:0 4px;' +
-      'background:var(--accent);color:#fff;font:800 12px/21px var(--body,system-ui);border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.3)}',
-    '.sab-station i{font-style:normal;background:rgba(22,17,44,.6);padding:1px 7px;border-radius:999px;white-space:nowrap}',
-    '.sab-station:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:12px}',
-    /* the calls of the moment ride the sky: quest, quarrel, great one */
-    '.sab-cbadge{pointer-events:auto;position:absolute;top:11%;min-width:48px;min-height:48px;border:0;border-radius:14px;' +
-      'cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 9px;' +
-      'background:rgba(255,251,238,.94);box-shadow:0 3px 10px rgba(0,0,0,.28);font:800 9.5px var(--body,system-ui);' +
-      'color:var(--text);animation:sabbadge 2.2s ease-in-out infinite}',
-    '.sab-cbadge em{font-style:normal;font-size:19px;line-height:1.1}',
-    '.sab-cbadge.hot{background:var(--accent3);color:#fff;animation:sabbadgehot 1.1s ease-in-out infinite}',
-    '.sab-cbadge:focus-visible{outline:3px solid var(--accent);outline-offset:2px}',
-    '@keyframes sabbadge{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}',
-    '@keyframes sabbadgehot{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}',
-    /* the scaffold IS the build-the-monument button; it glows when the coins reach */
-    '.sab-scafbtn{pointer-events:auto;position:absolute;left:50%;bottom:16%;height:52%;transform:translateX(-50%);' +
-      'border:0;background:none;padding:0;cursor:pointer}',
+    '.sab-scafbtn,.sab-monstand{position:absolute;left:50%;bottom:16%;height:52%;transform:translateX(-50%);display:block;border:0;background:none;padding:0;cursor:pointer;pointer-events:auto}',
     '.sab-scafbtn:disabled{cursor:default}',
-    '.sab-scafbtn img{height:100%;width:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}',
-    '.sab-scafbtn.can img{animation:sabglow 1.6s ease-in-out infinite}',
-    '@keyframes sabglow{0%,100%{filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}50%{filter:drop-shadow(0 0 20px rgba(255,215,110,.95))}}',
-    '.sab-scafbtn em{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);font-style:normal;' +
-      'background:rgba(255,251,238,.94);color:#4a3810;padding:2px 9px;border-radius:999px;' +
-      'font:700 10px var(--body,system-ui);white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25)}',
-    '.sab-scafbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:12px}',
-    '.sab-monstand{pointer-events:auto;position:absolute;left:50%;bottom:16%;width:min(22%,150px);aspect-ratio:3/4;' +
-      'transform:translateX(-50%);border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;' +
-      'align-items:center;justify-content:flex-end;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}',
-    '.sab-monstand .niche{width:72%;aspect-ratio:3/4;border-radius:999px 999px 6px 6px;background-size:cover;' +
-      'background-position:center;border:4px solid #e9d3a1;box-shadow:inset 0 0 0 2px rgba(80,50,20,.35),0 0 24px rgba(255,215,110,.55)}',
-    '.sab-monstand .plinth{width:100%;height:auto;margin-top:-6%}',
-    '.sab-monstand em{font-style:normal;margin-top:4px;background:rgba(255,251,238,.96);color:#4a3810;padding:2px 9px;' +
-      'border-radius:999px;font:800 10px var(--body,system-ui);white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25)}',
-    '.sab-monstand:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:12px}',
-    '.sab-site .monglyph{pointer-events:none}',
-    /* hearth smoke, and a cart crossing the street — the town breathes */
-    '.sab-smoke{position:absolute;width:22px;height:22px;border-radius:50%;pointer-events:none;' +
-      'background:radial-gradient(circle,rgba(244,242,248,.55),rgba(244,242,248,0) 68%);animation:sabsmoke 6.5s ease-in infinite}',
-    '@keyframes sabsmoke{0%{opacity:0;transform:translateY(0) scale(.45)}20%{opacity:.75}100%{opacity:0;transform:translateY(-54px) scale(1.7)}}',
-    '.sab-cross{position:absolute;bottom:13.5%;left:-24%;height:15%;width:auto;pointer-events:none;' +
-      'filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));animation:sabwalk 38s linear infinite}',
-    /* the great one standing in the city, and their face on the hero card */
-    '.sab-herostand img{height:52px;animation:sabglow 2.2s ease-in-out infinite}',
-    '.sab-heroface{width:62px;height:auto;float:left;margin:0 10px 4px 0;' +
-      'filter:drop-shadow(0 2px 4px rgba(30,20,64,.25))}',
-    /* khazana: the treasure spot and the whispered hint */
-    '.sab-trespot{pointer-events:auto;position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;' +
-      'border:0;background:none;cursor:pointer;display:grid;place-items:center}',
-    '.sab-trespot .glint{font-size:13px;color:#ffe9a8;opacity:0;text-shadow:0 0 6px rgba(255,215,110,.9);' +
-      'animation:sabglint 5s ease-in-out infinite}',
-    '@keyframes sabglint{0%,72%,100%{opacity:0;transform:scale(.6) rotate(0deg)}80%{opacity:.95;transform:scale(1.15) rotate(40deg)}88%{opacity:0;transform:scale(.6) rotate(80deg)}}',
-    '.sab-trespot:focus-visible{outline:3px solid var(--accent2);outline-offset:-6px;border-radius:50%}',
-    '.sab-treshint{font-size:12px;color:var(--muted);margin:4px 0 0;font-style:italic}',
-    /* standers: most praja stand about their work, swaying gently */
-    '.sab-stand{position:absolute;width:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));' +
-      'animation:sabsway 5s ease-in-out infinite;transform-origin:50% 100%}',
-    '@keyframes sabsway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}',
-    /* the stations carry the \u2212/+ now \u2014 the allocation lives on the plate */
-    '.sab-station .srow{display:flex;gap:5px;margin-top:2px}',
-    '.sab-station .pm{min-width:40px;min-height:40px;border:0;border-radius:13px;cursor:pointer;' +
-      'background:rgba(255,251,238,.94);color:#4a3810;font:800 17px/1 var(--body,system-ui);' +
-      'box-shadow:0 2px 6px rgba(0,0,0,.28)}',
-    '.sab-station .pm:disabled{opacity:.45;cursor:default}',
-    '.sab-station .pm:focus-visible{outline:3px solid var(--accent);outline-offset:2px}',
-    /* milestone chips: one quiet line where three tall rows stood */
-    '.sab-mile{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}',
-    '.mch{font:700 11.5px/1.3 var(--body,system-ui);padding:5px 11px;border-radius:999px;' +
-      'border:1px solid var(--line);color:var(--muted);background:var(--card,#fff)}',
-    '.mch.done{color:var(--accent);border-color:var(--accent)}',
-    '.mch.next{color:var(--text);border-color:var(--accent2);box-shadow:0 0 0 2px rgba(240,180,80,.25)}',
-    '.mch.star{color:var(--accent2);border-color:var(--accent2);font-weight:800}',
-    /* the crown badge wears its price; a disabled badge stands quiet */
-    '.sab-cbadge u{text-decoration:none;font-style:normal;font-size:8px;line-height:1.1;opacity:.85}',
-    '.sab-cbadge.cap{animation:none}',   /* permanent chrome holds still */
-    '.sab-cbadge:disabled{opacity:.55;cursor:default;animation:none}',
-    /* WALK MODE: the yatri stands ON the plate and walks where you tap;
-       the camera (a gentle zoom on the whole painted world) eases after
-       them, clamped so the plate always fills the frame edge to edge.
-       UI chrome (nameplate, stations, badges) lives OUTSIDE the camera
-       so nothing a child must tap ever crops away. */
-    '.sab-cam{position:relative;transform-origin:50% 60%;transition:transform 1.1s ease;will-change:transform}',
-    '.sab-cam .sab-hero{display:block}',
-    '.sab-yatri{position:absolute;width:0;height:0;z-index:6;pointer-events:none}',
-    '.sab-yatri img{position:absolute;left:-15px;bottom:-3px;height:48px;width:auto;' +
-      'filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}',
+    '.sab-scafbtn img{display:block;height:100%;width:auto;margin:0 auto;transform-origin:50% 100%;transition:transform .5s ease-out}',
+    '.sab-scafbtn.building.st1 img{transform:scaleY(.62)}',
+    '.sab-scafbtn.building.st2 img{transform:scaleY(.82)}',
+    '.sab-scafbtn em,.sab-monstand em{position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:7px 13px;border-radius:15px;background:#FFFDF8;color:#14161A;font-style:normal;font-weight:900;font-size:15px;line-height:1.1;white-space:nowrap}',
+    '.sab-scafbtn em .si,.sab-monstand em .si{width:20px;height:20px}',
+    '.sab-scafbtn.can em{background:#FFC233}',
+    '.painted .sab-scafbtn{height:36%}',
+    '.sab-scafbtn.building em{background:linear-gradient(90deg,#8BE04E var(--pc,0%),#FFFDF8 var(--pc,0%))}',
+    '.sab-monstand{height:auto;width:min(22%,150px)}',
+    '.sab-monstand .niche{display:block;width:72%;margin:0 auto;aspect-ratio:3/4;border-radius:999px 999px 8px 8px;border:5px solid #E9D3A1;background-size:cover;background-position:center}',
+    '.sab-monstand .plinth{display:block;width:100%;height:auto;margin-top:-6%}',
+    '.sab-monstand em{background:#FFC233}',
+    '.sab-trespot{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;border:0;background:none;cursor:pointer;display:grid;place-items:center;z-index:2;pointer-events:auto}',
+    '.sab-trespot .glint{font-size:20px;color:#FFF3C4;opacity:0;animation:sabspark 5s ease-in-out infinite}',
+    '@keyframes sabspark{0%,70%,100%{opacity:0;transform:scale(.6)}80%{opacity:1;transform:scale(1.15)}88%{opacity:0;transform:scale(.6)}}',
+    '.sab-plot{position:absolute;bottom:2%;width:15%;min-width:56px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;color:#14161A;font-weight:900;font-size:14px;line-height:1.1}',
+    '.sab-plot img{display:block;width:88%;height:auto;max-height:86px;object-fit:contain}',
+    '.sab-plot img.ghost{opacity:.55;filter:grayscale(.8)}',
+    '.sab-plot>i{display:none}',
+    '.sab-plot em{display:flex;align-items:center;gap:4px;padding:6px 11px;border-radius:15px;background:#FFFDF8;color:#14161A;font-style:normal;font-weight:900;font-size:15px;line-height:1;white-space:nowrap}',
+    '.sab-plot em .si{width:20px;height:20px}',
+    '.sab-plot.poor{opacity:.75}',
+    '.sab-plot .short{display:none}',
+    '.sab-plot.built{pointer-events:none}',
+    '.sab-plot.teach{pointer-events:auto}',
+    '.sab-plot.rise img{animation:sabrise .6s cubic-bezier(.2,.8,.3,1.12)}',
+    '@keyframes sabrise{from{transform:translateY(26px) scale(.5);opacity:0}to{transform:none;opacity:1}}',
+    '.sab-plot .pbell{position:absolute;top:-10px;right:0;width:32px;height:32px}',
+    '.sab-plot .pbell .si{width:32px;height:32px}',
+    '.sab-hero{display:block}',
+    /* somebody lives here: the crowd at its work, and the street */
+    '.sab-kcrowd{position:absolute;left:0;top:0;width:0;height:0}',
+    '.sab-kworker{position:absolute;height:54px;width:auto;transform:translate(-50%,-100%);pointer-events:none}',
+    '.sab-walk{position:absolute;width:0;height:0;pointer-events:none;animation:sabgo var(--t,20s) linear infinite}',
+    '.sab-walk img{position:absolute;left:0;bottom:0;height:var(--h,50px);width:auto;transform:translateX(-50%)}',
+    '.sab-walk img.b{opacity:0;animation:sabfaceb var(--t,20s) steps(1) infinite;animation-delay:inherit}',
+    '.sab-walk img.a{animation:sabfacea var(--t,20s) steps(1) infinite;animation-delay:inherit}',
+    '.sab-walk img.m{transform:translateX(-50%) scaleX(-1)}',
+    '@keyframes sabgo{0%{transform:translate(0,0)}46%,50%{transform:translate(var(--dx),var(--dy))}96%,100%{transform:translate(0,0)}}',
+    '@keyframes sabfacea{0%{opacity:1}48%{opacity:0}98%{opacity:1}100%{opacity:1}}',
+    '@keyframes sabfaceb{0%{opacity:0}48%{opacity:1}98%{opacity:0}100%{opacity:0}}',
+    '.sab-boatk{position:absolute;transform:translate(-50%,-70%);pointer-events:none;animation:sabmoor 5s ease-in-out infinite alternate}',
+    '@keyframes sabmoor{from{margin-top:0}to{margin-top:-4px}}',
+    '.sab-yatri{position:absolute;width:0;height:0;z-index:2;pointer-events:none}',
+    '.sab-yatri img{position:absolute;left:-22px;bottom:-3px;height:58px;width:auto}',
     '.sab-yatri.flip{transform:scaleX(-1)}',
     '.sab-yatri.walking img{animation:sabtrot .45s ease-in-out infinite alternate}',
-    '@keyframes sabtrot{from{transform:translateY(0)}to{transform:translateY(-4px)}}',
-    /* the built gurukul is the teacher\'s own door — a bell rings when ready */
-    '.sab-plot.teach{pointer-events:auto}',
-    '.sab-plot .pbell{position:absolute;top:-8px;right:8%;font-size:13px;background:var(--accent2);border-radius:999px;' +
-      'width:24px;height:24px;line-height:24px;text-align:center;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.3);' +
-      'animation:sabbadge 1.5s ease-in-out infinite}',
-    '.sab-bird{position:absolute;top:10%;left:-8%;width:26px;opacity:.8;animation:sabfly 24s linear infinite}',
+    '@keyframes sabtrot{from{transform:translateY(0)}to{transform:translateY(-5px)}}',
+    /* the evening: one flat veil over the land, and every lamp above it */
+    '.sab-dusk{display:none;position:absolute;left:-1100px;top:-720px;right:-1100px;bottom:-720px;z-index:90000;background:#17235C;opacity:.5;pointer-events:none}',
+    '[data-mode="night"] .sab-dusk{display:block}',
+    '[data-mode="night"] .sab-scene.iskit{background:#8A7E63}',
+    '.sab-lampg{display:none;position:absolute;width:86px;height:56px;margin:-34px 0 0 -43px;border-radius:50%;z-index:90001;pointer-events:none;background:radial-gradient(ellipse,rgba(255,214,120,.95) 0,rgba(255,190,80,.55) 30%,rgba(255,180,60,0) 70%)}',
+    '[data-mode="night"] .sab-lampg{display:block}',
+    /* something is coming: said in a colour that is not red */
+    '.sab-alarm{position:absolute;left:50%;top:calc(var(--bar) + 12px);transform:translateX(-50%);z-index:9;max-width:calc(100% - 160px);padding:12px 20px;border-radius:22px;background:var(--warnb);color:var(--warnt);text-align:center;pointer-events:none}',
+    '.sab-alarm b{display:block;font-weight:900;font-size:19px;line-height:1.15}',
+    '.sab-alarm b .si{width:22px;height:22px}',
+    '.sab-alarm span{display:block;margin-top:3px;font-weight:700;font-size:15px;line-height:1.3}',
+    '.sab-alarm.ready{background:var(--ok);color:var(--ok-t)}',
+    '.sab-raksha{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:8px 16px;border:0;border-radius:18px;background:var(--warnb);color:var(--warnt);text-align:left;cursor:pointer}',
+    '.sab-raksha.ready{background:var(--ok);color:var(--ok-t)}',
+    '.sab-raksha b{font-weight:900;font-size:16px}',
+    '.sab-raksha span{font-weight:700;font-size:14px}',
+    /* ============================== A PAINTED CITY: the plate fills the same window, under the same controls */
+    '.sab-scene.painted{background:#5B4A33}',
+    '.painted .sab-view{overflow:auto}',
+    '.painted .sab-cam{position:relative;width:max-content;min-width:100%;min-height:100%;overflow:hidden;transform:none !important}',
+    '.painted .sab-plate{position:relative;aspect-ratio:3/2;height:max(calc(100vh - var(--bar)),66.67vw);height:max(calc(100dvh - var(--bar)),66.67vw);margin:0 auto}',
+    '.gm .painted .sab-plate{height:max(calc(100vh - var(--bar) + 130px),calc(66.67vw + 90px));height:max(calc(100dvh - var(--bar) + 130px),calc(66.67vw + 90px))}',   /* taller than the window, so its lowest plots can be pulled out from under the buttons */
+    '.painted .sab-plate>.sab-hero{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}',
+    '.painted .sab-hero.dim{filter:saturate(.45) brightness(1.02)}',
+    '[data-mode="night"] .painted .sab-hero{filter:brightness(.62) saturate(.9)}',
+    '.sab-greens{display:none}',
+    '.sab-praja{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}',
+    '.sab-walker,.sab-stand,.sab-cross{position:absolute;width:auto}',
+    '.sab-walker{left:-14%;bottom:2%;height:12%;animation:sabwalk 18s linear infinite,sabwbob .7s ease-in-out infinite alternate}',
+    '@keyframes sabwalk{from{left:-14%}to{left:104%}}',
+    '@keyframes sabwbob{from{transform:translateY(0)}to{transform:translateY(-1.5%)}}',
+    '.sab-walker.onroad,.sab-stand.onroad,.sab-cross.onroad{bottom:auto;transform:translate(-50%,-100%)}',
+    '.sab-walker.onroad,.sab-cross.onroad{left:auto}',
+    '.sab-cross{bottom:13.5%;left:-24%;height:15%;animation:sabwalk 38s linear infinite}',
+    '.sab-moor{position:absolute;right:2%;bottom:3%;height:15%;width:auto;animation:sabbob 4.5s ease-in-out infinite}',
+    '.sab-smoke{display:none}',
+    '.sab-bird{position:absolute;top:10%;left:-8%;width:30px;opacity:.8;animation:sabfly 24s linear infinite}',
     '@keyframes sabfly{0%{left:-8%;top:14%}50%{top:6%}100%{left:104%;top:11%}}',
-    /* the age tints the land, gently — terrain wash only, never territory */
-    '#sab-terrg{transition:filter 2s}',
-    '.sab-e1 #sab-terrg{filter:sepia(.06) saturate(1.04)}',
-    '.sab-e2 #sab-terrg{filter:sepia(.1) hue-rotate(-6deg) saturate(1.06)}',
-    '.sab-e3 #sab-terrg{filter:sepia(.05) hue-rotate(4deg) saturate(1.1)}',
-    '.sab-e4 #sab-terrg{filter:saturate(1.14) brightness(1.02)}',
-    '.sab-e5 #sab-terrg{filter:sepia(.08) hue-rotate(-4deg) saturate(1.08)}',
-    '.sab-e6 #sab-terrg{filter:sepia(.12) saturate(1.1) brightness(1.01)}',
-    '.sab-e7 #sab-terrg{filter:sepia(.06) hue-rotate(5deg) saturate(1.12)}',
-    '.sab-e8 #sab-terrg{filter:hue-rotate(-7deg) saturate(1.08)}',
-    '.sab-e9 #sab-terrg{filter:sepia(.1) saturate(.98) brightness(.99)}',
-    '.sab-e10 #sab-terrg{filter:sepia(.04) saturate(1.06) brightness(1.01)}',
-    '.sab-e11 #sab-terrg{filter:hue-rotate(4deg) saturate(1.12) brightness(1.02)}',
-    '.sab-e12 #sab-terrg{filter:saturate(1.18) brightness(1.04)}',
-
-    /* ==================================================================
-       THE GAME WINDOW — the map is the screen, and the controls sit on it
-       ==================================================================
-       On a landscape screen the map used to be a portrait box under the app's
-       header, its bottom below the fold, beside a column of cream holding a few
-       lines. "So much space wasted; the map should be front and centre" — and the
-       references were Civ 6 and Age of Empires, and this game's own city view,
-       which already took the whole window. Now the map does too.
-
-       ONE MATERIAL, NOT SIX KINDS OF PILL. The first cut floated a dozen dark
-       rounded boxes of different heights, radii and greys, and the verdict was
-       fair: better layout, badly designed parts. Every control here is now made
-       of the same two things — lacquered teak and a brass edge — at one control
-       height (44), two radii (12 controls, 16 panels), one type ramp, and line
-       icons instead of emoji. Red is still only "press this" (Agla Saal, a
-       primary verb); brass is structure; green and amber are numbers going up and
-       things waiting.
-
-         top      a full-width beam: the way out, the age and the turn, the
-                  stores with what each makes a turn, the three books, the
-                  ages, the menu — Civ's top bar, in one row
-         left     YOUR REALM, a row a place; at the bottom, the place you chose,
-                  with its verbs as equal tiles (Civ's unit panel)
-         right    MITHU's one suggestion, the alerts stacked above the turn, and
-                  Agla Saal as a big brass-rimmed disc where End Turn lives
-         middle   India, fitted to the ground BETWEEN the columns, so at the
-                  opening view a panel lies over sea or mist, never the country
-
-       Below 900px wide, or on a portrait screen, none of this applies and the
-       page layout above is unchanged — the phone is a separate decision. */
-    'body.sab-mapfull{overflow:hidden}',
-    'body.sab-mapfull #gamehost{z-index:auto}',
-    '.sab-wrap{--teak:linear-gradient(180deg,rgba(58,37,26,.95),rgba(38,24,17,.95));--teak-flat:rgba(44,28,20,.94);' +
-      '--brass:#d4a650;--brass-soft:rgba(212,166,80,.42);--brass-faint:rgba(212,166,80,.18);' +
-      '--hud-tx:#f8f0e1;--hud-mute:rgba(248,240,225,.64);--hud-up:#a9df9e;--hud-down:#f0b49a;' +
-      '--hud-lift:inset 0 1px 0 rgba(255,255,255,.07),0 8px 22px rgba(18,9,4,.34)}',
-    /* THE CITY WEARS IT TOO. The city view was the first full-window screen in this
-       game and its controls were grey glass — the map's teak and brass beside them
-       would make two games. Every control on the city's own frame now takes the same
-       material, on every screen size, because the city is full-window on a phone too. */
-    '.sab-scene.iskit .sab-leave,.sab-scene.iskit .sab-bell,.sab-scene.iskit .sab-dhandle,' +
-      '.sab-scene.iskit .sab-grow,.sab-scene.iskit .sab-kitbar button,.sab-scene.iskit .sab-kitbar .z,' +
-      '.sab-scene.iskit .sab-calllist{background:var(--teak);border:1px solid var(--brass-soft);color:var(--hud-tx);' +
-      'box-shadow:var(--hud-lift);backdrop-filter:none}',
-    '.sab-scene.iskit .sab-leave:hover,.sab-scene.iskit .sab-bell:hover,.sab-scene.iskit .sab-dhandle:hover,' +
-      '.sab-scene.iskit .sab-kitbar button:hover{border-color:var(--brass)}',
-    '.sab-scene.iskit .sab-grow.can{background:linear-gradient(180deg,#d4552f,#a8341c);border-color:#ecc977;color:#fff}',
-    '.sab-scene.iskit .sab-grow em{color:#f3d48c}',
-    '.sab-scene.iskit .sab-grow.can em{color:#ffe2a0}',
-    '.sab-scene.iskit .sab-nameplate{background:var(--teak);border:1px solid var(--brass-soft);color:var(--hud-tx);' +
-      'box-shadow:var(--hud-lift)}',
-    '.sab-scene.iskit .sab-nameplate span{color:var(--hud-mute);opacity:1}',
-    '.sab-scene.iskit .sab-cityturn{background:var(--teak);border:1px solid var(--brass-soft);box-shadow:var(--hud-lift)}',
-    '.sab-scene.iskit .sab-cityturn .sab-chip{color:var(--hud-tx)}',
-    '.sab-scene.iskit .sab-cityturn .sab-chip small{color:var(--hud-up)}',
-    '.sab-scene.iskit .sab-cityturn .sab-act.go{border:2px solid #ecc977}',
-    '.sab-wrap.gw{position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;display:block;min-height:0;margin:0;' +
-      'background:var(--ground2);' +
-      '--teak:linear-gradient(180deg,rgba(58,37,26,.95),rgba(38,24,17,.95));--teak-flat:rgba(44,28,20,.94);' +
-      '--brass:#d4a650;--brass-soft:rgba(212,166,80,.42);--brass-faint:rgba(212,166,80,.18);' +
-      '--hud-tx:#f8f0e1;--hud-mute:rgba(248,240,225,.64);--hud-up:#a9df9e;--hud-down:#f0b49a;' +
-      '--hud-lift:inset 0 1px 0 rgba(255,255,255,.07),0 8px 22px rgba(18,9,4,.34)}',
-    '.sab-wrap.gw>.sab-stage{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;min-height:0;max-height:none;' +
-      'aspect-ratio:auto;margin:0;border:0;border-radius:0}',
-    '.sab-wrap.gw .sab-side{display:contents}',
-    /* the shared material */
-    '.sab-wrap.gw .sab-panel,.sab-wrap.gw .sab-realm,.sab-wrap.gw .sab-coach,.sab-wrap.gw .sab-tray,' +
-      '.sab-wrap.gw .sab-railrow,.sab-wrap.gw .sab-zoom,.sab-wrap.gw .sab-feed,.sab-wrap.gw .sab-more{' +
-      'background:var(--teak);border:1px solid var(--brass-soft);border-radius:16px;color:var(--hud-tx);' +
-      'box-shadow:var(--hud-lift)}',
-    '.sab-wrap.gw .sab-cap{display:block;font:800 10px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}',
-    /* ---- THE TOP BEAM ---- */
-    '.sab-wrap.gw .sab-bar{position:absolute;top:0;left:0;right:0;height:56px;z-index:6;display:flex;' +
-      'align-items:center;gap:6px;flex-wrap:nowrap;padding:0 10px;background:var(--teak);border:0;' +
-      'border-bottom:1px solid var(--brass-soft);border-radius:0;color:var(--hud-tx);' +
-      'box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 6px 18px rgba(18,9,4,.28)}',
-    '.sab-wrap.gw .sab-bar>*{flex:0 0 auto}',
-    /* hairline brass dividers between the beam's groups */
-    '.sab-wrap.gw .sab-exit,.sab-wrap.gw .sab-era+.sab-era,.sab-wrap.gw #sab-res{position:relative;margin-right:8px}',
-    '.sab-wrap.gw .sab-exit::after,.sab-wrap.gw .sab-era+.sab-era::after,.sab-wrap.gw #sab-res::after{content:"";' +
-      'position:absolute;right:-8px;top:10px;bottom:10px;width:1px;background:var(--brass-faint)}',
-    '.sab-exit,.sab-tabs{display:none}',
-    '.sab-wrap.gw .sab-exit{display:flex;align-items:center;gap:5px;height:40px;padding:0 12px 0 8px;border-radius:12px;' +
-      'border:1px solid transparent;background:none;color:var(--hud-tx);font:800 13px/1 var(--body);cursor:pointer}',
-    '.sab-wrap.gw .sab-exit:hover{border-color:var(--brass-soft);background:rgba(255,255,255,.05)}',
-    '.sab-wrap.gw .sab-era{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:0 6px;height:56px}',
-    '.sab-wrap.gw .sab-era b{font:800 16px/1 var(--display,Georgia,serif);color:var(--hud-tx)}',
-    '.sab-wrap.gw .sab-era span{font:700 10px/1 var(--body);letter-spacing:.12em;color:var(--brass)}',
-    '.sab-wrap.gw .sab-era+.sab-era{align-items:center;padding:0 8px}',
-    '.sab-wrap.gw .sab-era+.sab-era b{font:800 18px/1 var(--body);font-variant-numeric:tabular-nums}',
-    /* the stores: a brass coin for each, the number, and what it makes a turn */
-    '.sab-wrap.gw #sab-res{display:flex;align-items:center;gap:4px;flex:0 1 auto;flex-wrap:nowrap;min-width:0;overflow:hidden;' +
-      'background:none;border:0;padding:0}',
-    '.sab-wrap.gw #sab-res .sab-chip{gap:7px;height:40px;padding:0 10px 0 4px;background:none;color:var(--hud-tx);' +
-      'font:800 15px/1 var(--body);font-variant-numeric:tabular-nums;border-radius:12px}',
-    '.sab-wrap.gw #sab-res .sab-chip small{font:700 11px/1 var(--body);color:var(--hud-up)}',
-    '.sab-wrap.gw #sab-res .sab-chip small.neg{color:var(--hud-down)}',
-    '.sab-wrap.gw #sab-res .sab-chip small.cap{color:var(--hud-mute)}',
-    '.sab-wrap.gw #sab-res .sab-chip[data-sab-act]{cursor:pointer;min-height:40px}',
-    '.sab-wrap.gw #sab-res .sab-chip[data-sab-act]:hover{background:rgba(255,255,255,.05)}',
-    '.sab-wrap.gw #sab-res .sab-restless small{color:var(--brass)}',
-    '.sab-ri{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;flex:none;font-style:normal}',
-    '.sab-wrap.gw .sab-ri{width:28px;height:28px}',
-    '.sab-wrap.gw .sab-ri{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.18),rgba(255,255,255,0) 60%),#5a3a24;' +
-      'border:1.5px solid var(--brass);color:#f3d48c}',
-    '.sab-wrap.gw .sab-gap{display:block;flex:1 1 auto}',
-    /* the three books */
-    '.sab-wrap.gw .sab-tabs{display:flex;gap:2px}',
-    '.sab-tab{display:flex;align-items:center;gap:7px;height:40px;padding:0 12px;border:1px solid transparent;border-radius:12px;' +
-      'background:none;color:var(--hud-tx);font:800 13px/1 var(--body);cursor:pointer;white-space:nowrap}',
-    '.sab-tab svg{color:var(--brass)}',
-    '.sab-tab:hover{border-color:var(--brass-soft);background:rgba(255,255,255,.05)}',
-    '.sab-tab[aria-pressed="true"]{border-color:var(--brass);background:rgba(212,166,80,.16)}',
-    '.sab-tab:focus-visible,.sab-exit:focus-visible{outline:3px solid var(--accent);outline-offset:2px}',
-    '.sab-wrap.gw .sab-globals{flex:0 0 auto;flex-wrap:nowrap;margin-left:4px;gap:4px;align-items:center}',
-    '.sab-wrap.gw .sab-ages{height:40px;min-height:0;padding:0 10px;border-radius:12px;background:none;border:1px solid transparent}',
-    '.sab-wrap.gw .sab-ages:hover{border-color:var(--brass-soft)}',
-    '.sab-wrap.gw .sab-ages i{width:8px;height:8px;background:rgba(255,255,255,.18)}',
-    '.sab-wrap.gw .sab-ages i.g{background:var(--brass)}',
-    '.sab-wrap.gw .sab-ages i.q{background:rgba(255,255,255,.5)}',
-    '.sab-wrap.gw .sab-ages i.now{background:#fff;box-shadow:0 0 0 2px var(--accent)}',
-    '.sab-wrap.gw #sab-menu{width:40px;height:40px;min-height:0;border-radius:12px;background:none;' +
-      'border:1px solid var(--brass-soft);color:var(--hud-tx);box-shadow:none}',
-    '.sab-wrap.gw #sab-menu:hover,.sab-wrap.gw #sab-menu[aria-expanded="true"]{background:rgba(212,166,80,.16)}',
-    '.sab-wrap.gw .sab-more{position:absolute;top:60px;right:10px;width:max-content;max-width:440px;padding:8px;' +
-      'justify-content:flex-end;z-index:9}',
-    '.sab-wrap.gw .sab-more .sab-act,.sab-wrap.gw .sab-more .sab-speed{background:rgba(255,255,255,.06);' +
-      'color:var(--hud-tx);border:1px solid var(--brass-faint);box-shadow:none}',
-    /* ONE ROW, ALWAYS. What gives way first is what is also somewhere else: the ages
-       ribbon (it is The ages, under the menu), then the books' labels (the icons
-       stay), then the per-turn small print. */
-    '@media (max-width:1299px){.sab-wrap.gw .sab-ages{display:none}}',
-    '@media (max-width:1180px){.sab-wrap.gw .sab-tab span{display:none}.sab-wrap.gw .sab-tab{padding:0 10px}' +
-      '.sab-wrap.gw .sab-exit span{display:none}}',
-    '@media (max-width:1040px){.sab-wrap.gw #sab-res .sab-chip small{display:none}' +
-      '.sab-wrap.gw .sab-era span{display:none}}',
-    /* ---- AGLA SAAL: where End Turn lives, and as big ---- */
-    '.sab-wrap.gw #sab-turn{position:fixed;right:20px;bottom:20px;z-index:8;width:128px;height:128px;' +
-      'min-height:0;padding:0;border-radius:50%;justify-content:center;' +
-      'background:radial-gradient(circle at 38% 30%,#e0683f,#b8391f 58%,#8f2a15) #b8391f;color:#fff;' +
-      'border:3px solid #ecc977;' +
-      'box-shadow:0 0 0 5px rgba(38,24,17,.92),0 0 0 6px var(--brass-soft),0 14px 34px rgba(18,9,4,.45),' +
-      'inset 0 2px 0 rgba(255,255,255,.25),inset 0 -6px 14px rgba(0,0,0,.22)}',
-    '.sab-wrap.gw #sab-turn:hover{transform:translateY(-2px);filter:brightness(1.05)}',
-    '.sab-wrap.gw #sab-turn:disabled{filter:grayscale(.6);opacity:.6;transform:none}',
-    '.sab-wrap.gw #sab-turn .lbl{align-items:center;text-align:center;gap:5px;font:900 18px/1.05 var(--display,Georgia,serif);' +
-      'text-shadow:0 1px 2px rgba(0,0,0,.25)}',
-    '.sab-wrap.gw #sab-turn .lbl em{display:block;padding:3px 8px;border-radius:999px;background:rgba(38,24,17,.55);' +
-      'font:800 11px/1.1 var(--body);color:#fbe6b5;text-shadow:none}',
-    '.sab-wrap.gw #sab-next{position:fixed;right:166px;bottom:34px;z-index:8;width:54px;min-height:54px;height:54px;' +
-      'border-radius:50%;background:var(--teak);border:2px solid var(--brass);color:var(--hud-tx);box-shadow:var(--hud-lift)}',
-    '.sab-wrap.gw #sab-next:disabled{opacity:.42}',
-    '.sab-wrap.gw #sab-adv{position:fixed;right:20px;bottom:168px;z-index:8;width:128px;justify-content:center;' +
-      'border:2px solid #ecc977}',
-    /* zoom: in the board's corner on the page layout; beside the turn in the game window */
-    '.sab-zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;z-index:3}',
-    '.sab-wrap.gw .sab-zoom{position:absolute;right:232px;bottom:34px;z-index:6;display:flex;gap:0;padding:0;overflow:hidden;' +
-      'border-radius:14px}',
-    '.sab-wrap.gw .sab-zoom .sab-btn{width:46px;min-height:52px;padding:0;border:0;border-radius:0;background:none;' +
-      'color:var(--hud-tx);display:grid;place-items:center}',
-    '.sab-wrap.gw .sab-zoom .sab-btn+.sab-btn{border-left:1px solid var(--brass-faint)}',
-    '.sab-wrap.gw .sab-zoom .sab-btn:hover{background:rgba(255,255,255,.07)}',
-    /* ---- RIGHT: Mithu, then the alerts ---- */
-    '.sab-coach{display:contents}',
-    '.sab-wrap.gw .sab-coach{position:absolute;top:68px;right:10px;width:var(--gw-w,280px);z-index:5;' +
-      'display:flex;flex-direction:column;gap:0;padding:12px 12px 10px}',
-    '.sab-wrap.gw .sab-coach::before{content:"Mithu says";display:block;margin:0 2px 8px;' +
-      'font:800 10px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}',
-    '.sab-wrap.gw .sab-advise .sab-btn{display:none}',
-    '.sab-wrap.gw .sab-advisebtn{width:100%;min-height:0;padding:8px 10px;border-radius:12px;gap:9px;' +
-      'background:rgba(255,255,255,.06);border:1px solid var(--brass-faint);color:var(--hud-tx);box-shadow:none}',
-    '.sab-wrap.gw .sab-advisebtn:hover{border-color:var(--brass)}',
-    '.sab-wrap.gw .sab-advisebtn span{font:700 13px/1.4 var(--body)}',
-    '.sab-wrap.gw .sab-advisebtn em{color:var(--brass);font-size:12px}',
-    '.sab-wrap.gw .sab-guide{margin:9px 2px 0;padding:9px 0 0;border:0;border-top:1px solid var(--brass-faint);' +
-      'border-radius:0;background:none;box-shadow:none;color:var(--hud-mute);font:600 12.5px/1.45 var(--body)}',
-    '.sab-wrap.gw .sab-guide b{color:#f3d48c}',
-    '.sab-wrap.gw .sab-rail{position:absolute;right:10px;bottom:170px;width:var(--gw-w,280px);z-index:5;gap:6px;' +
-      'justify-content:flex-end}',
-    '.sab-wrap.gw .sab-railrow{display:flex;align-items:stretch;gap:0;overflow:hidden;border-radius:14px;padding:0}',
-    '.sab-wrap.gw .sab-railrow .sab-railgo{flex:1;min-height:46px;padding:8px 12px;border:0;border-left:4px solid var(--brass-soft);' +
-      'border-radius:0;background:none;color:var(--hud-tx);box-shadow:none;font:700 12.5px/1.35 var(--body)}',
-    '.sab-wrap.gw .sab-railrow .sab-railx{width:40px;min-height:46px;border:0;border-left:1px solid var(--brass-faint);' +
-      'border-radius:0;background:none;color:var(--hud-mute);box-shadow:none}',
-    '.sab-wrap.gw .sab-railrow .sab-railgo:hover,.sab-wrap.gw .sab-railrow .sab-railx:hover{background:rgba(255,255,255,.06)}',
-    /* worry is the mist's own grey-violet with weight, never red (COLOUR MEANS ONE THING) */
-    '.sab-wrap.gw .sab-railrow.p0{background:#4a4262}',
-    '.sab-wrap.gw .sab-railrow.p0 .sab-railgo{background:#4a4262;border-left-color:#cfc6e6;font-weight:800}',
-    '.sab-wrap.gw .sab-railrow.p1 .sab-railgo{border-left-color:var(--brass)}',
-    /* the news line: top centre, between the columns, gone when there is none */
-    '.sab-wrap.gw .sab-strip{position:absolute;top:68px;left:50%;transform:translateX(-50%);z-index:5;' +
-      'max-width:min(560px,calc(100% - 2 * var(--gw-p,300px) - 20px));pointer-events:none}',
-    '.sab-wrap.gw .sab-feed{padding:10px 18px;border-radius:999px;font:700 13px/1.3 var(--body);color:var(--hud-tx)}',
-    '.sab-wrap.gw .sab-feed.sab-good{color:var(--hud-up)}',
-    '.sab-wrap.gw .sab-feed.mist{color:#f3d48c}',
-    /* ---- LEFT: your realm ---- */
-    '.sab-wrap.gw .sab-realm{position:absolute;top:68px;left:10px;width:var(--gw-w,280px);z-index:5;gap:4px;' +
-      'max-height:calc(100% - 68px - 200px);overflow:auto;padding:12px 10px 10px;scrollbar-width:thin;' +
-      'scrollbar-color:var(--brass-soft) transparent}',
-    '.sab-wrap.gw .sab-realmhd{margin:0 4px 6px;color:var(--brass);font:800 10px/1 var(--body);letter-spacing:.16em}',
-    '.sab-wrap.gw .sab-realmrow{min-height:42px;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.05);' +
-      'border:1px solid transparent;box-shadow:none}',
-    '.sab-wrap.gw .sab-realmrow:hover{border-color:var(--brass-soft);background:rgba(255,255,255,.08)}',
-    '.sab-wrap.gw .sab-realmrow b{color:var(--hud-tx);font:800 13px/1.3 var(--body)}',
-    '.sab-wrap.gw .sab-realmrow i{color:var(--hud-mute)}',
-    '.sab-wrap.gw .sab-realmrow s{color:var(--hud-mute)}',
-    '.sab-wrap.gw .sab-realmrow.idle s{color:#f3c56c}',
-    '.sab-wrap.gw .sab-realmasleep{margin:6px 4px 0;color:var(--hud-mute);font:600 11.5px/1.4 var(--body)}',
-    /* ---- THE CHOSEN PLACE: Civ's unit panel. Its verbs are equal tiles, each an
-       icon in a brass ring with its name and its price — one shape, so the eye
-       compares the choices rather than the buttons. ---- */
-    '.sab-wrap.gw .sab-tray{position:absolute;left:10px;bottom:10px;z-index:6;flex-wrap:nowrap;align-items:stretch;gap:6px;' +
-      'max-width:calc(100% - 20px - 360px);padding:10px 10px 10px 14px;border-left:4px solid var(--brass)}',
-    '.sab-wrap.gw .sab-tray .sab-who{min-width:150px;max-width:210px;padding:2px 12px 2px 0;margin-right:4px;' +
-      'border-right:1px solid var(--brass-faint);justify-content:center;gap:4px}',
-    '.sab-wrap.gw .sab-tray .sab-who b{color:var(--hud-tx);font:800 19px/1.1 var(--display,Georgia,serif)}',
-    '.sab-wrap.gw .sab-tray .sab-who span{color:var(--hud-mute);font:600 11.5px/1.4 var(--body);letter-spacing:0}',
-    '.sab-wrap.gw .sab-tray .sab-act{flex-direction:column;justify-content:flex-start;gap:5px;width:84px;min-height:84px;' +
-      'padding:8px 4px 7px;border-radius:13px;background:rgba(255,255,255,.05);border:1px solid var(--brass-faint);' +
-      'color:var(--hud-tx);box-shadow:none;text-align:center}',
-    '.sab-wrap.gw .sab-tray .sab-act:hover:not(:disabled){border-color:var(--brass);background:rgba(255,255,255,.09);transform:translateY(-1px)}',
-    '.sab-wrap.gw .sab-tray .sab-act .sab-tico{width:38px;height:38px;border-radius:50%;background:#5a3a24;' +
-      'border:1.5px solid var(--brass);color:#f3d48c}',
-    '.sab-wrap.gw .sab-tray .sab-act .lbl{align-items:center;text-align:center;font:800 12px/1.15 var(--body);gap:2px}',
-    '.sab-wrap.gw .sab-tray .sab-act .lbl em{color:var(--hud-mute);font:700 10px/1.2 var(--body);white-space:normal}',
-    '.sab-wrap.gw .sab-tray .sab-act.go{background:linear-gradient(180deg,#d4552f,#a8341c);border-color:#ecc977;color:#fff}',
-    '.sab-wrap.gw .sab-tray .sab-act.go .sab-tico{background:rgba(255,255,255,.16);border-color:#ffe2a0;color:#fff}',
-    '.sab-wrap.gw .sab-tray .sab-act.go .lbl em{color:rgba(255,255,255,.85)}',
-    '.sab-wrap.gw .sab-tray .sab-act.sq{position:absolute;top:-12px;right:-12px;width:30px;min-height:30px;height:30px;' +
-      'padding:0;border-radius:50%;background:var(--teak-flat);border:1.5px solid var(--brass);font-size:13px}',
-    '.sab-wrap.gw .sab-tray .sab-badge{top:-5px;right:-5px}',
-    /* a book (Vidya, or a city that is not a full scene) opens under the beam */
-    '.sab-wrap.gw #sab-cityhost:not(:empty){position:absolute;top:56px;left:0;right:0;bottom:0;z-index:7;' +
-      'overflow:auto;padding:12px 16px 16px;background:var(--ground)}',
-    /* and the city scene keeps the whole window, above all of this */
-    '.sab-wrap.gw .sab-scene.iskit.full{z-index:70}',
-
-    /* ==================================================================
-       THE PHONE. The same window, the same teak and brass, arranged for a thumb.
-       ==================================================================
-         top      the beam (the way out, the age, the turn, the menu) and under it
-                  the four stores; then Mithu's one line and anything live. One
-                  column, measured by the map so the country is fitted below it.
-         middle   India, edge to edge. Zoom is a brass rail on the right edge.
-         bottom   the dock: the three books on the left, Agla Saal on the right —
-                  where a right thumb already rests. A chosen place's sheet rises
-                  above the dock, OVER the map, never pushing it: the map that
-                  moved under the second tap is the bug this layout exists to fix.
-       Nothing here is a different game: every button is the desktop's button. */
-    '.sab-wrap.gw.gm{--dock:calc(72px + env(safe-area-inset-bottom,0px));--tw:136px}',
-    '.sab-wrap.gm::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--dock);z-index:5;' +
-      'background:var(--teak);border-top:1px solid var(--brass-soft);box-shadow:0 -6px 18px rgba(18,9,4,.28)}',
-    /* the top column: beam, stores, Mithu, the rail, the news line */
-    '.sab-wrap.gm .sab-side{display:flex;flex-direction:column;align-items:stretch;gap:6px;position:absolute;' +
-      'top:0;left:0;right:0;z-index:6;pointer-events:none;padding:0 0 4px}',
-    '.sab-wrap.gm .sab-side>*{pointer-events:auto}',
-    '.sab-wrap.gm .sab-bar{position:relative;order:0;height:auto;flex-wrap:wrap;column-gap:2px;row-gap:0;' +
-      'padding:env(safe-area-inset-top,0px) 6px 0}',
-    '.sab-wrap.gm .sab-exit{width:44px;height:44px;padding:0;justify-content:center;margin-right:2px}',
-    '.sab-wrap.gm .sab-exit span{display:none}',
-    '.sab-wrap.gm .sab-era{height:50px;padding:0 4px;min-width:0}',
-    '.sab-wrap.gm .sab-era:first-of-type{flex:0 1 auto}',
-    '.sab-wrap.gm .sab-era b{font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.sab-wrap.gm .sab-era span{display:block;font-size:9.5px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.sab-wrap.gm .sab-era+.sab-era{padding:0 6px}',
-    '.sab-wrap.gm .sab-era+.sab-era b{font-size:17px}',
-    '.sab-wrap.gm .sab-ages,.sab-wrap.gm .sab-guide,.sab-wrap.gm .sab-realm{display:none}',
-    '.sab-wrap.gm .sab-globals{margin-left:0}',
-    '.sab-wrap.gm #sab-menu{width:44px;height:44px}',
-    '.sab-wrap.gm #sab-res{order:5;flex:1 0 100%;height:42px;margin:0;justify-content:space-between;overflow:visible;' +
-      'border-top:1px solid var(--brass-faint)}',
-    '.sab-wrap.gm #sab-res::after{display:none}',
-    '.sab-wrap.gm #sab-res .sab-chip{height:40px;min-height:40px;gap:5px;padding:0 6px 0 2px;font-size:14.5px}',
-    '.sab-wrap.gm #sab-res .sab-chip small{display:inline;font-size:10.5px}',
-    '.sab-wrap.gm #sab-res .sab-chip small.cap{display:none}',
-    '.sab-wrap.gm .sab-ri{width:24px;height:24px}',
-    '.sab-wrap.gm .sab-more{top:calc(100% + 6px);left:8px;right:8px;width:auto;max-width:none;justify-content:flex-start}',
-    '.sab-wrap.gm .sab-more .sab-act,.sab-wrap.gm .sab-more .sab-speed{flex:1 1 calc(50% - 6px);min-height:46px;justify-content:center}',
-    /* Mithu: one line of advice, the whole width, and the rail under it */
-    '.sab-wrap.gm .sab-coach{order:1;position:relative;top:auto;right:auto;width:auto;margin:0 8px;padding:7px 8px 8px;' +
-      'display:flex;border-radius:14px}',
-    '.sab-wrap.gm .sab-coach::before{margin:0 2px 5px;font-size:9px}',
-    '.sab-wrap.gm .sab-advisebtn{min-height:40px;padding:6px 9px}',
-    '.sab-wrap.gm .sab-advisebtn span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px}',
-    '.sab-wrap.gm .sab-rail{order:2;position:relative;right:auto;bottom:auto;width:auto;margin:0 8px;gap:4px}',
-    '.sab-wrap.gm .sab-rail:empty{display:none}',
-    '.sab-wrap.gm .sab-railrow:nth-child(n+3){display:none}',
-    '.sab-wrap.gm .sab-railrow .sab-railgo{min-height:42px;padding:7px 10px;font-size:12.5px}',
-    '.sab-wrap.gm .sab-railrow .sab-railx{width:44px;min-height:42px}',
-    '.sab-wrap.gm .sab-strip{order:3;position:relative;top:auto;left:auto;transform:none;max-width:none;margin:0 8px;' +
-      'display:flex;justify-content:center}',
-    '.sab-wrap.gm .sab-feed{padding:7px 14px;font-size:12.5px;max-width:100%}',
-    /* the dock: the three books, the next thing, Agla Saal */
-    '.sab-wrap.gm .sab-tabs{position:fixed;left:4px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:8;gap:0}',
-    '.sab-wrap.gm .sab-tab{flex-direction:column;justify-content:center;gap:4px;width:62px;height:56px;padding:0;' +
-      'font:800 10.5px/1 var(--body)}',
-    '.sab-wrap.gm .sab-tab span{display:block}',
-    '.sab-wrap.gm #sab-turn{right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:var(--tw);height:56px;' +
-      'border-radius:18px;box-shadow:0 0 0 3px rgba(38,24,17,.92),0 0 0 4px var(--brass-soft),0 10px 24px rgba(18,9,4,.45),' +
-      'inset 0 2px 0 rgba(255,255,255,.25),inset 0 -5px 10px rgba(0,0,0,.2)}',
-    '.sab-wrap.gm #sab-turn .lbl{font-size:17px;gap:3px}',
-    '.sab-wrap.gm #sab-turn .lbl em{padding:2px 7px;font-size:10px}',
-    '.sab-wrap.gm #sab-next{right:calc(var(--tw) + 16px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);' +
-      'width:48px;height:48px;min-height:48px}',
-    '.sab-wrap.gm #sab-adv{right:auto;left:50%;transform:translateX(-50%);top:auto;' +
-      'bottom:calc(var(--dock) + 12px);width:auto;padding:0 20px;min-height:52px;z-index:9}',
-    /* zoom: a brass rail on the right edge, clear of the sheet and the thumb */
-    '.sab-wrap.gm .sab-zoom{right:8px;bottom:auto;top:50%;transform:translateY(-30%);flex-direction:column;border-radius:14px}',
-    '.sab-wrap.gm .sab-zoom .sab-btn{width:46px;min-height:46px;height:46px}',
-    '.sab-wrap.gm .sab-zoom .sab-btn+.sab-btn{border-left:0;border-top:1px solid var(--brass-faint)}',
-    /* the chosen place: a sheet over the bottom of the map, never pushing it */
-    '.sab-wrap.gm .sab-tray{left:0;right:0;bottom:var(--dock);max-width:none;flex-wrap:wrap;gap:8px;' +
-      'padding:14px 12px 12px;border:0;border-top:2px solid var(--brass);border-radius:20px 20px 0 0;' +
-      'box-shadow:0 -10px 30px rgba(18,9,4,.38);animation:sabsheet .22s ease-out}',
-    '@keyframes sabsheet{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}',
-    '.sab-wrap.gm .sab-tray .sab-who{flex:1 0 100%;min-width:0;max-width:none;padding:0 46px 2px 2px;margin:0;border:0}',
-    '.sab-wrap.gm .sab-tray .sab-who b{font-size:21px}',
-    '.sab-wrap.gm .sab-tray .sab-who span{font-size:12px}',
-    '.sab-wrap.gm .sab-tray .sab-act{flex:1 1 0;width:auto;min-width:68px;min-height:78px}',
-    '.sab-wrap.gm .sab-tray .sab-act.sq{flex:none;top:10px;right:10px;width:44px;min-width:0;height:44px;min-height:44px;' +
-      'display:grid;place-items:center;justify-content:center;align-content:center;padding:0;font-size:17px;line-height:1}',
-    /* the zoom rail stands aside while a place is chosen: on a short phone it would
-       sit on the sheet's own door and its way out */
-    '.sab-wrap.gm #sab-sheet:not([hidden])~#sab-stage .sab-zoom{display:none}',
-    /* THE DOOR */
-    '.sab-enter{display:none}',
-    '.sab-wrap.gm .sab-enter{display:flex;align-items:center;gap:12px;flex:1 0 100%;min-height:60px;padding:8px 14px 8px 10px;' +
-      'border-radius:16px;border:2px solid #ecc977;cursor:pointer;text-align:left;color:#fff;' +
-      'background:radial-gradient(circle at 30% 20%,#e0683f,#b8391f 60%,#8f2a15);' +
-      'box-shadow:0 6px 16px rgba(18,9,4,.35),inset 0 2px 0 rgba(255,255,255,.22)}',
-    '.sab-wrap.gm .sab-enter .sab-tico{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;' +
-      'background:rgba(255,255,255,.16);border:1.5px solid #ffe2a0;color:#fff}',
-    '.sab-wrap.gm .sab-enter .lbl{flex:1;display:flex;flex-direction:column;gap:3px;font:900 18px/1.1 var(--display,Georgia,serif)}',
-    '.sab-wrap.gm .sab-enter .lbl em{font:700 11.5px/1.2 var(--body);font-style:normal;color:#ffe2a0}',
-    '.sab-wrap.gm .sab-enter:active{transform:translateY(1px);filter:brightness(.96)}',
-    '.sab-wrap.gm .sab-enter:focus-visible{outline:3px solid #ffe2a0;outline-offset:2px}',
-    /* a book opens between the beam and the dock */
-    '.sab-wrap.gm #sab-cityhost:not(:empty){top:calc(92px + env(safe-area-inset-top,0px));bottom:var(--dock);padding:12px 12px 16px}',
-    '.sab-wrap.gm .sab-over{padding:12px 10px}',
-    /* small phones: the books keep their names; Agla Saal gives a little */
-    '@media (max-width:379px){.sab-wrap.gw.gm{--tw:122px}.sab-wrap.gm .sab-tab{width:56px;font-size:10px}' +
-      '.sab-wrap.gm #sab-next{width:44px;height:44px;min-height:44px}.sab-wrap.gm #sab-turn .lbl{font-size:16px}}',
-    '@media (max-width:339px){.sab-wrap.gm .sab-tab{width:46px}.sab-wrap.gm .sab-tab span{display:none}' +
-      '.sab-wrap.gm #sab-res .sab-chip small{display:none}}',
-    /* A TABLET HELD UPRIGHT gets the phone's arrangement with the phone's widths: a
-       sheet the width of the screen put Enter 700px from end to end. */
-    '@media (min-width:600px) and (orientation:portrait){' +
-      '.sab-wrap.gm .sab-tray{right:auto;left:8px;width:min(560px,calc(100% - 16px))}' +
-      '.sab-wrap.gm .sab-coach,.sab-wrap.gm .sab-rail{width:min(560px,calc(100% - 16px))}' +
-      '.sab-wrap.gm #sab-res{justify-content:flex-start;gap:28px}' +
-    '}',
-    /* A PHONE ON ITS SIDE has height to spare nowhere: the stores join the beam, Mithu
-       keeps one line, and the sheet becomes a strip. */
-    '@media (orientation:landscape) and (max-height:520px){' +
-      '.sab-wrap.gw.gm{--dock:calc(62px + env(safe-area-inset-bottom,0px))}' +
-      '.sab-wrap.gm .sab-bar{flex-wrap:nowrap;padding-left:max(6px,env(safe-area-inset-left,0px))}' +
-      '.sab-wrap.gm .sab-era{height:46px}' +
-      '.sab-wrap.gm #sab-res{order:0;flex:0 1 auto;height:46px;border-top:0;justify-content:flex-start}' +
-      '.sab-wrap.gm .sab-coach::before{display:none}' +
-      '.sab-wrap.gm .sab-coach{padding:4px 6px;max-width:560px}' +
-      '.sab-wrap.gm .sab-advisebtn span{-webkit-line-clamp:1}' +
-      '.sab-wrap.gm .sab-railrow:nth-child(n+2){display:none}' +
-      '.sab-wrap.gm .sab-tabs,.sab-wrap.gm #sab-turn{bottom:calc(env(safe-area-inset-bottom,0px) + 3px)}' +
-      '.sab-wrap.gm #sab-next{bottom:calc(env(safe-area-inset-bottom,0px) + 7px)}' +
-      '.sab-wrap.gm .sab-tray{flex-wrap:nowrap;overflow-x:auto;padding:10px 56px 10px 12px;align-items:stretch}' +
-      '.sab-wrap.gm .sab-tray .sab-who{flex:0 0 auto;max-width:170px;padding:0 10px 0 2px;border-right:1px solid var(--brass-faint)}' +
-      '.sab-wrap.gm .sab-enter{flex:0 0 auto;min-height:0;width:auto}' +
-      '.sab-wrap.gm .sab-enter .lbl{font-size:16px}' +
-      '.sab-wrap.gm .sab-tray .sab-act{flex:0 0 auto;width:84px;min-height:0}' +
-      '.sab-wrap.gm #sab-cityhost:not(:empty){top:calc(48px + env(safe-area-inset-top,0px))}' +
-    '}',
-
-    /* THE CITY, FOR A THUMB. Agla Saal used to sit top-left in a box under the way
-       out — on a phone, the one corner a right thumb cannot reach. On a narrow screen
-       the city now keeps the map's own arrangement: the way out and the name across
-       the top, zoom a rail on the right edge, Build bottom-left, and bottom-right the
-       stores with Agla Saal under them and Grow above — the verbs a turn is made of,
-       where the thumb already is. */
-    '@media (max-width:620px){' +
-      '.sab-scene.tight.iskit .sab-cityturn{left:auto;right:8px;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);' +
-        'width:auto;min-width:156px;padding:6px;gap:4px;border-radius:18px}' +
-      '.sab-scene.tight.iskit .sab-cityturn .sab-act{min-height:52px;font-size:16px;border-radius:14px}' +
-      '.sab-scene.tight.iskit .sab-cityturn .sab-act em{display:inline}' +
-      '.sab-scene.tight.iskit .sab-grow{right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 118px);min-height:46px;font-size:12.5px}' +
-      '.sab-scene.tight.iskit .sab-dhandle{left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);min-height:52px;' +
-        'padding:0 16px 0 12px;font-size:14px;max-width:calc(100% - 190px)}' +
-      '.sab-scene.tight.iskit .sab-kitbar{top:50%;bottom:auto;right:8px;transform:translateY(-50%);flex-direction:column;' +
-        'flex-wrap:nowrap;gap:4px}' +
-      '.sab-scene.tight.iskit .sab-kitbar button,.sab-scene.tight.iskit .sab-kitbar .z{min-width:44px;min-height:44px}' +
-    '}',
-    /* ================= the start screen, the campaign's cards, the lamp-map ================= */
-    '.sab-modes{display:grid;gap:8px;margin:12px 0 8px}',
-    '.sab-modebtn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;padding:11px 15px;min-height:58px}',
-    '.sab-modebtn b{font:800 15.5px/1.2 var(--display,Georgia,serif)}',
-    '.sab-modebtn span{font:600 12.5px/1.35 var(--body,system-ui);opacity:.86}',
-    '.sab-bandline{color:var(--muted);margin:2px 0 0!important}',
-    '.sab-card.w1{max-width:min(600px,92vw)}',
-    '.sab-camphead{display:flex;gap:14px;align-items:center;margin:0 0 6px}',
-    '.sab-camphead>div:first-child{margin:0!important;flex:none}',
-    '.sab-camphead h3{margin:2px 0 6px}',
-    '.sab-card .mono{font:800 10.5px/1.3 var(--body,system-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--accent2)}',
-    '.sab-cbadge2{display:inline-block;font:700 11.5px/1.2 var(--body,system-ui);padding:4px 9px;border-radius:999px;' +
-      'background:color-mix(in srgb,var(--accent2) 14%,var(--card));color:var(--text)}',
-    '.sab-hook{font:500 15px/1.6 var(--display,Georgia,serif)!important;color:var(--text);margin:8px 0 12px!important}',
-    '.sab-guidecard{display:flex;gap:12px;align-items:flex-start;padding:11px 13px;border-radius:14px;margin:4px 0 10px;' +
-      'background:color-mix(in srgb,var(--accent2) 9%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent2) 22%,transparent)}',
-    '.sab-guidecard p{margin:3px 0 0!important;font-size:13px!important}',
-    '.sab-gface{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;' +
-      'background:radial-gradient(circle at 35% 30%,#f2c27a,#b5642a 70%);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.18)}',
-    '.sab-gface span{font:800 22px/1 var(--display,Georgia,serif);color:#fff8ea;text-shadow:0 1px 2px rgba(0,0,0,.35)}',
-    '.sab-made{display:inline-block;font:800 10px/1.2 var(--body,system-ui);letter-spacing:.06em;text-transform:uppercase;' +
-      'padding:3px 7px;border-radius:6px;background:color-mix(in srgb,var(--accent) 12%,var(--card));color:var(--text);margin-left:4px}',
-    '.sab-goalline{font-size:13px!important;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,var(--line) 40%,transparent)}',
-    '.sab-goalline span{display:block;color:var(--muted);font-size:12px;margin-top:2px}',
-    '.sab-beat{display:flex;gap:12px;align-items:flex-start;margin:0 0 6px}',
-    '.sab-beat>div:first-child{margin:0!important;flex:none}',
-    '.sab-say{font:600 15px/1.5 var(--body,system-ui)!important;margin:4px 0 6px!important;color:var(--text)}',
-    '.sab-riddleq{font-size:15.5px!important;line-height:1.45!important}',
-    '.sab-told{font-style:italic}',
-    '.sab-cfactbox{border-left:3px solid var(--accent2);padding:9px 13px 4px;margin:6px 0 12px;border-radius:0 12px 12px 0;' +
-      'background:color-mix(in srgb,var(--accent2) 8%,var(--card))}',
-    '.sab-cfactbox p{margin:6px 0 6px!important}',
-    '.sab-csrc{font-size:11.5px!important;color:var(--muted);margin:0 0 4px!important}',
-    '.sab-ropts{display:grid;gap:8px;margin:6px 0 2px}',
-    '.sab-ropt{display:flex;gap:11px;align-items:center;text-align:left;width:100%;min-height:52px;font-size:14px}',
-    '.sab-ropt i{font-style:normal;width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;' +
-      'background:color-mix(in srgb,var(--accent) 14%,var(--card));font:800 12.5px/1 var(--body,system-ui)}',
-    '.sab-souv{display:flex;gap:12px;align-items:flex-start;padding:11px 13px;margin:8px 0 10px;border-radius:14px;' +
-      'background:linear-gradient(135deg,color-mix(in srgb,#e8b64c 18%,var(--card)),var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,#d4a650 40%,transparent)}',
-    '.sab-souv p{margin:4px 0!important}',
-    '.sab-souvart{flex:none}',
-    '.sab-coinline{color:var(--muted)}',
-    '.sab-card.w2{max-width:min(820px,95vw)}',
-    '.sab-lampmap{display:grid;grid-template-columns:minmax(180px,1fr) minmax(230px,1.25fr);gap:14px;align-items:start;margin:8px 0}',
-    '.sab-lampmap svg{width:100%;height:auto;max-height:56vh;display:block}',
-    '.sab-lmland path{fill:color-mix(in srgb,var(--accent2) 15%,var(--card));stroke:color-mix(in srgb,var(--accent2) 15%,var(--card));stroke-width:2}',
-    '.sab-lmn{font:800 26px/1 var(--body,system-ui);fill:var(--muted)}',
-    '.sab-lmn.open{fill:var(--text)}',
-    '.sab-lmlist{list-style:none;margin:0;padding:0;max-height:56vh;overflow:auto}',
-    '.sab-lmrow{display:flex;align-items:center;gap:9px;padding:5px 2px;border-bottom:1px solid var(--line)}',
-    '.sab-lmrow .n{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--line);font:800 11.5px/1 var(--body,system-ui)}',
-    '.sab-lmrow.lit .n{background:#e8a43a;color:#2a1a10}',
-    '.sab-lmrow .t{flex:1;display:flex;flex-direction:column;min-width:0}',
-    '.sab-lmrow .t b{font-size:13.5px}',
-    '.sab-lmrow .t i{font-style:normal;font-size:11.5px;color:var(--muted)}',
-    '.sab-lmrow .sab-btn{min-height:44px;padding:6px 14px;font-size:13px}',
-    /* A CHAPTER THE OWNER OPENED BEFORE ITS REVIEWER says so, in words, wherever it can be started */
-    '.sab-unchecked{display:block;margin:4px 0 8px!important;padding:6px 10px;border-radius:10px;font:700 12px/1.35 var(--body,system-ui)!important;' +
-      'color:var(--text)!important;background:color-mix(in srgb,#e8b64c 16%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,#d4a650 45%,transparent)}',
-    '.sab-lmrow .t i.sab-unchecked{margin:3px 0 0!important;padding:3px 8px;font-size:11px!important}',
-    '.sab-hall ul{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:8px}',
-    '.sab-hall li{padding:9px 12px;border-radius:12px;background:color-mix(in srgb,#e8b64c 12%,var(--card))}',
-    '.sab-hall p{margin:3px 0!important}',
-    '@media (max-width:620px){.sab-lampmap{grid-template-columns:1fr}.sab-lampmap svg{max-height:30vh}.sab-lmlist{max-height:none}' +
-      '.sab-camphead{gap:10px}.sab-hook{font-size:14px!important}}',
-    /* ================= the goal strip, Mithu's do-it, the turn report ================= */
-    '.sab-goal{display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center;margin:8px 0 0;font:700 12px/1.3 var(--body,system-ui);color:var(--text)}',
-    '.sab-ghead{width:100%;font:800 10px/1.2 var(--body,system-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--accent2)}',
-    '.sab-gchip{padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--accent2) 12%,transparent);white-space:nowrap}',
-    '.sab-gnext{width:100%;font-weight:600}',
-    '.sab-wrap.gw .sab-goal,.sab-wrap.gm .sab-goal{color:var(--hud-tx)}',
-    '.sab-wrap.gw .sab-ghead,.sab-wrap.gm .sab-ghead{color:var(--brass)}',
-    '.sab-wrap.gw .sab-gchip,.sab-wrap.gm .sab-gchip{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px var(--brass-faint)}',
-    '.sab-wrap.gw .sab-gnext b,.sab-wrap.gm .sab-gnext b{color:#f3d48c}',
-    '.sab-wrap.gw .sab-guide{display:none}',
-    '.sab-wrap.gm .sab-goal{margin:6px 0 0;font-size:11.5px}',
-    '.sab-wrap.gm .sab-ghead,.sab-wrap.gm .sab-gnext{display:none}',
-    '.sab-doit{display:block;margin-top:5px;font:800 12px/1.2 var(--body,system-ui);color:var(--accent)}',
-    '.sab-wrap.gw .sab-doit,.sab-wrap.gm .sab-doit{color:#f3d48c}',
-    '.sab-reportslot:empty{display:none}',
-    '.sab-reportslot{display:flex;justify-content:center;margin:0 0 6px}',
-    '.sab-report{pointer-events:auto;display:inline-flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;justify-content:center;' +
-      'min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--brass-soft,var(--line));' +
-      'background:var(--teak,var(--card));color:var(--hud-tx,var(--text));font:700 13px/1.3 var(--body,system-ui);cursor:pointer;' +
-      'box-shadow:var(--hud-lift,0 4px 14px rgba(0,0,0,.2))}',
-    '.sab-report i{font-style:normal;font:800 10px/1 var(--body,system-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--brass,var(--accent2))}',
-    '.sab-report b.up{color:var(--hud-up,var(--good))}',
-    '.sab-report b.dn{color:var(--hud-down,var(--accent2))}',
-    '.sab-report span{color:var(--hud-mute,var(--muted));font-weight:600}',
-    '.sab-report:hover{border-color:var(--brass,var(--accent))}',
-    '.sab-cityrep{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap}',
-    '.sab-cityrep .sab-report{white-space:nowrap;flex-wrap:nowrap}',
-    '.sab-scene.tight .sab-cityrep{left:auto;right:0;transform:none}',
-    '.sab-scene.tight .sab-cityrep .sab-report span{display:none}',
-    /* ================= floats and threads: the payoff at the finger ================= */
-    '.sab-floats{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:70;overflow:hidden}',
-    '.sab-float{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font:900 15px/1 var(--body,system-ui);' +
-      'color:#fff6d8;padding:4px 9px;border-radius:999px;background:rgba(40,24,14,.72);border:1px solid rgba(232,182,76,.7);' +
-      'text-shadow:0 1px 2px rgba(0,0,0,.6);animation:sabfloat 1.8s ease-out forwards}',
-    '.sab-float small{font:700 10px/1 var(--body,system-ui);opacity:.75;margin-left:3px}',
-    '.sab-float.big{font-size:17px;padding:6px 12px;background:rgba(58,34,16,.86);border-color:#ecc977}',
-    '.sab-float.still{animation:sabfloatstill 1.6s linear forwards}',
-    '@keyframes sabfloat{0%{opacity:0;transform:translate(-50%,-60%) scale(.8)}12%{opacity:1;transform:translate(-50%,-110%) scale(1.06)}' +
-      '70%{opacity:1}100%{opacity:0;transform:translate(-50%,-300%) scale(1)}}',
-    '@keyframes sabfloatstill{0%,85%{opacity:1}100%{opacity:0}}',
-    '#sab-threads{position:absolute;left:0;top:0;right:0;bottom:0}',
+    '.sab-crew{position:absolute;left:0;right:0;bottom:0;z-index:12;display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:16px 76px calc(16px + var(--safe)) 16px;border-radius:28px 28px 0 0;background:var(--block);color:var(--text);animation:sabrisein .2s ease-out}',
+    '.sab-crew::-webkit-scrollbar{display:none}',
+    '.sab-crew .sab-dclose{position:absolute;right:16px;top:16px}',
+    '.sab-station{position:relative;flex:0 0 150px;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px;border-radius:22px;background:var(--card2)}',
+    '.sab-station>img{height:70px;width:auto}',
+    '.sab-station>b{position:absolute;right:10px;top:8px;min-width:32px;height:32px;padding:0 8px;border-radius:16px;background:var(--btn);color:var(--btn-t);font-weight:900;font-size:17px;line-height:32px;text-align:center}',
+    '.sab-station>i{font-style:normal;font-weight:900;font-size:16px;line-height:1.1}',
+    '.sab-station .srow{display:flex;gap:8px}',
+    /* ============================== VIDYA: what the age knows, in the same solid blocks */
+    '#sab-cityhost .sab-city.vidya{overflow:auto;background:var(--g);padding:0 16px 32px}',
+    '.sab-city.vidya .chead{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;min-height:var(--bar);margin:0 -16px 12px;padding:10px 16px;background:var(--g);color:var(--gi)}',
+    '.sab-city.vidya .chead h3{margin:0;font-weight:900;font-size:34px;line-height:1;letter-spacing:-.045em}',
+    '.sab-city.vidya .chead .mono{color:var(--gi)}',
+    '.sab-city.vidya>*:not(.chead){max-width:1080px;margin-left:auto;margin-right:auto}',
+    '.sab-vh{margin-top:26px;margin-bottom:4px;font-weight:900;font-size:26px;line-height:1.05;letter-spacing:-.035em;color:var(--gi)}',
+    '.sab-vsub{margin:0 0 10px;font-weight:700;font-size:16px;line-height:1.4;color:var(--gi)}',
+    '.sab-works{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}',
+    '.sab-rung{grid-column:1/-1;margin:14px 0 2px;font-weight:900;font-size:20px;letter-spacing:-.02em;color:var(--gi)}',
+    '.sab-work{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:24px;border-bottom:6px solid var(--edge);background:var(--block);color:var(--text)}',
+    '.sab-work>.top{display:flex;gap:12px;align-items:flex-start}',
+    '.sab-work .sab-vthumb{width:96px;height:72px;flex:none;object-fit:cover;border-radius:16px}',
+    '.sab-work .mk{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:16px;background:var(--card2);font-style:normal;font-weight:900;font-size:20px}',
+    '.sab-work.built .mk{background:var(--ok);color:var(--ok-t)}',
+    '.sab-work .nm{display:block;font-weight:900;font-size:19px;line-height:1.1;letter-spacing:-.02em}',
+    '.sab-work .wh{display:block;margin-top:4px;font-weight:700;font-size:15px;line-height:1.35;color:var(--text2)}',
+    '.sab-need,.sab-eu,.sab-opens{display:block;margin-top:5px;font-weight:800;font-size:14px;line-height:1.3;color:var(--muted)}',
+    '.sab-eu{color:var(--up)}',
+    '.sab-work .sab-btn{width:100%;margin-top:auto}',
+    '.sab-work .sab-btn .si{width:22px;height:22px}',
+    '.sab-work.sab-shut{background:var(--g2);color:var(--gi);border-bottom-color:transparent}',
+    '.sab-work.sab-shut .wh,.sab-work.sab-shut .sab-need{color:var(--gi)}',
+    '.sab-work.sab-shut .sab-vthumb{filter:grayscale(1);opacity:.75}',
+    '.sab-beads{display:flex;gap:6px;margin-top:8px}',
+    '.sab-beads i{width:18px;height:18px;border-radius:50%;background:var(--soft)}',
+    '.sab-beads i.on{background:var(--sun)}',
+    '.sab-projbar{position:relative;display:block;height:26px;border-radius:13px;background:var(--card2);overflow:hidden}',
+    '.sab-projbar i{position:absolute;left:0;top:0;bottom:0;width:var(--pc,0%);background:var(--ok)}',
+    '.sab-projbar b{position:relative;display:block;text-align:center;font-weight:900;font-size:15px;line-height:26px}',
+    '.sab-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}',
+    '.sab-slot{padding:16px;border-radius:24px;border-bottom:6px solid var(--edge);background:var(--block);color:var(--text)}',
+    '.sab-slot b{display:block;font-weight:900;font-size:19px}',
+    '.sab-slot>span{display:block;margin:4px 0 10px;font-weight:700;font-size:15px;line-height:1.35;color:var(--text2)}',
+    '.sab-polpick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}',
+    '.sab-polpick .sab-btn{min-height:48px;padding:8px 14px;font-size:15px}',
+    /* ============================== WHAT RISES: numbers from the thing that earned them, threads between neighbours */
+    '.sab-floats{position:fixed;top:0;right:0;bottom:0;left:0;z-index:78;pointer-events:none;overflow:hidden}',
+    '.sab-float{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:5px;padding:7px 14px 7px 12px;border-radius:19px;background:#14161A;color:#FFFDF8;font-weight:900;font-size:20px;line-height:1;white-space:nowrap;animation:sabup 1.8s ease-out forwards}',
+    '.sab-float .si{width:26px;height:26px;vertical-align:0}',
+    '.sab-float.big{font-size:26px;padding:10px 18px}',
+    '.sab-float.short{background:#CFC4F2;color:#2E2456;font-size:17px}',
+    '.sab-float.still{animation:none}',
+    '@keyframes sabup{0%{opacity:0;transform:translate(-50%,-70%)}12%{opacity:1;transform:translate(-50%,-110%)}76%{opacity:1;transform:translate(-50%,-160%)}100%{opacity:0;transform:translate(-50%,-190%)}}',
     '.sab-thread{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}',
-    '.sab-thread line{stroke:#ffd76e;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:3 8;' +
-      'filter:drop-shadow(0 0 4px rgba(255,190,60,.95));animation:sabthread 1.1s linear infinite}',
-    '.sab-thread circle{fill:rgba(255,215,110,.25);stroke:#ffd76e;stroke-width:2.5}',
-    '@keyframes sabthread{to{stroke-dashoffset:-22}}',
-    '.sab-threadtag{position:absolute;transform:translate(-50%,calc(-100% - 46px));display:flex;flex-direction:column;gap:2px;' +
-      'background:rgba(36,22,14,.92);color:#f8f0e1;border:1px solid #d4a650;border-radius:11px;padding:6px 10px;' +
-      'font:700 12px/1.35 var(--body,system-ui);white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.3)}',
-    /* ================= the city: holding bar, compass, reach line, View, bigger targets ================= */
-    /* at the foot of the board, by the thumb — the heart and the best spot are usually up top */
-    '.sab-holdbar{position:absolute;left:50%;top:auto;bottom:84px;transform:translateX(-50%);z-index:11;display:flex;align-items:center;gap:10px;' +
-      'max-width:calc(100% - 24px);padding:7px 8px 7px 10px;border-radius:16px;background:var(--teak,rgba(40,26,18,.94));' +
-      'border:1px solid var(--brass,#d4a650);color:var(--hud-tx,#f8f0e1);box-shadow:var(--hud-lift,0 8px 24px rgba(0,0,0,.3))}',
-    '.sab-holdbar img{width:40px;height:40px;object-fit:contain;flex:none}',
-    '.sab-holdbar .hb{display:flex;flex-direction:column;gap:2px;min-width:0}',
-    '.sab-holdbar b{font:800 13.5px/1.2 var(--body,system-ui)}',
-    '.sab-holdbar .pv{display:flex;flex-wrap:wrap;gap:3px 8px;font:700 12px/1.3 var(--body,system-ui)}',
-    '.sab-holdbar .pv .ok{color:var(--hud-up,#a9df9e)}',
-    '.sab-holdbar .pv .no{color:#f3d48c}',
-    '.sab-holdbar .pv .why{color:var(--hud-mute,#ddd);font-weight:600}',
-    '.sab-holdbar .keys{font:600 11px/1.3 var(--body,system-ui);color:var(--hud-mute,#ccc)}',
-    '.sab-holdbar kbd{font:800 10.5px/1 var(--body,system-ui);padding:2px 5px;border-radius:5px;border:1px solid var(--brass-soft,#a88);color:var(--hud-tx,#fff)}',
-    '.sab-hbtn{flex:none;min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:1px solid var(--brass-soft,#a88);' +
-      'background:rgba(255,255,255,.08);color:var(--hud-tx,#fff);font:800 13px/1 var(--body,system-ui);cursor:pointer;white-space:nowrap}',
-    '.sab-hbtn:hover{border-color:var(--brass,#d4a650)}',
-    '.sab-hbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}',
-    '.sab-scene.tight .sab-holdbar{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 178px);left:8px;right:8px;transform:none;max-width:none;flex-wrap:wrap;gap:6px}',
-    '.sab-scene.tight .sab-holdbar .hb{flex:1 1 140px}',
-    '.sab-scene.tight .sab-holdbar img{width:32px;height:32px}',
-    '.sab-compass{position:absolute;left:10px;top:112px;z-index:7;width:56px;height:56px;pointer-events:none;' +
-      'filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))}',
-    '.sab-compass circle{fill:rgba(36,22,14,.82);stroke:#d4a650;stroke-width:1.5}',
-    '.sab-compass path.n{fill:#e8553a}.sab-compass path.s{fill:#f3e6cd}',
-    '.sab-compass text{font:800 10px/1 var(--body,system-ui);fill:#f8f0e1;text-anchor:middle}',
-    '.sab-scene.tight .sab-compass{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);left:10px;width:48px;height:48px}',
-    '.sab-scene.tight .sab-compass svg{width:48px;height:48px}',
-    '.sab-scene.tight.shelfup .sab-compass{display:none}',
-    '.sab-reachline{position:absolute;left:0;top:0;z-index:90;pointer-events:none;overflow:visible}',
-    '.sab-reachline path{fill:none;stroke:#f3d48c;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:7 5;' +
-      'filter:drop-shadow(0 0 3px rgba(40,20,0,.8))}',
-    '.sab-reachline.grow path{animation:sabreach 2.4s ease-out}',
-    '@keyframes sabreach{0%{stroke:#fff;stroke-width:7;filter:drop-shadow(0 0 10px #ffd76e)}100%{stroke:#f3d48c;stroke-width:2.5}}',
-    '.kit-far{background:rgba(22,14,30,.5)!important}',
-    '.sab-npgoal{position:absolute;left:50%;top:66px;transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:8px;' +
-      'min-height:44px;max-width:min(460px,calc(100% - 300px));padding:4px 14px 4px 6px;border-radius:999px;cursor:pointer;' +
-      'background:var(--teak,rgba(40,26,18,.94));border:1px solid var(--brass-soft,#a88);color:var(--hud-tx,#f8f0e1);' +
-      'box-shadow:var(--hud-lift,0 6px 18px rgba(0,0,0,.25));font:inherit;text-align:left}',
-    '.sab-npgoal:hover{border-color:var(--brass,#d4a650)}',
-    '.sab-npgoal:focus-visible{outline:3px solid var(--accent);outline-offset:2px}',
-    '.sab-npgoal>div{flex:none;width:26px}',
-    '.sab-npgoal span{display:flex;flex-direction:column;gap:1px;min-width:0}',
-    '.sab-npgoal i{font:700 10.5px/1.2 var(--body,system-ui);font-style:normal;color:var(--hud-mute,#ccc);white-space:nowrap}',
-    '.sab-npgoal b{font:800 12.5px/1.2 var(--body,system-ui);color:#f3d48c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.sab-scene.tight .sab-npgoal{left:auto;right:8px;top:60px;transform:none;max-width:calc(100% - 76px)}',
-    '.sab-scene.tight.shelfup .sab-npgoal{display:none}',
-    '.sab-city>.sab-npgoal{position:relative;left:auto;top:auto;transform:none;margin:8px auto 4px;max-width:calc(100% - 16px)}',
-    /* a painted city: the crew stations stop swallowing the plots under them (D.1 #8) */
-    '.sab-station{pointer-events:none}',
-    '.sab-station .pm,.sab-herostand{pointer-events:auto}',
-    '.sab-station .pm{min-width:44px!important;min-height:44px!important}',
-    '.sab-scene.tight .sab-station{transform:none}',
-    '.sab-bird,.sab-greens,.sab-greens *,.sab-praja,.sab-praja *{pointer-events:none}',
-    /* every target a thumb wide (D.1 #10, S6): job ±, ☰, zoom, the way out */
-    '.sab-ptile{flex:0 0 102px}',
-    '.sab-ptile .pmrow{gap:6px}',
-    '.sab-ptile .pm,.sab-pcrew .pm{min-width:44px;min-height:44px;font-size:17px;border-radius:11px}',
-    '.sab-bell{min-width:44px!important;min-height:44px!important}',
-    '.sab-leave{min-height:44px!important}',
-    '.sab-kitbar button,.sab-kitbar .z{min-height:44px!important;min-width:44px}',
-    '.sab-dtab{min-height:44px}',
-    /* a floor, never a ceiling: the phone's own bigger thumbs (52px Build, 46px Grow) still win */
-    '.sab-dhandle,.sab-grow,.sab-cityturn .sab-act,.sab-drawer .sab-grow{min-height:44px}',
-    '.sab-scene.tight .sab-dhandle,.sab-scene.tight .sab-grow{min-height:44px}',
-    '.sab-dclose{min-width:44px;min-height:44px}',
-    '.sab-drawer .sab-grow{min-height:44px}',
-    '.sab-viewbtn i{display:inline-flex;vertical-align:middle}',
-    '.sab-tile.next{opacity:.62}',
-    '.sab-tile.next .c.lock{color:#f3d48c}',
-    /* the shelf no longer buries Agla Saal (D.1 #8): with it open, the year moves above it */
-    '.sab-scene.shelfup .sab-cityturn{top:70px;bottom:auto}',
-    '.sab-scene.shelfup .sab-cityrep{bottom:auto;top:calc(100% + 8px)}',
-    '.sab-scene.tight.shelfup .sab-cityturn{top:8px;right:8px;left:auto;bottom:auto;transform:none}',
-    '.sab-scene.shelfup .sab-holdbar{bottom:auto;top:184px}',
-    '.sab-scene.shelfup .sab-npgoal{top:128px}',
-    '.sab-scene.tight.shelfup .sab-holdbar{bottom:auto;top:120px}',
-    /* the piece card's ledger: its own work, then each neighbour with its reason */
-    '.sab-pledger{display:grid;gap:4px;margin:6px 0 10px;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,var(--good,#3a8) 9%,var(--card))}',
-    '.sab-pledger div{display:flex;gap:9px;align-items:baseline}',
-    '.sab-pledger b{font:900 14px/1.2 var(--body,system-ui);min-width:64px}',
-    '.sab-pledger i{font-style:normal;font-size:12.5px;color:var(--muted)}',
-    '.sab-pledger .bonus b{color:var(--good,#2a7)}',
-    '.sab-pledger .per{font:700 10.5px/1 var(--body,system-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}',
-    '.sab-unlock{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}',
-    '.sab-unlock span{display:flex;flex-direction:column;align-items:center;gap:2px;width:86px;padding:7px 4px;border-radius:12px;' +
-      'background:color-mix(in srgb,var(--accent2) 10%,var(--card));text-align:center}',
-    '.sab-unlock img{width:52px;height:44px;object-fit:contain}',
-    '.sab-unlock b{font:800 11.5px/1.2 var(--body,system-ui)}',
-    '.sab-unlock i{font-style:normal;font:700 11px/1 var(--body,system-ui);color:var(--good,#2a7)}',
-    /* the desktop's door into the city (E.6 #10) */
-    '.sab-wrap.gw .sab-enter{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 14px 6px 8px;border-radius:14px;' +
-      'border:1px solid #ecc977;background:linear-gradient(180deg,#d4552f,#a8341c);color:#fff;cursor:pointer;font:inherit}',
-    '.sab-wrap.gw .sab-enter .sab-tico{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.16)}',
-    '.sab-wrap.gw .sab-enter .lbl{display:flex;flex-direction:column;gap:2px;font:900 15px/1.1 var(--display,Georgia,serif);text-align:left}',
-    '.sab-wrap.gw .sab-enter .lbl em{font:700 11px/1.2 var(--body);font-style:normal;color:#ffe2a0}',
-    '.sab-wrap.gw .sab-enter:focus-visible{outline:3px solid #ffe2a0;outline-offset:2px}',
-    /* ================= the second pass: affordability, glow, prosperity, villages, the clock ================= */
-    '.sab-tile.poor{opacity:1}',
-    '.sab-tile.poor .art img{filter:grayscale(.85) brightness(.85)}',
-    '.sab-tile.poor b{opacity:.75}',
-    '.sab-tile .c.struck{text-decoration:line-through;opacity:.7}',
-    '.sab-tile .c.short{color:#ffb4a0;font-weight:800;white-space:normal;max-width:74px;line-height:1.15}',
-    '.sab-plot.poor img{filter:grayscale(.85)}',
-    '.sab-plot u.short{display:block;text-decoration:none;font:800 9.5px/1.15 var(--body,system-ui);color:#b8361c;background:rgba(255,246,236,.92);border-radius:6px;padding:1px 4px;margin-top:2px}',
-    '.sab-glow{position:absolute;left:0;top:0;z-index:95;pointer-events:none;overflow:visible}',
-    '.sab-glowc{fill:rgba(255,222,120,.26);stroke:rgba(255,214,100,.85);stroke-width:1.3}',
-    '.sab-glowbest{fill:rgba(255,200,60,.55);stroke:#fff3c4;stroke-width:2.6;animation:sabbest 1.6s ease-in-out infinite alternate}',
-    '@keyframes sabbest{from{fill-opacity:.55}to{fill-opacity:.95}}',
-    '.sab-bestpin{position:absolute;z-index:30;transform:translate(-50%,-100%);min-height:44px;padding:0 14px;border-radius:999px;' +
-      'border:2px solid #ecc977;background:rgba(40,24,14,.94);color:#fff3c4;font:900 14px/1 var(--body,system-ui);cursor:pointer;white-space:nowrap;' +
-      'box-shadow:0 6px 18px rgba(0,0,0,.35);animation:sabpin 1.4s ease-in-out infinite alternate}',
-    '.sab-bestpin::after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);border:7px solid transparent;border-top-color:#ecc977;border-bottom:0}',
-    '@keyframes sabpin{from{transform:translate(-50%,-100%)}to{transform:translate(-50%,-112%)}}',
-    '.sab-bestpin:focus-visible{outline:3px solid #fff3c4;outline-offset:2px}',
-    '.sab-besttag text{font:900 13px/1 var(--body,system-ui);fill:#fff3c4;text-anchor:middle}',
-    '.sab-holdbar .pv .best{color:#ffe08a;font-weight:800}',
-    '.sab-hbtn.best{background:linear-gradient(180deg,#d4552f,#a8341c);border-color:#ecc977;color:#fff}',
-    '.sab-grow .gl{display:flex;flex-direction:column;align-items:flex-start;gap:4px}',
-    '.sab-grow .gl small{font:700 10.5px/1.1 var(--body,system-ui);opacity:.9}',
-    '.sab-grow.earned{background:linear-gradient(180deg,#3d8a4a,#24622f)!important;border-color:#bfe8a0!important;color:#fff}',
-    '.sab-pros{display:block;width:140px;height:7px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}',
-    '.sab-pros i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e8b64c,#9fdc7a);transition:width .6s ease}',
-    '.sab-kwalk{animation:sabwbob 1.4s ease-in-out infinite alternate}',
-    '.sab-vroad{stroke-width:2.2!important;opacity:.85}',
-    '.sab-vill .glow{fill:rgba(255,215,110,.22);stroke:rgba(255,215,110,.6);stroke-width:1}',
-    '.sab-gclock{padding:4px 10px;border-radius:999px;font-weight:800;white-space:nowrap;background:rgba(124,92,180,.22);box-shadow:inset 0 0 0 1px rgba(207,198,230,.45)}',
-    '.sab-gclock.near{background:rgba(207,74,52,.25);box-shadow:inset 0 0 0 1px rgba(255,180,160,.6)}',
-    '.sab-gchip.ok{background:rgba(120,200,120,.22)!important}',
-    '.sab-float{font-size:18px}',
-    '.sab-float.big{font-size:22px;padding:7px 14px}',
-    '.sab-float.short{background:rgba(120,30,20,.9);border-color:#ffb4a0;font-size:14px}',
-    '@media (prefers-reduced-motion: reduce){.sab-route.live,.sab-lamp,.sab-exwalk image,' +
-      '.sab-mistdrift ellipse,.sab-diya,.sab-swirl,.sab-ringfx,.sab-walker,.sab-bird,' +
-      '.sab-plot.rise img,.sab-moor,.sab-station img,.sab-herostand img,.sab-cbadge,.sab-scafbtn.can img,.sab-trespot .glint,' +
-      '.sab-smoke,.sab-cross,.sab-plot .pbell,.sab-yatri.walking img,.sab-stand,' +
-      '.sab-greens polygon,.sab-raksha,.sab-thread line,.sab-reachline.grow path,.sab-glowbest,.sab-kwalk,.sab-bestpin{animation:none}' +
-      '.sab-trespot .glint{opacity:.55}.sab-cam{transition:none}.sab-tray,.sab-wrap.gm .sab-tray{animation:none}}'   /* still findable when nothing may move */
+    '.sab-thread line{stroke:#FFC233;stroke-width:5;stroke-linecap:round;stroke-dasharray:3 11}',
+    '.sab-thread circle{fill:none;stroke:#FFC233;stroke-width:5}',
+    '.sab-threadtag{position:absolute;transform:translate(-50%,calc(-100% - 104px));display:flex;flex-direction:column;gap:3px;max-width:280px;padding:10px 14px;border-radius:18px;background:#14161A;color:#FFFDF8;font-weight:800;font-size:15px;line-height:1.3}',
+    '.sab-threadtag .si{width:20px;height:20px}',
+    '.sab-petals{position:fixed;top:0;right:0;bottom:0;left:0;z-index:95;pointer-events:none;overflow:hidden}',
+    '.sab-petals i{position:absolute;top:-5%;width:18px;height:18px;border-radius:70% 0 70% 0;animation:sabpetal 2.6s ease-in forwards}',
+    '@keyframes sabpetal{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:1}100%{opacity:0;transform:translate(var(--dx),108vh) rotate(540deg)}}',
+    /* ============================== THE PHONE: the same screen, the thumb's half of it doing the work */
+    '.sab-wrap.gm{--bar:122px;--dock:calc(96px + var(--safe))}',
+    '.gm .sab-bar,.gm .sab-ctop{flex-wrap:wrap;align-content:flex-start;gap:8px;padding:9px 10px 0}',
+    '.gm .sab-era{flex:1 1 0}',
+    '.gm .sab-era b{font-size:23px}',
+    '.gm .sab-era>span{font-size:13px}',
+    '.gm .sab-gap,.gm .sab-ctop .gap{display:none}',
+    '.gm .sab-bar .sab-res,.gm .sab-ctop .sab-cityres{order:9;flex:1 0 100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}',
+    '.gm .sab-bar .sab-res.four{grid-template-columns:repeat(4,1fr)}',
+    '.gm .sab-chip{min-height:46px;padding:2px 6px 2px 5px;gap:6px;font-size:20px;border-radius:16px;justify-content:center}',
+    '.gm .sab-chip .si{width:28px;height:28px}',
+    '.gm .sab-chip small{font-size:13px}',
+    '.gm .sab-res.four .sab-chip small{display:none}',
+    '.gm .sab-tabs{position:fixed;left:10px;bottom:calc(10px + var(--safe));z-index:8;gap:8px}',
+    '.gm .sab-tab{flex-direction:column;justify-content:center;gap:3px;width:72px;min-height:76px;padding:0;border-radius:22px;border-bottom:5px solid var(--edge);font-size:14px}',
+    '.gm .sab-tab.x{display:none}',
+    '.gm .sab-more{right:10px;left:10px;width:auto;top:calc(100% + 6px)}',
+    '.gm .sab-coach{left:10px;right:10px;bottom:calc(var(--dock) + 2px);width:auto}',
+    '.gm .sab-advisebtn{min-height:78px;padding:7px 12px 7px 8px}',
+    '.gm .sab-advisebtn .face{width:54px;height:54px}',
+    '.gm .sab-advisebtn .sab-doit{font-size:19px}',
+    '.gm .sab-advisebtn .tx{font-size:15px}',
+    '.gm .sab-goal{gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}',
+    '.gm .sab-goal::-webkit-scrollbar{display:none}',
+    '.gm .sab-goal .sab-gchip{flex:none;white-space:nowrap}',
+    '.gm .sab-gchip{min-height:32px;font-size:14px}',
+    '.gm .sab-tray .sab-act.sq{width:48px;min-width:48px;height:48px;min-height:48px;flex:none}',
+    '.gm #sab-turn{right:10px;left:auto;bottom:calc(10px + var(--safe));min-width:0;width:calc(100% - 102px);min-height:76px;padding:8px 10px;border-radius:22px;border-bottom-width:5px}',
+    '.gm.novidya #sab-turn{width:calc(100% - 20px)}',
+    '.gm #sab-turn .lbl{font-size:25px;gap:6px}',
+    '.gm #sab-turn .lbl em{font-size:14px;gap:8px}',
+    '.gm .sab-now{position:static;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-self:flex-end;gap:8px;order:-2}',
+    '.gm #sab-next{height:48px;font-size:16px}',
+    '.gm #sab-adv{min-height:48px;font-size:16px;border-bottom-width:0}',
+    '.gm #sab-adv.same{display:none}',
+    '.gm .sab-zoom{position:absolute;right:0;top:auto;bottom:calc(100% + 8px);gap:6px}',
+    '.gm .sab-era .tn{display:none}',
+    '.gm .sab-rail{left:10px;right:auto;bottom:auto;top:calc(var(--bar) + 10px);width:min(270px,calc(100% - 150px))}',
+    '.gm .sab-railrow:nth-child(n+3){display:none}',
+    '.gm .sab-strip{top:calc(var(--bar) + 10px);left:10px;right:10px;transform:none;max-width:none}',
+    '.gm .sab-feed{font-size:15px;padding:10px 16px}',
+    '.gm .sab-realm{display:none}',
+    '.gm .sab-tray{left:0;right:0;bottom:0;width:auto;z-index:9;padding:16px 14px calc(14px + var(--safe));border-radius:28px 28px 0 0;border-bottom:0}',
+    '.gm .sab-tray .sab-act{min-width:74px;min-height:80px;padding:8px 4px;font-size:14px;border-radius:18px}',
+    '.gm .sab-tray .sab-act .lbl em{font-size:13px}',
+    '.gm.picked .sab-coach,.gm.picked #sab-turn,.gm.picked .sab-tabs,.gm.picked .sab-zoom,.gm.picked #sab-next{display:none}',
+    '.gm .sab-over{align-items:flex-end;padding:40px 0 0}',
+    '.gm .sab-card{margin:auto 0 0;padding:24px 18px calc(20px + var(--safe));border-radius:30px 30px 0 0}',
+    '.gm .sab-card h3{font-size:32px}',
+    '.gm .sab-cardart{width:calc(100% + 36px);margin:-24px -18px 16px;height:170px}',
+    '.gm .sab-panelart{margin:-24px -18px 16px;height:170px}',
+    '.gm .sab-say{font-size:21px !important}',
+    '.gm .sab-riddleq{font-size:24px !important}',
+    '.gm .sab-beat{gap:12px}',
+    '.gm .sab-gface{width:64px;height:64px;border-radius:22px;font-size:34px}',
+    '.gm .sab-lampmap{grid-template-columns:1fr}',
+    '.gm .sab-over.open{padding:0}',
+    '.gm .sab-over.open .sab-card{grid-template-columns:1fr;grid-template-rows:minmax(200px,34vh) auto;margin:0;padding:0;border-radius:0}',
+    '.gm .sab-opic{min-height:0}',
+    '.gm .sab-opic .mithu{width:clamp(120px,32vw,210px);right:3%}',
+    '.gm .sab-ot{justify-content:flex-start;gap:12px;padding:18px 16px calc(20px + var(--safe));width:100%;max-width:640px;margin:0 auto}',
+    '.gm .sab-ot h1{font-size:clamp(54px,17.5vw,104px)}',
+    '.gm .sab-ot .one{font-size:18px;margin:0}',
+    '.gm .sab-modebtn{min-height:72px;padding:12px 16px}',
+    '.gm .sab-modebtn.go{min-height:104px;padding:16px 18px}',
+    '.gm .sab-modebtn.go b{font-size:29px}',
+    '.gm .sab-lamps i{width:21px;height:21px}',
+    '.gm .sab-lamps{gap:3px}',
+    '.gm .sab-over.lit{padding:0}',
+    '.gm .sab-over.lit .sab-card{margin:0 auto;padding:20px 14px calc(20px + var(--safe));border-radius:0}',
+    '.gm .sab-flame{width:150px;height:150px}',
+    '.gm .sab-over.lit .sab-lamps i{width:22px;height:22px}',
+    '.gm .sab-souvart{width:96px;height:96px}',
+    '.gm .sab-ctop .sab-nameplate{flex:1 1 0}',
+    '.gm .sab-ctop .sab-nameplate b{font-size:26px}',
+    '.gm .sab-ctop .sab-nameplate span{font-size:13px}',
+    '.gm .sab-bell{padding:0 10px}',
+    '.gm .sab-bell .t{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}',
+    '.gm .sab-kitbar{right:10px;top:calc(var(--bar) + 10px);gap:6px}',
+    '.gm .sab-npgoal{left:10px;right:10px;width:auto;bottom:calc(var(--dock) + 2px);min-height:72px;padding:6px 12px 6px 8px;border-radius:24px}',
+    '.gm .sab-npgoal .face{width:48px;height:48px}',
+    '.gm .sab-npgoal b{font-size:18px}',
+    '.gm .sab-cbar{left:10px;right:10px;bottom:calc(10px + var(--safe));gap:7px}',
+    '.gm .sab-dhandle,.gm .sab-grow,.gm .sab-cityturn .sab-act{min-height:76px;border-radius:22px;border-bottom-width:5px}',
+    '.gm .sab-dhandle{flex:0 1 84px;flex-direction:column;justify-content:center;gap:4px;padding:6px 8px;font-size:17px}',
+    '.gm .sab-dhandle em{width:34px;height:34px}',
+    '.gm .sab-dhandle em .si{width:20px;height:20px}',
+    '.gm .sab-grow{flex:1 1 104px;padding:6px 10px}',
+    '.gm .sab-grow .gl{min-width:0;width:100%;gap:6px}',
+    '.gm .sab-grow b{font-size:16px}',
+    '.gm .sab-grow b .lng,.gm .sab-grow small .lng{display:none}',
+    '.gm .sab-grow small{font-size:13px}',
+    '.gm .sab-cityturn{flex:1.45 1 150px}',
+    '.gm .sab-cityturn .sab-act{width:100%;min-width:0;padding:6px 8px}',
+    '.gm .sab-cityturn .lbl{font-size:22px}',
+    '.gm .sab-cityturn em{font-size:13px;gap:6px}',
+    '.gm .sab-cityturn em .si{width:16px;height:16px}',
+    '.gm .sab-cityrep{max-width:calc(100% - 140px);left:10px;transform:none}',
+    '.gm .sab-alarm{left:10px;right:68px;max-width:none;transform:none}',
+    '.gm .sab-calllist{left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;max-height:70%;border-radius:28px 28px 0 0;border-bottom:0;padding:16px 14px calc(16px + var(--safe))}',
+    /* a card stands on the dock: Build, Grow and the year stay under the thumb while it is read */
+    '.gm .sab-calllist{left:8px;right:8px;bottom:calc(var(--dock) + 4px);max-height:min(62%,calc(100% - var(--bar) - var(--dock) - 14px));border-radius:28px;padding:14px}',
+    '.gm .sab-drawer{padding:12px 10px calc(12px + var(--safe))}',
+    '.gm .sab-dtab{padding:0 14px;font-size:15px}',
+    '.gm .sab-tile{flex-basis:132px;min-height:170px}',
+    '.gm .sab-holdbar{left:0;right:0;bottom:0;flex-wrap:wrap;gap:10px;padding:14px 14px calc(12px + var(--safe));border-radius:28px 28px 0 0;border-bottom:0}',
+    '.gm .sab-holdbar>img{width:56px;height:56px}',
+    '.gm .sab-holdbar .sab-hbtn{flex:1 1 auto;padding:0 8px;white-space:nowrap}',
+    '.gm .sab-holdbar .hb{flex:1 1 calc(100% - 70px)}',
+    '.gm .sab-hbtn{flex:1 1 0;padding:0 8px}',
+    '.gm .sab-hbtn.best{flex:1.4 1 0}',
+    '.gm .iskit .sab-cam{padding:170px 150px 220px}',
+    '.gm .sab-works,.gm .sab-slots{grid-template-columns:1fr}',
+    '.gm .sab-ledger b{font-size:22px}',
+    '.gm .sab-ledger b.say{font-size:16px}',
+    '.gm .sab-panelart img{max-height:146px}',
+    '.gm .sab-panelart.crop img{max-height:none}',
+    '.gm .vidya .chead{min-height:72px}',
+    '.gm .vidya .chead .sab-gap{display:block}',
+    '@media (max-height:700px) and (max-width:599px){.gm .sab-over.lit .sab-card{padding-top:14px}.gm .sab-over.lit .sab-flame{width:92px}.gm .sab-over.lit .sab-tally{font-size:15px;margin-bottom:8px}.gm .sab-over.lit .sab-lamps{margin:0 0 10px}.gm .sab-over.lit .sab-souv{gap:12px;padding:12px 14px}.gm .sab-over.lit .sab-souv p{font-size:15px;line-height:1.32}.gm .sab-over.lit .row{margin-top:8px}}',
+    '@media (max-width:374px){.gm .sab-chip small{display:none}.gm .sab-cityturn em{display:none}.gm .sab-grow small{display:none}.gm .sab-ot h1{font-size:58px}}',
+    '@media (min-width:600px){.gm .sab-zoom{position:fixed;right:16px;bottom:calc(var(--dock) + 14px)}.gm .sab-goal{flex-wrap:wrap}.gm .sab-coach,.gm .sab-npgoal{right:auto;width:min(520px,calc(100% - 20px))}.gm .sab-over{align-items:center;padding:24px}.gm .sab-card{margin:auto;border-radius:30px;padding:28px}.gm .sab-cardart,.gm .sab-panelart{width:calc(100% + 56px);margin:-28px -28px 20px;height:230px}.gm #sab-turn{width:300px}.gm.novidya #sab-turn{width:300px}.gm .sab-cbar{left:auto}.gm .sab-dhandle{flex:none;min-width:104px}.gm .sab-grow{flex:none;min-width:190px}.gm .sab-cityturn{flex:none;min-width:230px}.gm .sab-calllist{left:10px;right:auto;bottom:auto;top:calc(var(--bar) + 10px);width:400px;border-radius:28px}.gm .sab-grow b .lng,.gm .sab-grow small .lng{display:inline}.gm .sab-over.open .sab-card{grid-template-rows:minmax(280px,42vh) auto}.gm .sab-ot h1{font-size:104px}.gm .sab-lampmap{grid-template-columns:1fr 1.2fr}.gm .sab-lamps i{width:32px;height:32px}}',
+    '@media (max-height:520px){.sab-wrap.gm{--bar:62px;--dock:calc(72px + var(--safe))}.gm .sab-bar,.gm .sab-ctop{flex-wrap:nowrap;align-content:center;padding:7px 10px}.gm .sab-bar .sab-res,.gm .sab-ctop .sab-cityres{order:0;flex:0 0 auto;display:flex}.gm .sab-chip small{display:none}.gm .sab-coach{right:auto;width:360px;bottom:calc(10px + var(--safe))}.gm .sab-npgoal{right:auto;width:330px;bottom:calc(10px + var(--safe));min-height:62px}.gm .sab-goal{display:none}.gm #sab-turn{width:210px;min-height:62px}.gm.novidya #sab-turn{width:210px}.gm .sab-tabs{left:auto;right:228px}.gm .sab-tab{min-height:62px}.gm .sab-npgoal .face{width:40px;height:40px}.gm .sab-npgoal i{white-space:nowrap}.gm .sab-advisebtn{min-height:62px}.gm .sab-zoom{position:fixed;right:10px;bottom:auto;top:calc(var(--bar) + 10px)}.gm .sab-cbar{left:auto;width:auto}.gm .sab-dhandle,.gm .sab-grow,.gm .sab-cityturn .sab-act{min-height:62px}.gm .sab-cityturn{min-width:150px}.gm .sab-over{padding:14px}.gm .sab-card.pic{display:flex;max-width:780px;padding:0;overflow:hidden}.gm .sab-card.pic .sab-cbody{flex:1;min-width:0;overflow:auto;scrollbar-width:none;padding:22px}.gm .sab-card.pic .sab-cardart,.gm .sab-card.pic .sab-panelart{flex:0 0 36%;width:36%;height:auto;min-height:0;margin:0;border-radius:0}.gm .sab-over.lit .sab-card{display:grid;grid-template-columns:minmax(250px,.8fr) 1fr;grid-template-rows:auto auto auto auto;gap:0 26px;align-content:center;align-items:center;max-width:820px}.gm .sab-over.lit .sab-card>*{grid-column:1;margin-bottom:6px}.gm .sab-over.lit .sab-flame{width:120px;margin:0 auto 6px}.gm .sab-over.lit h3{font-size:40px}.gm .sab-over.lit .sab-card>.sab-souv{grid-column:2;grid-row:1/span 2;margin:0}.gm .sab-over.lit .sab-card>.row{grid-column:2;grid-row:3;margin:10px 0 0}.gm .sab-over.lit .sab-card>.sab-coinline{grid-column:2;grid-row:4;margin:8px 0 0}.gm .sab-over.lit .sab-card>.sab-know{grid-column:2;margin:0}.gm .sab-over.open .sab-card{grid-template-columns:.8fr 1fr;grid-template-rows:auto}.gm .sab-ot h1{font-size:60px}.gm .sab-drawer .sab-tile{min-height:140px}.gm .sab-tile .art{height:56px}.gm .sab-tile .art img{max-height:56px}.gm .sab-tray{right:232px;padding:10px 12px calc(10px + var(--safe));border-radius:0 28px 0 0}.gm .sab-now{position:fixed;right:10px;bottom:calc(92px + var(--safe))}.gm .sab-over.open .sab-lamps{flex-wrap:nowrap;gap:4px}.gm .sab-over.open .sab-lamps i{width:26px;height:26px}.gm .sab-over .sab-miss{display:grid;grid-template-columns:1fr 150px;column-gap:18px;align-items:start;padding:16px 18px}.gm .sab-over .sab-miss>*{grid-column:1}.gm .sab-over .sab-miss>.sab-btn{grid-column:2;grid-row:1/span 3;width:100%;margin:0}.gm .sab-card .sab-mq{margin-bottom:8px}.gm .sab-tray .sab-who{display:flex;align-items:center;gap:12px;min-height:46px;padding-right:52px}.gm .sab-tray .sab-who b{font-size:24px}.gm .sab-tray .sab-who span{margin:0;font-size:14px;white-space:nowrap}.gm .sab-tray .sab-enter{order:0;flex:2 1 220px;min-height:64px;padding:6px 12px 6px 6px;font-size:18px}.gm .sab-tray .sab-act{min-height:64px;padding:6px 4px;flex:1 1 74px}.gm .sab-tray .sab-act .sab-tico{display:none}.gm .sab-tray .sab-act.sq{top:6px;right:8px;flex:none}.gm.picked #sab-turn{display:block}.gm .iskit .sab-cam{padding:90px 150px 110px}.gm .sab-calllist{left:10px;right:auto;bottom:auto;top:calc(var(--bar) + 8px);width:380px;max-height:calc(100% - var(--bar) - 16px);border-radius:28px}}',
+    '@media (max-width:1180px){.sab-wrap:not(.gm) .sab-tab span{display:none}.sab-wrap:not(.gm) .sab-tab{padding:0 12px}.sab-wrap:not(.gm) .sab-chip small{display:none}}',
+    '@media (max-width:1080px){.sab-wrap:not(.gm) .sab-realm{display:none}.sab-wrap:not(.gm) .sab-grow .gl{min-width:120px}}',
+    /* still: every end state, and nothing on its way there */
+    '@media (prefers-reduced-motion: reduce){.sab-wrap *,.sab-wrap *::before,.sab-wrap *::after{animation:none !important;transition:none !important}.sab-diya,.sab-swirl,.sab-ringfx{opacity:.8}}',
+    ':root[data-motion="reduce"] .sab-wrap *,:root[data-calm] .sab-wrap *{animation:none !important;transition:none !important}'
   ].join('\n');
 
   /* ---- living cities (sabhyata-master E.2, E.3, E.6 #13–#14) ----
@@ -1802,6 +1048,155 @@
   function injectCSS() {
     if (cssIn) return; cssIn = true;
     var s = D.createElement('style'); s.textContent = CSS + '\n' + LIVE_CSS; D.head.appendChild(s);
+  }
+
+  /* ==================================================================
+     THE PATCH — a repaint that keeps what is already on the screen
+     ==================================================================
+     "On Sabhyata every action or click refreshes the game to home and then back" (owner). Every
+     tap used to throw the city away and write it again as a string: a thousand pictures re-made,
+     the scroll put back a frame later, every walker sent home, and a finger that came up on a
+     button that no longer existed. Nothing is thrown away any more. The same strings are built —
+     the painters stay as simple as they were — and `patch` walks the new tree beside the live one
+     and touches only what differs: the same <img>, the same button, the same scroll, the same
+     animation mid-step. `check-sabhyata jumps` holds a city's nodes to that through a build, a
+     hire, a turn and a grow.
+
+       - an element is the same one if its tag and its key agree: `data-key`, else its id, else
+         the verb it carries (data-sab-act and its argument), else an image's own address;
+       - an attribute is written only when the SOURCE changed, so what the game set live on the
+         element (the board's scale, the walker's feet) survives;
+       - a style that differs only in `animation-delay` is the same style: those delays carry the
+         wall clock so that a fresh element joins mid-step, and an old one is mid-step already. */
+  var KEYS = ['data-key', 'id', 'data-sab-act', 'data-sab', 'src'], ARGS = ['data-g', 'data-p', 'data-j', 'data-d', 'data-c', 'data-b', 'data-t', 'data-m', 'data-k', 'data-o', 'data-i'];
+  function keyOf(n) {
+    if (n._k !== undefined) return n._k;
+    var k = n.nodeName;
+    if (n.nodeType === 1) for (var i = 0; i < KEYS.length; i++) {
+      var v = n.getAttribute(KEYS[i]);
+      if (v == null || v === '') continue;
+      k += '|' + v;
+      if (KEYS[i] === 'data-sab-act') ARGS.forEach(function (a) { var w = n.getAttribute(a); if (w != null) k += ',' + w; });
+      break;
+    }
+    return (n._k = k);
+  }
+  function noDelay(s) { return String(s || '').replace(/animation-delay:[^;"]*;?/g, ''); }
+  function attrsOf(n) { var o = {}, a = n.attributes, i; for (i = 0; i < a.length; i++) o[a[i].name] = a[i].value; return o; }
+  function sync(o, n) {
+    var was = o._a || attrsOf(o), now = attrsOf(n), k;
+    for (k in was) if (!(k in now)) o.removeAttribute(k);
+    for (k in now) {
+      if (was[k] === now[k]) continue;
+      if (k === 'style' && was.style != null && noDelay(was.style) === noDelay(now.style)) { now.style = was.style; continue; }
+      if (k === 'style') {                      /* only the properties the source names change */
+        var keep = {}, live = o.style;
+        ['transform', 'width', 'height', 'left', 'top'].forEach(function (p) { if (live[p] && !(new RegExp('(^|;)\\s*' + p + '\\s*:').test(now.style)) && !(new RegExp('(^|;)\\s*' + p + '\\s*:').test(was.style || ''))) keep[p] = live[p]; });
+        o.setAttribute('style', now.style);
+        for (var q in keep) live[q] = keep[q];
+      } else o.setAttribute(k, now[k]);
+    }
+    o._a = now;
+  }
+  function mark(n) { if (n.nodeType !== 1) return n; n._a = attrsOf(n); n._once = n.getAttribute('data-once'); keyOf(n); for (var c = n.firstChild; c; c = c.nextSibling) mark(c); return n; }
+  function kids(o, n) {
+    var a = o.firstChild, b = n.firstChild, nx, look, byKey = null;
+    while (b) {
+      nx = b.nextSibling;
+      while (a && a.nodeType === 1 && a.hasAttribute('data-keep')) a = a.nextSibling;
+      if (a && keyOf(a) === keyOf(b)) { one(a, b); a = a.nextSibling; }
+      else {
+        if (!byKey) { byKey = {}; for (look = a; look; look = look.nextSibling) if (!(look.nodeType === 1 && look.hasAttribute('data-keep'))) (byKey[keyOf(look)] = byKey[keyOf(look)] || []).push(look); }
+        var pool = byKey[keyOf(b)] || [], hit = null;
+        while (pool.length && !hit) { hit = pool.shift(); if (hit._used || hit.parentNode !== o) hit = null; }
+        if (hit) { hit._used = 1; if (hit !== a) o.insertBefore(hit, a); else a = a.nextSibling; one(hit, b); }
+        else o.insertBefore(mark(b), a);
+      }
+      b = nx;
+    }
+    while (a) { nx = a.nextSibling; if (!(a.nodeType === 1 && a.hasAttribute('data-keep'))) o.removeChild(a); a = nx; }
+    for (a = o.firstChild; a; a = a.nextSibling) if (a._used) a._used = 0;
+  }
+  function one(o, n) {
+    if (o.nodeType !== 1) { if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; return; }
+    sync(o, n); o._k = undefined; keyOf(o);
+    if (n.hasAttribute('data-once') && o._once === n.getAttribute('data-once')) return;   /* a drawing that is the same drawing */
+    o._once = n.getAttribute('data-once');
+    kids(o, n);
+  }
+  function patch(el, html) {
+    if (!el) return;
+    html = ico(html || '');
+    if (el._h === html && el.firstChild) return;
+    el._h = html;
+    var t = D.createElement(el.nodeName);
+    if (el.namespaceURI === 'http://www.w3.org/2000/svg') { t = D.createElement('div'); t.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg">' + html + '</svg>'; t = t.firstChild; }
+    else { t = D.createElement('template'); t.innerHTML = html; t = t.content; }
+    kids(el, t);
+  }
+
+  /* ==================================================================
+     THE SIGNS — no emoji as pictures
+     ==================================================================
+     The painters write grain, craft and stories as one character each (they are also what a
+     screen reader and every check reads). On its way to the screen the character becomes a drawn
+     coin: one solid disc, one dark shape, the same on every phone, readable on any ground by day
+     and by night. Inside an attribute it becomes the word. */
+  var K0 = '#14161A';
+  function disc(c, d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="' + c + '"/>' + d + '</svg>'; }
+  function flat(d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; }
+  function ln(d, w) { return '<path d="' + d + '" fill="none" stroke="' + K0 + '" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
+  function cu(d, w) { return flat('<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="' + (w || 3) + '" stroke-linecap="round" stroke-linejoin="round"/>'); }
+  function fl(d) { return '<path d="' + d + '" fill="' + K0 + '"/>'; }
+  var SIGN = {
+    '🌾': ['grain', disc('#FFC233', ln('M12 20V10', 1.9) + fl('M12 11c-2.7 0-4-1.7-4-3.8 2.7 0 4 1.7 4 3.8zM12 11c2.7 0 4-1.7 4-3.8-2.7 0-4 1.7-4 3.8zM12 15.6c-2.7 0-4-1.7-4-3.8 2.7 0 4 1.7 4 3.8zM12 15.6c2.7 0 4-1.7 4-3.8-2.7 0-4 1.7-4 3.8zM12 8c-1.5-1.2-1.5-3.3 0-4.6 1.5 1.3 1.5 3.4 0 4.6z'))],
+    '🛠': ['craft', disc('#FF8A5B', '<g transform="rotate(-42 12 12)" fill="' + K0 + '"><rect x="10.7" y="9" width="2.6" height="11" rx="1.3"/><rect x="6.6" y="4.6" width="10.8" height="5.2" rx="1.5"/></g>')],
+    '📜': ['stories', disc('#C9B4FF', fl('M7 5.4h8.2A2.8 2.8 0 0 1 18 8.2v8.2a2.4 2.4 0 0 1-2.4 2.4H9.4A2.4 2.4 0 0 1 7 16.4z') + '<path d="M10 9.4h5M10 12.4h5M10 15.4h3" stroke="#C9B4FF" stroke-width="1.5" stroke-linecap="round"/>')],
+    '🪔': ['lamp', disc('#FFDf9E', fl('M4.8 13h14.4c0 3.6-3.2 5.8-7.2 5.8S4.8 16.6 4.8 13z') + '<path d="M12 3.8c2.6 2.7 3 4.8 1.9 6.4-.9 1.3-2.9 1.3-3.8 0C9 8.6 9.4 6.5 12 3.800z" fill="#D4380D"/>')],
+    '🛤': ['roads', disc('#8FD9C4', ln('M8 19c0-4 8-4 8-8 0-3-4-3-4-6', 3))],
+    '⏳': ['time', disc('#FFC4DA', ln('M8 5.500h8M8 18.500h8', 2) + fl('M8.6 6h6.800c0 3-2.2 4.2-3.4 6 1.2 1.8 3.4 3 3.4 6H8.600c0-3 2.2-4.2 3.4-6-1.2-1.8-3.4-3-3.4-6z'))],
+    '👤': ['people', disc('#A9D3FF', '<circle cx="12" cy="8.8" r="3.6" fill="' + K0 + '"/>' + fl('M5.4 19c.5-3.8 3.2-5.7 6.6-5.700s6.1 1.9 6.6 5.700z'))],
+    '🛡': ['watch', disc('#BFE58A', fl('M12 4l6.5 2.200v4.900c0 4-2.6 7-6.5 8.7-3.9-1.7-6.5-4.7-6.5-8.700V6.200z'))],
+    '🔒': ['locked', disc('#DAD3C2', '<rect x="6.5" y="10.5" width="11" height="8" rx="2" fill="' + K0 + '"/>' + ln('M8.8 10.500V8.600a3.2 3.2 0 0 1 6.4 0v1.9', 2))],
+    '⚠': ['coming', disc('#CFC4F2', ln('M12 6v7', 2.8) + '<circle cx="12" cy="17.3" r="1.7" fill="' + K0 + '"/>')],
+    '⚡': ['quarrel', disc('#FFB08A', fl('M13.6 3.800L6.8 13h4.300l-1 7.200L17.2 11h-4.400z'))],
+    '⚓': ['sea road', disc('#9AD4EC', ln('M12 8.500V19M6 13.500c.4 3.4 2.8 5.5 6 5.500s5.6-2.1 6-5.500M9 11h6', 2) + '<circle cx="12" cy="6.4" r="1.9" fill="none" stroke="' + K0 + '" stroke-width="1.9"/>')],
+    '🌫': ['mist', disc('#D5D8DF', ln('M6 9h9M8.5 12.500H18M6 16h8', 2.2))],
+    '👑': ['capital', disc('#FFC233', fl('M5 8l3.6 3L12 5.6 15.4 11 19 8l-1.5 9h-11z'))],
+    '🔍': ['look', disc('#A9D3FF', '<circle cx="11" cy="11" r="4.2" fill="none" stroke="' + K0 + '" stroke-width="2.2"/>' + ln('M14.3 14.300L18 18', 2.4))],
+    '🔔': ['ready', disc('#FFC233', fl('M12 4.500c3 0 4.6 2.2 4.6 5v3.200l1.6 2.800H5.800l1.6-2.800V9.500c0-2.8 1.6-5 4.6-5z') + '<circle cx="12" cy="17.6" r="1.7" fill="' + K0 + '"/>')],
+    '🪙': ['coins', disc('#FFC233', '<circle cx="12" cy="12" r="7" fill="none" stroke="' + K0 + '" stroke-width="2"/><circle cx="12" cy="12" r="2.2" fill="' + K0 + '"/>')],
+    '🧭': ['today', disc('#8FD9C4', fl('M16.8 7.200l-3 6.6-6.6 3 3-6.600z'))],
+    '🧱': ['brick', disc('#FF9E7A', fl('M5.5 8h6v3.500h-6zM12.5 8h6v3.500h-6zM9 12.500h6V16H9z'))],
+    '🏺': ['pot', disc('#FF9E7A', fl('M9.5 5h5v1.800c2.5 1 3.5 3 3.5 5.2 0 3-2 5.5-3.5 7h-5C8 17.5 6 15 6 12c0-2.2 1-4.2 3.5-5.200z'))],
+    '⚖': ['scales', disc('#C9B4FF', ln('M12 5v13.500M8.5 18.500h7M6 8h12M6 8l-2 5h4zM18 8l-2 5h4z', 1.7))],
+    '💧': ['water', disc('#9AD4EC', fl('M12 4c3.3 4 5 6.6 5 9.200a5 5 0 0 1-10 0C7 10.6 8.7 8 12 4z'))],
+    '🏰': ['fort', disc('#DAD3C2', fl('M5.5 18.500V7h2.600v2h2.600V7h2.600v2h2.600V7h2.600v11.500h-5v-3.500h-3v3.500z'))],
+    '🚪': ['door', disc('#FF9E7A', fl('M8 5h8v14H8z') + '<circle cx="14" cy="12.3" r="1.1" fill="#FF9E7A"/>')],
+    '🏹': ['bow', disc('#BFE58A', ln('M8 5c6 1.5 9.5 5 11 11M8 5l11 11M6 18l7-7', 1.9))],
+    '❤': ['khushi', disc('#FF9FBC', fl('M12 18.6C8.600 16 5.800 13.700 5.800 10.700A3.300 3.300 0 0 1 12 9.100a3.300 3.300 0 0 1 6.200 1.600c0 3-2.800 5.300-6.200 7.900z'))],
+    '★': ['', flat('<path d="M12 2.600l2.9 6.1 6.7.8-4.9 4.6 1.3 6.600L12 17.400l-6 3.3 1.3-6.600L2.4 9.500l6.7-.8z" fill="currentColor"/>')],
+    '✓': ['', cu('M5 12.800l4.6 4.600L19.2 7', 3.6)],
+    '✕': ['', cu('M6 6l12 12M18 6L6 18', 3.4)],
+    '⬆': ['', cu('M12 20V5M5.5 11.500L12 5l6.5 6.5', 3.4)],
+    '✚': ['', cu('M12 4.500v15M4.5 12h15', 3.6)],
+    '⟲': ['', cu('M5 5v5.500h5.500M5.5 10a7.5 7.5 0 1 1-.7 5', 2.8)],
+    '⟳': ['', cu('M19 5v5.500h-5.500M18.5 10a7.5 7.5 0 1 0 .7 5', 2.8)],
+    '↺': ['', cu('M5 5v5.500h5.500M5.5 10a7.5 7.5 0 1 1-.7 5', 2.8)],
+    '↶': ['', cu('M9 5L4.5 9.5 9 14M5 9.500h8.500a5.5 5.5 0 0 1 0 11H10', 2.8)],
+    '⏸': ['', cu('M8.5 5.500v13M15.5 5.500v13', 4)],
+    '▶': ['', flat('<path d="M7 4.500l12.5 7.500L7 19.500z" fill="currentColor"/>')],
+    '⚑': ['', flat('<path d="M6 3.500v17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M7 4.500h11.500l-3 4 3 4H7z" fill="currentColor"/>')]
+  };
+  var VS = String.fromCharCode(0xFE0F) + '?';      /* the mark that asks for the coloured picture */
+  var SIGN_RE = new RegExp('(<style[\\s\\S]*?<\\/style>|<text[\\s\\S]*?<\\/text>|<[^>]*>)|(' + Object.keys(SIGN).join('|') + ')' + VS, 'g');
+  var WORD_RE = new RegExp('(' + Object.keys(SIGN).filter(function (k) { return SIGN[k][0]; }).join('|') + ')' + VS, 'g');
+  function words(s) { return String(s).replace(WORD_RE, function (m, k) { return SIGN[k][0]; }); }
+  function ico(html) {
+    return String(html).replace(SIGN_RE, function (m, tag, k) {
+      if (tag) return tag.charAt(1) === '/' ? tag : words(tag);
+      return '<i class="si"><u>' + k + '</u>' + SIGN[k][1] + '</i>';
+    });
   }
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
@@ -2125,10 +1520,10 @@
           }).join('') + '</div>';
       }).filter(Boolean).join('');
       var appetite = Math.round(popOf(id) * T.eat * (polEff('eat') || 1) * 10) / 10;
-      showOverlay('<div class="mono" style="color:var(--accent2)">where the numbers come from</div>' +
+      showOverlay('<div class="mono">Where the numbers come from</div>' +
         '<h3>' + esc(nameOf(x)) + ' — every turn</h3>' +
         rows +
-        '<p class="tiny" style="color:var(--muted)">And ' + popOf(id) + ' praja eat ' + appetite +
+        '<p class="tiny">And ' + popOf(id) + ' praja eat ' + appetite +
         ' 🌾 a turn. Everything above is one pass of the same arithmetic the city is paid by — ' +
         'if this card and the coins ever disagree, the card is the bug.</p>' +
         '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">I see</button></div>');
@@ -2555,6 +1950,7 @@
           if (city !== ad.go) act('city');
           /* a question already on the board waits for its answer: Mithu never re-rolls it */
           if (!(quiz && quiz.at === ad.go)) quizStart(ad.go);
+          showCall(ad.go, 'guru');          /* and the teacher's card is open, with the question on it */
           paintCity(); return ad;
         }
         case 'feed': {
@@ -2586,15 +1982,13 @@
       if (ch) out.parts = campParts(ch).filter(function (p) { return p.k !== 'awake' && p.k !== 'routed' && !(p.k === 'vic' && sysOn('endings')); });
       return out;
     }
-    function goalHTML(tight) {
-      var g = goalParts();
+    function goalHTML() {
+      var g = goalParts(), l = g.lamps.split('/');
       return '<span class="sab-ghead">' + esc(g.head) + '</span>' +
-        '<span class="sab-gchip" title="places of this age awake">🪔 lamps <b>' + g.lamps + '</b></span>' +
-        (g.katha ? '<span class="sab-gchip" title="katha this age asks before it can turn">📜 <b>' + g.katha + '</b></span>' : '') +
-        (g.roads ? '<span class="sab-gchip" title="places on a road">🛤 roads <b>' + g.roads + '</b></span>' : '') +
-        (g.parts || []).map(function (p) {
-          return '<span class="sab-gchip' + (p.ok ? ' ok' : '') + '">' + (p.ok ? '✓ ' : '') + esc(p.label) + '</span>';
-        }).join('') +
+        '<span class="sab-gchip' + (l[0] === l[1] ? ' ok' : '') + '" title="places of this age awake">' + (l[0] === l[1] ? '✓ ' : '🪔') + '<span><b>' + l[0] + '</b> of ' + l[1] + ' lamps</span></span>' +
+        (g.katha ? '<span class="sab-gchip" title="katha this age asks before it can turn">📜<b>' + g.katha + '</b></span>' : '') +
+        (g.roads ? '<span class="sab-gchip" title="places on a road">🛤<span><b>' + g.roads + '</b> on roads</span></span>' : '') +
+        (g.parts || []).filter(function (p) { return !p.ok; }).slice(0, 2).map(function (p) { return '<span class="sab-gchip pad">' + esc(p.label) + '</span>'; }).join('') +
         goalStripExtra() +
         '<span class="sab-gnext">next: <b>' + esc(g.next) + '</b></span>';
     }
@@ -2622,7 +2016,7 @@
       var el = D.createElement('span');
       el.className = 'sab-float' + (cls ? ' ' + cls : '') + (REDUCED ? ' still' : '');
       el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px';
-      el.innerHTML = html;
+      el.innerHTML = ico(html);
       lay.appendChild(el);
       setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, REDUCED ? 1600 : 1900);
     }
@@ -2686,7 +2080,7 @@
       var wrap = D.createElement('div');
       wrap.id = 'sab-threads';
       wrap.innerHTML = '<svg class="sab-thread" width="100%" height="100%">' + lines + '</svg>' +
-        (tags ? '<div class="sab-threadtag" style="left:' + Math.round(from.x) + 'px;top:' + Math.round(from.y) + 'px">' + tags + '</div>' : '');
+        (tags ? '<div class="sab-threadtag" style="left:' + Math.round(from.x) + 'px;top:' + Math.round(from.y) + 'px">' + ico(tags) + '</div>' : '');
       lay.appendChild(wrap);
       if (ms) { threadTimed = true; threadT = setTimeout(function () { threadTimed = false; if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, ms); }
     }
@@ -2875,7 +2269,7 @@
       G.diaspora[pid] = { at: G.t };
       var pd = null; PARTNERS.forEach(function (x) { if (x.id === pid) pd = x; });
       G.score += 60;
-      showOverlay('<div class="mono" style="color:var(--accent2)">a street of your own, far away</div>' +
+      showOverlay('<div class="mono">A street of your own, far away</div>' +
         '<h3>' + esc(pd ? pd.name : '') + ' makes room</h3>' +
         '<p>Traders from your roads have been coming so long that ' + esc(pd ? pd.name : 'they') +
         ' has given them a quarter of their own — a street where your language is spoken and ' +
@@ -2977,6 +2371,12 @@
       anchor: '<circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 13H3a9 9 0 0018 0h-2M8 10h8"/>',
       list:   '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
       menu:   '<path d="M4 7h16M4 12h16M4 17h16"/>',
+      close:  '<path d="M6 6l12 12M18 6L6 18"/>',
+      back:   '<path d="M19 12H5M11 5l-7 7 7 7"/>',
+      sound:  '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9a4.2 4.2 0 010 6M18.6 6.4a8 8 0 010 11.2"/>',
+      mute:   '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16.5 9.5l5 5M21.5 9.5l-5 5"/>',
+      turn:   '<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>',
+      tick:   '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
       next:   '<path d="M5 12h13M13 7l5 5-5 5"/>',
       plus:   '<path d="M12 5v14M5 12h14"/>',
       minus:  '<path d="M5 12h14"/>',
@@ -2987,7 +2387,7 @@
     function ic(name, size) {
       if (SAB_PATHS[name])
         return '<svg viewBox="0 0 24 24" width="' + (size || 22) + '" height="' + (size || 22) +
-          '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
           SAB_PATHS[name] + '</svg>';
       return W.IND_ICON ? W.IND_ICON(name, size || 22) : '';
     }
@@ -3182,10 +2582,32 @@
     function badgeOf(b) {
       return b === 'katha' ? '🪔 Katha — a story as it is told' : b === 'aaj' ? '🧭 Aaj — how it lives today' : '📜 Itihaas — what evidence shows';
     }
+    /* A FACT IS ITS FIRST SENTENCE, UNDER ITS BADGE — and the rest of it, with where it comes from,
+       is one tap further on ("Know more"). Every word is the data's own; nothing is left out. */
+    function firstSay(t) {
+      var m = /^([\s\S]{24,}?[.!?])["”’)]?\s+(?=[A-Z0-9“"‘(])/.exec(String(t || ''));
+      var a = m ? m[0].replace(/\s+$/, '') : String(t || '');
+      return [a, String(t || '').slice(m ? m[0].length : a.length)];
+    }
+    function factHTML(badge, t, src, title) {
+      var p = firstSay(t);
+      return '<div class="sab-cfactbox">' + (badge ? '<span class="sab-cbadge2">' + esc(badgeOf(badge)) + (title ? ' · ' + esc(title) : '') + '</span>' : '') +
+        '<p>' + esc(p[0]) + '</p>' + (p[1] || src ? '<details><summary>Know more</summary>' + (p[1] ? '<p>' + esc(p[1]) + '</p>' : '') +
+          (src ? '<p class="sab-csrc">' + esc(src) + '</p>' : '') + '</details>' : '') + '</div>';
+    }
     function factBox(ref) {
-      var r = refLine(ref); if (!r) return '';
-      return '<div class="sab-cfactbox"><span class="sab-cbadge2">' + esc(badgeOf(r.badge)) + '</span>' +
-        '<p>' + esc(r.t) + '</p><p class="sab-csrc">' + esc(r.src) + '</p></div>';
+      var r = refLine(ref);
+      return r ? factHTML(r.badge, r.t, r.src) : '';
+    }
+    /* the painting of a place, at the head of the card that is about it */
+    function cardArt(id, cls) {
+      var a = id && artOf(id);
+      return a ? '<img class="sab-cardart' + (cls ? ' ' + cls : '') + '" src="' + a + '" alt="">' : '';
+    }
+    function lampRow(nw) {
+      var rec = lampsRec();
+      return '<div class="sab-lamps" role="img" aria-label="' + Object.keys(rec.lit).length + ' of ' + (CAMP.chapters || []).length + ' lamps lit">' +
+        (CAMP.chapters || []).map(function (c) { return '<i' + (c.n === nw ? ' class="new"' : '') + '>' + lampSVG(!!rec.lit[c.n], 26) + '</i>'; }).join('') + '</div>';
     }
     function guideOf(ch, who) {
       if (who === 'mithu' || !ch || !ch.guide) return { name: 'Mithu', face: mascot('mithu', 'talk', 58), note: '' };
@@ -3268,18 +2690,24 @@
       var rec = lampsRec(); rec.run = null;
       /* the hook, read aloud by Mithu, and the guide's card that says she is made up */
       var gd = guideOf(ch, ch.guide.id);
-      showOverlay('<div class="sab-camphead">' + mascot('mithu', 'talk', 74) +
-        '<div><div class="mono">Mithu’s Lamps · chapter ' + ch.n + ' of ' + CAMP.chapters.length + '</div>' +
-        '<h3>' + esc(ch.title) + '</h3><span class="sab-cbadge2">' + esc(badgeOf(ch.badge)) + '</span></div></div>' +
-        uncheckedNote(ch) +
-        '<p class="sab-hook">“' + esc(bandOf(ch).hook || ch.hook) + '”</p>' +
+      showOverlay(cardArt(ch.anchor) +
+        '<div class="mono">Mithu’s Lamps · chapter ' + ch.n + ' of ' + CAMP.chapters.length + '</div>' +
+        '<h3>' + esc(ch.title) + '</h3>' + uncheckedNote(ch) +
+        hookHTML(bandOf(ch).hook || ch.hook) +
+        '<p class="sab-goalline"><b>The lamp lights when:</b> ' + esc(bandOf(ch).goal || ch.goal) + '</p>' +
         '<div class="sab-guidecard">' + gd.face + '<div><b>' + esc(ch.guide.name) + '</b> <span class="sab-made">made up — the places are real</span>' +
-          '<p>' + esc(ch.guide.who) + '.</p><p class="tiny">' + esc(ch.guide.note) + '</p></div></div>' +
-        '<p class="sab-goalline"><b>The lamp lights when:</b> ' + esc(bandOf(ch).goal || ch.goal) + ' <span>About ' + esc(ch.minutes) +
-          ' minutes · ' + ch.turns + ' turns is good time, and more is fine.</span></p>' +
-        '<div class="row"><button class="sab-btn go" data-sab-act="campgo">Light the lamp</button>' +
-        '<button class="sab-btn" data-sab-act="lampmap">Mithu’s lamp-map</button></div>');
+          '<p>' + esc(ch.guide.who) + '.</p></div></div>' +
+        '<div class="row"><button class="sab-btn go" data-sab-act="campgo">Light the lamp</button><button class="sab-btn" data-sab-act="lampmap">The lamp-map</button></div>' +
+        '<details class="sab-know"><summary>Know more</summary><p class="tiny">' + esc(badgeOf(ch.badge)) + '</p><p class="tiny">' + esc(ch.guide.note) + '</p>' +
+          '<p class="tiny">About ' + esc(ch.minutes) + ' minutes · ' + ch.turns + ' turns is good time, and more is fine.</p></details>', 'story');
       return true;
+    }
+    /* Mithu's hook: its opening said large, the rest of it one tap away */
+    function hookHTML(t) {
+      var a = firstSay(t), b = a[1] ? firstSay(a[1]) : ['', ''], big = a[0].length < 70 && b[0] ? a[0] + ' ' + b[0] : a[0];
+      var rest = String(t).slice(String(t).indexOf(big) === 0 ? big.length : 0).trim();
+      return '<p class="sab-hook">“' + esc(big) + (rest ? '' : '”') + '</p>' +
+        (rest ? '<details class="sab-know"><summary>Read on</summary><p>' + esc(rest) + '”</p></details>' : '');
     }
     function nextChapter() {
       var rec = lampsRec(), out = null;
@@ -3517,12 +2945,15 @@
         var rr = null; (DATA.raids || []).forEach(function (r) { if (r.id === b.raid.id) rr = r; });
         if (rr) told = '<p class="sab-told">' + esc(rr.warn) + '… and ' + esc(rr.fended || 'the town keeps watch, and all is well') + '.</p>';
       }
-      showOverlay('<div class="sab-beat">' + gd.face + '<div><div class="mono">' + esc(ch.title) + ' · ' + esc(gd.name) +
+      var r1 = refLine(b.ref), woke = /^awake:/.test(String(b.on || '')) ? String(b.on).slice(6) : '';
+      showOverlay(cardArt(woke || (r1 && r1.site) || ch.anchor, woke ? 'woke' : '') +
+        (woke && byId[woke] ? '<h3 class="sab-woke">' + lampSVG(true, 46) + '<span>' + esc(nameOf(byId[woke])) + ' is awake</span></h3>' : '') +
+        '<div class="sab-beat">' + gd.face + '<div><div class="mono">' + esc(gd.name) +
         (gd.note ? ' <span class="sab-made">' + esc(gd.note) + '</span>' : '') + '</div>' +
         '<p class="sab-say">“' + esc(b.say) + '”</p></div></div>' + told +
         factBox(b.ref) + factBox(b.ref2) +
         '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">' +
-          (b.riddle && sysOn('riddles') && riddleFor(riddleById(b.riddle)) && !G.camp.asked[b.riddle] ? 'Mithu has a riddle →' : 'Onward') + '</button></div>');
+          (b.riddle && sysOn('riddles') && riddleFor(riddleById(b.riddle)) && !G.camp.asked[b.riddle] ? 'Mithu has a riddle →' : 'Onward') + '</button></div>', 'story');
     }
     function riddleById(rid) {
       var out = null;
@@ -3543,13 +2974,15 @@
     function campRiddle(rid) {
       var r = riddleById(rid); if (!r) return;
       G.camp.asking = rid;
-      showOverlay('<div class="sab-beat">' + mascot('mithu', 'talk', 58) + '<div><div class="mono">Mithu asks · one try</div>' +
+      showOverlay('<div class="sab-beat">' + mithuFace(84) + '<div><div class="mono">Mithu asks · one try</div>' +
         '<p class="sab-riddleq"><b>' + esc(r.q) + '</b></p></div></div>' +
         '<div class="sab-ropts">' + riddleOpts(r).map(function (o, i) {
           return '<button class="sab-btn sab-ropt" data-sab-act="criddle" data-r="' + esc(rid) + '" data-o="' + esc(o) + '"' +
             ' aria-keyshortcuts="' + (i + 1) + '"><i>' + (i + 1) + '</i>' + esc(o) + '</button>';
-        }).join('') + '</div>');
+        }).join('') + '</div>', 'ask');
     }
+    /* Mithu himself, as the app draws him everywhere */
+    function mithuFace(px) { return '<div class="sab-mface" style="width:' + px + 'px"><img src="art/mithu.png" alt=""></div>'; }
     function campAnswer(rid, pick) {
       var r = riddleById(rid); if (!r || G.camp.asked[rid]) return;
       var right = pick === r.a, rec = lampsRec();
@@ -3562,17 +2995,17 @@
       var teach = refLine(r.aRef);
       var chose = null; (r.o || []).forEach(function (x) { if (x.t === pick) chose = x; });
       if (right) {
-        showOverlay('<div class="sab-beat">' + mascot('mithu', 'happy', 58) + '<div><div class="mono">Mithu asks · one try</div>' +
-          '<p class="sab-say"><b>Yes — ' + esc(r.a) + '.</b> +' + T.reward.riddle + ' 📜</p></div></div>' +
+        showOverlay('<div class="sab-yes">' + mithuFace(84) + '<div><b>Yes — ' + esc(r.a) + '.</b><span>+' + T.reward.riddle + ' 📜 stories</span></div></div>' +
           factBox(r.aRef) +
-          '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Aage →</button></div>');
+          '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Aage →</button></div>', 'ask');
+        if (W.IND_SFX && !(opts && typeof opts.answer === 'function')) W.IND_SFX.play('right');
       } else {
-        showOverlay('<div class="sab-beat">' + mascot('mithu', 'talk', 58) + '<div><div class="mono">Mithu asks · one try</div>' +
+        showOverlay('<div class="sab-beat">' + mithuFace(84) + '<div><div class="mono">Mithu asks · one try</div>' +
           '<p class="sab-riddleq">' + esc(r.q) + '</p></div></div>' +
           '<div class="gm-miss sab-miss" role="status"><b>Not quite.</b> The answer: <span class="gm-ans">' + esc(r.a) + '</span>' +
           (chose && chose.why ? '<p class="gm-teach">“' + esc(pick) + '” — ' + esc(chose.why) + '.</p>' : '') +
           (teach ? '<p class="gm-teach">' + esc(teach.t) + '</p><p class="gm-teach sab-csrc">From ' + esc(teach.src) + '</p>' : '') +
-          '<button class="sab-btn go gm-aage" data-sab-act="ovclose" data-gm="aage">Aage →</button></div>');
+          '<button class="sab-btn go gm-aage" data-sab-act="ovclose" data-gm="aage">Aage →</button></div>', 'ask');
       }
       saveSoon();
     }
@@ -3615,21 +3048,44 @@
       var aha = refLine(ch.payoff.aha), sv = refLine(ch.payoff.souvenir);
       var rset = riddlesOf(ch);
       var right = rset.filter(function (r) { return G.camp.asked[r.id] === 'right'; }).length;
-      showOverlay('<div class="sab-camphead">' + mascot('mithu', 'happy', 74) + '<div><div class="mono">Mithu’s Lamps · lamp ' + ch.n + ' lit</div>' +
-        '<h3>' + esc(ch.title) + ' — the lamp is lit</h3>' +
-        '<span class="sab-cbadge2">' + (good ? '☆ in good time · ' : '') + (G.t + 1) + ' turns · ' + right + ' of ' +
-          rset.length + ' riddles right first time</span></div></div>' +
-        (sv ? '<div class="sab-souv"><div class="sab-souvart" aria-hidden="true">' + lampSVG(true, 40) + '</div><div>' +
-          '<div class="mono">For the Hall of Lamps · a keepsake from ' + esc(nameOf(byId[sv.site])) + '</div>' +
-          '<b>' + esc(sv.title) + '</b><p>' + esc(sv.t) + '</p><p class="sab-csrc">' + esc(sv.src) + '</p></div></div>' : '') +
-        (aha ? '<div class="sab-cfactbox"><span class="sab-cbadge2">What the age leaves behind · ' + esc(aha.title) + '</span><p>' + esc(aha.t) + '</p></div>' : '') +
-        '<p class="sab-say">' + esc(ch.guide.name) + ': “' + esc(ch.payoff.guideBye) + '”</p>' +
-        (paid ? '<p class="tiny sab-coinline">🪙 A lamp lit and every riddle asked — the chapter’s coins go to the family wallet' + (first ? '' : '') + '.</p>' : '') +
+      /* A LAMP IS LIT: the whole screen, the flame first, then what it is called, then the row it
+         joins — and the keepsake from the place. What the age leaves behind is one tap further. */
+      showOverlay(flameSVG() +
+        '<h3>The lamp is lit</h3>' +
+        '<p class="sab-tally"><b>' + esc(ch.title) + '</b> · lamp ' + ch.n + ' of ' + CAMP.chapters.length + (good ? ' · <span style="white-space:nowrap">☆ in good time</span>' : '') +
+          '<br>' + right + ' of ' + rset.length + ' riddles right first time · ' + (G.t + 1) + ' turns</p>' +
+        lampRow(ch.n) +
+        (sv ? '<div class="sab-souv"><div class="sab-souvart" aria-hidden="true"><img src="' + (artOf(sv.site) || '') + '" alt=""></div><div>' +
+          '<div class="mono">Your keepsake from ' + esc(nameOf(byId[sv.site])) + '</div>' +
+          '<b>' + esc(sv.title) + '</b>' + (function () { var p5 = firstSay(sv.t); return '<p>' + esc(p5[0]) + '</p><details class="sab-know"><summary>Know more</summary>' +
+            (p5[1] ? '<p>' + esc(p5[1]) + '</p>' : '') + '<p class="sab-csrc">' + esc(sv.src) + '</p></details>'; })() + '</div></div>' : '') +
         '<div class="row">' + (allLit() && CAMP.epilogue
           ? '<button class="sab-btn go" data-sab-act="epilogue">' + esc(CAMP.epilogue.title) + ' →</button>' +
             '<button class="sab-btn" data-sab-act="lampmap">See the lamp-map</button>'
-          : '<button class="sab-btn go" data-sab-act="lampmap">See the lamp-map</button>') + '</div>');
+          : '<button class="sab-btn go" data-sab-act="lampmap">See the lamp-map</button>') + '</div>' +
+        (paid ? '<p class="tiny sab-coinline">🪙 A lamp lit and every riddle asked — the chapter’s coins go to the family wallet.</p>' : '') +
+        '<details class="sab-know"><summary>What ' + esc(ch.guide.name) + ' says goodbye with</summary>' +
+          '<p class="sab-say">“' + esc(ch.payoff.guideBye) + '”</p>' +
+          (aha ? '<div class="sab-cfactbox"><span class="sab-cbadge2">What the age leaves behind · ' + esc(aha.title) + '</span><p>' + esc(aha.t) + '</p></div>' : '') + '</details>', 'lit');
+      if (W.IND_SFX) W.IND_SFX.play('win');
+      paintAll(); petalsFall(); return;
       paintAll();
+    }
+    /* the flame, as big as a hand: a clay lamp in flat blocks, its flame rising once and then still */
+    function flameSVG() {
+      return '<div class="sab-flame" aria-hidden="true"><svg viewBox="0 0 200 200">' +
+        '<circle class="r" cx="100" cy="86" r="84" fill="#FFE08A"/><circle class="r" cx="100" cy="86" r="58" fill="#FFF3C4"/>' +
+        '<g class="f"><path d="M100 18C132 58 134 84 126 104a27 27 0 0 1-52 0C66 84 68 58 100 18z" fill="#FF8A3D"/><path d="M100 58c15 20 17 32 13 44a13.500 13.500 0 0 1-26 0c-4-12-2-24 13-44z" fill="#FFD84D"/></g>' +
+        '<path d="M26 122h148c-4 34-34 54-74 54s-70-20-74-54z" fill="#B4532A"/><path d="M26 122h148c-1 7-3 13-6 18H32c-3-5-5-11-6-18z" fill="#8A3A1C"/><rect x="66" y="172" width="68" height="13" rx="6.500" fill="#8A3A1C"/></svg></div>';
+    }
+    /* marigold petals, once, over a real ending — and none at all under calm or reduced motion */
+    function petalsFall() {
+      if (STILL) return;
+      var wr = D.getElementById('sabwrap'); if (!wr) return;
+      var b = D.createElement('div'), h = '', C5 = ['#FF8A3D', '#FFC233', '#FF9FBC', '#FFFDF8'];
+      for (var i = 0; i < 26; i++) h += '<i style="left:' + ((i * 37) % 100) + '%;background:' + C5[i % 4] + ';--dx:' + (((i * 53) % 120) - 60) + 'px;animation-delay:' + ((i * 71) % 900) + 'ms"></i>';
+      b.className = 'sab-petals'; b.setAttribute('aria-hidden', 'true'); b.innerHTML = h; wr.appendChild(b);
+      setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 3800);
     }
     /* EPILOGUE — ALL THIRTEEN LAMPS (master F). Mithu's lamp-map full; each guide waves once with
        the line they gave over their keepsake (made up, never about history); the data's `tellers`
@@ -3642,7 +3098,7 @@
         return '<li><b>' + esc(c.guide.name) + '</b> <span class="sab-made">made up — the places are real</span>' +
           '<p class="tiny">“' + esc(c.payoff.guideBye) + '”' + (sv ? ' — ' + esc(sv.title) + ', from ' + esc(nameOf(byId[sv.site])) : '') + '</p></li>';
       }).join('');
-      return '<div class="sab-camphead">' + mascot('mithu', 'happy', 74) + '<div><div class="mono">Mithu’s Lamps · the epilogue</div>' +
+      return '<div class="sab-camphead">' + mithuFace(96) + '<div><div class="mono">Mithu’s Lamps · the epilogue</div>' +
           '<h3>' + esc(E.title || 'All Thirteen Lamps') + '</h3><span class="sab-cbadge2">' + esc(badgeOf('itihaas')) + '</span></div></div>' +
         '<p class="sab-hook">“' + esc(E.mithu || '') + '”</p>' +
         (waves ? '<div class="sab-hall sab-waves"><div class="mono">They wave goodbye</div><ul>' + waves + '</ul></div>' : '') +
@@ -3655,11 +3111,9 @@
     }
     function lampSVG(lit, size) {
       return '<svg viewBox="0 0 40 40" width="' + size + '" height="' + size + '" aria-hidden="true">' +
-        (lit ? '<circle cx="20" cy="17" r="13" fill="#ffd76e" opacity=".28"/>' : '') +
-        '<path d="M6 25 Q20 36 34 25 Q30 31 20 31 Q10 31 6 25Z" fill="' + (lit ? '#c8752c' : '#8b8493') + '"/>' +
-        '<path d="M8 25 Q20 30 32 25" fill="none" stroke="' + (lit ? '#7c3f12' : '#5d5864') + '" stroke-width="1.6"/>' +
-        (lit ? '<path d="M20 9 Q25 16 20 23 Q15 16 20 9Z" fill="#ffb238"/><path d="M20 13 Q22.5 17 20 21 Q17.5 17 20 13Z" fill="#fff3c4"/>'
-             : '<path d="M20 20 L20 23" stroke="#5d5864" stroke-width="1.6" stroke-linecap="round"/>') + '</svg>';
+        (lit ? '<path d="M20 2C27 10.500 28 16 26 20.500a6.500 6.500 0 0 1-12 0C12 16 13 10.500 20 2z" fill="#FF8A3D"/><path d="M20 11c3 4 3.600 6.500 2.700 9a3 3 0 0 1-5.400 0c-.9-2.500-.3-5 2.700-9z" fill="#FFE08A"/>' : '') +
+        (lit ? '' : '<path d="M20 2C27 10.500 28 16 26 20.500a6.500 6.500 0 0 1-12 0C12 16 13 10.500 20 2z" fill="#14161A" opacity=".22"/>') +
+        '<path d="M4 24h32c-1 8-7 13-16 13S5 32 4 24z" fill="' + (lit ? '#B4532A' : '#8F8977') + '"/><path d="M4 24h32c-.2 1.800-.7 3.400-1.500 5h-29c-.8-1.600-1.300-3.200-1.500-5z" fill="' + (lit ? '#8A3A1C' : '#767061') + '"/></svg>';
     }
     /* MITHU'S LAMP-MAP and the HALL OF LAMPS: thirteen lamps on the one neutral wash of the
        map (terrain, never territory — no line between states, nothing that moves) */
@@ -3669,10 +3123,10 @@
       var pins = (CAMP.chapters || []).map(function (c) {
         var s = byId[c.anchor]; if (!s) return '';
         var lit = !!rec.lit[c.n], open = chapterOpen(c);
-        return '<g transform="translate(' + (s.x - 30) + ',' + (s.y - 36) + ')">' +
-          (lit ? '<circle cx="30" cy="26" r="34" fill="#ffd76e" opacity=".22"/>' : '') +
-          '<g transform="scale(1.5)">' + lampSVG(lit, 40).replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</g>' +
-          '<text x="30" y="72" text-anchor="middle" class="sab-lmn' + (open ? ' open' : '') + '">' + c.n + '</text></g>';
+        return '<g transform="translate(' + (s.x - 36) + ',' + (s.y - 40) + ')">' +
+          (lit ? '<circle cx="36" cy="36" r="46" fill="#FFF3C4"/>' : '') +
+          '<g transform="scale(1.8)">' + lampSVG(lit, 40).replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</g>' +
+          '<text x="36" y="98" text-anchor="middle" class="sab-lmn' + (open ? ' open' : '') + '">' + c.n + '</text></g>';
       }).join('');
       var rows = (CAMP.chapters || []).map(function (c) {
         var lit = !!rec.lit[c.n], open = chapterOpen(c);
@@ -3692,8 +3146,8 @@
           '<p class="tiny">' + esc(sv.t) + '</p><p class="sab-csrc">' + esc(sv.src) + '</p></li>';
       }).join('');
       var lit = Object.keys(rec.lit).length;
-      return '<div class="mono">Mithu’s lamp-map · ' + lit + ' of ' + (CAMP.chapters || []).length + ' lamps lit</div>' +
-        '<h3>Thirteen ages, thirteen lamps</h3>' +
+      return '<div class="mono">Mithu’s lamp-map · thirteen ages, thirteen lamps</div>' +
+        '<h3>' + lit + ' of ' + (CAMP.chapters || []).length + ' lamps lit</h3>' +
         '<div class="sab-lampmap"><svg viewBox="' + (M.viewBox || '0 0 1000 1100') + '" aria-label="Mithu’s lamp-map">' +
           '<g class="sab-lmland">' + terr + '</g>' + pins + '</svg>' +
           '<ol class="sab-lmlist">' + rows + '</ol></div>' +
@@ -3820,28 +3274,30 @@
     /* ---- the start screen: Campaign · Short · Long, with honest minutes ---- */
     function startScreen(resume) {
       var nx = nextChapter(), rec = lampsRec();
-      var short = BAND === '4-7';
-      var cont = '';
-      if (resume) {
-        cont = '<button class="sab-btn go sab-modebtn" data-sab-act="mode" data-m="resume">' +
-          '<b>Carry on</b><span>' + esc(resume.camp ? 'Mithu’s Lamps · chapter ' + resume.camp.ch
-            : (resume.mode === 'short' ? 'your short game' : 'your long game') + ' · ' + ERAS[resume.era || 0].name) +
-          ' · turn ' + ((resume.t || 0) + 1) + '</span></button>';
-      }
-      showOverlay(mascot('mithu', 'talk', 84) + '<h3>Sabhyata — wake India, lamp by lamp</h3>' +
-        '<p>India sleeps under Vismriti, the grey mist that makes the land forget. Explore, build a road, ' +
-        'and wake each place by telling its story. Nothing here is ever conquered — only reached.</p>' +
-        '<div class="sab-modes">' + cont +
-          '<button class="sab-btn' + (resume ? '' : ' go') + ' sab-modebtn" data-sab-act="mode" data-m="camp" data-n="' + (nx ? nx.n : 1) + '">' +
-            '<b>Mithu’s Lamps' + (nx ? ' · chapter ' + nx.n : '') + '</b><span>A guided story, one age at a time · ' +
-            'about 15–20 minutes a chapter · ' + Object.keys(rec.lit).length + ' of ' + (CAMP.chapters || []).length + ' lamps lit</span></button>' +
-          '<button class="sab-btn sab-modebtn" data-sab-act="mode" data-m="short"><b>Short game</b>' +
-            '<span>Three ages, Dholavira to the Great Sabha · about an hour, over a few sittings</span></button>' +
-          (short ? '' : '<button class="sab-btn sab-modebtn" data-sab-act="mode" data-m="long"><b>Long game</b>' +
-            '<span>All thirteen ages, every system · many hours, over many sittings</span></button>') +
+      var short = BAND === '4-7', n = Object.keys(rec.lit).length, ar = '<span class="ar">' + ic('next', 26) + '</span>';
+      var snd = !(W.IND_SFX_MUTED && W.IND_SFX_MUTED()), si = W.IND_STAGE && W.IND_STAGE.icon;
+      /* the picture is the place the big button goes to */
+      var goes = resume && resume.camp ? (chapter(resume.camp.ch) || {}).anchor : resume ? (SITES.filter(function (x) { return x.era === (resume.era || 0); })[0] || {}).id : nx && nx.anchor;
+      var camp = '<button class="sab-btn' + (resume ? '' : ' go') + ' sab-modebtn" data-sab-act="mode" data-m="camp" data-n="' + (nx ? nx.n : 1) + '">' +
+          '<b>Mithu’s Lamps</b><span>' + (nx ? 'Chapter ' + nx.n + ', ' + esc(nx.title) + ' · ' : '') + 'about 15–20 minutes a chapter</span>' + ar + '</button>';
+      var cont = resume ? '<button class="sab-btn go sab-modebtn" data-sab-act="mode" data-m="resume"><b>Carry on</b><span>' +
+          esc(resume.camp ? 'Mithu’s Lamps · chapter ' + resume.camp.ch
+            : (resume.mode === 'short' ? 'Your short game' : 'Your long game') + ' · ' + ERAS[resume.era || 0].name) +
+          ' · turn ' + ((resume.t || 0) + 1) + '</span>' + ar + '</button>' : '';
+      showOverlay('<div class="sab-otop">' +
+          '<button class="sab-ib" data-act="go" data-v="play" aria-label="Leave Sabhyata for Play">' + ic('close', 22) + '</button>' +
+          '<button class="sab-ib gx-snd" data-bz-act="sound" aria-label="' + (snd ? 'Turn sound off' : 'Turn sound on') + '">' + (si ? si[snd ? 'on' : 'off'] : ic(snd ? 'sound' : 'mute', 22)) + '</button></div>' +
+        '<div class="sab-opic"><img class="pic" src="' + (artOf(goes) || artOf(FIRST) || '') + '" alt=""><img class="mithu" src="art/mithu.png" alt=""></div>' +
+        '<div class="sab-ot"><h1>Sabhyata</h1>' +
+        '<p class="one">India sleeps under a grey mist that makes the land forget. Wake it, lamp by lamp. Nothing is ever conquered here — only reached.</p>' +
+        '<div class="sab-modes">' + cont + camp + '</div>' +
+        '<div class="sab-lampline">' + lampRow(0) + '<b>' + n + ' of ' + (CAMP.chapters || []).length + ' lamps lit</b></div>' +
+        '<div class="sab-modes2' + (short ? ' one' : '') + '">' +
+          '<button class="sab-btn sab-modebtn q" data-sab-act="mode" data-m="short"><b>Short game</b><span>Three ages · about an hour</span></button>' +
+          (short ? '' : '<button class="sab-btn sab-modebtn q" data-sab-act="mode" data-m="long"><b>Long game</b><span>All thirteen ages · many hours</span></button>') +
         '</div>' +
-        '<p class="tiny sab-bandline">Set for ' + esc(BAND_NAME[BAND]) + (BAND === '11-12' ? ' — everything is on.' :
-          BAND === '8-10' ? ' — buildings, quests and Vidya are on; the rest waits.' : ' — exploring, roads and waking; the world waits for you.') + '</p>');
+        '<p class="tiny sab-bandline">Set for ' + esc(BAND_NAME[BAND]) + (BAND === '11-12' ? '. Everything is on.' :
+          BAND === '8-10' ? '. Buildings, quests and Vidya are on; the rest waits.' : '. Exploring, roads and waking; the world waits for you.') + '</p></div>', 'open');
     }
     /* THE DIORAMAS (tools/gen-sabhyata-dioramas.py): the same city as a tilted
        board-game plate — high three-quarter view, terrain to the edges, the
@@ -4251,8 +3707,23 @@
       return { x: a.x + ((G.kitRot || 0) % 2 ? C.gw : C.gh) * K2.W, y: a.y + KIT_HEAD * K2.RISE - K2.H };
     }
     /* what the HUD covers at each edge of the city, so "on screen" means "where a finger can go" */
+    /* where the board begins inside the land that surrounds it: the land runs on past the board on
+       every side (kit.js K.land), and the view may be panned out over it */
+    function boardOff() {
+      var b = D.querySelector('#sab-view .sab-kitboard');
+      return b ? { x: b.offsetLeft, y: b.offsetTop } : { x: 0, y: 0 };
+    }
+    /* what the controls cover at each edge of the city, measured, so "on screen" means "where a
+       finger can go" — the view itself starts under the band */
     function cityPad() {
-      return tightScreen() ? { t: 104, b: 176, l: 10, r: 10 } : { t: 116, b: 70, l: 74, r: 14 };
+      var v = kitView(), vr = v && v.getBoundingClientRect(), P5 = { t: 14, b: 20, l: 12, r: 12 };
+      if (!vr) return P5;
+      ['.sab-cbar', '.sab-npgoal', '.sab-holdbar', '.sab-drawer'].forEach(function (q) {
+        var el = D.querySelector('#sab-cityhost ' + q), r = el && el.getBoundingClientRect();
+        if (r && r.height) P5.b = Math.max(P5.b, vr.bottom - r.top + 8);
+      });
+      if (!gm) P5.r = 76;
+      return P5;
     }
     /* A CITY OPENS ON ITS HEART, AT A ZOOM THAT SHOWS ITS WHOLE REACH (D.1 #4, C5). It used to
        open at 200% on the monument's cell — in Dholavira that is the reservoir — with 18 of 72
@@ -4275,18 +3746,24 @@
       if (vw < 50 || vh < 50) return;
       var k = parseFloat(inr.getAttribute('data-k')) || 1, base = k / (G.kitZ || 1);
       var need = Math.min(vw / (x1 - x0), vh / (y1 - y0)) / base, pick = ZOOMS[0];
-      ZOOMS.forEach(function (z) { if (z <= need + 1e-6) pick = z; });
-      /* a full-window board is drawn to COVER its window at 100%; smaller than that, the board
-         may end behind the bottom row of buttons but never above it — no band of nothing */
-      var hh0 = parseFloat(inr.style.height) || 1, zFloor = Math.min(1, (v.clientHeight - pad.b - (tightScreen() ? 120 : 0)) / (hh0 * base));
-      var floorZ = ZOOMS.filter(function (z) { return z >= zFloor - 0.02; })[0] || 1;
-      pick = Math.min(Math.max(pick, floorZ), 2);
+      pick = Math.max(ZOOMS[0], Math.min(ZOOMS[ZOOMS.length - 1], need * (gm ? 1.28 : 1.1), 2));
       if (Math.abs(pick - (G.kitZ || 1)) > 1e-6) { G.kitZ = pick; paintCity(); W.IND_KIT.fit(D); }
       v = kitView(); inr = D.getElementById('sab-kitinner'); if (!v || !inr) return;
       k = parseFloat(inr.getAttribute('data-k')) || 1;
-      v.scrollLeft = Math.max(0, (x0 + x1) / 2 * k - pad.l - vw / 2);
-      v.scrollTop = Math.max(0, (y0 + y1) / 2 * k - pad.t - vh / 2);
+      var off = boardOff();
+      v.scrollLeft = Math.max(0, off.x + (x0 + x1) / 2 * k - pad.l - vw / 2);
+      v.scrollTop = Math.max(0, off.y + (y0 + y1) / 2 * k - pad.t - vh / 2);
+      /* what a child can see and reach as the city opens, in the board's own units: the sites are
+         offered inside it, clear of the controls */
+      var vr = v.getBoundingClientRect(), bx = function (px, py) { return [(px - vr.left + v.scrollLeft - off.x) / k, (py - vr.top + v.scrollTop - off.y) / k]; };
+      var a = bx(vr.left + 8, vr.top + 8), b = bx(vr.right - 8, vr.bottom - pad.b), hud = [], sig = [id, k.toFixed(3), G.kitRot || 0, vr.width, vr.height].join('|');
+      ['.sab-kitbar', '.sab-cityrep', '.sab-alarm'].forEach(function (q) {
+        var el = D.querySelector('#sab-cityhost ' + q), r = el && el.getBoundingClientRect();
+        if (r && r.height) { var p = bx(r.left, r.top), p2 = bx(r.right, r.bottom); hud.push([p[0], p[1], p2[0], p2[1]]); }
+      });
+      if (!frame || frame.sig !== sig) { frame = { id: id, sig: sig, k: k, free: [a[0], a[1], b[0], b[1]], hud: hud }; paintCity(); }
     }
+    var frame = null;
     function kitFrameSoon(id) {
       var go = function () { if (city === id) kitFrame(id); };
       if (W.requestAnimationFrame) W.requestAnimationFrame(function () { go(); setTimeout(go, 120); });
@@ -4354,7 +3831,7 @@
           });
         }
       }
-      return '<svg class="sab-reachline' + (G.reachPulse === id ? ' grow' : '') + '" width="' + w + '" height="' + h + '"' +
+      return '<svg data-key="reach" class="sab-reachline' + (G.reachPulse === id ? ' grow' : '') + '" width="' + w + '" height="' + h + '"' +
         ' viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true"><path d="' + segs + '"/></svg>';
     }
     /* A COMPASS ON THE BOARD (D.1 #9): Grow asks north, east, south or west of a board that
@@ -4392,9 +3869,9 @@
       var gb = glowFor(id);
       if (gb && gb.best) {
         var by = {}; ['anna', 'kala', 'katha', 'watch'].forEach(function (k) { by[k] = ((gb.best.pv && gb.best.pv.base[k]) || 0) + ((gb.best.pv && gb.best.pv.bonus[k]) || 0); });
-        line += '<span class="best">★ best spot: ' + esc(yieldStr(by) || 'any') + ' · ' + gb.cells.length + ' places it can go</span>';
+        line += '<span class="best">★ best spot: ' + esc(yieldStr(by) || 'beside the heart') + ' · ' + gb.cells.length + ' places</span>';
       } else if (gb) line += '<span class="no">nowhere it can go yet — grow the city, or put it back</span>';
-      return '<div class="sab-holdbar" role="status">' +
+      return '<div class="sab-holdbar" data-key="holdbar" role="status">' +
         '<img src="' + (W.IND_KIT.src(hold.p, hold.f || 0) || '') + '" alt="">' +
         '<div class="hb"><b>Holding: ' + esc(def.name) + '</b><div class="pv">' + line + '</div>' +
         (tightScreen() ? '' : '<div class="keys"><kbd>←↑→↓</kbd> move · <kbd>Enter</kbd> place · <kbd>R</kbd> rotate · <kbd>Esc</kbd> put back · drag to look around</div>') +
@@ -4421,7 +3898,7 @@
       var was = (BUILD.reach && BUILD.reach[q.lv - 1]) || 5, now = reachOf(id);
       G.reachPulse = id;
       setTimeout(function () { if (G.reachPulse === id) { G.reachPulse = null; } }, 2600);
-      showOverlay('<div class="mono" style="color:var(--accent2)">' + esc(nameOf(byId[id])) + ' · level ' + q.lv + '</div>' +
+      showOverlay('<div class="mono">' + esc(nameOf(byId[id])) + ' · level ' + q.lv + '</div>' +
         '<h3>Unlocked</h3>' +
         '<p>The land it may build on reaches ' + now + ' steps from the heart now, not ' + was + (dirName ? ', and further still to the ' + esc(dirName) : '') + '.</p>' +
         (fresh2.length ? '<div class="sab-unlock">' + fresh2.slice(0, 8).map(function (it) {
@@ -4472,7 +3949,7 @@
       var q = kitOf(id), it = BY_PART[hold.p]; if (!it) return null;
       var key = [id, hold.p, q.kit.length, q.lv, (q.grown || []).join(''), G.kitRot || 0, Math.floor(G.res.anna), Math.floor(G.res.kala)].join('|');
       if (glowCache && glowCache.key === key) return glowCache;
-      var C = (W.IND_KIT_CITIES || {})[id], cells = [], best = null, bestV = -1;
+      var C = (W.IND_KIT_CITIES || {})[id], cells = [], best = null, bestV = -1e9;   /* a cell that earns nothing extra is still the best there is */
       for (var y = 0; y < C.gh; y++) {
         for (var x = 0; x < C.gw; x++) {
           if (canPlace(id, it, x, y)) continue;
@@ -4503,7 +3980,7 @@
         out += '<polygon class="sab-glowbest" points="' + poly(gl.best.x, gl.best.y) + '"/>';
         void bc; void y0; void top;
       }
-      return '<svg class="sab-glow" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + out + '</svg>';
+      return '<svg data-key="glow" class="sab-glow" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + out + '</svg>';
     }
     /* THE BEST SPOT'S NAME, as a pin over everything — a tall building never hides it, and a
        tap on it places the piece there */
@@ -4515,11 +3992,7 @@
         ' aria-label="The best spot for it: ' + esc(yieldStr(y0) || 'a good place') + ' every year — place it here">★ ' + esc(yieldStr(y0) || 'best') + '</button>';
     }
     /* place the held piece on a cell, through the one tap path */
-    function placeAt(cx, cy) {
-      var inr = D.getElementById('sab-kitinner'); if (!inr || !city) return;
-      var r = inr.getBoundingClientRect(), k = parseFloat(inr.getAttribute('data-k')) || 1, p0 = cellPx(city, cx, cy);
-      kitTap({ target: inr, clientX: r.left + p0.x * k, clientY: r.top + p0.y * k });
-    }
+    function placeAt(cx, cy) { if (city && hold) putDown(cx, cy); }
 
     /* THE CITY FILLS IN AS IT GROWS: at each new level its people raise two homes of the age
        on open land at the new edge — the board is visibly busier, and the praja have homes */
@@ -4602,17 +4075,15 @@
     }
     function paintVillages() {
       var g = D.getElementById('sab-villages'); if (!g) return;
-      var sp = spOf('city1');
-      g.innerHTML = (G.villages || []).map(function (v) {
+      var sp = spOf('city1'), k = pxUnit();
+      patch(g, (G.villages || []).map(function (v, vi) {
         var s = byId[v.from]; if (!s || !onMap(s)) return '';
         var mx = (s.x + v.x) / 2, my = (s.y + v.y) / 2 - 8;
-        return '<path class="sab-bed" d="M' + s.x + ' ' + s.y + ' Q' + mx + ' ' + my + ' ' + v.x + ' ' + v.y + '"/>' +
-          '<path class="sab-route sab-vroad" d="M' + s.x + ' ' + s.y + ' Q' + mx + ' ' + my + ' ' + v.x + ' ' + v.y + '"/>' +
-          '<g class="sab-vill" role="img" aria-label="a village of ' + esc(nameOf(s)) + '">' +
-          '<circle class="glow" cx="' + v.x + '" cy="' + v.y + '" r="13"/>' +
-          (sp ? '<image href="' + sp + '" x="' + (v.x - 14) + '" y="' + (v.y - 22) + '" width="28" height="24"/>'
-              : '<circle cx="' + v.x + '" cy="' + v.y + '" r="5" fill="#ffd76e"/>') + '</g>';
-      }).join('');
+        return '<path class="sab-bed" data-key="vb' + vi + '" d="M' + s.x + ' ' + s.y + ' Q' + mx + ' ' + my + ' ' + v.x + ' ' + v.y + '"/>' +
+          '<path class="sab-route sab-vroad" data-key="vr' + vi + '" d="M' + s.x + ' ' + s.y + ' Q' + mx + ' ' + my + ' ' + v.x + ' ' + v.y + '"/>' +
+          '<g class="sab-vill" data-key="v' + vi + '" role="img" aria-label="a village of ' + esc(nameOf(s)) + '" transform="translate(' + v.x + ' ' + v.y + ') scale(' + k.toFixed(3) + ')">' +
+          (sp ? '<image href="' + sp + '" x="-18" y="-26" width="36" height="30"/>' : '<circle r="6" fill="#FFC233"/>') + '</g>';
+      }).join(''));
     }
 
     /* ==================================================================
@@ -4678,8 +4149,10 @@
     }
     function goalLine(d) {
       var need = goalNeed(d), have = goalHave(), NM = { joined: 'cities joined', water: 'wells or tanks', guard: 'on watch', grain: '🌾 stored' };
-      return Object.keys(need).map(function (k) {
-        return '<span class="sab-gchip' + (have[k] >= need[k] ? ' ok' : '') + '">' + (have[k] >= need[k] ? '✓ ' : '') +
+      var left = Object.keys(need).filter(function (k) { return have[k] < need[k]; });
+      if (!left.length) return '<span class="sab-gchip ok">✓ ready for it</span>';
+      return left.map(function (k) {      /* what is done is done: only what is still wanted takes a chip */
+        return '<span class="sab-gchip pad">' +
           Math.min(have[k], need[k]) + '/' + need[k] + ' ' + NM[k] + '</span>';
       }).join('');
     }
@@ -4695,10 +4168,10 @@
       if (!G.goal.met && goalMet()) {
         G.goal.met = true; G.res.katha += 40; G.score += 60;
         tnote('the age’s goal is met');
-        showOverlay(mascot('mithu', 'happy', 80) + '<div class="mono" style="color:var(--accent2)">the age’s goal · met</div>' +
+        showOverlay(mascot('mithu', 'happy', 80) + '<div class="mono">The age’s goal · met</div>' +
           '<h3>' + esc(d.title) + ' — the realm is ready</h3>' +
           '<p>Your cities are joined and stocked before the trouble came. +40 📜 — and the age can turn now: ' +
-          'press <b>New era</b> when you are ready.</p>' +
+          'press <b>Turn the age</b> when you are ready.</p>' +
           '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Shabash!</button></div>');
         return;
       }
@@ -4718,7 +4191,7 @@
         G.goal.missed++; G.goal.due = G.t + Math.max(30, Math.round(d.turns * 0.7));
         tnote(d.title.toLowerCase() + ' came');
         var pt = pressureText(d);
-        showOverlay(mascot('vismriti', null, 80) + '<div class="mono" style="color:var(--accent2)">' + esc(d.title) + '</div>' +
+        showOverlay(mascot('vismriti', null, 80) + '<div class="mono">' + esc(d.title) + '</div>' +
           '<h3>' + esc(d.title) + ' came before the realm was ready</h3>' +
           (pt ? '<div class="sab-cfactbox"><p>' + esc(pt.t) + '</p>' + (pt.src ? '<p class="sab-csrc">' + esc(pt.src) + '</p>' : '') + '</div>' : '') +
           '<p>' + (held.length ? '<b>' + esc(held.join(', ')) + '</b> ' + (held.length === 1 ? 'was' : 'were') + ' ready and held. ' : '') +
@@ -4743,7 +4216,7 @@
       var d = ageGoalDef(G.goal.era); if (!d) return '';
       if (G.goal.met) return '<span class="sab-gchip ok">✓ ' + esc(d.title) + ': ready — the age can turn</span>';
       var left = Math.max(0, G.goal.due - G.t);
-      return '<span class="sab-gclock' + (left <= 10 ? ' near' : '') + '" title="' + esc(d.title) + '">⏳ ' + esc(d.title) + ' in <b>' + left + '</b> turns</span>' +
+      return '<span class="sab-gchip sab-gclock' + (left <= 10 ? ' near' : '') + '" title="' + esc(d.title) + '">⏳ ' + esc(d.title) + ' in <b>' + left + '</b> turns</span>' +
         goalLine(d);
     }
     /* a scroll that serves the goal: the next part of it, at a city that can do it */
@@ -4765,7 +4238,8 @@
       }
       var r = W.IND_KIT.city(id, {
         rot: G.kitRot || 0, scale: 1, headroom: KIT_HEAD, pad: 0,
-        built: liveBuilt(id, q.kit), tiles: q.tiles, reach: reachOf(id), ghost: ghost
+        built: liveBuilt(id, q.kit), tiles: q.tiles, reach: reachOf(id), ghost: ghost,
+        inReach: function (x, y) { return W.IND_KIT.reach(id, x, y) <= reachTo(id, x, y); }
       });
       /* PINNED TO THE BOARD, NOT TO THE FRAME.
          The monument, the treasure and the plot markers are placed at a
@@ -4777,8 +4251,8 @@
          percentage means what it says at every zoom. */
       return '<div class="sab-hero sab-kitboard"><div class="sab-kitinner" id="sab-kitinner"' +
         ' data-z="' + (G.kitZ || 1) + '" style="width:' + r.w + 'px;height:' + r.h +
-        'px">' + r.html + reachOutline(id, r.w, r.h) + (hold ? glowSVG(id, r.w, r.h) : '') + kitCrowd(id) + liveBoard(id, r.w, r.h) + '</div>' +
-        (pins || hold ? '<div class="sab-kitpins">' + (pins || '') + (hold ? bestPinHTML(id, r.w, r.h) : '') + '</div>' : '') + '</div>';
+        'px">' + r.html + reachOutline(id, r.w, r.h) + (hold ? glowSVG(id, r.w, r.h) : '') + kitCrowd(id) + liveBoard(id, r.w, r.h) + siteGhosts(id) + duskHTML(id) + '</div>' +
+        '<div class="sab-kitpins">' + (pins || '') + (hold ? bestPinHTML(id, r.w, r.h) : sitePins(id, r.w, r.h)) + '</div></div>';
     }
 
     /* THE PRAJA STAND ON THE WORK THEY DO.
@@ -4833,22 +4307,178 @@
           var jig = Math.floor(i / spots.length);
           var px = a2.x + ox + (jig ? (jig % 2 ? 13 : -13) : 0);
           var py = a2.y + oy - K2.H + (jig ? -5 * Math.ceil(jig / 2) : 0);
-          out += '<img class="sab-kworker" src="' + sp + '" alt=""' +
+          out += '<img class="sab-kworker" data-key="k' + r.j + i + '" src="' + sp + '" alt=""' +
             ' data-at="' + b2.p + '" data-cell="' + b2.x + ',' + b2.y + '"' +
             ' style="left:' + px.toFixed(1) + 'px;top:' + py.toFixed(1) + 'px">';
         }
       });
-      /* AND THE STREETS FILL as the city grows: its praja walk the roads inside its reach */
-      var walkers = [], netc = (C.net || []).filter(function (n) { return K2.reach(id, n[0], n[1]) <= reachTo(id, n[0], n[1]); });
-      var many = Math.min(14, Math.max(0, popOf(id) - 2)), kinds = ['kisan', 'karigar', 'kathakar'];
-      for (var w = 0; w < many && netc.length; w++) {
-        var nn = netc[(w * 7 + 3) % netc.length], spw = spOf(kinds[w % 3]); if (!spw) continue;
-        var cw = K2.turn(nn[0], nn[1], 1, 1, rot, C.gw, C.gh), aw = K2.anchor(cw.x, cw.y, 1, 1);
-        walkers.push('<img class="sab-kworker sab-kwalk" src="' + spw + '" alt="" style="left:' + (aw.x + ox + (w % 2 ? 7 : -7)).toFixed(1) +
-          'px;top:' + (aw.y + oy - K2.H).toFixed(1) + 'px;animation-delay:-' + (w * 0.37).toFixed(2) + 's">');
+      out += streetLife(id);
+      return out ? '<div class="sab-kcrowd" data-key="crowd" aria-hidden="true">' + out + '</div>' : '';
+    }
+
+    /* THE STREETS ARE WALKED. People, a cow, a cart pace the straight runs of the city's own roads,
+       there and back, facing the way they go (the kit draws every figure from four sides) — more of
+       them as the city fills. Placed by arithmetic on the road's own cells, so a repaint finds the
+       same people where it left them; under calm or reduced motion they stand where they are. */
+    var STREET = [['fg-kisan', 46], ['an-cow', 42], ['fg-yatri', 46], ['fg-vendor', 46], ['vh-cart-bullock', 60], ['fg-kisan', 46],
+      ['an-goat', 28], ['fg-yatri', 46], ['fg-boatman', 46], ['an-ox', 44], ['fg-vendor', 46], ['an-dog', 24], ['fg-kisan', 46], ['fg-yatri', 46], ['vh-cart-bullock', 60], ['an-buffalo', 42]];
+    var segCache = {};
+    function streetSegs(id) {
+      var q = G.sites[id], C = (W.IND_KIT_CITIES || {})[id], K2 = W.IND_KIT;
+      var key = [id, q.lv, (q.grown || []).join('')].join('|');
+      if (segCache.key === key) return segCache.segs;
+      var segs = [], near = function (p) { var x = Math.round(p[0]), y = Math.round(p[1]); return K2.reach(id, x, y) <= reachTo(id, x, y) + 3; };
+      /* a slanting street is a staircase of cells: walk the middles of its steps, and a run is
+         straight for as long as every step stays within a third of a cell of the line */
+      K2.roadLines(C, function (x, y) { return [x, y]; }).lines.forEach(function (l) {
+        var m = l.slice(1).map(function (p, n) { return [(p[0] + l[n][0]) / 2, (p[1] + l[n][1]) / 2]; }), i = 0;
+        var flat = function (a, b) {
+          var A = m[a], B = m[b], dx = B[0] - A[0], dy = B[1] - A[1], n = Math.hypot(dx, dy) || 1;
+          for (var q = a + 1; q < b; q++) if (Math.abs((m[q][0] - A[0]) * dy - (m[q][1] - A[1]) * dx) / n > .36) return false;
+          return true;
+        };
+        while (i < m.length - 1) {
+          var j = i + 1;
+          while (j < m.length - 1 && j - i < 9 && flat(i, j + 1)) j++;
+          if (j - i >= 2 && near(m[i]) && near(m[j])) segs.push([m[i], m[j]]);
+          i = j;
+        }
+      });
+      segs.sort(function (u, v) { return Math.hypot(v[1][0] - v[0][0], v[1][1] - v[0][1]) - Math.hypot(u[1][0] - u[0][0], u[1][1] - u[0][1]); });
+      segCache = { key: key, segs: segs };
+      return segs;
+    }
+    function streetLife(id) {
+      var K2 = W.IND_KIT, C = (W.IND_KIT_CITIES || {})[id], q = G.sites[id], rot = G.kitRot || 0, segs = streetSegs(id), out = '';
+      if (q.zzz || !segs.length) return '';
+      var many = Math.min(gm ? 11 : 16, Math.max(3, Math.round(popOf(id) * .9)));
+      for (var w = 0; w < many; w++) {
+        var sg = segs[w % segs.length], who = STREET[w % STREET.length];
+        if (!K2.have(who[0]) || w >= segs.length * 3) continue;
+        var back = Math.floor(w / segs.length) % 2, from = back ? sg[1] : sg[0], to = back ? sg[0] : sg[1];
+        var A = cellPx(id, from[0], from[1]), B2 = cellPx(id, to[0], to[1]), dx = B2.x - A.x, dy = B2.y - A.y;
+        var len = Math.hypot(dx, dy), t = Math.round(len / (who[0].slice(0, 2) === 'vh' ? 15 : 19) * 2 + 3), side = (w % 2 ? 7 : -7);
+        var face = function (x, y) { return x > 0 ? (y > -3 ? 0 : 1) : (y > -3 ? 3 : 2); };
+        var c = K2.turn((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, 1, 1, rot, C.gw, C.gh);
+        out += '<div class="sab-walk" data-key="w' + w + '" style="left:' + (A.x + side).toFixed(1) + 'px;top:' + (A.y + 5).toFixed(1) + 'px;z-index:' + (1000 + Math.round(K2.depth(c, 0) * 4) + 1) +
+          ';--dx:' + dx.toFixed(1) + 'px;--dy:' + dy.toFixed(1) + 'px;--t:' + t + 's;--h:' + who[1] + 'px;animation-delay:-' + ((w * 5.3) % t).toFixed(1) + 's">' +
+          '<img class="a" src="' + K2.src(who[0], face(dx, dy)) + '" alt=""><img class="b" src="' + K2.src(who[0], face(-dx, -dy)) + '" alt=""></div>';
       }
-      out += walkers.join('');
-      return out ? '<div class="sab-kcrowd" aria-hidden="true">' + out + '</div>' : '';
+      return out;
+    }
+    /* THE EVENING: one flat veil over the whole of the land, and every home's lamp above it */
+    function duskHTML(id) {
+      var K2 = W.IND_KIT, C = (W.IND_KIT_CITIES || {})[id], rot = G.kitRot || 0, out = '';
+      if (G.sites[id].zzz) return '<div class="sab-dusk" data-key="veil"></div>';
+      kitOf(id).kit.forEach(function (b) {
+        if (!/^(hs|bd|wa)-/.test(b.p)) return;
+        var d = K2.def(b.p), L = (d && d.d[0]) || 1, B = (d && d.d[1]) || 1, c = K2.turn(b.x, b.y, L, B, rot, C.gw, C.gh), a = K2.anchor(c.x, c.y, c.L, c.B);
+        out += '<i class="sab-lampg" data-key="l' + b.x + ',' + b.y + '" style="left:' + (a.x + (rot % 2 ? C.gw : C.gh) * K2.W).toFixed(1) + 'px;top:' + (a.y + KIT_HEAD * K2.RISE - 4).toFixed(1) + 'px"></i>';
+      });
+      return '<div class="sab-dusk" data-key="veil"></div>' + out;
+    }
+
+    /* ==================================================================
+       WHAT CAN STAND HERE NOW, SHOWN ON THE CITY ITSELF. Up to three or four things the stores
+       can pay for today, each standing faintly on the best ground for it with its price on a pill:
+       tap one and its panel says what it costs and gives, with one button. What the age's goal
+       asks for comes first, then a home, a workshop, a field. The shelf still has everything.
+       ================================================================== */
+    var siteCache = {};
+    function sitesFor(id) {
+      if (!kitOn(id) || !sysOn('buildings') || hold || G.sites[id].zzz || !frame || frame.id !== id) return [];
+      var q = kitOf(id), key = [id, q.kit.length, q.lv, (q.grown || []).join(''), G.t, Math.floor(G.res.anna), Math.floor(G.res.kala), Math.floor(G.res.katha), gm, frame.sig].join('|');
+      if (siteCache.key === key) return siteCache.list;
+      var need = {}, gd = G.goal && !G.goal.met && !G.camp ? ageGoalDef(G.goal.era) : null;
+      if (gd) { var nd = goalNeed(gd), hv = goalHave(); if (nd.water && hv.water < nd.water && !waterOf(id)) need.water = 1; if (nd.guard && hv.guard < nd.guard) need.guard = 1; }
+      var list = offered(id).filter(function (it) { return W.IND_KIT.have(it.p) && !techLock(it) && canPay(costOf(it.cost, 'building')) && !(it.only && !it.many && builtCount(id, it.p)); });
+      var had = {}; q.kit.forEach(function (b) { var g = groupOf(b); had[g] = (had[g] || 0) + 1; });
+      var order = ['water', 'guard', 'home', 'work', 'field', 'learn', 'great'].sort(function (a, b) {
+        return (need[b] || 0) - (need[a] || 0) || (had[a] || 0) - (had[b] || 0);
+      });
+      /* every pill keeps clear of the others, of the controls and of the scaffold, at the size the
+         city opens at — so each can be read and each can be pressed */
+      var out = [], taken = frame.hud.slice(), max = gm ? 3 : 4, mp = !G.sites[id].mon && monPin(id), bb = W.IND_KIT.boardBox((W.IND_KIT_CITIES[id]).gw, (W.IND_KIT_CITIES[id]).gh, KIT_HEAD);
+      if (mp) {
+        var mx = mp[0] * bb.w / 100, my = mp[1] * bb.h / 100, mw = Math.max(bb.h * .09, (gm ? 74 : 128) / frame.k);
+        taken.push([mx - mw, my - bb.h * .168, mx + mw, my + bb.h * .032 + (gm ? 58 : 50) / frame.k]);
+      }
+      order.some(function (g) {
+        var inG = list.filter(function (it) { return it.g === g && (need[g] || it.bld || it.pop || Object.keys(it.give || {}).length); });
+        if (!inG.length) return false;
+        /* the one of its kind the city has least of, and then the one that gives most */
+        var worth = function (it) { var v = 0; Object.keys(it.give || {}).forEach(function (k) { v += it.give[k]; }); return v + (it.pop || 0) + (it.watch || 0); };
+        inG.sort(function (a, b) { return builtCount(id, a.p) - builtCount(id, b.p) || worth(b) - worth(a); });
+        var it = inG[0], d = W.IND_KIT.def(it.p), L = (d && d.d[0]) || 1, B = (d && d.d[1]) || 1;
+        var hw = (gm ? 30 : 40 + 13 * costOfText(it).length) / frame.k, hh = 30 / frame.k;
+        var at = bestCell(id, it.p, function (x, y) {
+          var p = cellPx(id, x, y), px = p.x, py = p.y + (L + B - 2) * W.IND_KIT.H / 2, f = frame.free;
+          if (px - hw < f[0] || px + hw > f[2] || py - hh < f[1] || py + hh > f[3]) return true;
+          return taken.some(function (t) { return px + hw > t[0] && px - hw < t[2] && py + hh > t[1] && py - hh < t[3]; });
+        });
+        if (!at) return false;
+        var pc = cellPx(id, at.x, at.y), pcy = pc.y + (L + B - 2) * W.IND_KIT.H / 2;
+        taken.push([pc.x - hw, pcy - hh, pc.x + hw, pcy + hh]);
+        out.push({ p: it.p, x: at.x, y: at.y, L: L, B: B, want: !!need[g] });
+        return out.length >= max;
+      });
+      siteCache = { key: key, list: out };
+      return out;
+    }
+    /* the ground where this piece earns most, nearest the heart — the same sum the glow shows */
+    function costOfText(it) { return costStr(costOf(it.cost, 'building')).replace(/[^0-9+]/g, ''); }
+    function bestCell(id, part, clash) {
+      var C = (W.IND_KIT_CITIES || {})[id], it = BY_PART[part], best = null, bv = -1e9;
+      for (var y = 0; y < C.gh; y++) for (var x = 0; x < C.gw; x++) {
+        if (clash && clash(x, y)) continue;
+        if (canPlace(id, it, x, y)) continue;
+        var pv = adjPreview(id, part, x, y), v = 0;
+        ['anna', 'kala', 'katha', 'watch'].forEach(function (k) { v += ((pv && pv.base[k]) || 0) + ((pv && pv.bonus[k]) || 0); });
+        v = v * 100 - W.IND_KIT.reach(id, x, y);
+        if (v > bv) { bv = v; best = { x: x, y: y }; }
+      }
+      return best;
+    }
+    function siteGhosts(id) {
+      var K2 = W.IND_KIT, C = (W.IND_KIT_CITIES || {})[id], rot = G.kitRot || 0;
+      return sitesFor(id).map(function (t) {
+        var src = K2.src(t.p, 0), d = K2.def(t.p); if (!src || !d) return '';
+        var c = K2.turn(t.x, t.y, t.L, t.B, rot, C.gw, C.gh), a = K2.anchor(c.x, c.y, c.L, c.B), Hu = d.d[2] || 0;
+        return '<img class="sab-siteghost" data-key="sg' + t.p + t.x + ',' + t.y + '" alt="" src="' + (BY_PART[t.p].tile && K2.hasField(t.p) ? K2.src(t.p, 0) : src) + '" style="left:' + (a.x + (rot % 2 ? C.gw : C.gh) * K2.W + K2.artNudge(c.L, c.B)).toFixed(1) +
+          'px;top:' + (a.y + KIT_HEAD * K2.RISE).toFixed(1) + 'px;width:' + (K2.box(c.L, c.B, Hu).w * K2.fill(t.p)).toFixed(1) + 'px;z-index:' + (1000 + Math.round(K2.depth(c, Hu) * 4)) + '">';
+      }).join('');
+    }
+    function sitePins(id, w, h) {
+      var K2 = W.IND_KIT, C = (W.IND_KIT_CITIES || {})[id], rot = G.kitRot || 0;
+      return sitesFor(id).map(function (t) {
+        var c = K2.turn(t.x, t.y, t.L, t.B, rot, C.gw, C.gh), a = K2.anchor(c.x, c.y, c.L, c.B), nm = (K2.def(t.p) || {}).name;
+        return '<button class="sab-sitebtn' + (t.want ? ' want' : '') + '" data-key="sb' + t.p + t.x + ',' + t.y + '" data-sab-act="site" data-p="' + t.p + '" data-x="' + t.x + '" data-y="' + t.y + '"' +
+          ' style="left:' + ((a.x + (rot % 2 ? C.gw : C.gh) * K2.W) / w * 100).toFixed(2) + '%;top:' + ((a.y + KIT_HEAD * K2.RISE - (c.L + c.B) * K2.H / 2) / h * 100).toFixed(2) + '%"' +
+          ' aria-label="Build here: ' + esc(nm) + ', ' + esc(words(costStr(costOf(BY_PART[t.p].cost, 'building')))) + '"><span class="pl"><img src="' + K2.src(t.p, 0) + '" alt="">' + ic('plus', 16) + '</span><span class="ct">' + esc(costStr(costOf(BY_PART[t.p].cost, 'building'))) + '</span></button>';
+      }).join('');
+    }
+    /* A BUILDING'S OWN PANEL: its picture, what it costs, what it gives, one button */
+    function buildPanel(id, part, x, y) {
+      var it = BY_PART[part], d = it && W.IND_KIT.def(part); if (!d) return;
+      var c = costOf(it.cost, 'building'), pv = adjPreview(id, part, x, y), g = {};
+      ['anna', 'kala', 'katha', 'watch'].forEach(function (k) { g[k] = ((pv && pv.base[k]) || 0) + ((pv && pv.bonus[k]) || 0); });
+      var gives = [yieldStr(g), it.pop ? '+' + it.pop + ' 👤' : ''].filter(Boolean).join(' ') || 'a stronger city';
+      var crop = it.tile && W.IND_KIT.hasField(part), what = firstSay(it.what), why = ((pv && pv.why) || []).map(function (w) { return '<p>' + esc(yieldStr(w.pay)) + ' · ' + esc(w.why) + '</p>'; }).join('');
+      showOverlay('<div class="sab-panelart' + (crop ? ' crop' : '') + '"><img src="' + (crop ? 'art/kit/_ground/' + part + '.jpg' : W.IND_KIT.src(part, 0)) + '" alt=""></div>' +
+        '<h3>' + esc(d.name) + '</h3><p>' + esc(what[0]) + '</p>' +
+        '<div class="sab-ledger"><div><span>Costs</span><b>' + esc(costStr(c)) + '</b></div><div class="gv"><span>Gives, every year</span><b>' + esc(gives) + '</b></div></div>' +
+        '<div class="row"><button class="sab-btn go" data-sab-act="buildsite" data-p="' + part + '" data-x="' + x + '" data-y="' + y + '"' + (canPay(c) ? '' : ' disabled') + '>' + (canPay(c) ? 'Build it here' : esc(shortOf(c))) + '</button>' +
+        '<button class="sab-btn" data-sab-act="sitemove" data-p="' + part + '">Somewhere else</button></div>' +
+        (why || what[1] ? '<details class="sab-know"><summary>Know more</summary>' + (what[1] ? '<p>' + esc(what[1]) + '</p>' : '') + why + '</details>' : ''), 'panel');
+    }
+
+    function plotPanel(id, bid) {
+      var bd = BLD[bid]; if (!bd) return;
+      var c = costOf(bd.cost, 'building'), sh = canPay(c) ? '' : shortOf(c), src = spOf(bid), w = firstSay(bd.what);
+      showOverlay((src ? '<div class="sab-panelart"><img src="' + src + '" alt=""></div>' : '') +
+        '<h3>' + esc(bd.name) + '</h3><div class="sab-ledger"><div><span>Costs</span><b>' + esc(costStr(c)) + '</b></div><div class="gv"><span>What it does</span><b class="say">' + esc(w[0]) + '</b></div></div>' +
+        '<div class="row"><button class="sab-btn go" data-sab-act="build" data-b="' + bid + '"' + (sh ? ' disabled' : '') + '>' + (sh ? esc(sh) : 'Build it here') + '</button>' +
+        '<button class="sab-btn" data-sab-act="ovclose">Not now</button></div>' + (w[1] ? '<details class="sab-know"><summary>Know more</summary><p>' + esc(w[1]) + '</p></details>' : ''), 'panel');
     }
 
     /* THE SHOP IS A DRAWER, not a page. Forty-three rows down the page pushed
@@ -4875,20 +4505,20 @@
         ' aria-label="Grow ' + esc(nameOf(x)) + ' to level ' + (q.lv + 1) +
         ' — the land it may build on widens, and more is offered. Prosperity ' + Math.min(pr, pn) + ' of ' + pn +
         (free ? ' — the city has earned it: free' : '. Costs ' + esc(costStr(gc)) + ', or build until the meter is full') + '">' +
-        '<span class="gl"><b>\u2b06 Grow to level ' + (q.lv + 1) + '</b>' + meter +
-        '<small>' + (free ? 'prosperity full — free!' : 'prosperity ' + Math.min(pr, pn) + '/' + pn + ' · or ' + esc(costStr(gc)) +
-          (canPay(gc) ? '' : ' (' + esc(shortOf(gc)) + ')')) + '</small></span></button>';
+        '<span class="gl"><b>\u2b06 Grow<span class="lng"> to level ' + (q.lv + 1) + '</span></b>' + meter +
+        '<small>' + (free ? 'It is free now' : canPay(gc) ? esc(costStr(gc)) : Math.min(pr, pn) + ' of ' + pn + '<span class="lng"> built</span> or ' + esc(costStr(gc))) + '</small></span></button>';
     }
 
-    function kitDrawer(id) {
+    /* `part`: the handle that opens the shelf (it stands in the foot of the city), or the shelf */
+    function kitDrawer(id, part) {
       /* WHAT THIS GAME HAS ON: no shelf before buildings; a chapter that has only opened the
          watch gets the People shelf with its own two jobs (ch 2: kisan and rakshak) */
-      if (!sysOn('buildings') && !sysOn('jobs')) return growBtn(id);
+      if (!sysOn('buildings') && !sysOn('jobs')) return '';
       var q = kitOf(id), x = byId[id], list = sysOn('buildings') ? offered(id) : [];
       var narrow = tightScreen();
       /* a city with nothing left on offer still has a level to gain, so the
          shelf standing empty must not take Grow down with it */
-      if (!list.length) return growBtn(id);
+      if (!list.length) return '';
       var open = !!G.kitOpen;
       var byG = {};
       list.forEach(function (it) { (byG[it.g] = byG[it.g] || []).push(it); });
@@ -4906,13 +4536,13 @@
       if (!list.length && crew.length) list = crew;     /* the People-only shelf */
       if (crew.length) byG.people = crew;
       var groups = (BUILD.groups || []).filter(function (g) { return byG[g[0]]; });
-      if (!groups.length) return growBtn(id);
+      if (!groups.length) return '';
       var tab = (G.kitTab && byG[G.kitTab]) ? G.kitTab : groups[0][0];
       var held = hold ? W.IND_KIT.def(hold.p) : null;
 
       var grow = growBtn(id);
 
-      var handle = '<button class="sab-dhandle' + (open ? ' open' : '') +
+      if (part === 'handle') return open ? '' : '<button class="sab-dhandle' + (open ? ' open' : '') +
         '" data-sab-act="kitopen" aria-expanded="' + open + '"' +
         ' aria-label="' + (open ? 'Close the build shelf' : 'Open the build shelf \u2014 ' +
           list.length + ' things this city may build') + '">' +
@@ -4947,9 +4577,7 @@
       /* the plot's worth now rides the holding bar, by the finger (holdBarHTML); moving a
          building is a door on its own card — on the board it sat under Grow (D.1 #8) */
       note = '';
-      if (!open) return handle + grow;
-      /* with the shelf open its own ✕ closes it: the handle would sit underneath it (C7) */
-      handle = '';
+      if (!open) return '';
 
       var tabs = groups.map(function (g) {
         return '<button class="sab-dtab' + (g[0] === tab ? ' on' : '') +
@@ -5025,8 +4653,7 @@
           (give && !lock ? '<span class="g">' + give + '</span>' : '') + '</button>';
       }).join('');
 
-      return handle +
-        '<div class="sab-drawer" id="sab-sec-build" role="group" aria-label="Build">' +
+      return '<div class="sab-drawer" data-key="drawer" id="sab-sec-build" role="group" aria-label="Build">' +
           /* On a phone the tab row cannot carry the reach readout and Grow as
              well; squeezed onto one line the tabs shrank to two letters. There,
              Grow takes its own line and the readout goes, because the tabs are
@@ -5063,33 +4690,33 @@
         '<p><b>' + esc(hd.deed) + '</b> — ' + esc(hd.deedWhat) + '.</p>' +
         '<button class="sab-btn go" data-sab-act="deed">Ask for the great deed</button>';
       if (G.era >= T.kingdomEra && !king2)
-        h2 += '<button class="sab-btn" style="margin-left:8px" data-sab-act="crown"' +
+        h2 += '<button class="sab-btn" data-sab-act="crown"' +
           (reach(id).filter(function (o) { return awake(o); }).length + 1 >= T.kingdomMin ? '' : ' disabled') +
           '>Or: crown ' + esc(s2.name) + ' — found a kingdom</button>' +
-          '<p class="tiny" style="color:var(--muted);margin:8px 0 0">A crown needs ' + T.kingdomMin +
+          '<p class="tiny">A crown needs ' + T.kingdomMin +
           ' awake towns joined by roads. Every town the roads reach shares the kingdom’s strength (+1 of everything).</p>';
       return { t: motif('peacock', 22) + esc(hd.name) + ' is here · ' + esc(hd.gift), h: h2 };
     }
     function callQuarrel(id) {
       var s2 = byId[id], other = byId[G.disp.a === id ? G.disp.b : G.disp.a];
-      return { t: 'the panchayat sits · ' + G.disp.left + (G.disp.left === 1 ? ' turn' : ' turns'),
+      return { t: 'The panchayat sits · ' + G.disp.left + (G.disp.left === 1 ? ' turn' : ' turns'),
         h: '<p>' + esc(s2.name) + ' and ' + esc(other.name) + ' have quarrelled over ' + esc(G.disp.over) +
           '. The road between them carries nothing until it is settled.</p>' +
           (G.tech.panchayat
             ? '<button class="sab-btn go" data-sab-act="peace" data-i="-1">Let the five settle it (free — the Panchayat)</button>'
             : G.disp.fix.map(function (f, i) {
                 var c = costOf(f.cost, 'peace');
-                return '<button class="sab-btn go" style="margin:4px 6px 0 0" data-sab-act="peace" data-i="' + i + '"' +
-                  (canPay(c) ? '' : ' disabled') + '>' + esc(f.what) + ' (' + costStr(c) + ')</button>';
+                return '<button class="sab-btn go" data-sab-act="peace" data-i="' + i + '"' +
+                  (canPay(c) ? '' : ' disabled') + '>' + esc(f.what) + '<span class="ct">' + costStr(c) + '</span></button>';
               }).join('')) };
     }
     function callGuru(id) {
       var cd = Math.max(0, (G.quizAt[id] || -999) + quizCdNow() - G.t);
-      return { t: 'the gurukul',
+      return { t: 'The gurukul',
         h: (quiz && quiz.at === id
           ? '<p>' + (quiz.of !== id ? 'About <b>' + esc(byId[quiz.of].name) + '</b>: ' : '') + esc(askList(byId[quiz.of])[quiz.qi || 0].q) + '</p>' +
             (riddleMiss ? missCard(riddleMiss, 'quizaage') : riddleOptions(byId[quiz.of], quiz.qi).map(function (o) {
-              return '<button class="sab-btn" style="display:block;width:100%;text-align:left;margin:6px 0" data-sab-act="quiz" data-o="' + esc(o) + '">' + esc(o) + '</button>';
+              return '<button class="sab-btn sab-ropt" data-sab-act="quiz" data-o="' + esc(o) + '">' + esc(o) + '</button>';
             }).join(''))
           : '<p>The teacher will take a question' + (G.tech.script ? ' about any woken city' : '') + '.</p>' +
             '<button class="sab-btn" data-sab-act="quizstart"' + (cd > 0 ? ' disabled' : '') + '>' +
@@ -5102,7 +4729,7 @@
       if (qq2.kind === 'carry') {
         h2 += '<button class="sab-btn go" data-sab-act="qcarry"' +
           (connected(id) && G.res.kala >= T.eventAsk ? '' : ' disabled') + '>Bring it in (' + T.eventAsk + ' 🛠️)</button>' +
-          (!connected(id) ? '<p class="tiny" style="color:var(--muted);margin:8px 0 0">It needs a road into the city first.</p>' : '');
+          (!connected(id) ? '<p class="tiny">It needs a road into the city first.</p>' : '');
       } else if (qq2.kind === 'utsav') {
         h2 += '<button class="sab-btn go" data-sab-act="qutsav"' +
           (G.utsav <= 0 && G.res.anna >= utsavCost().anna && G.res.kala >= utsavCost().kala ? '' : ' disabled') +
@@ -5110,7 +4737,7 @@
       } else if (qq2.kind === 'riddle') {
         h2 += '<p class="sab-riddleq"><b>' + esc(askList(s2)[0].q) + '</b></p>' +
           (riddleMiss ? missCard(riddleMiss, 'qriddleaage') : riddleOptions(s2).map(function (o, oi) {
-            return '<button class="sab-btn" style="display:block;width:100%;text-align:left;margin:6px 0" ' +
+            return '<button class="sab-btn sab-ropt" ' +
               'data-sab-act="qriddle" data-o="' + esc(o) + '" aria-keyshortcuts="' + (oi + 1) + '">' + esc(o) + '</button>';
           }).join(''));
       } else if (qq2.kind === 'water') {
@@ -5128,21 +4755,29 @@
        slightly differently from the first would be a worse bug than not having one. */
     function cityTurnBar() {
       var waiting = decisionList().length;
-      return '<div class="sab-cityturn">' + (reportHTML() ? '<div class="sab-cityrep">' + reportHTML() + '</div>' : '') +
+      return '<div class="sab-cityturn"><button class="sab-act txt go" data-sab-act="turn"' + (G.won || overlay ? ' disabled' : '') +
+        ' aria-label="Agla Saal — spend a year, without leaving this city' + (waiting ? '. ' + waiting + ' waiting for you first' : '') + '">' +
+        '<span class="lbl">Agla Saal</span><em>' + turnWill() + '</em></button></div>';
+    }
+    /* the band over a city: the way out, whose city this is, what wants you, what you have */
+    function cityBand(id) {
+      var s = byId[id], q = G.sites[id], snd = !(W.IND_SFX_MUTED && W.IND_SFX_MUTED()), si = W.IND_STAGE && W.IND_STAGE.icon, net = netOf();
+      return '<div class="sab-ctop"><button class="sab-leave" data-sab-act="leave" aria-label="Leave ' + esc(nameOf(s)) + ' and go back to the map">' + ic('back', 24) + '<span>the map</span></button>' +
+        '<div class="sab-nameplate"><b>' + esc(nameOf(s)) + (G.capital === id ? ' \u2605' : '') + '</b><span>Level ' + q.lv + ' \u00b7 ' + popOf(id) + ' people</span></div>' +
+        cityBell(id) + '<span class="gap"></span>' +
         '<div class="sab-res sab-cityres">' + ['anna', 'kala', 'katha'].map(function (k) {
-          return '<span class="sab-chip">' + ICON[k] + ' ' + Math.floor(G.res[k]) + '</span>';
+          var d = aYear(net[k]);
+          return '<button class="sab-chip" data-key="c' + k + '" data-sab-act="resmean" data-k="' + k + '" aria-label="' + RES_NAME[k] + ': ' + Math.floor(G.res[k]) + '. What it is for">' + ICON[k] + Math.floor(G.res[k]) +
+            '<small' + (d < 0 ? ' class="neg"' : '') + '>' + (d >= 0 ? '+' : '') + d + '</small></button>';
         }).join('') + '</div>' +
-        '<button class="sab-act txt go" data-sab-act="turn"' + (G.won || overlay ? ' disabled' : '') +
-        ' aria-label="Spend a year, without leaving this city">' +
-        '<span class="lbl">Agla Saal \u25b8' + (waiting ? '<em>' + waiting + ' waiting</em>' : '') +
-        '</span></button></div>';
+        '<button class="sab-ib gx-snd" data-key="snd" data-bz-act="sound" aria-label="' + (snd ? 'Turn sound off' : 'Turn sound on') + '">' + (si ? si[snd ? 'on' : 'off'] : ic(snd ? 'sound' : 'mute', 22)) + '</button></div>';
     }
 
     /* WHAT THE CITY IS FAMOUS FOR — its three works and the monument. */
     function callWorks(id) {
       var s2 = byId[id], q2 = G.sites[id];
       var mc = costOf(T.monCost[s2.era], 'monument');
-      return { t: 'what this city is for',
+      return { t: 'What this city is for',
         h: '<div class="sab-mile">' +
           (s2.works || []).slice(0, 2).map(function (w2, i2) {
             return '<span class="mch' + (q2.lv > i2 ? ' done' : (q2.lv === i2 ? ' next' : '')) + '">' +
@@ -5157,7 +4792,7 @@
             : q2.lv >= 3
               ? '<p>The city is big enough. Raise it on the scaffolding out there, or here:</p>' +
                 '<button class="sab-btn go" data-sab-act="mon"' + (canPay(mc) ? '' : ' disabled') +
-                '>Build the monument (' + costStr(mc) + ')</button>'
+                '>Build the monument<span class="ct">' + costStr(mc) + '</span></button>'
               : '<p class="tiny sab-note">A level-3 city may raise its monument. Grow first.</p>') };
     }
     /* THE CITY'S OWN TELLING — the facts, and the whisper that hides a treasure. */
@@ -5167,8 +4802,9 @@
       var trez = (DATA.treasures || {})[id];
       return { t: esc(nameOf(s2)),
         h: (W.IND_CITY_PHOTO_HTML ? W.IND_CITY_PHOTO_HTML(id) : '') +
-          (withheld(id + '.fact') ? '' : '<div class="sab-cfact">' + esc(s2.fact) + '</div>') +
-          (s2.more || []).map(function (mf, mi) { return withheld(id + '.more.' + mi) ? '' : '<div class="sab-cfact">' + esc(mf) + '</div>'; }).join('') +
+          (withheld(id + '.fact') ? '' : factHTML(s2.frame || 'itihaas', s2.fact, (s2.sources || []).join(' · '))) +
+          (s2.more || []).map(function (mf, mi) { if (withheld(id + '.more.' + mi)) return ''; var fp = firstSay(mf);
+            return '<div class="sab-cfact">' + esc(fp[0]) + (fp[1] ? '<details><summary>Know more</summary>' + esc(fp[1]) + '</details>' : '') + '</div>'; }).join('') +
           (trez && !(q2.tre && q2.tre.got)
             ? '<div class="sab-treshint">🔍 ' + esc(FOLK[s2.kind]) + ' whispers: “' +
               esc(trez.hint) + '”</div>' : '') +
@@ -5199,6 +4835,8 @@
                    s: cd2 > 0 ? 'resting for ' + cd2 + (cd2 === 1 ? ' turn' : ' turns') : 'earn \ud83d\udcdc by answering',
                    i: 'scroll', hot: !!(quiz && quiz.at === id) || cd2 <= 0 });
       }
+      if (G.capital !== id && sysOn('capital') && !q2.zzz)
+        out.push({ k: 'cap', t: 'Make ' + nm2 + ' the capital', s: costStr(T.capCost), i: 'crown', hot: false });
       out.push({ k: 'works', t: 'What ' + nm2 + ' is famous for',
                  s: 'its three great works', i: 'hammer', hot: false });
       out.push({ k: 'about', t: 'About ' + nm2,
@@ -5211,6 +4849,8 @@
       if (k === 'guru') return callGuru(id);
       if (k === 'quest') return callQuest(id);
       if (k === 'works') return callWorks(id);
+      if (k === 'cap') return { t: 'The seat of the realm', h: '<p>' + (G.capital ? 'The capital is at ' + esc(nameOf(byId[G.capital])) + '. Moving it here costs the move itself.'
+          : 'A capital never gathers dust, never quarrels, and adds +1 of everything.') + '</p><button class="sab-btn go" data-sab-act="cap"' + (canPay(T.capCost) ? '' : ' disabled') + '>Make it the capital<span class="ct">' + costStr(T.capCost) + '</span></button>' };
       return callAbout(id);
     }
     var openCall = null;   /* the call on screen, so acting on it redraws it */
@@ -5258,9 +4898,13 @@
     }
     /* THE BELL. Hidden work, visibly counted: how many things in this city are
        waiting on the child, and one tap to see them. */
+    function cityBell(id) {
+      var hot = callList(id).filter(function (c) { return c.hot; }).length, on = !!G.callsOpen || !!G.callAt;
+      return '<button class="sab-bell' + (hot ? ' hot' : '') + '" data-sab-act="calls" aria-expanded="' + on + '" aria-label="' +
+        (hot ? hot + ' thing' + (hot > 1 ? 's' : '') + ' in this city are waiting on you' : 'Things to do in this city') + '">' + ic('list', 24) + '<span class="t">To do</span>' + (hot ? '<u>' + hot + '</u>' : '') + '</button>';
+    }
     function kitCalls(id) {
       var list = callList(id);
-      var hot = list.filter(function (c) { return c.hot; }).length;
       var open2 = !!G.callsOpen;
       var at = G.callAt, card = null;
       if (at) {
@@ -5269,33 +4913,27 @@
         try { card = callCard(id, at); }
         catch (e4) { callTrouble('opening ' + at, e4); card = null; }
       }
-      var bell = '<button class="sab-bell' + (hot ? ' hot' : '') + '" data-sab-act="calls"' +
-        ' aria-expanded="' + (open2 || !!at) + '" aria-label="' +
-        (hot ? hot + ' thing' + (hot > 1 ? 's' : '') + ' in this city are waiting on you'
-             : 'Things to do in this city') +
-        '">\u2630' + (hot ? '<u>' + hot + '</u>' : '') + '</button>';
-
       if (at) {
-        return bell + '<div class="sab-calllist iscard" role="group" aria-label="' +
+        return '<div class="sab-calllist iscard" role="group" aria-label="' +
           esc(nameOf(byId[id])) + '">' +
-          '<button class="sab-callback" data-sab-act="callback">\u2190 things to do</button>' +
+          '<div class="sab-callbar"><button class="sab-callback" data-sab-act="callback">\u2190 Things to do</button>' +
+            '<button class="sab-dclose" data-sab-act="callshut" aria-label="Close">' + ic('close', 20) + '</button></div>' +
           (card
             ? '<h4 class="sab-cardtitle">' + card.t + '</h4>' +
               '<div class="sab-cardbody">' + card.h + '</div>'
             : '<div class="sab-cardbody"><p>Sorry — this one would not open.</p>' +
-              '<p class="tiny" style="opacity:.7">' + esc(callErr) + '</p>' +
-              '<p class="tiny" style="opacity:.7">A grown-up can copy this from ' +
+              '<p class="tiny">' + esc(callErr) + '</p>' +
+              '<p class="tiny">A grown-up can copy this from ' +
               'Me \u2192 Grown-ups and send it on.</p></div>') +
           '</div>';
       }
-      return bell +
-        (open2 ? '<div class="sab-calllist" role="group" aria-label="Things to do in ' +
+      return (open2 ? '<div class="sab-calllist" role="group" aria-label="Things to do in ' +
           esc(nameOf(byId[id])) + '">' +
-          '<div class="sab-callhead">Things to do here</div>' +
+          '<div class="sab-callbar"><div class="sab-callhead">Things to do here</div><button class="sab-dclose" data-sab-act="callshut" aria-label="Close">' + ic('close', 20) + '</button></div>' +
           list.map(function (c) {
             return '<button class="sab-callrow' + (c.hot ? ' hot' : '') +
               '" data-sab-act="call" data-c="' + c.k + '">' +
-              '<span class="ic">' + ic(c.i, 18) + '</span>' +
+              '<span class="ic">' + ic(c.i, 24) + '</span>' +
               '<span class="tx"><b>' + c.t + '</b><i>' + c.s + '</i></span>' +
               (c.hot ? '<em>\u25cf</em>' : '') + '<span class="go">\u203a</span></button>';
           }).join('') + '</div>' : '');
@@ -5824,9 +5462,9 @@
         return '<b>' + esc(m3.name) + '</b> could raise its monument — enter the city. Stone remembers.';
       var un = TECHS.filter(function (t) { return t.era <= G.era && !G.tech[t.id] && canPay(costOf(t.cost, 'tech')); })[0];
       if (un) return 'The age has learning to buy — open <b>Vidya</b> (' + esc(un.name) + ' is affordable).';
-      if (canAdvance()) return 'The age is complete — press <b>New era</b>.';
+      if (canAdvance()) return 'The age is complete — press <b>Turn the age</b>.';
       if (G.era < ERAS.length - 1)
-        return (ERAS[G.era].katha - Math.floor(G.res.katha)) + ' more \ud83d\udcdc to the new era — quest scrolls are the fastest way.';
+        return (ERAS[G.era].katha - Math.floor(G.res.katha)) + ' more \ud83d\udcdc to the next age — quest scrolls are the fastest way.';
       return 'Every lamp of this age burns. Grow the cities tall.';
     }
 
@@ -5846,75 +5484,41 @@
        and it also stole focus mid-keyboard-navigation, which broke the
        house keyboard rule in the ugliest possible way.
        ================================================================ */
+    /* A PLACE ON THE MAP IS DRAWN IN SCREEN PIXELS. One group, set on the place and scaled by the
+       inverse of the zoom (applyLabels), so a town, its name and its marks are the same size
+       wherever you are standing: a town is a finger wide on a phone, and a name is 14px or more. */
+    var CLOUDP = 'M-34 10a13 13 0 0 1 2-25.800A20 20 0 0 1 4-24a15 15 0 0 1 25 9.500A12.500 12.500 0 0 1 28 10z';
     function siteSVG(s) {
-      var q = G.sites[s.id];
-      var r = 9 + q.lv * 2;
-      /* Labels take a direction per site (data `lab`): history clusters — three lamps
-         within twenty pixels around Pataliputra, two on the Odisha coast — and twenty
-         names all set above their dots read as one smear exactly where the game is
-         most alive. Checked against the rendered board, not assumed. */
-      /* A NAME IS THE SAME SIZE WHEREVER YOU ARE STANDING.
-         The label was 24 SVG user units, and the board zooms by shrinking its viewBox
-         — so leaning in blew every name up with the land under it. At the framing the
-         game used to open on, "Dholavira" rendered sixty pixels tall, "Pataliputra"
-         ran off the right edge, and Kashi sat on top of it. Nothing about that is a
-         legibility choice; it is a unit mistake.
-
-         The name now hangs in its own group, translated to the dot and scaled by the
-         inverse of the zoom, so BOTH the type size and its distance from the lamp are
-         constant on screen. The offsets below are therefore in screen units. */
-      var lab = s.lab || 'n', ox = 0, oy = -r - 14, anc = 'middle';
-      if (lab === 's') { oy = r + 30; }
-      if (lab === 'e') { ox = r + 10; oy = 8; anc = 'start'; }
-      if (lab === 'w') { ox = -r - 10; oy = 8; anc = 'end'; }
-      /* the town is a painted sprite when one exists — the circles stay for the
-         hit area, the halo cues and the lamp glowing at its foot; the sprite
-         itself grows with level in paintSite */
-      var csp = spOf('city1');
+      var mk = function (cls, x, y, inner) { return '<g class="sab-mk ' + cls + '" style="display:none" transform="translate(' + x + ' ' + y + ')">' + inner + '</g>'; };
+      var disc2 = function (c, d) { return '<circle r="13" fill="' + c + '"/>' + d; };
       return '<g class="sab-site" id="sab-' + s.id + '" data-sab="' + s.id + '" tabindex="-1" role="button" aria-label="' + esc(s.name) + '">' +
-        '<circle class="hit" cx="' + s.x + '" cy="' + s.y + '" r="' + (r + 18) + '" fill="none"/>' +
-        '<circle class="halo" cx="' + s.x + '" cy="' + s.y + '" r="' + (r + 12) + '" fill="none"/>' +
-        '<circle class="mistv sab-mist" cx="' + s.x + '" cy="' + s.y + '" r="46"/>' +
-        '<circle class="ring r2" cx="' + s.x + '" cy="' + s.y + '" r="' + (r + 5) + '"/>' +
-        '<circle class="ring r3" cx="' + s.x + '" cy="' + s.y + '" r="' + (r + 10) + '"/>' +
-        (csp ? '<image class="sab-cityimg" href="' + csp + '" x="' + (s.x - 24) + '" y="' + (s.y - 36) +
-          '" width="48" height="40" preserveAspectRatio="xMidYMax meet"/>' : '') +
-        '<circle class="core sab-lamp" cx="' + s.x + '" cy="' + (csp ? s.y + 8 : s.y) + '" r="' + (csp ? 5 : r) + '"/>' +
-        '<g class="sab-qb" style="display:none"><circle cx="' + (s.x + r + 4) + '" cy="' + (s.y - r - 4) + '" r="11"/>' +
-        '<text x="' + (s.x + r + 4) + '" y="' + (s.y - r + 1) + '">!</text></g>' +
-        '<g class="sab-db" style="display:none"><circle cx="' + (s.x - r - 4) + '" cy="' + (s.y - r - 4) + '" r="11"/>' +
-        '<text x="' + (s.x - r - 4) + '" y="' + (s.y - r + 1) + '">\u26a1</text></g>' +
-        '<g class="sab-cb" style="display:none"><circle cx="' + s.x + '" cy="' + (s.y + r + 8) + '" r="10"/>' +
-        '<text x="' + s.x + '" y="' + (s.y + r + 13) + '">\u2605</text></g>' +
-        /* THE MAP SHOWS A MONUMENT (sabhyata-master D.2 b): a small lit dome on its steps beside
-           the lamp once it stands, the bamboo of a scaffold while it rises. The sprite used to
-           depend on the level alone, so the game's biggest reward never reached the map. */
-        '<g class="sab-mb monglyph" style="display:none" transform="translate(' + (s.x + r + 12) + ' ' + (s.y + 2) + ')">' +
-          '<circle r="12" fill="#ffe7a6" stroke="#8a5a1c" stroke-width="1.5" opacity=".95"/>' +
-          '<path d="M-7 6 H7 V4 H-7 Z M-5 4 Q0 -9 5 4 Z M-1 -6 H1 V-9 H-1 Z" fill="#8a5a1c"/></g>' +
-        '<g class="sab-mbb monglyph" style="display:none" transform="translate(' + (s.x + r + 12) + ' ' + (s.y + 2) + ')">' +
-          '<circle r="11" fill="#f4ecd8" stroke="#a07a3c" stroke-width="1.2" opacity=".9"/>' +
-          '<path d="M-5 7 V-7 M0 7 V-8 M5 7 V-7 M-6 -3 H6 M-6 2 H6" stroke="#8a5a1c" stroke-width="1.4" fill="none"/></g>' +
-        '<g class="sab-lab" transform="translate(' + s.x + ',' + s.y + ')">' +
-        '<text x="' + ox + '" y="' + oy + '" text-anchor="' + anc + '">' + esc(s.name) + '</text></g>' +
-        '</g>';
+        '<g class="sab-in" transform="translate(' + s.x + ',' + s.y + ')">' +
+        '<circle class="hit" r="30" cy="-10" fill="none"/>' +
+        '<ellipse class="halo" cy="2" rx="38" ry="17"/>' +
+        '<image class="sab-cityimg" href="' + (spOf('city1') || '') + '" x="-27" y="-40" width="54" height="46" preserveAspectRatio="xMidYMax meet"/>' +
+        '<path class="mistv sab-mist" d="' + CLOUDP + '" fill="#DADDE4"/>' +
+        mk('sab-qb', 24, -40, disc2('#C9B4FF', '<path d="M0-6.500v7" stroke="#14161A" stroke-width="3.400" stroke-linecap="round"/><circle cy="5.600" r="2" fill="#14161A"/>')) +
+        mk('sab-db', -24, -40, disc2('#FFB08A', '<path d="M1.800-8.500L-5 1h4l-1 7.500L5-1.500H1.200z" fill="#14161A"/>')) +
+        mk('sab-cb', -24, 6, disc2('#FFC233', '<path d="M-7-4l3.600 3L0-6.400 3.400-1 7-4 5.500 5h-11z" fill="#14161A"/>')) +
+        /* THE MAP SHOWS A MONUMENT (sabhyata-master D.2 b): a star once it stands, the bamboo of a
+           scaffold while it rises */
+        mk('sab-mb monglyph', 26, 4, disc2('#FFC233', '<path d="M0-7.500l2.300 4.700 5.200.700-3.800 3.600.9 5.100L0 4.100l-4.600 2.500.9-5.100-3.800-3.600 5.200-.7z" fill="#14161A"/>')) +
+        mk('sab-mbb monglyph', 26, 4, disc2('#FFFDF8', '<path d="M-5 6V-6M0 6V-7M5 6V-6M-7-2H7M-7 3H7" stroke="#8E6636" stroke-width="2.200" stroke-linecap="round" fill="none"/>')) +
+        '<g class="sab-lab"><rect rx="10" height="25" y="-12.500"/><text text-anchor="middle" y="5.500">' + esc(s.name) + '</text></g>' +
+        '</g></g>';
     }
     function routeSVG(r, i) {
       var a = byId[r[0]], b = byId[r[1]];
       var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - 24;   /* a gentle bow, like a road, not a wire */
       var d = 'M' + a.x + ' ' + a.y + ' Q' + mx + ' ' + my + ' ' + b.x + ' ' + b.y;
-      /* A ROAD THAT IS CARRYING SOMETHING LOOKS LIKE IT.
-         Carts already roll every route — the founder's note in the living-cities section is right
-         that a cart on a route IS the meaning of a route. What was invisible was the
-         REQUEST: a partner asking for the workshops of the south told the player
-         nothing about which of their own roads mattered this season. The road that
-         reaches an asked-for good now carries a warm thread, so the ask is a thing you
-         can see on the map instead of a line of text in a panel. */
+      /* A ROAD THAT IS CARRYING SOMETHING LOOKS LIKE IT. Carts already roll every route; the road
+         that reaches a good a partner is asking for is laid in a warmer colour, so the ask is a
+         thing you can see on the map instead of a line of text in a panel. */
       var asked = '';
       var wants = {};
       Object.keys(G.req || {}).forEach(function (pid) { wants[G.req[pid].want] = 1; });
       if (wants[goodOf(r[0])] || wants[goodOf(r[1])]) asked = ' asked';
-      return '<path class="sab-bed" d="' + d + '"/><path class="sab-route live' + asked +
+      return '<path class="sab-bed" data-key="b' + i + '" d="' + d + '"/><path class="sab-route live' + asked +
         '" id="sabr-' + i + '" d="' + d + '"/>';
     }
 
@@ -5923,13 +5527,15 @@
         return '<path class="sab-terr" d="' + M.paths[c] + '"/>';
       }).join('');
       return '<svg viewBox="' + (M.viewBox || '0 0 1000 1100') + '" role="application" aria-label="Sabhyata board — the map of India">' +
-        '<defs><radialGradient id="sabmist"><stop offset="0%" stop-color="#9aa0a6" stop-opacity=".85"/>' +
-        '<stop offset="100%" stop-color="#9aa0a6" stop-opacity="0"/></radialGradient></defs>' +
+        /* what lies round the land: sea in the south, and open ground fading into it in the north —
+           one soft wash with no edge anywhere, because nothing outside this map is being drawn */
+        '<defs><linearGradient id="sabsea" gradientUnits="userSpaceOnUse" x1="0" y1="330" x2="0" y2="640">' +
+          '<stop class="sab-o1" offset="0"/><stop class="sab-o2" offset="1"/></linearGradient>' +
+          '<radialGradient id="sabhole"><stop offset=".58" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>' +
+        '<rect class="sab-sea" x="-3000" y="-3000" width="7000" height="7100" fill="url(#sabsea)"/>' +
         /* one neutral wash for every state — terrain, not territory. Nothing here is
-           interactive, nothing changes colour, and no line ever moves: the boundary
-           rules are absolute, and this game keeps clear of them by construction.
-           (The era filter on the GROUP is a light grade over the whole wash at once —
-           one filter, every state identical, still nothing territorial.) */
+           interactive, nothing changes colour, no line is drawn inside it and none ever moves:
+           the boundary rules are absolute, and this game keeps clear of them by construction. */
         '<g id="sab-terrg">' + terr + '</g>' +
         /* the rivers: smoothed polylines in the terrain layer — under the fog, over
            the wash, never interactive. A child who follows the Ganga finds Kashi. */
@@ -5954,14 +5560,10 @@
            point of the explorers. The mask is rebuilt each paint; twenty circles. */
         '<mask id="sabfog"><rect x="-3000" y="-3000" width="7000" height="7100" fill="#fff"/>' +
         '<g id="sab-fogholes"></g></mask>' +
-        '<rect id="sab-fogrect" x="-3000" y="-3000" width="7000" height="7100" fill="#8d93a5" opacity=".62" ' +
+        '<rect id="sab-fogrect" x="-3000" y="-3000" width="7000" height="7100" opacity=".62" ' +
           'mask="url(#sabfog)" pointer-events="none"/>' +
-        /* Vismriti breathes: two blurred wisps drifting inside the fog's own
-           mask, so the grey is weather rather than paint */
-        '<g class="sab-mistdrift" mask="url(#sabfog)" pointer-events="none">' +
-          '<ellipse cx="300" cy="380" rx="260" ry="150" fill="#fff" opacity=".1" style="filter:blur(40px)"/>' +
-          '<ellipse cx="680" cy="700" rx="300" ry="170" fill="#6d7387" opacity=".12" style="filter:blur(46px)"/>' +
-        '</g>' +
+        /* Vismriti breathes: flat clouds that keep to the grey (paintFog), never over a found place */
+        '<g id="sab-clouds" pointer-events="none"></g>' +
         '<g id="sab-mglows" pointer-events="none"></g>' +
         '<g id="sab-routes">' + G.routes.map(routeSVG).join('') + '</g>' +
         '<g id="sab-villages"></g>' +
@@ -6018,29 +5620,36 @@
       gm = gw && !(iw >= 900 && iw / ih >= 1.15);
       wrapEl.classList.toggle('gw', gw);
       wrapEl.classList.toggle('gm', gm);
+      wrapEl.classList.toggle('novidya', !!G && !sysOn('vidya'));
+      if (W.IND_DEMO) { wrapEl.style.top = '44px'; wrapEl.style.setProperty('--demo', '44px'); }      /* the sample child's own strip stays readable */
       D.body.classList.toggle('sab-mapfull', gw);
-      var P = gwSide();
-      wrapEl.style.setProperty('--gw-p', P + 'px');
-      wrapEl.style.setProperty('--gw-w', (P - 20) + 'px');
     }
     /* THE CLEAR GROUND: the part of the window no panel covers. On a wide screen it is
        between the two columns and under the beam, fixed numbers. On a phone the top
        column grows and shrinks with what Mithu is saying, and the chosen place's sheet
        rises over the bottom of the map — so there it is measured, every time. */
     function gwIns() {
-      if (!gm) { var P = gwSide(); return { l: P, r: P, t: GW_TOP, b: GW_BOT }; }
       var st = D.getElementById('sab-stage');
-      if (!st) return { l: 10, r: 10, t: 150, b: 90 };
-      var sr = st.getBoundingClientRect(), top = sr.top, bot = sr.bottom;
-      var sd = D.querySelector('#sabwrap .sab-side');
-      if (sd) top = Math.max(top, sd.getBoundingClientRect().bottom);
-      ['#sab-turn', '#sab-tabs', '#sab-sheet'].forEach(function (q) {
-        var el = D.querySelector('#sabwrap ' + q);
-        if (!el || el.hidden) return;
-        var r = el.getBoundingClientRect();
-        if (r.height) bot = Math.min(bot, r.top);
+      if (!st) return { l: 10, r: 10, t: 10, b: 90 };
+      var sr = st.getBoundingClientRect(), I = { l: gm ? 8 : 16, r: gm ? 8 : 16, t: 10, b: gm ? 10 : 16 };
+      /* the country starts under the bar: the board itself runs behind it, to the window's edge */
+      var ba = D.querySelector('#sabwrap .sab-bar'); if (ba) I.t = Math.max(10, ba.getBoundingClientRect().bottom - sr.top + 10);
+      var box = function (q) {
+        var el = D.querySelector('#sabwrap ' + q), r = el && !el.hidden && el.getBoundingClientRect();
+        return r && r.height && r.width ? r : null;
+      };
+      if (!gm) {
+        var re = box('.sab-realm'), co = box('.sab-coach'), tn = box('#sab-turn');
+        if (re || co) I.l = Math.max(re ? re.right : 0, co ? co.right : 0) - sr.left + 14;
+        if (tn) I.r = sr.right - tn.left + 14;
+        /* what is happening is told down the right side: its column is kept clear whether or not it is up now */
+        I.r = Math.max(I.r, Math.min(300, sr.width * .2) + 16 + 12);
+        return I;
+      }
+      ['#sab-turn', '#sab-tabs', '.sab-coach', '#sab-sheet'].forEach(function (q) {
+        var r = box(q); if (r && r.top > sr.top + sr.height * .35) I.b = Math.max(I.b, sr.bottom - r.top + 8);
       });
-      return { l: 10, r: 10, t: Math.max(0, top - sr.top) + 8, b: Math.max(0, sr.bottom - bot) + 8 };
+      return I;
     }
     function gwFit(b) {
       var st1 = D.getElementById('sab-stage');
@@ -6055,8 +5664,22 @@
       var wr = D.getElementById('sabwrap');
       if (wr) ['l', 'r', 't', 'b'].forEach(function (k) { wr.style.setProperty('--gw-' + k, Math.round(I[k]) + 'px'); });
     }
+    /* the country's own box, read once off the paths it is drawn with, so the whole of it fills
+       the ground it is given and none of the drawing's empty margin does */
+    var landB = null;
+    function landBox() {
+      if (landB) return landB;
+      var b = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
+      [].forEach.call(D.querySelectorAll('#sab-stage path.sab-terr'), function (el) {
+        var q; try { q = el.getBBox(); } catch (e) { return; }
+        if (!q || !q.width) return;
+        b.x0 = Math.min(b.x0, q.x); b.y0 = Math.min(b.y0, q.y); b.x1 = Math.max(b.x1, q.x + q.width); b.y1 = Math.max(b.y1, q.y + q.height);
+      });
+      if (!(b.x1 > b.x0)) return { x0: 0, y0: 0, x1: 1000, y1: 1100 };
+      return (landB = { x0: b.x0 - 12, y0: b.y0 - 12, x1: b.x1 + 12, y1: b.y1 + 12 });
+    }
     function gwZoom(at) {
-      if (zlevel === 2) { gwFit({ x0: 0, y0: 0, x1: 1000, y1: 1100 }); return; }
+      if (zlevel === 2) { gwFit(landBox()); return; }
       var b = revealedBox(), cx, cy, r;
       if (zlevel === 0) {
         cx = at ? at.x : VZ.x + VZ.w / 2; cy = at ? at.y : VZ.y + VZ.h / 2; r = 150;
@@ -6124,13 +5747,16 @@
       var b = revealedBox();
       zoomTo((b.x1 - b.x0) > 520 ? 1 : 2);
     }
-    var rsTm = null;
+    var rsTm = null, rsW = W.innerWidth;
     function onResize() {
       clearTimeout(rsTm);
       rsTm = setTimeout(function () {
         if (dead) return;
         var was = gw, wasM = gm; gwSet();
-        if (was !== gw || wasM !== gm) zoomTo(zlevel); else { vzClamp(); vzApply(); }
+        /* a new width is a new screen, and the map is fitted to it; a phone's address bar sliding
+           away only changes the height, and the map must not move for that */
+        var wide = Math.abs(W.innerWidth - rsW) > 2; rsW = W.innerWidth;
+        if (was !== gw || wasM !== gm || (gw && wide && zlevel)) zoomTo(zlevel); else { vzClamp(); vzApply(); }
       }, 200);
     }
     W.addEventListener('resize', onResize);
@@ -6146,62 +5772,66 @@
        So ask the element. `meet` scales by whichever axis binds, and the ratio between
        what binds now and what bound at the full view IS the number wanted, whatever
        shape the frame happens to be. */
-    function labScale() {
-      var svg = D.querySelector('#sab-stage svg');
-      if (!svg) return 1;
-      var r = svg.getBoundingClientRect();
-      if (!r.width || !r.height || !VZ.w || !VZ.h) return 1;
-      var now = Math.min(r.width / VZ.w, r.height / VZ.h);
-      var full = Math.min(r.width / 1000, r.height / 1100);
-      if (!now || !full) return 1;
-      /* CLAMPED AT THE TOP ONLY. The floor was 0.28 and it was the whole reason the
-         names still grew: leaned right in, constant size wants 0.127, so the floor was
-         holding every label at twice the size it should be — a limit put there to stop
-         a name dwarfing the country, which is a risk at the far-OUT end and nowhere
-         near the far-in one. The ceiling is the one that does that job. */
-      return Math.max(0.08, Math.min(1.15, full / now));
+    /* one map unit of the board's own drawing, in screen pixels, turned upside down: what a thing
+       drawn in pixels is scaled by to stay that size at this zoom */
+    function pxUnit() {
+      var st = D.getElementById('sab-stage'), w = st ? st.clientWidth : 0;
+      return w && VZ.w ? VZ.w / w : 1;
     }
-    /* AND NAMES THIN OUT WHEN THEY WOULD PILE UP — measured, not guessed at.
-       The first cut hid names by whether the place was awake, which does nothing about
-       the case that actually happens: Kashi and Pataliputra are twenty units apart and
-       both awake, so both names drew, on top of each other. History clusters, and no
-       amount of per-site label DIRECTION fixes two names wanting the same pixels.
-
-       So the boxes are measured on screen and a name that would land on one already
-       placed simply does not draw. Rank decides who wins, and the ranking is what the
-       player is thinking about: the one you selected, then the one being warned about,
-       then awake places, then the rest. A name is never shortened or shrunk to fit —
-       a half-legible label is worse than the lamp on its own, and the lamp is always
-       still there to tap. */
+    /* AND NAMES NEVER PILE UP. History clusters — Kashi and Pataliputra are twenty units apart —
+       so every town is given its size from the room it has (never under 34px, never over 80), and
+       each name takes the first free side of its own town: the side the data asks for, then under,
+       over, right, left. Rank decides who chooses first: the place in hand, the one being warned
+       about, then awake places, then the rest. A name with no free side waits until you lean in —
+       it is never shortened and never shrunk, and the town is always still there to tap. */
     function applyLabels() {
-      var k = labScale(), i, g = D.querySelectorAll('#sab-sites .sab-lab');
-      var items = [];
-      for (i = 0; i < g.length; i++) {
-        var host2 = g[i].parentNode, id2 = host2 && host2.getAttribute('data-sab');
-        var s2 = id2 && byId[id2];
-        if (!s2) continue;
-        g[i].setAttribute('transform', 'translate(' + s2.x + ',' + s2.y + ') scale(' + k.toFixed(3) + ')');
-        g[i].style.display = '';                    /* measure them all shown */
-        var vis = onMap(s2) && getComputedStyle(host2).display !== 'none';
-        var rank = !vis ? 9
-                 : sel === id2 ? 0
-                 : (G.warn && G.warn.id === id2) ? 1
-                 : awake(id2) ? 2 : 3;
-        items.push({ g: g[i], rank: rank, vis: vis });
-      }
-      items.sort(function (a, b) { return a.rank - b.rank; });
-      var placed = [];
-      items.forEach(function (it) {
-        if (!it.vis) { it.g.style.display = 'none'; return; }
-        var r = it.g.getBoundingClientRect();
-        if (!r.width) { it.g.style.display = 'none'; return; }
-        var clash = placed.some(function (o) {
-          return !(o.right < r.left - 2 || o.left > r.right + 2 ||
-                   o.bottom < r.top - 2 || o.top > r.bottom + 2);
-        });
-        if (clash) { it.g.style.display = 'none'; return; }
-        placed.push(r);
+      var k = pxUnit(), px = 1 / k, vis = [], i;
+      var want = gm ? [44, 50, 58, 64] : [50, 62, 74, 80];
+      SITES.forEach(function (s2) {
+        if (!onMap(s2)) return;
+        var g = D.getElementById('sab-' + s2.id); if (!g) return;
+        var rank = sel === s2.id ? 0 : (G.warn && G.warn.id === s2.id) ? 1 : awake(s2.id) ? 2 : 3;
+        vis.push({ s: s2, g: g, rank: rank, x: s2.x * px, y: s2.y * px, w: want[Math.min(3, G.sites[s2.id].zzz ? 0 : (G.sites[s2.id].lv || 1) - 1)] });
       });
+      vis.forEach(function (a) {
+        var near = 1e9;
+        vis.forEach(function (b) { if (a !== b) near = Math.min(near, Math.hypot(a.x - b.x, a.y - b.y)); });
+        a.w = Math.max(34, Math.min(a.w, near * 1.05)); a.h = a.w * .84;
+        a.g.querySelector('.sab-in').setAttribute('transform', 'translate(' + a.s.x + ',' + a.s.y + ') scale(' + k.toFixed(4) + ')');
+        var im = a.g.querySelector('.sab-cityimg');
+        im.setAttribute('width', a.w.toFixed(1)); im.setAttribute('height', a.h.toFixed(1));
+        im.setAttribute('x', (-a.w / 2).toFixed(1)); im.setAttribute('y', (6 - a.h).toFixed(1));
+        a.g.querySelector('.halo').setAttribute('rx', (a.w * .62).toFixed(1));
+        a.g.querySelector('.hit').setAttribute('r', Math.max(24, a.w * .56).toFixed(1));
+        a.g.querySelector('.hit').setAttribute('cy', (-a.h * .35).toFixed(1));
+      });
+      var towns = vis.map(function (a) { return { a: a, l: a.x - a.w * .42, r: a.x + a.w * .42, t: a.y + 6 - a.h * .86, b: a.y + 6 }; });
+      vis.sort(function (a, b) { return a.rank - b.rank; });
+      var placed = [], X0 = VZ.x * px + 4, X1 = (VZ.x + VZ.w) * px - 4;
+      vis.forEach(function (a) {
+        var lab = a.g.querySelector('.sab-lab'), tx = lab.querySelector('text'), rc = lab.querySelector('rect');
+        if (!a.g._w) { lab.style.display = ''; try { a.g._w = tx.getComputedTextLength(); } catch (e) {} a.g._w = a.g._w || a.s.name.length * 9; }
+        var w = a.g._w + 18, H = 25, put = null;
+        rc.setAttribute('width', w.toFixed(1)); rc.setAttribute('x', (-w / 2).toFixed(1));
+        var at = { n: [0, 6 - a.h - 11], s: [0, 22], e: [a.w * .44 + w / 2 + 4, -a.h * .25], w: [-a.w * .44 - w / 2 - 4, -a.h * .25] };
+        [a.s.lab || 'n', 's', 'n', 'e', 'w'].some(function (d) {
+          var b = { l: a.x + at[d][0] - w / 2, r: a.x + at[d][0] + w / 2, t: a.y + at[d][1] - H / 2, b: a.y + at[d][1] + H / 2 };
+          var hit = function (o) { return o.a !== a && !(o.r < b.l - 2 || o.l > b.r + 2 || o.b < b.t - 2 || o.t > b.b + 2); };
+          if (placed.some(hit) || towns.some(hit)) return false;
+          var off = Math.max(0, X0 - b.l) - Math.max(0, b.r - X1);      /* never half off the glass */
+          if (off && (Math.abs(off) > w * .45 || (d !== 'n' && d !== 's'))) return false;
+          if (off) { b.l += off; b.r += off; if (placed.some(hit) || towns.some(hit)) return false; }
+          put = [at[d][0] + off, at[d][1]]; placed.push(b); return true;
+        });
+        if (!put && !a.rank) { put = at.s; placed.push({ l: a.x - w / 2, r: a.x + w / 2, t: a.y + 10, b: a.y + 35 }); }
+        lab.style.display = put ? '' : 'none';
+        if (put) lab.setAttribute('transform', 'translate(' + put[0].toFixed(1) + ' ' + put[1].toFixed(1) + ')');
+      });
+      var ks = k.toFixed(3), kin = D.querySelectorAll('#sab-explorers .k');
+      for (i = 0; i < kin.length; i++) kin[i].setAttribute('transform', 'scale(' + ks + ')');
+      var vl = D.querySelectorAll('#sab-villages .sab-vill');
+      for (i = 0; i < vl.length; i++) vl[i].setAttribute('transform', vl[i].getAttribute('transform').replace(/scale\([^)]*\)/, 'scale(' + ks + ')'));
+      live.movers.forEach(placeMover);
     }
     function vzApply() {
       var svg = D.querySelector('#sab-stage svg');
@@ -6283,72 +5913,33 @@
     }
 
     function shell() {
-      host.innerHTML = '<div class="sab-wrap" id="sabwrap">' +
-        /* ==============================================================
-           ONE STRIP, THEN THE MAP.
-           ==============================================================
-           The screenshots settled this. On a 390px phone the board was getting
-           150 pixels of 1700 — NINE PER CENT of the screen — because everything
-           above it stacked: era block, bead ribbon, four resource chips wrapping
-           to two rows, a red warning, four buttons, four more buttons, Agla Saal
-           on a line of its own, two rail rows and a progress bar. Five of those
-           strips I added myself while fixing the systems, each one reasonable on
-           its own, and together they pushed the game off the screen.
-
-           A strategy game is its map. Everything that is not the map now lives on
-           ONE line, or inside it, or behind a button — and the board takes every
-           pixel that is left. The verbs that used to sit in the bar moved into the
-           selection tray, where they were always more at home: they act on a place,
-           and you have to have chosen a place for them to mean anything. */
-        /* ONE COLUMN, ONE STICKY. On a wide screen every one of these sits beside the
-           map, and the column is pinned as a unit. Pinning the bar alone looked right
-           and was not: a sticky element's containing block is this wrapper, not its own
-           grid row, so the bar slid down over the rail and the realm as the page
-           scrolled -- the flow had no overlap at all, which is why only a screenshot
-           showed it. display:contents dissolves this div on narrow screens, where the
-           children go back to being the wrap's own flex items and `order` puts the bar
-           above the map and everything else below it, exactly as before. */
+      var snd = !(W.IND_SFX_MUTED && W.IND_SFX_MUTED()), si = W.IND_STAGE && W.IND_STAGE.icon;
+      host.innerHTML = ico('<div class="sab-wrap" id="sabwrap">' +
+        /* ONE BAND, THEN THE MAP. The band says where you are and what you have, and holds the way
+           out; Mithu says the one next thing by the thumb, beside the one filled button. Everything
+           else is behind the menu, and the map has every pixel that is left. */
         '<div class="sab-side">' +
         '<div class="sab-bar">' +
-          /* the way out, for when the game is the whole window (it is hidden otherwise:
-             the page's own back link is right above the board) */
-          '<button class="sab-exit" data-act="go" data-v="play" aria-label="Leave Sabhyata for Play">' +
-            ic('back', 18) + '<span>Play</span></button>' +
-          '<div class="sab-era"><span id="sab-eradate"></span><b id="sab-eraname"></b></div>' +
-          /* TIME WAS INVISIBLE. The era's dates were on screen and the turn was not,
-             so nothing told a child the world had moved. Dates stay RANGES per
-             docs/16 §3 — an interpolated single year would be a precision the
-             evidence does not have — so the turn count carries the passing time. */
-          '<div class="sab-era"><span>Turn</span><b id="sab-turnno">1</b></div>' +
+          '<button class="sab-exit" data-act="go" data-v="play" aria-label="Leave Sabhyata for Play">' + ic('close', 22) + '</button>' +
+          /* TIME, SAID. Dates stay RANGES (docs/16 §3) — an interpolated single year would be a
+             precision the evidence does not have — so the turn count carries the passing time. */
+          '<div class="sab-era"><b id="sab-eraname"></b><span><i id="sab-eradate"></i><i class="tn"> · turn <i id="sab-turnno">1</i></i></span></div>' +
+          '<div class="sab-ages" id="sab-ages" role="img"></div>' +
           '<div class="sab-res" id="sab-res" aria-live="off"></div>' +
-          /* THE WARNING USED TO BE SAID TWICE — a red chip here and the rail's own top
-             row, the same sentence in two places on one screen. The rail keeps it,
-             because the rail is where everything else that wants you already is. */
           '<span class="sab-gap"></span>' +
-          /* THE THREE BOOKS, on the strip when there is room for them — Civ keeps its
-             research and its civics one click away at the top, not under a menu */
           '<div class="sab-tabs" id="sab-tabs">' +
-            '<button class="sab-tab" data-sab-act="tabtech" id="sab-tabtech" aria-pressed="false" aria-label="Vidya">' +
-              ic('book', 18) + '<span>Vidya</span></button>' +
-            '<button class="sab-tab" data-sab-act="world" aria-label="Sea roads">' + ic('anchor', 18) + '<span>Sea roads</span></button>' +
-            '<button class="sab-tab" data-sab-act="digest" aria-label="Happenings">' + ic('list', 18) + '<span>Happenings</span></button>' +
+            '<button class="sab-tab" data-sab-act="tabtech" id="sab-tabtech" aria-pressed="false" aria-label="Vidya — what this age can learn">' + ic('book', 24) + '<span>Vidya</span></button>' +
           '</div>' +
           '<div class="sab-globals">' +
-            '<button class="sab-act txt go" id="sab-adv" hidden></button>' +
-            /* THE ONLY THREE THINGS THAT EARN A PLACE ON THE LINE: what needs you,
-               what is behind you, and the turn. Everything else is one tap away
-               under the menu, which is what a menu is for. */
-            '<button class="sab-act sq" id="sab-next" aria-label="The next thing that needs you">' + ic('next', 22) + '</button>' +
-            '<button class="sab-ages" id="sab-ages" data-sab-act="timeline" aria-label="The ages behind you"></button>' +
-            '<button class="sab-act sq" id="sab-menu" aria-expanded="false" aria-label="More">' + ic('menu', 20) + '</button>' +
-            '<button class="sab-act txt go" id="sab-turn"></button>' +
+            '<button class="sab-ib gx-snd" data-bz-act="sound" aria-label="' + (snd ? 'Turn sound off' : 'Turn sound on') + '">' + (si ? si[snd ? 'on' : 'off'] : ic(snd ? 'sound' : 'mute', 22)) + '</button>' +
+            '<button class="sab-ib" id="sab-menu" aria-expanded="false" aria-label="More">' + ic('menu', 24) + '</button>' +
           '</div>' +
           /* the rest, folded away: opened by the menu, closed by anything else */
           '<div class="sab-more" id="sab-more" hidden>' +
-            '<button class="sab-act txt" id="sab-tech">Vidya</button>' +
-            '<button class="sab-act txt" id="sab-world">Sea roads</button>' +
-            '<button class="sab-act txt" data-sab-act="digest">Happenings</button>' +
-            '<button class="sab-act txt" data-sab-act="timeline">The ages</button>' +
+            '<button class="sab-act txt" id="sab-tech">' + ic('book', 22) + 'Vidya</button>' +
+            '<button class="sab-act txt" id="sab-world">' + ic('anchor', 22) + 'Sea roads</button>' +
+            '<button class="sab-act txt" data-sab-act="digest">' + ic('list', 22) + 'Happenings</button>' +
+            '<button class="sab-act txt" data-sab-act="timeline">' + ic('scroll', 22) + 'The ages</button>' +
             '<button class="sab-act txt" id="sab-undo" disabled>↶ Undo</button>' +
             '<button class="sab-act txt" id="sab-pause" aria-pressed="false">⏸ Pause</button>' +
             '<button class="sab-act txt" id="sab-restart">↺ Start again</button>' +
@@ -6357,80 +5948,87 @@
             '</select>' +
           '</div>' +
         '</div>' +
-        /* BESIDE THE MAP, NOT OVER IT. The rail used to float in the board's corner,
-           because when the board was flex-sized anything above it cost the board that
-           height and a phone's map only had 150px to give. The board is sized from the
-           map's own ratio now, so a sibling cannot shrink it, and the rail can stop
-           sitting on the country it is talking about. */
         '<div class="sab-rail" id="sab-rail"></div>' +
-        '<div class="sab-strip">' +
+        '<div class="sab-strip" id="sab-strip">' +
           '<div id="sab-report" class="sab-reportslot"></div>' +
           '<p class="sab-feed" id="sab-feed" aria-live="polite"></p>' +
         '</div>' +
-        /* WHAT YOU HAVE, AT A GLANCE. The side column held a 130px bar in 864px of
-           room; the rest was cream. A realm has a state worth showing from turn one --
-           which places are awake, how big, and what each is actually making -- and
-           without it a child had to enter every city to find out that none of them was
-           doing anything. */
+        /* WHAT YOU HAVE, AT A GLANCE, where there is room for it: which places are awake, how big,
+           and what each is making. A phone has the map itself and the place's own sheet. */
         '<div class="sab-realm" id="sab-realm" hidden></div>' +
-        /* MITHU'S LINE. One suggestion, never a list — a list is another thing to read.
-           This answers the half of "I'm not making strategic decisions" that is not a
-           systems problem: a child who cannot tell what the game wants next does
-           nothing, and doing nothing looks exactly like a game with nothing in it. */
+        /* MITHU'S LINE. One suggestion, never a list — a list is another thing to read. */
         '<div class="sab-coach">' +
-        '<div class="sab-goal" id="sab-goal" role="status" aria-live="off"></div>' +
-        '<div class="sab-advise"><button id="sab-advise" class="sab-advisebtn" data-sab-act="advise"></button>' +
-          '<button class="sab-btn" data-sab-act="digest" aria-label="What has been happening">≣</button></div>' +
-        '<p class="sab-guide" id="sab-guide"></p>' +
-        '</div>' +
-        '</div>' +
-        /* THE RAIL. The feed is one line and the world talks over it, so a warning, a
-           quarrel and a request arriving together left two of them unseen. The rail
-           stacks what is live, worst first, each one dismissible, and it sits ABOVE the
-           map rather than on it — a notification over the board covers the thing it is
-           telling you about, which is the one place it must never be. */
-        '<div class="sab-tray" id="sab-sheet" hidden></div>' +
-        '<div id="sab-cityhost"></div>' +
-        '<div class="sab-stage" id="sab-stage">' + board() +
           '<div class="sab-zoom">' +
-          '<button class="sab-btn" data-sab-act="zin" aria-label="Zoom in">' + ic('plus', 20) + '</button>' +
-          '<button class="sab-btn" data-sab-act="zout" aria-label="Zoom out">' + ic('minus', 20) + '</button>' +
-          '<button class="sab-btn" data-sab-act="zreset" aria-label="Whole map">' + ic('whole', 20) + '</button></div>' +
+            '<button class="sab-btn" data-sab-act="zin" aria-label="Zoom in">' + ic('plus', 22) + '</button>' +
+            '<button class="sab-btn" data-sab-act="zout" aria-label="Zoom out">' + ic('minus', 22) + '</button>' +
+            '<button class="sab-btn z2" data-sab-act="zreset" aria-label="Whole map">' + ic('whole', 22) + '</button></div>' +
+          '<div class="sab-now"><button class="sab-act txt" id="sab-adv" hidden></button>' +
+            '<button class="sab-act" id="sab-next" aria-label="The next thing that needs you"></button></div>' +
+          '<div class="sab-goal" id="sab-goal" role="status" aria-live="off"></div>' +
+          '<div class="sab-advise"><button id="sab-advise" class="sab-advisebtn" data-sab-act="advise"></button></div>' +
+          '<p class="sab-guide" id="sab-guide"></p>' +
+        '</div>' +
+        '<button class="sab-act txt go" id="sab-turn"></button>' +
+        '</div>' +
+        '<div class="sab-tray" id="sab-sheet" hidden></div>' +
+        '<div class="sab-stage" id="sab-stage">' + board() +
           '</div>' +
+        '<div id="sab-cityhost"></div>' +
         /* THE CARD HOST STANDS BESIDE THE MAP, NOT INSIDE IT (sabhyata-master D.1 #1): inside
            #sab-stage it was hidden with the map whenever a city was open, so every card opened in
-           a city — a built piece, Grow's chooser, a treasure, any turn's event — was a 0 × 0 box
-           the game still believed was open, and Agla Saal stayed dead until the child left. */
+           a city was a 0 × 0 box the game still believed was open. */
         '<div id="sab-ovhost"></div>' +
         /* the payoffs rise here, above everything a repaint replaces */
         '<div id="sab-floats" class="sab-floats" aria-hidden="true"></div>' +
         '<p class="sab-help" hidden>Tap a lamp, or move between them with the arrow keys — Enter chooses, ' +
           '<b>1–4</b> fire an action (<b>4</b> steps inside the city), <b>Esc</b> cancels, <b>P</b> pauses. ' +
-          'Routes keep a place safe from the mist; <b>!</b> is a quest, <b>\u26a1</b> a quarrel for your panchayat, <b>\u2605</b> the capital. ' +
+          'Routes keep a place safe from the mist. ' +
           'Cities gather dust if nobody visits — and a monument, once raised, is never forgotten.</p>' +
-        '</div>';
+        '</div>');
       gwSet();
       paintAll();
     }
 
     /* ---- patch painters ---- */
+    var RES_NAME = { anna: 'Grain', kala: 'Craft', katha: 'Stories' };
+    /* what one turn is worth to the whole realm: what every place makes, less what its people eat */
+    /* a year's coins are said whole; only less than one keeps its tenth, so nothing says +0 */
+    function aYear(n) { return Math.abs(n) >= 1 ? Math.round(n) : Math.round(n * 10) / 10; }
+    function netOf() {
+      var net = { anna: 0, kala: 0, katha: 0 };
+      SITES.forEach(function (x) {
+        if (!inEra(x)) return;
+        var y = yieldOf(x);
+        if (y) { net.anna += y.anna; net.kala += y.kala; net.katha += y.katha; }
+        if (!G.sites[x.id].zzz) net.anna -= popOf(x.id) * T.eat;
+      });
+      return net;
+    }
+    /* the turn button says what the year will do — the same sum the chips show */
+    function turnWill() {
+      var net = netOf();
+      return ['anna', 'kala', 'katha'].map(function (k) {
+        var d = aYear(net[k]);
+        return d ? '<span>' + (d > 0 ? '+' : '') + d + ICON[k] + '</span>' : '';
+      }).join('') || '<span>one more year</span>';
+    }
     function paintHud() {
       var e = ERAS[G.era];
       /* THE ALARM LIVES IN THE BAR. The feed is one line and the world keeps
          talking; a threat on its way must stay on screen until it lands, and
          tapping it takes you straight to the city that needs hands. */
       D.getElementById('sab-eraname').textContent = e.name;
-      D.getElementById('sab-eradate').textContent = 'Era ' + (G.era + 1) + ' of ' + ERAS.length + ' · ' + e.dates;
+      D.getElementById('sab-eradate').textContent = 'Age ' + (G.era + 1) + ' of ' + ERAS.length + ' · ' + e.dates;
       var tn = D.getElementById('sab-turnno');
       if (tn) tn.textContent = String(G.t + 1);
       var ag = D.getElementById('sab-ages');
       if (ag) {
         var past = G.ages || [];
-        ag.innerHTML = ERAS.map(function (_, i) {
+        patch(ag, ERAS.map(function (_, i) {
           var rec = past.filter(function (a6) { return a6.era === i; })[0];
           var cls = rec ? (rec.good ? 'g' : 'q') : (i === G.era ? 'now' : '');
           return '<i class="' + cls + '"></i>';
-        }).join('');
+        }).join(''));
         ag.setAttribute('aria-label', past.length + ' ages behind you, ' +
           past.filter(function (a7) { return a7.good; }).length + ' of them golden');
         /* and what this age is dedicated to, if anything */
@@ -6445,8 +6043,8 @@
       var tb = D.getElementById('sab-turn');
       if (tb) {
         var waiting = decisionList().length;
-        tb.innerHTML = '<span class="lbl">Agla Saal ▸' +
-          (waiting ? '<em>' + waiting + ' waiting</em>' : '') + '</span>';
+        patch(tb, '<span class="lbl">Agla Saal<em>' + turnWill() + '</em></span>');
+        tb.setAttribute('aria-label', 'Agla Saal — the next year. It should bring ' + words(turnWill().replace(/<[^>]*>/g, '')).trim() + (waiting ? '. ' + waiting + ' waiting for you first' : ''));
         tb.disabled = !!(G.won || overlay);
         tb.title = turnMs() ? 'Take the next turn now' : 'The world waits — press to spend a year';
       }
@@ -6455,7 +6053,11 @@
       var ub = D.getElementById('sab-undo');
       if (ub) ub.disabled = !canUndo();
       var nb = D.getElementById('sab-next');
-      if (nb) nb.disabled = !decisionList().length;
+      if (nb) {
+        var nw = decisionList().length;
+        nb.disabled = !nw;
+        patch(nb, '<span>' + nw + ' waiting</span>' + ic('next', 20));
+      }
       /* WORST FIRST, and only what is actually live */
       var rail = D.getElementById('sab-rail');
       if (rail) {
@@ -6486,13 +6088,13 @@
         });
         items = items.filter(function (i2) { return !(G.hushed || {})[i2.k]; })
                      .sort(function (a9, b9) { return a9.p - b9.p; }).slice(0, 4);
-        rail.innerHTML = items.map(function (i3) {
+        patch(rail, items.map(function (i3) {
           return '<div class="sab-railrow p' + i3.p + '">' +
             '<button class="sab-railgo" data-sab-act="railgo" data-g="' + (i3.go || '') + '">' +
             esc(i3.t) + '</button>' +
-            '<button class="sab-railx" data-sab-act="hush" data-k="' + esc(i3.k) + '" aria-label="Dismiss">×</button>' +
+            '<button class="sab-railx" data-sab-act="hush" data-k="' + esc(i3.k) + '" aria-label="Dismiss">✕</button>' +
             '</div>';
-        }).join('');
+        }).join(''));
         rail.hidden = !items.length;
       }
 
@@ -6511,8 +6113,7 @@
           return (G.sites[b1].lv || 0) - (G.sites[a1].lv || 0);
         });
         var asleep = scoped.length - ids.length;
-        realm.innerHTML =
-          '<p class="sab-realmhd">' + ids.length +
+        patch(realm, '<p class="sab-realmhd">' + ids.length +
             (ids.length === 1 ? ' place awake' : ' places awake') + '</p>' +
           ids.map(function (id4) {
             var q4 = G.sites[id4], doing = '', idle = '';
@@ -6526,26 +6127,27 @@
             if (q4.fade >= 0) { doing = 'fading'; idle = ' idle'; }
             return '<button class="sab-realmrow' + idle + '" data-sab-act="railgo" data-g="' +
               esc(id4) + '" aria-label="' + esc(nameOf(byId[id4])) + ' — ' + esc(doing) + '">' +
+              '<img src="' + (spOf('city' + Math.min(3, q4.lv || 1)) || '') + '" alt="">' +
               '<b>' + esc(nameOf(byId[id4])) + (G.capital === id4 ? ' \u2605' : '') + '</b>' +
-              '<i>lv ' + (q4.lv || 1) + ' \u00b7 ' + popOf(id4) + '</i>' +
+              '<i>' + popOf(id4) + ' 👤</i>' +
               '<s>' + esc(doing) + '</s></button>';
           }).join('') +
           (asleep ? '<p class="sab-realmasleep">and ' + asleep +
             (asleep === 1 ? ' place still asleep in the mist' :
-                            ' places still asleep in the mist') + '</p>' : '');
+                            ' places still asleep in the mist') + '</p>' : ''));
         realm.hidden = !ids.length;
       }
       var av = D.getElementById('sab-advise');
       if (av) {
         var ad = advise();
-        av.innerHTML = '<em>▸</em><span>' + esc(ad.why) + '<b class="sab-doit">' + esc(ad.label) + ' →</b></span>';
+        patch(av, '<img class="face" src="art/mithu.png" alt=""><span class="tx"><b class="sab-doit">' + esc(ad.label) + '</b>' + esc(ad.why) + '</span><span class="ar">' + ic('next', 24) + '</span>');
         av.setAttribute('data-go', ad.go || '');
         av.setAttribute('aria-label', 'Mithu: ' + ad.why + ' Press to ' + ad.label.toLowerCase() + '.');
       }
       var gl = D.getElementById('sab-goal');
-      if (gl) gl.innerHTML = goalHTML();
+      if (gl) patch(gl, goalHTML());
       var rp = D.getElementById('sab-report');
-      if (rp) rp.innerHTML = reportHTML();
+      if (rp) patch(rp, reportHTML());
       /* WHAT THIS GAME HAS ON: the books a band or a chapter has not opened are not on the bar */
       [['[data-sab-act="tabtech"]', 'vidya'], ['#sab-tech', 'vidya'], ['[data-sab-act="world"]', 'sea'], ['#sab-world', 'sea']].forEach(function (pr) {
         D.querySelectorAll('#sabwrap ' + pr[0]).forEach(function (el2) { el2.hidden = !sysOn(pr[1]); });
@@ -6555,13 +6157,7 @@
       /* the age grades the light on the land — one filter on the whole wash */
       var svgEl = D.querySelector('#sab-stage svg');
       if (svgEl) svgEl.setAttribute('class', 'sab-e' + G.era);
-      var net = { anna: 0, kala: 0, katha: 0 };
-      SITES.forEach(function (x) {
-        if (!inEra(x)) return;
-        var y = yieldOf(x);
-        if (y) { net.anna += y.anna; net.kala += y.kala; net.katha += y.katha; }
-        if (!G.sites[x.id].zzz) net.anna -= popOf(x.id) * T.eat;
-      });
+      var net = netOf();
       /* ==============================================================
          THE NUMBERS SAY WHICH ONE MOVED.
          ==============================================================
@@ -6576,41 +6172,45 @@
          cheapest possible version of the thing, and it is the difference between a
          turn landing and a turn being taken on faith. */
       var dl = (G.delta && G.delta.at === G.t) ? G.delta : null;
-      D.getElementById('sab-res').innerHTML = ['anna', 'kala', 'katha'].map(function (k) {
-        var d = Math.round(net[k] * 10) / 10;
-        var lid = (k === 'anna') ? ' <small class="cap">of ' + storeCap() + '</small>' : '';
-        var now = Math.floor(G.res[k]);
-        var moved = dl ? dl[k] : 0;
-        /* a line icon in a coin, not an emoji: the bar is the one place every
-           number on screen is read from, so it gets the drawn set */
-        return '<span class="sab-chip' + (moved ? ' sab-moved' : '') + '" aria-label="' + k + '">' +
-          '<i class="sab-ri">' + ic(RI[k], 15) + '</i>' + now +
-          ' <small' + (d < 0 ? ' class="neg"' : '') + '>' + (d >= 0 ? '+' : '') + d + '/turn</small>' + lid +
-          (moved ? '<b class="sab-delta' + (moved > 0 ? '' : ' down') + '">' +
-            (moved > 0 ? '+' : '') + moved + '</b>' : '') + '</span>';
+      var four = !campOff('goods');
+      D.getElementById('sab-res').classList.toggle('four', four);
+      patch(D.getElementById('sab-res'), ['anna', 'kala', 'katha'].map(function (k) {
+        var d = aYear(net[k]), now = Math.floor(G.res[k]), moved = dl ? dl[k] : 0;
+        var full = k === 'anna' && now >= storeCap();
+        return '<button class="sab-chip' + (moved ? ' sab-moved' : '') + (full ? ' full' : '') + '" data-key="' + k + '" data-sab-act="resmean" data-k="' + k + '" aria-label="' + RES_NAME[k] + ': ' + now +
+          ', ' + (d >= 0 ? '+' : '') + d + ' a turn. What it is for">' + ICON[k] + now +
+          '<small' + (d < 0 ? ' class="neg"' : '') + '>' + (d >= 0 ? '+' : '') + d + '</small>' +
+          (k === 'anna' ? '<small class="cap">of ' + storeCap() + '</small>' : '') +
+          (moved ? '<b class="sab-delta' + (moved > 0 ? '' : ' down') + '" data-key="d' + G.t + '">' + (moved > 0 ? '+' : '') + moved + '</b>' : '') + '</button>';
       }).join('') +
-      /* KHUSHI ON THE BAR. Variety is now a thing the realm can be short of, and a
-         number the player cannot see is a rule they cannot play to. */
+      /* KHUSHI ON THE BAR. Variety is a thing the realm can be short of, and a number the player
+         cannot see is a rule they cannot play to. */
       (function () {
-        if (campOff('goods')) return '';   /* a chapter before the bazaar has no khushi to show */
+        if (!four) return '';   /* a chapter before the bazaar has no khushi to show */
         var w = khushiWant(), h = khushiHave(), r2 = restless();
-        return '<span class="sab-chip' + (r2 ? ' sab-restless' : '') + '"' +
-          ' data-sab-act="khushi" title="' + esc(Object.keys(goodsReached()).join(', ') || 'nothing reached yet') + '">' +
-          '<i class="sab-ri">' + ic('heart', 15) + '</i>' + h + '/' + w + ' <small>' + (r2 ? 'restless' : 'content') + '</small></span>';
-      })();
+        return '<button class="sab-chip' + (r2 ? ' sab-restless' : '') + '" data-sab-act="khushi" aria-label="Khushi: ' + h + ' of ' + w + ' — ' + (r2 ? 'restless' : 'content') + '">❤' + h + '/' + w + '<small>' + (r2 ? 'restless' : 'content') + '</small></button>';
+      })());
       var adv = D.getElementById('sab-adv');
       /* SHOWN ONLY WHEN IT CAN BE PRESSED. It used to sit there greyed for most of
          every age — a permanent slot on a one-line bar, spent on something actionable
          perhaps twice an hour. */
       if (G.era < ERAS.length - 1 && canAdvance()) {
         adv.hidden = false;
-        adv.disabled = false;
-        adv.innerHTML = '<span class="lbl">New era<em>' + ERAS[G.era].katha + ' 📜</em></span>';
+        adv.disabled = false; adv.classList.toggle('same', ad.act === 'advance');
+        patch(adv, '<span class="lbl">Turn the age<em>' + ERAS[G.era].katha + ' 📜</em></span>');
       } else adv.hidden = true;
     }
+    var feedTm = null;
     function paintFeed() {
       var f = D.getElementById('sab-feed');
-      if (f) { f.textContent = feed; f.className = 'sab-feed ' + feedCls; }
+      if (f) {
+        if (f._said !== feed) {               /* said once, then out of the way: Happenings keeps it */
+          f._said = feed;
+          var st5 = D.getElementById('sab-strip'); if (st5) st5.classList.remove('gone');
+          clearTimeout(feedTm); feedTm = setTimeout(function () { var s6 = D.getElementById('sab-strip'); if (s6) s6.classList.add('gone'); }, 6500);
+        }
+        patch(f, esc(feed)); f.className = 'sab-feed ' + feedCls;
+      }
     }
     function paintSite(s) {
       var g = D.getElementById('sab-' + s.id); if (!g) return;
@@ -6625,56 +6225,26 @@
       g.setAttribute('tabindex', '0');
       g.setAttribute('aria-label', nameOf(s));
       var lbl = g.querySelector('text');
-      if (lbl && lbl.textContent !== nameOf(s)) lbl.textContent = nameOf(s);   /* the ages rename cities */
-      var r = 9 + q.lv * 2;
-      var img = g.querySelector('.sab-cityimg');
-      if (img) {
-        /* the town grows on the land: hamlet, town, walled city — the one
-           visual the whole game turns on, so it lives on the map itself */
-        var stage = q.zzz ? 1 : Math.min(3, Math.max(1, q.lv));
-        var su = spOf('city' + stage);
-        if (su) img.setAttribute('href', su);
-        var iw = 40 + q.lv * 10, ih = iw * 0.84;
-        img.setAttribute('width', iw); img.setAttribute('height', ih);
-        img.setAttribute('x', s.x - iw / 2); img.setAttribute('y', s.y - ih + 8);
-        /* the cues follow the sprite's true size */
-        g.querySelector('.halo').setAttribute('r', iw / 2 + 5);
-        g.querySelector('.hit').setAttribute('r', Math.max(r + 18, iw / 2 + 10));
-        var txt = g.querySelector('text');
-        if (txt) {
-          var lab2 = s.lab || 'n';
-          if (lab2 === 'n') txt.setAttribute('y', s.y - ih + 8 - 8);
-          if (lab2 === 's') txt.setAttribute('y', s.y + 34);
-          if (lab2 === 'e') txt.setAttribute('x', s.x + iw / 2 + 8);
-          if (lab2 === 'w') txt.setAttribute('x', s.x - iw / 2 - 8);
-        }
-        g.querySelector('.core').setAttribute('r', 5);
-        g.querySelector('.r2').style.display = 'none';
-        g.querySelector('.r3').style.display = 'none';
-      } else {
-        g.querySelector('.core').setAttribute('r', r);
-        g.querySelector('.r2').style.display = (!q.zzz && q.lv >= 2) ? '' : 'none';
-        g.querySelector('.r3').style.display = (!q.zzz && q.lv >= 3) ? '' : 'none';
-      }
-      var m = g.querySelector('.mistv');
-      m.style.display = (q.zzz || q.fade >= 0) ? '' : 'none';
-      m.setAttribute('opacity', q.zzz ? 1 : Math.min(1, q.fade / T.fadeLen).toFixed(2));
-      var qb = g.querySelector('.sab-qb');
-      if (qb) qb.style.display = G.quests[s.id] ? '' : 'none';
-      var db = g.querySelector('.sab-db');
-      if (db) db.style.display = inDispute(s.id) ? '' : 'none';
-      var cb = g.querySelector('.sab-cb');
-      if (cb) cb.style.display = G.capital === s.id ? '' : 'none';
-      var mb = g.querySelector('.sab-mb'), mbb = g.querySelector('.sab-mbb');
-      if (mb) mb.style.display = q.mon ? '' : 'none';
-      if (mbb) mbb.style.display = !q.mon && q.monB ? '' : 'none';
-      g.querySelector('.core').style.opacity = dusty(s.id) ? .55 : '';
+      if (lbl && lbl.textContent !== nameOf(s)) { lbl.textContent = nameOf(s); g._w = 0; }   /* the ages rename cities */
+      /* the town grows on the land: hamlet, town, walled city — the one visual the whole game
+         turns on, so it lives on the map itself (its size: applyLabels) */
+      var img = g.querySelector('.sab-cityimg'), su = spOf('city' + (q.zzz ? 1 : Math.min(3, Math.max(1, q.lv))));
+      if (img && su && img.getAttribute('href') !== su) img.setAttribute('href', su);
+      var show = function (c, on) { var e2 = g.querySelector(c); if (e2) e2.style.display = on ? '' : 'none'; };
+      show('.mistv', q.zzz || q.fade >= 0);
+      g.querySelector('.mistv').setAttribute('opacity', q.zzz ? .92 : (Math.min(1, q.fade / T.fadeLen) * .9).toFixed(2));
+      show('.sab-qb', G.quests[s.id]);
+      show('.sab-db', inDispute(s.id));
+      show('.sab-cb', G.capital === s.id);
+      show('.sab-mb', q.mon);
+      show('.sab-mbb', !q.mon && q.monB);
     }
     function paintFog() {
       var holes = D.getElementById('sab-fogholes');
       if (!holes) return;
-      var out = SITES.filter(onMap).map(function (x) {
-        return '<circle cx="' + x.x + '" cy="' + x.y + '" r="120" fill="#000"/>';
+      var pts = SITES.filter(onMap).map(function (x) { return [x.x, x.y]; });
+      var out = pts.map(function (p) {
+        return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="128" fill="url(#sabhole)"/>';
       });
       /* a road is a corridor of clear light for its whole length — with holes only at
          the towns, the middle of every route drowned in grey and "the roads have
@@ -6682,42 +6252,43 @@
       G.routes.forEach(function (r) {
         var a = byId[r[0]], b2 = byId[r[1]];
         var mx = (a.x + b2.x) / 2, my = (a.y + b2.y) / 2 - 24;
+        pts.push([mx, my]);
         out.push('<path d="M' + a.x + ' ' + a.y + ' Q' + mx + ' ' + my + ' ' + b2.x + ' ' + b2.y +
           '" fill="none" stroke="#000" stroke-width="90" stroke-linecap="round"/>');
       });
       G.explorers.forEach(function (ex) {
-        out.push('<circle cx="' + ex.x.toFixed(1) + '" cy="' + ex.y.toFixed(1) + '" r="80" fill="#000"/>');
+        pts.push([ex.x, ex.y]);
+        out.push('<circle cx="' + ex.x.toFixed(1) + '" cy="' + ex.y.toFixed(1) + '" r="88" fill="url(#sabhole)"/>');
       });
       out = out.concat(liveFogHoles());   /* a monument holds the mist further off (living cities) */
-      holes.innerHTML = out.join('');
+      patch(holes, out.join(''));
+      /* the clouds keep to the grey: one stands wherever nothing has been found nearby */
+      patch(D.getElementById('sab-clouds'), CLOUDS.filter(function (c) {
+        return pts.every(function (p) { return Math.abs(p[0] - c[0]) > 215 || Math.abs(p[1] - c[1]) > 165; });
+      }).map(function (c, i) {
+        return '<g data-key="c' + c[0] + '" transform="translate(' + c[0] + ' ' + c[1] + ') scale(' + c[2] + ')"><g class="sab-cloud' + (i % 2 ? ' b' : '') + '"><path d="' + CLOUDP + '"/></g></g>';
+      }).join(''));
     }
+    var CLOUDS = [[300, 60, 2.400], [520, 170, 2.100], [700, 250, 2.700], [900, 310, 2.200], [430, 380, 2], [620, 440, 2.600], [820, 500, 2.100], [250, 640, 2.200], [470, 590, 2.400],
+      [660, 660, 2.900], [880, 700, 2.300], [330, 800, 2.100], [540, 800, 2.200], [740, 860, 2.500], [420, 960, 2], [610, 1010, 2.300], [150, 250, 2.300], [90, 520, 2], [120, 860, 2.400], [930, 930, 2.200], [250, 1040, 2.100]];
     function paintExplorers() {
       var g = D.getElementById('sab-explorers');
       if (!g) return;
-      var esp = spOf('explorer'), bp = buddyPiece();
-      g.innerHTML = G.explorers.map(function (ex) {
-        var body;
-        if (bp && bp.tier === 'tales') {
-          /* the buddy IS the yatri — the tortoise walks India */
-          body = '<circle r="16" cy="-13" fill="#ffd76e" opacity=".18"/>' +
-            '<image href="' + bp.src + '" x="-15" y="-30" width="30" height="30" preserveAspectRatio="xMidYMax meet"/>';
-        } else {
-          body = (esp
-            ? '<circle r="16" cy="-14" fill="#ffd76e" opacity=".18"/>' +
-              '<image href="' + esp + '" x="-13" y="-30" width="26" height="32" preserveAspectRatio="xMidYMax meet"/>'
-            : '<circle r="8" fill="var(--accent3)" stroke="#fff" stroke-width="2"/>' +
-              '<circle r="3" cy="-10" fill="#ffd76e"/>') +
-            /* a sacred or real companion travels alongside, never as the piece */
-            (bp ? '<circle r="10" cx="17" cy="-27" fill="#fffbee" stroke="#c9a24b" stroke-width="1.5"/>' +
-                  '<image href="' + bp.src + '" x="9" y="-35" width="16" height="16"/>' : '');
-        }
-        return '<g class="sab-exwalk" style="transition:transform ' + ((turnMs() || TICK_MS) / 1000) + 's linear;transform:translate(' +
-            ex.x.toFixed(1) + 'px,' + ex.y.toFixed(1) + 'px)">' + body + '</g>';
-      }).join('');
+      var esp = spOf('explorer'), bp = buddyPiece(), k = pxUnit().toFixed(3);
+      patch(g, G.explorers.map(function (ex, i) {
+        /* the buddy IS the yatri — the tortoise walks India; a sacred or real companion travels
+           alongside, never as the piece */
+        var tales = bp && bp.tier === 'tales';
+        var body = '<ellipse cy="1" rx="15" ry="6" fill="#FFC233"/>' +
+          '<image href="' + (tales ? bp.src : esp) + '" x="-20" y="-42" width="40" height="44" preserveAspectRatio="xMidYMax meet"/>' +
+          (bp && !tales ? '<circle r="13" cx="24" cy="-34" fill="#FFFDF8"/><image href="' + bp.src + '" x="14" y="-44" width="20" height="20"/>' : '');
+        return '<g class="sab-exwalk" data-key="ex' + i + '" style="transition:transform ' + ((turnMs() || TICK_MS) / 1000) + 's linear;transform:translate(' +
+            ex.x.toFixed(1) + 'px,' + ex.y.toFixed(1) + 'px)"><g class="k" transform="scale(' + k + ')">' + body + '</g></g>';
+      }).join(''));
     }
     function paintRoutes() {
       var gEl = D.getElementById('sab-routes');
-      if (gEl) gEl.innerHTML = G.routes.map(routeSVG).join('');
+      if (gEl) patch(gEl, G.routes.map(routeSVG).join(''));
       paintLiveMap();   /* the movers re-find their roads (living cities) */
     }
 
@@ -6773,14 +6344,11 @@
     function moverSVG(m) {
       var sp = spOf('cart'), body;
       if (m.sea) {
-        body = '<path d="M-12 -3 H12 L8 3 H-8 Z" fill="#6b4a2e"/>' +
-          '<path d="M0 -3 V-22" stroke="#4a3420" stroke-width="1.5"/>' +
-          '<path d="M1.5 -21 L1.5 -5 L12 -6 Z" fill="#f6ecd6" stroke="#8a6a44" stroke-width=".8"/>';
+        body = '<path d="M-17-4H17L11 5H-11Z" fill="#6B4A2E"/><path d="M0-4V-31" stroke="#4A3420" stroke-width="2.4"/><path d="M2-30V-7L18-8Z" fill="#FFFDF8"/>';
       } else if (sp) {
-        body = '<image href="' + sp + '" x="-15" y="-22" width="30" height="23" preserveAspectRatio="xMidYMax meet"/>';
+        body = '<image href="' + sp + '" x="-23" y="-22" width="46" height="25" preserveAspectRatio="xMidYMax meet"/>';
       } else {
-        body = '<rect x="-9" y="-11" width="18" height="8" rx="2" fill="#8a5a34"/>' +
-          '<circle cx="-4" cy="-2" r="3" fill="#4a3420"/><circle cx="5" cy="-2" r="3" fill="#4a3420"/>';
+        body = '<rect x="-12" y="-15" width="24" height="10" rx="3" fill="#8A5A34"/><circle cx="-5" cy="-3" r="4" fill="#4A3420"/><circle cx="6" cy="-3" r="4" fill="#4A3420"/>';
       }
       return '<g class="' + (m.sea ? 'sab-sail' : 'sab-cart') + '" data-i="' + m.i + '" data-k="' + m.k + '">' + body + '</g>';
     }
@@ -6791,7 +6359,8 @@
       var at = m.path.getPointAtLength(p * m.L);
       var ah = m.path.getPointAtLength(Math.min(m.L, Math.max(0, p * m.L + 3 * dir)));
       var face = ah.x - at.x >= 0 ? 1 : -1;
-      m.el.setAttribute('transform', 'translate(' + at.x.toFixed(1) + ' ' + at.y.toFixed(1) + ') scale(' + face + ' 1)');
+      var ks = pxUnit() * Math.max(.55, Math.min(1, .62 / pxUnit()));
+      m.el.setAttribute('transform', 'translate(' + at.x.toFixed(1) + ' ' + at.y.toFixed(1) + ') scale(' + (face * ks).toFixed(3) + ' ' + ks.toFixed(3) + ')');
     }
     function paintLiveMap() {
       paintMonGlows();
@@ -6968,7 +6537,7 @@
       var src = K2.src(d.id, K2.face(b.f, rot, 4)); if (!src) return '';
       var x = a.x + (rot % 2 ? C.gw : C.gh) * K2.W + K2.artNudge(c.L, c.B), y = a.y + KIT_HEAD * K2.RISE;
       var w = K2.box(c.L, c.B, Hu).w * K2.fill(d.id), zi = 1000 + Math.round(K2.depth(c, Hu) * 4) + 1;
-      return '<div class="sab-lv" style="left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + w.toFixed(1) +
+      return '<div class="sab-lv" data-key="lv' + pkey(b) + '" style="left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + w.toFixed(1) +
         'px;z-index:' + zi + '"><img class="sz" src="' + src + '" alt="">' + inner + '</div>';
     }
     function livePt(f, extra) {
@@ -7043,12 +6612,12 @@
         var zi = 1000 + Math.round(K2.depth({ x: tc.x, y: tc.y, L: 1, B: 1 }, Hu) * 4);
         var src = K2.src(part, K2.face(K2.jit(c[0], c[1]) % 4, rot, 4)); if (!src) return;
         var sh = K2.shadowFor(a.x + ox, a.y + oy, w);
-        out += '<div class="kit-shadow sab-oshadow" style="left:' + sh.x.toFixed(1) + 'px;top:' + sh.y.toFixed(1) + 'px;width:' + sh.w.toFixed(1) +
+        out += '<div class="kit-shadow sab-oshadow" data-key="os' + c[0] + ',' + c[1] + '" style="left:' + sh.x.toFixed(1) + 'px;top:' + sh.y.toFixed(1) + 'px;width:' + sh.w.toFixed(1) +
             'px;height:' + sh.h.toFixed(1) + 'px;z-index:' + (zi - 1) + '"></div>' +
-          '<img class="kit-p sab-ohouse" data-live="outskirt" alt="" src="' + src + '" style="left:' + (a.x + ox).toFixed(1) + 'px;top:' + (a.y + oy).toFixed(1) +
+          '<img class="kit-p sab-ohouse" data-key="oh' + c[0] + ',' + c[1] + '" data-live="outskirt" alt="" src="' + src + '" style="left:' + (a.x + ox).toFixed(1) + 'px;top:' + (a.y + oy).toFixed(1) +
             'px;width:' + w.toFixed(1) + 'px;z-index:' + zi + '">';
       });
-      return out ? '<div class="sab-outskirts" aria-hidden="true">' + out + '</div>' : '';
+      return out ? '<div class="sab-outskirts" data-key="outsk" aria-hidden="true">' + out + '</div>' : '';
     }
     /* THE LIVING LAYERS of a built board. UNDER the pieces, light on the ground: the
        monument's glow and the land a growth has just reached. AMONG them, in the painter's
@@ -7107,9 +6676,9 @@
         }
         if (fx) boxes += liveBox(id, b, fx);
       }
-      return (under ? '<svg class="sab-live under" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + under + '</svg>' : '') +
+      return (under ? '<svg class="sab-live under" data-key="lunder" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + under + '</svg>' : '') +
         liveOutskirtsHTML(id) +
-        (boxes ? '<div class="sab-live among" aria-hidden="true">' + boxes + '</div>' : '');
+        (boxes ? '<div class="sab-live among" data-key="lamong" aria-hidden="true">' + boxes + '</div>' : '');
     }
     /* event sparks at a point on the board — fire and forget, self-removing */
     /* ==================================================================
@@ -7134,7 +6703,7 @@
       if (STILL) return;
       var g = D.getElementById('sab-fx'); if (!g) return;
       var el = D.createElementNS('http://www.w3.org/2000/svg', 'g');
-      el.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
+      el.setAttribute('transform', 'translate(' + x + ' ' + y + ') scale(' + (pxUnit() * 1.500).toFixed(3) + ')');
       var out = '', i;
       if (kind === 'utsav' || kind === 'glory') {
         for (i = 0; i < 6; i++) {
@@ -7142,11 +6711,9 @@
             '<circle class="sab-diya" r="3.2" fill="' + (kind === 'glory' ? '#ffe9a8' : '#ffd76e') +
             '" style="animation-delay:' + (i * 0.14) + 's"/></g>';
         }
-        out += '<circle class="sab-ringfx" r="18" style="stroke:' +
-          (kind === 'glory' ? '#e8b64c' : 'var(--accent2)') + '"/>';
+        out += '<circle class="sab-ringfx" r="18"/>';
       } else if (kind === 'mist') {
-        out = '<circle class="sab-swirl" r="26" fill="#8d93a5" opacity=".5" style="filter:blur(5px)"/>' +
-          '<circle class="sab-swirl" r="38" fill="#6d7387" opacity=".35" style="filter:blur(8px);animation-delay:.3s"/>';
+        out = '<path class="sab-swirl" d="' + CLOUDP + '" fill="#B9BEC9"/>';
       } else {  /* grow */
         out = '<circle class="sab-ringfx" r="18"/>';
       }
@@ -7162,7 +6729,7 @@
         (opts.attrs || '') + (opts.disabled ? ' disabled' : '') +
         (cost ? ' aria-label="' + name + ' — ' + cost + '"' : '') + '>' +
         (opts.badge ? '<span class="sab-badge' + (opts.hot ? ' hot' : '') + '">' + opts.badge + '</span>' : '') +
-        '<span class="sab-tico">' + ic(icon, 16) + '</span>' +
+        '<span class="sab-tico">' + (icon.charAt(0) === '<' ? icon : ic(icon, 28)) + '</span>' +
         '<span class="lbl">' + name + (cost ? '<em>' + cost + '</em>' : '') + '</span>' +
         '</button>';
     }
@@ -7173,22 +6740,10 @@
 
       /* IN THE CITY, THE ROW BECOMES THE CITY'S OWN NAV: the way back, and a tile
          for each thing waiting inside — the same list the Enter badge counted. */
-      if (city) {
-        var waits = cityJobsWaiting(city);
-        sh.hidden = false;
-        var qc2 = G.sites[city];
-        sh.innerHTML = '<div class="sab-who"><b>' + esc(nameOf(byId[city])) +
-          (G.capital === city ? ' ★' : '') + '</b><span>lv ' + qc2.lv +
-          (connected(city) ? ' · on the roads' : ' · no road yet') +
-          (dusty(city) ? ' · dusty' : '') + '</span></div>' +
-          tile('leave', 'back', 'Map', '', { go: true }) +
-          waits.map(function (w2) {
-            return tile(w2.act, w2.icon, w2.name, '', { attrs: ' data-t="' + w2.t + '"', badge: '!', hot: w2.hot });
-          }).join('');
-        return;
-      }
+      if (city) { sh.hidden = true; patch(sh, ''); return; }   /* a city is its own window, with its own way out */
 
-      if (!sel) { sh.hidden = true; sh.innerHTML = ''; return; }
+      var wr3 = D.getElementById('sabwrap'); if (wr3) wr3.classList.toggle('picked', !!sel);
+      if (!sel) { sh.hidden = true; patch(sh, ''); return; }
       var s = byId[sel], q = G.sites[sel];
       var b = [];
       b.push('<div class="sab-who"><b>' + esc(nameOf(s)) + '</b><span>' +
@@ -7227,11 +6782,11 @@
         /* AND ON A DESKTOP TOO (E.6 #10): the double-click was a door nobody was told about */
         if (sysOn('city'))
           b.splice(1, 0, '<button class="sab-enter" data-sab-act="city">' +
-            '<span class="sab-tico">' + ic('temple', 20) + '</span>' +
+            '<span class="sab-tico">' + ic('temple', 28) + '</span>' +
             '<span class="lbl">Enter ' + esc(nameOf(byId[sel])) +
               (waiting ? '<em>' + waiting + (waiting === 1 ? ' thing waits' : ' things wait') + ' inside</em>'
                        : inDispute(sel) ? '<em>a quarrel waits inside</em>' : '') + '</span>' +
-            ic('next', 20) + '</button>');
+            ic('next', 28) + '</button>');
         if (hiddenSites().length && sysOn('explore'))
           b.push(tile('explore', 'run', 'Explorer', T.exploreCost + ' \ud83c\udf3e'));
         /* THE REALM GROWS BY TOWNS: a grown city founds a village on open land nearby */
@@ -7240,14 +6795,14 @@
           b.push(tile('village', 'temple', 'Found a village', canPay(vc) ? costStr(vc) : shortOf(vc), { go: canPay(vc) }));
         }
       }
-      b.push('<button class="sab-act sq" data-sab-act="close" aria-label="Close">✕</button>');
-      sh.hidden = false; sh.innerHTML = b.join('');
+      b.push('<button class="sab-act sq" data-sab-act="close" aria-label="Close">' + ic('close', 20) + '</button>');
+      sh.hidden = false; patch(sh, b.join(''));
     }
     /* hint() MERGES INTO MITHU (master C.4 #2): the line under him is no longer a second
        opinion — it says what his tap will do, so the two can never disagree again */
     function paintGuide() {
       var el = D.getElementById('sab-guide');
-      if (el) { var ad = advise(); el.innerHTML = 'Next: <b>' + esc(ad.label) + '</b> — ' + esc(ad.short || ''); }
+      if (el) { var ad = advise(); patch(el, 'Next: <b>' + esc(ad.label) + '</b> — ' + esc(ad.short || '')); }
     }
     function paintAll() {
       paintHud(); SITES.forEach(paintSite); paintRoutes(); paintVillages(); paintFog(); paintExplorers();
@@ -7295,15 +6850,10 @@
     }
 
     function cityHTML(id) {
-      var s = byId[id], q = G.sites[id], qq = G.quests[id];
-      var y = yieldOf(s);
-      /* no header row: the bar names the city and its state, the nameplate on
-         the plate carries the level, the praja and the yields — a third telling
-         of "Dholavira" earned nothing but height */
-      var h = '<div class="sab-city" role="dialog" aria-label="' + esc(nameOf(s)) + '">';
-      /* THE PEOPLE — allocation is the strategy. Kisan feed, karigar craft, kathakar
-         tell, rakshak watch; the city's own trade counts double, and everyone eats.
-         (Computed here because the painting below SHOWS them.) */
+      var s = byId[id], q = G.sites[id];
+      /* THE CITY IS THE WINDOW. One band over it (cityBand), the city under that as large as the
+         screen allows, and three things at the foot: build, grow, the year. The same frame holds a
+         built board and a painted plate, so no city is a different game. */
       var j = jobsOf(id), pop = popOf(id), spec = JOB_OF_KIND[s.kind];
 
       /* THE PAINTING IS A STAGE. The city's own praja walk across it — one
@@ -7313,625 +6863,302 @@
          scene. Presentation only (aria-hidden, pointer-events none): the
          same game, now watchable. Walk phases are clocked off real time so
          the 3s repaints never reset anyone mid-stride. */
-      var heroArt = dioOf(id) || artOf(id);
-      var atlas = plateOf(id);
-      var KITC = kitOn(id);
-      /* How much room there is decides where the crew stands and how much the
-         banner says, so it is asked once, before anything is laid out. */
-      var narrow = tightScreen();
-      if (KITC) heroArt = heroArt || 'kit';
+      var KITC = kitOn(id), heroArt = dioOf(id) || artOf(id), atlas = plateOf(id), narrow = gm;
       var tune = (dioOf(id) && DIO_TUNE[id]) || {};
-      if (heroArt) {
-        var walkers = '', wi = 0, nowS = Date.now() / 1000;
-        /* the kit board already stands its own praja on its own roads, drawn
-           at the board's scale; pinning raster sprites over them would be two
-           crowds in two sizes on one street */
-        if (!q.zzz && !KITC) {
-          /* THE PRAJA KEEP TO THE STREETS. Every walker is pinned to one of
-             the plate's own traced roads and paces it end to end; the rest
-             stand at spots that lie ON a road or in the plaza. Nobody crosses
-             a roof, a field or the water any more. */
-          var stops = [];
-          if (atlas) {
-            atlas.roads.forEach(function (rd) {
-              for (var si = 0; si < rd.length; si += 2) stops.push(rd[si]);
-            });
-            if (atlas.plaza) { stops.push(atlas.plaza); stops.push(atlas.plaza); }
-          }
-          JOB_IDS.forEach(function (jid) {
-            var spw = spOf(jid); if (!spw) return;
-            for (var k = 0; k < Math.min(j[jid], 5) && wi < 12; k++) {
-              wi++;
-              var ht = 9 + (wi % 4) * 2;
-              if (!REDUCED && wi % 3 === 0 && atlas) {
-                var ri = wi % atlas.roads.length;
-                var dur = 54 + ((wi * 11) % 34);
-                walkers += '<img class="sab-walker onroad" src="' + spw + '" alt="" style="' +
-                  'animation-name:sabrd-' + id + '-' + ri + ',sabwbob;' +
-                  'animation-duration:' + dur + 's,1.4s;' +
-                  'animation-delay:-' + ((nowS + wi * 3.7) % dur).toFixed(2) + 's,0s;' +
-                  'height:' + ht + '%">';
-              } else if (!REDUCED && wi % 3 === 0) {
-                var dur2 = 48 + ((wi * 9) % 28);
-                walkers += '<img class="sab-walker" src="' + spw + '" alt="" style="' +
-                  'animation-duration:' + dur2 + 's,1.4s;' +
-                  'animation-delay:-' + ((nowS + wi * 3.7) % dur2).toFixed(2) + 's,0s;' +
-                  'bottom:' + (1.5 + (wi % 5) * 2.2) + '%;height:' + ht + '%">';
-              } else if (stops.length) {
-                var sp2 = stops[(wi * 7) % stops.length];
-                walkers += '<img class="sab-stand onroad" src="' + spw + '" alt="" style="' +
-                  'left:' + sp2[0] + '%;top:' + sp2[1] + '%;height:' + ht + '%;' +
-                  'animation-delay:-' + ((nowS + wi) % 5).toFixed(1) + 's">';
-              } else {
-                walkers += '<img class="sab-stand" src="' + spw + '" alt="" style="' +
-                  'left:' + (7 + ((wi * 17) % 80)) + '%;' +
-                  'bottom:' + (2 + (wi % 5) * 2.4) + '%;height:' + ht + '%;' +
-                  'animation-delay:-' + ((nowS + wi) % 5).toFixed(1) + 's">';
-              }
-            }
+      var walkers = '', wi = 0, nowS = Date.now() / 1000;
+      /* the kit board already stands its own praja on its own roads, drawn
+         at the board's scale; pinning raster sprites over them would be two
+         crowds in two sizes on one street */
+      if (!q.zzz && !KITC) {
+        /* THE PRAJA KEEP TO THE STREETS. Every walker is pinned to one of
+           the plate's own traced roads and paces it end to end; the rest
+           stand at spots that lie ON a road or in the plaza. Nobody crosses
+           a roof, a field or the water any more. */
+        var stops = [];
+        if (atlas) {
+          atlas.roads.forEach(function (rd) {
+            for (var si = 0; si < rd.length; si += 2) stops.push(rd[si]);
           });
+          if (atlas.plaza) { stops.push(atlas.plaza); stops.push(atlas.plaza); }
         }
-        var birds = REDUCED ? '' :
-          '<svg class="sab-bird" viewBox="0 0 24 12" style="animation-duration:26s;animation-delay:-' +
-            (nowS % 26).toFixed(1) + 's"><path d="M2 8 Q7 2 12 7 Q17 2 22 8" fill="none" stroke="#2e2e40" stroke-width="1.6" stroke-linecap="round"/></svg>' +
-          '<svg class="sab-bird" viewBox="0 0 24 12" style="width:19px;animation-duration:34s;animation-delay:-' +
-            ((nowS + 12) % 34).toFixed(1) + 's;opacity:.6"><path d="M2 8 Q7 2 12 7 Q17 2 22 8" fill="none" stroke="#2e2e40" stroke-width="1.6" stroke-linecap="round"/></svg>';
-        /* THE SCAFFOLD IS THE BUTTON. At level 3 the bamboo itself is how you
-           raise the monument — it glows when the coins reach, wears its cost,
-           and one tap brings it down and the colours back. Below level 3 it
-           stands quiet with the reason on it. */
-        var scaf = '';
-        if (!q.mon && spOf('scaffold') && sysOn('monuments') && monAllowed(id)) {
-          var mc0 = costOf(T.monCost[s.era], 'monument');
-          /* the atlas knows where the monument belongs on this painting; on the built board it
-             stands on dry land a short walk from the heart (monCell, D.2 d) */
-          var mpt = KITC ? (monPin(id) || (atlas ? kitPt(id, atlas.mon) : null)) : (atlas ? kitPt(id, atlas.mon) : null);
-          var scafCSS = (tune.scaf && !KITC) ? tune.scaf
-            : (mpt ? 'left:' + mpt[0].toFixed(2) + '%;top:' + mpt[1].toFixed(2) +
-                '%;bottom:auto;transform:translate(-50%,' + (KITC ? '-84%' : '-62%') + ')' +
-                (KITC ? ';height:20%' : '') : '');
-          var scafStyle = scafCSS ? ' style="' + scafCSS + '"' : '';
-          if (q.monB) {
-            /* THE WORK IN HAND. The bamboo climbs in three visible stages and
-               the bar under it fills — a monument is a season's labour now,
-               and a raid at the wrong moment costs you a stage. */
-            var stg = monStage(id);
-            scaf = '<button class="sab-scafbtn building st' + stg + '"' +
-              ' style="' + scafCSS + ';--pc:' + (monPct(id) * 100).toFixed(1) + '%"' +
-              ' data-sab-act="cjump" data-t="sab-sec-works"' +
-              ' aria-label="' + esc(s.works[2]) + ' — rising, stage ' + stg + ' of ' + T.monStages + '">' +
-              '<img src="' + spOf('scaffold') + '" alt=""><em>raising \u00b7 stage ' + stg +
-              ' of ' + T.monStages + '</em></button>';
-          } else if (q.lv >= 3) {
-            scaf = '<button class="sab-scafbtn' + (canPay(mc0) ? ' can' : '') + '"' + scafStyle + ' data-sab-act="mon"' +
-              (canPay(mc0) ? '' : ' disabled') +
-              ' aria-label="Begin the monument — ' + esc(s.works[2]) + ' (' + costStr(mc0) + ')">' +
-              '<img src="' + spOf('scaffold') + '" alt=""><em>' +
-              (canPay(mc0) ? 'Begin it! ' : '') + costStr(mc0) + '</em></button>';
-          } else {
-            scaf = '<button class="sab-scafbtn"' + scafStyle + ' data-sab-act="cjump" data-t="sab-sec-works"' +
-              ' aria-label="' + esc(s.works[2]) + ' — a level-3 city may raise it">' +
-              '<img src="' + spOf('scaffold') + '" alt=""><em>grows at level 3</em></button>';
-          }
-        } else if (q.mon && KITC) {
-          /* MONUMENTS STICK (sabhyata-master D.2 a). In the drawn cities a finished monument was
-             drawn as NOTHING: the scaffold went and empty water was left. It stands now, where the
-             scaffold stood — the city's own painting in a stone niche on the kit's plinth, with its
-             star and its name — and stays for the rest of the game. */
-          var mpt2 = monPin(id) || (atlas ? kitPt(id, atlas.mon) : null);
-          var monCSS = mpt2 ? 'left:' + mpt2[0].toFixed(2) + '%;top:' + mpt2[1].toFixed(2) +
-            '%;bottom:auto;transform:translate(-50%,-84%)' : '';
-          scaf = '<button class="sab-monstand" data-sab-act="cjump" data-t="sab-sec-works"' +
-            (monCSS ? ' style="' + monCSS + '"' : '') +
-            ' aria-label="' + esc(s.works[2]) + ' — the monument stands; this city never fades">' +
-            (artOf(id) ? '<span class="niche" style="background-image:url(' + artOf(id) + ')"></span>' : '') +
-            '<img class="plinth" src="art/kit/mn-plinth/0.png" alt="">' +
-            '<em>\u2605 ' + esc(s.works[2]) + '</em></button>';
-        }
-        /* DUST ON THE HORIZON. When something is coming for this city the
-           plate says so, names it, and counts the watch it has against the
-           watch it needs — twenty seconds to put hands on the gate. */
-        var alarm = '';
-        if (G.warn && G.warn.id === id) {
-          var wr = null; (DATA.raids || []).forEach(function (r3) { if (r3.id === G.warn.raid) wr = r3; });
-          var dfn = defenceOf(id);
-          var need = (wr ? wr.str : 5) + Math.floor(G.era / 3) + (keyCity(id) ? 2 : 0);
-          alarm = '<div class="sab-alarm' + (dfn.total >= need ? ' ready' : '') + '" role="status">' +
-            '<b>\u26a0 ' + esc(wr ? wr.warn : 'Something is coming') + '</b>' +
-            '<span>' + Math.max(0, G.warn.at - G.t) + ' turns \u00b7 the gate holds ' + dfn.total +
-            ' of ' + need + (dfn.help ? ' (' + dfn.help + ' marching in)' : '') + '</span></div>';
-        }
-        /* Turn the board a quarter, and step the zoom. The built/painted
-           switch used to sit at the front of this row; it is gone with the
-           mode it flipped. */
-        var kitbar = '';
-        if (KITC) {
-          /* "⟳ TURN" read as "end the turn" (D.1 #6): it turns the CAMERA, so it says View and
-             wears a camera. Agla Saal is the only turn in this game. */
-          kitbar = '<div class="sab-kitbar">' +
-            '<button data-sab-act="kitturn" class="sab-viewbtn" aria-label="Turn the view a quarter — the camera, not the year">' +
-            '<i><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
-            '<circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></svg></i><u>\u27f3 View</u></button>' +
-            '<button data-sab-act="kitzoom" data-d="-1" aria-label="Zoom out">\u2212</button>' +
-            '<span class="z">' + Math.round((G.kitZ || 1) * 100) + '%</span>' +
-            '<button data-sab-act="kitzoom" data-d="1" aria-label="Zoom in">+</button>' +
-            '</div>';
-        }
-        /* The banner said the city's name AND its whole ledger. Given a
-           phone's width that ledger wrapped into twenty lines and the banner
-           grew to fill the board. It says the name and the size there; the
-           ledger is on the row under the board, where there is room for it. */
-        var yieldStr = y ? ['anna', 'kala', 'katha'].filter(function (k2) { return y[k2]; })
-          .map(function (k2) { return '+' + y[k2] + ' ' + ICON[k2]; }).join(' ') : '';
-        var gp = goalParts();
-        /* MITHU COMES IN TOO: the goal strip and his one next step, a tap away inside the city */
-        var mithuBtn = '<button class="sab-npgoal" data-sab-act="advise" aria-label="Mithu: ' + esc(advise().why) + '">' +
-            mascot('mithu', 'talk', 26).replace('margin:0 auto 6px', 'margin:0') +
-            '<span><i>🪔 ' + gp.lamps + (gp.katha ? ' · 📜 ' + gp.katha : '') + (gp.roads ? ' · 🛤 ' + gp.roads : '') +
-              (G.goal && !G.goal.met && !G.camp ? ' · ⏳ ' + Math.max(0, G.goal.due - G.t) : '') + '</i>' +
-            '<b>' + esc(advise().label) + ' →</b></span></button>';
-        var plate = alarm + kitbar + '<div class="sab-nameplate"><b>' +
-          esc(nameOf(s)) + (G.capital === id ? ' \u2605' : '') + '</b><span>' +
-          (narrow
-            ? 'lv ' + q.lv + ' \u00b7 ' + pop + ' praja'
-            : 'lv ' + q.lv + ' \u00b7 ' + pop + ' praja \u00b7 eat ' + (pop * T.eat) + ' ' +
-              ICON.anna + (yieldStr ? ' \u00b7 ' + yieldStr : '')) +
-          '</span>' +
-          /* THE GOAL STRIP comes into the city too (C.4 #4) */
-          '</div>' + (KITC ? mithuBtn : '') +
-          (KITC ? holdBarHTML(id) + compassHTML(id) : '')
-        /* THE STATIONS ARE THE ALLOCATION. The four kinds of praja stand at
-           their corners wearing the live count — and the −/+ that used to
-           live in tiles below now hang right on their shoulders. What each
-           job does rides the aria-label; the tiles below are gone. */
-        /* WHERE THE CREW STANDS depends on how much room there is. On a wide
-           screen they take the four corners and leave the city the middle. On
-           a phone four corner blocks ARE the screen — the board came out a
-           thin strip between them — so they stand in one row across the top
-           and the whole board below is the city. The lower pair also had to
-           climb out from under the shelf, which on a phone buried them. */
-        var totalJ = 0;
-        JOB_IDS.forEach(function (j2) { totalJ += j[j2]; });
-        /* THE CREW IS WHAT THE CITY HAS BUILT FOR. Four corners were four
-           roles because there were only ever four; now a role stands here
-           once its building does, and a city that has raised no wall simply
-           has no watch to arrange. */
-        /* ON THE BUILT BOARD THE CREW IS NOT A ROW OF CHIPS.
-           The chips were the only way to arrange people, so they were pinned
-           over the city however much of it they covered — and as soon as
-           there were more than four roles they began colliding with each
-           other. The built board has two better places for the same thing:
-           the People shelf in the shop, where a child DISCOVERS that a
-           workshop is what buys a karigar, and the figures standing on the
-           work itself. So the chips stay where they are still the only
-           answer: the painted plates, which have no shop. */
-        var CREW = KITC ? [] : JOB_IDS.filter(function (jid) {
-          return (jobOpen(id, jid) || j[jid] > 0) && spOf(jid);
-        });
-        /* WHERE THEY STAND, FOR HOWEVER MANY THERE ARE. The four corners were
-           hand-written per role, which only works while the roles are four.
-           Narrow lays them across the top in one strip; wide runs them down
-           the two sides, left column first, so a fifth and sixth have a place
-           to be without anything moving that already had one. */
-        var stPos = function (i2) {
-          if (narrow) {
-            var per = Math.max(1, Math.min(CREW.length, 4));
-            var col = i2 % per, row = Math.floor(i2 / per);
-            return 'left:' + (0.5 + col * (98 / per)).toFixed(1) + '%;top:' +
-                   (1 + row * 21) + '%';
-          }
-          var side = i2 % 2, tier = Math.floor(i2 / 2);
-          var top = (KITC && G.kitOpen ? 6 : 15) + tier * 27;
-          return 'left:' + (side ? '81%' : '1.5%') + ';top:' + top + '%';
-        };
-        var stations = CREW.map(function (jid, i2) {
-          var spw = spOf(jid); if (!spw) return '';
-          var jd = DATA.jobs[jid];
-          var canUp = totalJ < pop || (j.kisan > 0 && jid !== 'kisan');
-          return '<div class="sab-station" style="' + stPos(i2) + '">' +
-            '<img src="' + spw + '" alt=""><b>' + j[jid] + '</b>' +
-            '<i>' + esc(jd.name) + (jid === spec ? ' ×2' : '') + '</i>' +
-            '<span class="srow">' +
-            '<button class="pm" data-sab-act="job" data-j="' + jid + '" data-d="-1"' + (j[jid] ? '' : ' disabled') +
-            ' aria-label="One fewer ' + esc(jd.name) + ' — ' + esc(jd.what) + '">−</button>' +
-            '<button class="pm" data-sab-act="job" data-j="' + jid + '" data-d="1"' + (canUp ? '' : ' disabled') +
-            ' aria-label="One more ' + esc(jd.name) + ' — ' + esc(jd.what) + '">+</button>' +
-            '</span></div>';
-        }).join('');
-        /* the great one stands IN the city, glowing gently, one tap from
-           their deed — a painted role, present on the land like everything
-           else that matters here */
-        var herostand = '';
-        if (q.hero && !q.hero.gone) {
-          var hsp = spOf({ kheti: 'hero-annadata', shilpa: 'hero-sthapati', vidya: 'hero-acharya' }[s.kind]);
-          if (hsp) herostand = '<button class="sab-station sab-herostand" style="left:20%;bottom:31%"' +
-            ' data-sab-act="cjump" data-t="sab-sec-hero"' +
-            ' aria-label="' + esc(DATA.heroes[s.kind].name) + ' is here — see their deed">' +
-            '<img src="' + hsp + '" alt=""><i>' + esc(DATA.heroes[s.kind].name) + '</i></button>';
-        }
-        var badges = herostand;
-        if (inDispute(id)) badges += '<button class="sab-cbadge hot" style="right:2%" data-sab-act="cjump" ' +
-          'data-t="sab-sec-quarrel" aria-label="A quarrel — the panchayat sits"><em>⚡</em>panchayat</button>';
-        if (qq) badges += '<button class="sab-cbadge" style="right:' + (inDispute(id) ? 17 : 2) + '%" ' +
-          'data-sab-act="cjump" data-t="sab-sec-quest" aria-label="A quest waits"><em>📜</em>quest</button>';
-        if (q.hero && !q.hero.gone) badges += '<button class="sab-cbadge" style="left:2%;top:2.5%" ' +
-          'data-sab-act="cjump" data-t="sab-sec-hero" aria-label="A great one is here"><em>★</em>great one</button>';
-        /* THE SEAT OF THE REALM, on the sky: the capital card below is gone —
-           the crown badge wears the price and does the deed. */
-        if (G.capital !== id && sysOn('capital')) badges += '<button class="sab-cbadge cap" style="right:' + (KITC ? '8px;top:' + (narrow ? '112px' : '62px') : '2%;top:2.5%') + '" data-sab-act="cap"' +
-          (canPay(T.capCost) ? '' : ' disabled') +
-          ' aria-label="Make ' + esc(nameOf(s)) + ' the capital (' + costStr(T.capCost) + ').' +
-          (G.capital ? ' The capital is at ' + esc(nameOf(byId[G.capital])) + '.'
-                     : ' A capital never gathers dust, never quarrels, and adds +1 of everything.') + '">' +
-          '<em>👑</em>capital<u>' + costStr(T.capCost) + '</u></button>';
-        /* hearth smoke and a cart on the street — the town breathes */
-        var breath = '';
-        if (!REDUCED && !q.zzz) {
-          breath = '<span class="sab-smoke" style="left:26%;top:34%;animation-delay:-' + (nowS % 6.5).toFixed(1) + 's"></span>' +
-            '<span class="sab-smoke" style="left:57%;top:28%;animation-delay:-' + ((nowS + 2.3) % 6.5).toFixed(1) + 's"></span>' +
-            '<span class="sab-smoke" style="left:74%;top:38%;animation-delay:-' + ((nowS + 4.1) % 6.5).toFixed(1) + 's"></span>' +
-            (spOf('cart') ? (function () {
-              /* THE CART KEEPS TO THE CART ROAD. It used to slide dead
-                 straight across the picture at a fixed height, over walls,
-                 water and rooftops alike; now it rolls the plate's widest
-                 traced street — which on every plate is the one the painter
-                 drew for carts. */
-              if (atlas) {
-                var wide = 0, ws = -1;
-                atlas.roads.forEach(function (rd, ri2) {
-                  var xs = rd.map(function (pt) { return pt[0]; });
-                  var span = Math.max.apply(null, xs) - Math.min.apply(null, xs);
-                  if (span > ws) { ws = span; wide = ri2; }
-                });
-                return '<img class="sab-cross onroad" src="' + spOf('cart') + '" alt="" style="' +
-                  'animation-name:sabrd-' + id + '-' + wide + ';animation-duration:64s;' +
-                  'animation-delay:-' + ((nowS + 9) % 64).toFixed(1) + 's">';
-              }
-              return '<img class="sab-cross" src="' + spOf('cart') + '" alt="" style="animation-delay:-' +
-                ((nowS + 9) % 38).toFixed(1) + 's">';
-            })() : '');
-        }
-        /* THE BUILD PLOTS. The buildings were rows of text under the painting;
-           now the painting is the build board — Civ's own move. An unbuilt
-           plot is a ghost of the thing with its cost, a real button firing
-           the same 'build' action as the rows below (which stay: they carry
-           the full explanations). A built one stands on the scene for good,
-           and rises once, the first time this sitting sees it. */
-        bldSeenInit();
-        /* THE BUILDINGS STAND WHERE THEY BELONG. A row of plots along the
-           bottom edge put the granary on the street; the atlas now carries a
-           site for each one, read off the painting — the granary in the
-           middle of the largest field, the stepwell by the water, the bazaar
-           on the longest street, the rampart at the town's outer edge, the
-           fort inside the gate. Plates without an atlas keep the old row. */
-        var plots = '', PLOT_X = [0.5, 14.4, 28.3, 42.2, 56.1, 70, 84], plotPts = [];
-        var spots = (atlas && atlas.spots) || null;
-        Object.keys(BLD).filter(function (b2) {
-          if (BLD[b2].era > G.era) return false;
-          /* With the shelf on the board, an unbuilt plot is a second shop
-             that does not know the era rules: it was still offering era-0
-             Dholavira a thatched granary. What is BUILT keeps its plot,
-             because that plot is the door you tap to use it. */
-          if (KITC && !q.bld[b2]) return false;
-          return true;
-        }).slice(0, 7).forEach(function (bid, pi) {
-            var bd = BLD[bid], bsp = spOf(bid), left = PLOT_X[pi];
-            var at = kitPt(id, spots && spots[bid]);
-            var pos = at ? 'left:' + at[0] + '%;top:' + at[1] + '%;bottom:auto;transform:translate(-50%,-100%)'
-                         : 'left:' + left + '%';
-            plotPts.push(at ? [at[0], at[1]] : [left + 7.5, 98]);
-            var art2 = bsp ? '<img' + (q.bld[bid] ? '' : ' class="ghost"') + ' src="' + bsp + '" alt="">'
-                           : '<span style="font-size:26px">' + bd.icon + '</span>';
-            if (q.bld[bid]) {
-              var rise = !bldSeen[id + ':' + bid];
-              bldSeen[id + ':' + bid] = 1;
-              /* the built gurukul is a door, not a decoration: tap it to ask
-                 the teacher — the bell rings when a question is ready */
-              if (bid === 'gurukul') {
-                var ready = (G.quizAt[id] || -999) + quizCdNow() - G.t <= 0;
-                plots += '<button class="sab-plot built teach' + (rise && !REDUCED ? ' rise' : '') +
-                  '" style="' + pos + '" data-sab-act="' + (ready ? 'quizstart' : 'cjump') + '"' +
-                  (ready ? '' : ' data-t="sab-sec-guru"') +
-                  ' aria-label="The gurukul — ' + (ready ? 'the teacher will take a question' : 'the teacher rests') + '">' +
-                  art2 + (ready && !REDUCED ? '<b class="pbell">🔔</b>' : '') +
-                  '<i>' + esc(bd.name) + '</i></button>';
-              } else {
-                plots += '<div class="sab-plot built' + (rise && !REDUCED ? ' rise' : '') +
-                  '" style="' + pos + '" title="' + esc(bd.what) + '">' + art2 +
-                  '<i>' + esc(bd.name) + '</i></div>';
-              }
+        JOB_IDS.forEach(function (jid) {
+          var spw = spOf(jid); if (!spw) return;
+          for (var k = 0; k < Math.min(j[jid], 5) && wi < 12; k++) {
+            wi++;
+            var ht = 9 + (wi % 4) * 2;
+            if (!REDUCED && wi % 3 === 0 && atlas) {
+              var ri = wi % atlas.roads.length;
+              var dur = 54 + ((wi * 11) % 34);
+              walkers += '<img class="sab-walker onroad" src="' + spw + '" alt="" style="' +
+                'animation-name:sabrd-' + id + '-' + ri + ',sabwbob;' +
+                'animation-duration:' + dur + 's,1.4s;' +
+                'animation-delay:-' + ((nowS + wi * 3.7) % dur).toFixed(2) + 's,0s;' +
+                'height:' + ht + '%">';
+            } else if (!REDUCED && wi % 3 === 0) {
+              var dur2 = 48 + ((wi * 9) % 28);
+              walkers += '<img class="sab-walker" src="' + spw + '" alt="" style="' +
+                'animation-duration:' + dur2 + 's,1.4s;' +
+                'animation-delay:-' + ((nowS + wi * 3.7) % dur2).toFixed(2) + 's,0s;' +
+                'bottom:' + (1.5 + (wi % 5) * 2.2) + '%;height:' + ht + '%">';
+            } else if (stops.length) {
+              var sp2 = stops[(wi * 7) % stops.length];
+              walkers += '<img class="sab-stand onroad" src="' + spw + '" alt="" style="' +
+                'left:' + sp2[0] + '%;top:' + sp2[1] + '%;height:' + ht + '%;' +
+                'animation-delay:-' + ((nowS + wi) % 5).toFixed(1) + 's">';
             } else {
-              var c2 = costOf(bd.cost, 'building'), sh2 = canPay(c2) ? '' : shortOf(c2);
-              plots += '<button class="sab-plot' + (sh2 ? ' poor' : '') + '" style="' + pos + '" data-sab-act="build" data-b="' + bid + '"' +
-                (sh2 ? ' aria-disabled="true"' : '') +
-                ' aria-label="Build the ' + esc(bd.name) + ' — ' + esc(bd.what) + (sh2 ? '. It ' + esc(sh2) : '') + '">' + art2 +
-                '<i>' + esc(bd.name) + '</i><em>' + costStr(c2) + '</em>' + (sh2 ? '<u class="short">' + esc(sh2) + '</u>' : '') + '</button>';
-            }
-          });
-        /* a port keeps its boat moored — the city's kind, visible at a glance */
-        var moor = (PORTS.indexOf(id) >= 0 && spOf('boat'))
-          ? '<img class="sab-moor" src="' + spOf('boat') + '" alt="">' : '';
-        /* KHAZANA — the city's hidden treasure. A real artifact (sourced),
-           tucked at a spot on the plate: the folk whisper a hint below the
-           scene, a faint glint betrays it to a patient eye, and it can only
-           be found while the city LIVES — the fold takes unfound treasures
-           into memory with it. The spot is a real >=44px button, reachable
-           by tab as well as by hunting (accessibility is not a spoiler). */
-        var trez = (DATA.treasures || {})[id], treHunt = '', treHint = '';
-        if (trez && !G.tre[id]) {
-          /* NEVER TWO BUTTONS ON ONE SPOT (C7): where the hiding place falls on the scaffold,
-             the glint waits beside it instead — still on the plate, still findable */
-          var tx = trez.x, ty = trez.y, ma = atlas && !KITC ? atlas.mon : null;
-          if (!KITC) {
-            var pw = narrow ? 14 : 9;      /* a plot is at least 48px wide, a bigger share of a phone's plate */
-            var boxes = plotPts.map(function (pp) { return [pp[0] - pw, pp[1] - 20, pp[0] + pw, pp[1] + 2]; });
-            if (ma && !q.mon) boxes.push([ma[0] - 13, ma[1] - 44, ma[0] + 13, ma[1] + 6]);
-            var clear = function (x, y) {
-              return x > 4 && x < 96 && y > 8 && y < 92 && boxes.every(function (b) { return x + 4 < b[0] || x - 4 > b[2] || y + 5 < b[1] || y - 5 > b[3]; });
-            };
-            if (!clear(tx, ty)) {
-              var cand = null;
-              [8, 14, 20, 26, 32].some(function (d) {
-                return [[d, 0], [-d, 0], [0, -d], [0, d], [d, -d], [-d, -d], [d, d], [-d, d]].some(function (o) {
-                  if (clear(trez.x + o[0], trez.y + o[1])) { cand = [trez.x + o[0], trez.y + o[1]]; return true; }
-                  return false;
-                });
-              });
-              if (cand) { tx = cand[0]; ty = cand[1]; }
+              walkers += '<img class="sab-stand" src="' + spw + '" alt="" style="' +
+                'left:' + (7 + ((wi * 17) % 80)) + '%;' +
+                'bottom:' + (2 + (wi % 5) * 2.4) + '%;height:' + ht + '%;' +
+                'animation-delay:-' + ((nowS + wi) % 5).toFixed(1) + 's">';
             }
           }
-          treHunt = '<button class="sab-trespot" style="left:' + tx + '%;top:' + ty + '%"' +
-            ' data-sab-act="khazana" aria-label="Search here"><span class="glint">✦</span></button>';
-          treHint = '<div class="sab-treshint">🔍 ' + esc(FOLK[s.kind]) + ' whispers: “' +
-            esc(trez.hint) + '”</div>';
-        }
-        /* WALK MODE: the child's yatri (a tales-shelf buddy walks as the
-           piece; sacred and real figures never do — the explorer walks
-           instead) stands on the plate. Tap the plate or press the arrows
-           and they WALK there; the camera follows; walking onto the glint
-           digs the khazana. */
-        var yb2 = buddyPiece();
-        var ySrc2 = (yb2 && yb2.tier === 'tales' && yb2.src) || spOf('explorer');
-        var yatri = ySrc2 ? '<div class="sab-yatri" id="sab-yatri" style="left:' + av.x +
-          '%;top:' + av.y + '%"><img src="' + ySrc2 + '" alt=""></div>' : '';
-        var yav = kitPt(id, [av.x, av.y]);
-        if (KITC) yatri = ySrc2 ? '<div class="sab-yatri" id="sab-yatri" style="left:' +
-          yav[0].toFixed(2) + '%;top:' + yav[1].toFixed(2) + '%"><img src="' + ySrc2 +
-          '" alt=""></div>' : '';
-        /* THE BOARD SCROLLS; THE HUD DOES NOT. With everything in one
-           scrolling box the city's own nameplate drifted up the screen and
-           hung in the middle of it. The board now lives in its own scroller
-           and the nameplate, the stations, the shelf and the zoom sit on top
-           of it, pinned to the frame. */
-        h += '<div class="sab-scene' + (KITC ? ' iskit full' : '') +
-          (KITC && G.kitOpen ? ' shelfup' : '') + (narrow ? ' tight' : '') + '">' +
-          (KITC ? '<button class="sab-leave" data-sab-act="leave"' +
-            ' aria-label="Leave ' + esc(nameOf(s)) + ' and go back to the map">' +
-            '\u2190 <span>the map</span></button>' : '') +
-          /* ==============================================================
-             THE TURN BELONGS IN HERE TOO.
-             ==============================================================
-             The founder's note, and they are right: the city had no Agla Saal. In
-             Sochna that makes the city a dead end - you come in to plan, you spend
-             your coin, and then you have to walk back out to the map to spend the
-             year. tick() has taken a `forced` flag since the day Sochna was built
-             precisely so a turn could be asked for from inside a city ("you plan in
-             the city, then spend the turn", says the comment); I wrote the machinery
-             and never put the button anywhere a child could reach it.
-
-             The coins come with it, and that is not scope creep: this is the screen
-             where nearly all the spending happens, and it showed no totals at all. A
-             turn button that moves numbers you cannot see is half a button. */
-          cityTurnBar() +
-          (atlas && !KITC ? '<style>' + roadKeyframes(id) + '</style>' : '') +
-          (KITC ? '<div class="sab-view" id="sab-view">' : '') +
-          '<div class="sab-cam" id="sab-cam" style="transform:' + camStr() + '">' +
-          (KITC ? kitBoard(id, scaf + treHunt + '<div class="sab-plots">' + plots + '</div>' + yatri)
-                : '<img class="sab-hero' + (q.mon ? '' : ' dim') + '" src="' + heroArt + '" alt="">') +
-          (KITC ? '' : greenLayer(id)) +
-          '<div class="sab-praja" aria-hidden="true">' + breath + walkers + birds + moor + '</div>' +
-          (KITC ? '' : scaf + treHunt + '<div class="sab-plots">' + plots + '</div>' + yatri) +
-          '</div>' + (KITC ? '</div>' : '') +
-          plate + stations + badges + (KITC ? kitCalls(id) : '') +
-          (KITC ? kitDrawer(id) : growBtn(id)) + '</div>' +
-          (KITC ? '' : mithuBtn + treHint +
-            (q.mon ? '' : '<div class="sab-herocap">The city as it could be — raise the monument, ' +
-              'the scaffolding comes down, and the colours come back.</div>'));
-      }
-      var king = inKingdomOf(id);
-      if (king && !KITC) h += '<div class="sab-herocap" style="font-weight:800;color:var(--accent)">' +
-        motif('lotus', 20) + esc(G.kingdoms[king].name) + (king === id ? ' — this is the seat' : '') + '</div>';
-      /* with a plate, the stations ARE the people UI — the tiles stay only
-         for a city with no painting to stand them on */
-      if (!heroArt) h += '<div class="mono" style="margin-top:4px">The people · ' + pop + ' praja · eat ' +
-        (pop * T.eat) + ' \ud83c\udf3e each turn</div><div class="sab-jobs" id="sab-sec-people">' +
-        JOB_IDS.filter(function (jid) { return jobOpen(id, jid) || j[jid] > 0; }).map(function (jid) {
-          var jd = DATA.jobs[jid];
-          var up = 0;
-          JOB_IDS.forEach(function (j2) { up += j[j2]; });
-          up = up < pop;
-          return '<div class="sab-job">' +
-            '<span class="sab-tico" style="width:28px;height:28px;border-radius:9px">' +
-            ic({ kisan: 'wheat', karigar: 'hammer', kathakar: 'scroll', rakshak: 'shield',
-                 dwarpal: 'shield', dhanurdhar: 'shield' }[jid] || 'shield', 18) + '</span>' +
-            '<b>' + esc(jd.name) + (jid === spec ? ' \u00d72' : '') + '</b>' +
-            '<span class="row2">' +
-            '<button class="pm" data-sab-act="job" data-j="' + jid + '" data-d="-1"' + (j[jid] ? '' : ' disabled') + '>\u2212</button>' +
-            '<span class="n">' + j[jid] + '</span>' +
-            '<button class="pm" data-sab-act="job" data-j="' + jid + '" data-d="1"' + (up ? '' : ' disabled') + '>+</button>' +
-            '</span>' +
-            '<span class="what">' + esc(jd.what) + '</span>' +
-            '</div>';
-        }).join('') + '</div>';
-
-      /* A GREAT ONE, when one has risen here */
-      if (q.hero && !q.hero.gone && !KITC) {
-        var hd = DATA.heroes[s.kind];
-        /* the great one has a FACE now — an invented role, painted, never a
-           real person (docs/05: roles may be pieces; people may not) */
-        var hface = spOf({ kheti: 'hero-annadata', shilpa: 'hero-sthapati', vidya: 'hero-acharya' }[s.kind]);
-        if (q.hero.used) {
-          /* the deed is done: one quiet chip, not a whole card — the gift
-             still reads, and the page gets its air back */
-          h += '<div class="sab-mile" id="sab-sec-hero"><span class="mch star">★ ' +
-            esc(hd.name) + ' stays · ' + esc(hd.gift) + '</span></div>';
-        } else {
-        h += '<div class="sab-quest" id="sab-sec-hero" style="border-color:var(--accent)">' +
-          (hface ? '<img class="sab-heroface" src="' + hface + '" alt="">' : '') +
-          '<div class="who" style="color:var(--accent)">' +
-          motif('peacock', 22) + esc(hd.name) + ' is here · ' + esc(hd.gift) + '</div>';
-        if (!q.hero.used) {
-          h += '<p><b>' + esc(hd.deed) + '</b> — ' + esc(hd.deedWhat) + '.</p>' +
-            '<button class="sab-btn go" data-sab-act="deed">Ask for the great deed</button>';
-          if (G.era >= T.kingdomEra && !king)
-            h += '<button class="sab-btn" style="margin-left:8px" data-sab-act="crown"' +
-              (reach(id).filter(function (o) { return awake(o); }).length + 1 >= T.kingdomMin ? '' : ' disabled') +
-              '>Or: crown ' + esc(s.name) + ' — found a kingdom</button>' +
-              '<p class="tiny" style="color:var(--muted);margin:8px 0 0">A crown needs ' + T.kingdomMin +
-              ' awake towns joined by roads. Every town the roads reach shares the kingdom\u2019s strength (+1 of everything).</p>';
-        }
-        h += '</div>';
-        }
-      }
-
-      /* THE QUARREL COMES FIRST. If this town is in a dispute, the panchayat sits
-         before anything else gets built — that is what a panchayat is for. */
-      if (inDispute(id) && !KITC) {
-        var other = byId[G.disp.a === id ? G.disp.b : G.disp.a];
-        h += '<div class="sab-quest" id="sab-sec-quarrel" style="border-color:var(--accent3)"><div class="who" style="color:var(--accent3)">the panchayat sits · ' +
-          G.disp.left + 's</div>' +
-          '<p>' + esc(s.name) + ' and ' + esc(other.name) + ' have quarrelled over ' + esc(G.disp.over) +
-          '. The road between them carries nothing until it is settled.</p>' +
-          (G.tech.panchayat
-            ? '<button class="sab-btn go" data-sab-act="peace" data-i="-1">Let the five settle it (free — the Panchayat)</button>'
-            : G.disp.fix.map(function (f, i) {
-                var c = costOf(f.cost, 'peace');
-                return '<button class="sab-btn go" style="margin:4px 6px 0 0" data-sab-act="peace" data-i="' + i + '"' +
-                  (canPay(c) ? '' : ' disabled') + '>' + esc(f.what) + ' (' + costStr(c) + ')</button>';
-              }).join('')) +
-          '</div>';
-      }
-      /* THE MILESTONES, AS CHIPS. The works rows and the monument row were
-         three tall boxes retelling what the plate already shows (the scaffold
-         IS the monument button); one line of chips keeps the story. The full
-         rows remain for a city with no painting. */
-      if (heroArt && !KITC) {
-        h += '<div class="sab-mile" id="sab-sec-works">' +
-          (s.works || []).slice(0, 2).map(function (w2, i2) {
-            return '<span class="mch' + (q.lv > i2 ? ' done' : (q.lv === i2 ? ' next' : '')) + '"' +
-              (q.lv === i2 ? ' title="grow the city to build this"' : '') + '>' +
-              (q.lv > i2 ? '✓ ' : '') + esc(w2) + '</span>';
-          }).join('') +
-          (q.mon
-            ? '<span class="mch star" title="the monument stands — +2 📜, and the mist cannot touch this town">★ ' + esc(s.works[2]) + '</span>'
-            : '<span class="mch' + (q.lv >= 3 ? ' next' : '') + '" title="' +
-              (q.lv >= 3 ? 'raise it on the scaffold above' : 'a level-3 city may raise its monument') +
-              '">★ ' + esc(s.works[2]) + '</span>') +
-          '</div>';
-      } else if (!KITC)
-      h += '<div class="sab-works" id="sab-sec-works">' + (s.works || []).slice(0, 2).map(function (w, i) {
-        return '<div class="sab-work' + (q.lv > i ? ' built' : '') + (q.lv === i + 1 ? ' now' : '') + '">' +
-          '<i>' + (q.lv > i ? '✓' : (i + 1)) + '</i>' + esc(w) +
-          (q.lv === i ? '<span style="flex:1"></span><span class="tiny" style="color:var(--muted)">grow the city to build this</span>' : '') +
-          '</div>';
-      }).join('') +
-      /* THE MONUMENT — works[2], the thing this city is actually famous for. Building
-         it is a decision, not a level-up side effect: it is expensive, it needs a
-         level-3 town, and once it stands the city can never be forgotten — no dust,
-         no mist. A monument is a memory made of stone. */
-      (function () {
-        var mc = costOf(T.monCost[s.era], 'monument');
-        if (!q.mon && !monAllowed(id)) return '<div class="sab-work"><i>★</i>' + esc(s.works[2]) +
-          '<span style="flex:1"></span><span class="tiny" style="color:var(--muted)">a place to wake and to tell — never a monument to build here</span></div>';
-        if (q.mon) return '<div class="sab-work built" style="border-color:var(--accent2)"><i>★</i>' +
-          esc(s.works[2]) + '<span style="flex:1"></span><span class="tiny" style="color:var(--muted)">the monument stands — +2 📜, and the mist cannot touch this town</span></div>';
-        return '<div class="sab-work' + (q.lv >= 3 ? ' now' : '') + '"><i>★</i>' + esc(s.works[2]) +
-          '<span style="flex:1"></span>' +
-          (q.lv >= 3
-            ? '<button class="sab-btn go" data-sab-act="mon"' + (canPay(mc) ? '' : ' disabled') + '>Build the monument (' + costStr(mc) + ')</button>'
-            : '<span class="tiny" style="color:var(--muted)">a level-3 city may raise its monument</span>') +
-          '</div>';
-      })() + '</div>';
-
-      /* BUILD — the strategic coins: the same anna and kala also want to be roads,
-         growth and peace, and that tension is the game. */
-      /* the plate's plots ARE the build board (all five buildings fit);
-         the rows stay only for a city with no painting */
-      if (!heroArt) h += '<div class="mono" style="margin-top:4px">Build</div><div class="sab-jobs" id="sab-sec-build">' +
-        Object.keys(BLD).map(function (bid) {
-          var bd = BLD[bid];
-          if (bd.era > G.era) return '';
-          var bicon = '<span class="sab-tico" style="width:28px;height:28px;border-radius:9px;font-size:15px">' + bd.icon + '</span>';
-          if (q.bld[bid]) return '<div class="sab-job" style="opacity:.8" title="' + esc(bd.what) + '">' + bicon +
-            '<b>' + esc(bd.name) + '</b><span class="what">\u2713 built</span></div>';
-          var c = costOf(bd.cost, 'building');
-          return '<div class="sab-job" title="' + esc(bd.what) + '">' + bicon +
-            '<b>' + esc(bd.name) + '</b>' +
-            '<button class="sab-btn" style="min-height:40px;padding:6px 10px;font-size:12px" data-sab-act="build" data-b="' + bid + '"' +
-            (canPay(c) ? '' : ' disabled') + '>' + costStr(c) + '</button>' +
-            '<span class="what">' + esc(bd.what) + '</span>' +
-            '</div>';
-        }).join('') + '</div>';
-
-      /* THE CAPITAL — one city carries the realm. Moving it is how it always was:
-         the Magadha kings left Rajagriha for Pataliputra when the river roads mattered
-         more than the hills. */
-      if (G.capital !== id && !heroArt && sysOn('capital')) {
-        var cc = T.capCost;
-        h += '<div class="sab-quest" style="border-style:dashed"><div class="who">the seat of the realm</div>' +
-          '<p>' + (G.capital ? 'The capital is at ' + esc(byId[G.capital].name) + '. Moving it here costs the move itself.'
-                             : 'The realm has no capital yet. A capital never gathers dust, never quarrels, and adds +1 of everything.') + '</p>' +
-          '<button class="sab-btn" data-sab-act="cap"' + (canPay(cc) ? '' : ' disabled') + '>Make ' + esc(s.name) +
-          ' the capital (' + costStr(cc) + ')</button></div>';
-      }
-
-      /* THE GURUKUL — trivia as a living income. Build it and the teacher takes
-         questions; with Brahmi Script, questions about every woken city on the map. */
-      if (q.bld.gurukul && !KITC) {
-        var cd = Math.max(0, (G.quizAt[id] || -999) + quizCdNow() - G.t);
-        h += '<div class="sab-quest" id="sab-sec-guru"><div class="who">the gurukul</div>' +
-          (quiz && quiz.at === id
-            ? '<p>' + (quiz.of !== id ? 'About <b>' + esc(byId[quiz.of].name) + '</b>: ' : '') + esc(askList(byId[quiz.of])[quiz.qi || 0].q) + '</p>' +
-              (riddleMiss ? missCard(riddleMiss, 'quizaage') : riddleOptions(byId[quiz.of], quiz.qi).map(function (o) {
-                return '<button class="sab-btn" style="display:block;width:100%;text-align:left;margin:6px 0" data-sab-act="quiz" data-o="' + esc(o) + '">' + esc(o) + '</button>';
-              }).join(''))
-            : '<p>The teacher will take a question' + (G.tech.script ? ' about any woken city' : '') + '.</p>' +
-              '<button class="sab-btn" data-sab-act="quizstart"' + (cd > 0 ? ' disabled' : '') + '>' +
-              (cd > 0 ? 'The teacher rests (' + cd + (cd === 1 ? ' turn)' : ' turns)') : 'Ask me one (+' +
-                ((G.tech.script ? T.quizFarPay : T.quizPay) * (G.tech.press ? 2 : 1)) + ' 📜)') + '</button>') +
-          '</div>';
-      }
-      if (qq && !KITC) {
-        h += '<div class="sab-quest" id="sab-sec-quest"><div class="who">' + esc(FOLK[s.kind]) + ' asks</div>' +
-          '<p>' + esc(questText(qq, s)) + '</p>';
-        if (qq.kind === 'carry') {
-          h += '<button class="sab-btn go" data-sab-act="qcarry"' +
-            (connected(id) && G.res.kala >= T.eventAsk ? '' : ' disabled') + '>Bring it in (' + T.eventAsk + ' 🛠️)</button>' +
-            (!connected(id) ? '<p class="tiny" style="color:var(--muted);margin:8px 0 0">It needs a road into the city first.</p>' : '');
-        } else if (qq.kind === 'utsav') {
-          h += '<button class="sab-btn go" data-sab-act="qutsav"' +
-            (G.utsav <= 0 && G.res.anna >= utsavCost().anna && G.res.kala >= utsavCost().kala ? '' : ' disabled') +
-            '>Hold the utsav here (' + utsavCost().anna + ' 🌾 + ' + utsavCost().kala + ' 🛠️)</button>';
-        } else if (qq.kind === 'riddle') {
-          h += '<p class="sab-riddleq"><b>' + esc(askList(s)[0].q) + '</b></p>' +
-            (riddleMiss ? missCard(riddleMiss, 'qriddleaage') : riddleOptions(s).map(function (o) {
-              return '<button class="sab-btn" style="display:block;width:100%;text-align:left;margin:6px 0" ' +
-                'data-sab-act="qriddle" data-o="' + esc(o) + '">' + esc(o) + '</button>';
-            }).join(''));
-        } else {
-          h += '<p class="tiny" style="color:var(--muted)">This one is done out on the map — the scroll will close itself.</p>';
-        }
-        h += '</div>';
-      }
-      if (q.seen && !KITC) {
-        h += (window.IND_CITY_PHOTO_HTML ? window.IND_CITY_PHOTO_HTML(id) : '') +
-          (withheld(id + '.fact') ? '' : '<div class="sab-cfact">' + esc(s.fact) + '</div>');
-        (s.more || []).forEach(function (mf, mi) {
-          if (!withheld(id + '.more.' + mi)) h += '<div class="sab-cfact">' + esc(mf) + '</div>';
         });
       }
-      h += '</div>';
-      return h;
+      var birds = REDUCED ? '' :
+        '<svg class="sab-bird" viewBox="0 0 24 12" style="animation-duration:26s;animation-delay:-' +
+          (nowS % 26).toFixed(1) + 's"><path d="M2 8 Q7 2 12 7 Q17 2 22 8" fill="none" stroke="#2e2e40" stroke-width="1.6" stroke-linecap="round"/></svg>' +
+        '<svg class="sab-bird" viewBox="0 0 24 12" style="width:19px;animation-duration:34s;animation-delay:-' +
+          ((nowS + 12) % 34).toFixed(1) + 's;opacity:.6"><path d="M2 8 Q7 2 12 7 Q17 2 22 8" fill="none" stroke="#2e2e40" stroke-width="1.6" stroke-linecap="round"/></svg>';
+      /* THE SCAFFOLD IS THE BUTTON. At level 3 the bamboo itself is how you
+         raise the monument — it glows when the coins reach, wears its cost,
+         and one tap brings it down and the colours back. Below level 3 it
+         stands quiet with the reason on it. */
+      var scaf = '';
+      if (!q.mon && spOf('scaffold') && sysOn('monuments') && monAllowed(id)) {
+        var mc0 = costOf(T.monCost[s.era], 'monument');
+        /* the atlas knows where the monument belongs on this painting; on the built board it
+           stands on dry land a short walk from the heart (monCell, D.2 d) */
+        var mpt = KITC ? (monPin(id) || (atlas ? kitPt(id, atlas.mon) : null)) : (atlas ? kitPt(id, atlas.mon) : null);
+        var scafCSS = (tune.scaf && !KITC) ? tune.scaf
+          : (mpt ? 'left:' + mpt[0].toFixed(2) + '%;top:' + mpt[1].toFixed(2) +
+              '%;bottom:auto;transform:translate(-50%,' + (KITC ? '-84%' : '-62%') + ')' +
+              (KITC ? ';height:20%' : '') : '');
+        var scafStyle = scafCSS ? ' style="' + scafCSS + '"' : '';
+        if (q.monB) {
+          /* THE WORK IN HAND. The bamboo climbs in three visible stages and
+             the bar under it fills — a monument is a season's labour now,
+             and a raid at the wrong moment costs you a stage. */
+          var stg = monStage(id);
+          scaf = '<button class="sab-scafbtn building st' + stg + '"' +
+            ' style="' + scafCSS + ';--pc:' + (monPct(id) * 100).toFixed(1) + '%"' +
+            ' data-sab-act="cjump" data-t="sab-sec-works"' +
+            ' aria-label="' + esc(s.works[2]) + ' — rising, stage ' + stg + ' of ' + T.monStages + '">' +
+            '<img src="' + spOf('scaffold') + '" alt=""><em>raising \u00b7 stage ' + stg +
+            ' of ' + T.monStages + '</em></button>';
+        } else if (q.lv >= 3) {
+          scaf = '<button class="sab-scafbtn' + (canPay(mc0) ? ' can' : '') + '"' + scafStyle + ' data-sab-act="mon"' +
+            (canPay(mc0) ? '' : ' disabled') +
+            ' aria-label="Begin the monument — ' + esc(s.works[2]) + ' (' + costStr(mc0) + ')">' +
+            '<img src="' + spOf('scaffold') + '" alt=""><em>' +
+            (canPay(mc0) ? 'Begin it! ' : '') + '<span class="ct">' + costStr(mc0) + '</span></em></button>';
+        } else {
+          scaf = '<button class="sab-scafbtn"' + scafStyle + ' data-sab-act="cjump" data-t="sab-sec-works"' +
+            ' aria-label="' + esc(s.works[2]) + ' — a level-3 city may raise it">' +
+            '<img src="' + spOf('scaffold') + '" alt=""><em>grows at level 3</em></button>';
+        }
+      } else if (q.mon && KITC) {
+        /* MONUMENTS STICK (sabhyata-master D.2 a). In the drawn cities a finished monument was
+           drawn as NOTHING: the scaffold went and empty water was left. It stands now, where the
+           scaffold stood — the city's own painting in a stone niche on the kit's plinth, with its
+           star and its name — and stays for the rest of the game. */
+        var mpt2 = monPin(id) || (atlas ? kitPt(id, atlas.mon) : null);
+        var monCSS = mpt2 ? 'left:' + mpt2[0].toFixed(2) + '%;top:' + mpt2[1].toFixed(2) +
+          '%;bottom:auto;transform:translate(-50%,-84%)' : '';
+        scaf = '<button class="sab-monstand" data-sab-act="cjump" data-t="sab-sec-works"' +
+          (monCSS ? ' style="' + monCSS + '"' : '') +
+          ' aria-label="' + esc(s.works[2]) + ' — the monument stands; this city never fades">' +
+          (artOf(id) ? '<span class="niche" style="background-image:url(' + artOf(id) + ')"></span>' : '') +
+          '<img class="plinth" src="art/kit/mn-plinth/0.png" alt="">' +
+          '<em>\u2605 ' + esc(s.works[2]) + '</em></button>';
+      }
+      /* DUST ON THE HORIZON. When something is coming for this city the
+         plate says so, names it, and counts the watch it has against the
+         watch it needs — twenty seconds to put hands on the gate. */
+      var alarm = '';
+      if (G.warn && G.warn.id === id) {
+        var wr = null; (DATA.raids || []).forEach(function (r3) { if (r3.id === G.warn.raid) wr = r3; });
+        var dfn = defenceOf(id);
+        var need = (wr ? wr.str : 5) + Math.floor(G.era / 3) + (keyCity(id) ? 2 : 0);
+        alarm = '<div class="sab-alarm' + (dfn.total >= need ? ' ready' : '') + '" role="status">' +
+          '<b>\u26a0 ' + esc(wr ? wr.warn : 'Something is coming') + '</b>' +
+          '<span>' + Math.max(0, G.warn.at - G.t) + ' turns \u00b7 the gate holds ' + dfn.total +
+          ' of ' + need + (dfn.help ? ' (' + dfn.help + ' marching in)' : '') + '</span></div>';
+      }
+      /* turn the view a quarter, and step the zoom: buttons and nothing else (the founder's rule).
+         "TURN" read as "end the turn" (D.1 #6), so it says View and wears a camera. */
+      var kitbar = KITC ? '<div class="sab-kitbar" data-key="kitbar">' + compassHTML(id) +
+          '<button data-sab-act="kitturn" class="sab-viewbtn" aria-label="Turn the view a quarter — the camera, not the year">' + ic('turn', 24) + '<u>\u27f3 View</u></button>' +
+          '<button data-sab-act="kitzoom" data-d="1" aria-label="Zoom in">' + ic('plus', 24) + '</button>' +
+          '<button data-sab-act="kitzoom" data-d="-1" aria-label="Zoom out">' + ic('minus', 24) + '</button>' +
+          '<span class="z">' + Math.round((G.kitZ || 1) * 100) + '%</span></div>' : '';
+      var gp = goalParts(), ad = advise();
+      /* MITHU COMES IN TOO: his one next step, and the tap that does it */
+      var mithuBtn = '<button class="sab-npgoal" data-sab-act="advise" aria-label="Mithu: ' + esc(ad.why) + '"><img class="face" src="art/mithu.png" alt="">' +
+          '<span class="tx"><b>' + esc(ad.label) + '</b><i>🪔 ' + gp.lamps + (gp.katha ? ' · 📜 ' + gp.katha : '') + (gp.roads ? ' · 🛤 ' + gp.roads : '') +
+          (G.goal && !G.goal.met && !G.camp ? ' · ⏳ ' + Math.max(0, G.goal.due - G.t) + ' turns' : '') + '</i></span>' + ic('next', 24) + '</button>';
+      /* hearth smoke and a cart on the street — the town breathes */
+      var breath = '';
+      if (!REDUCED && !q.zzz) {
+        breath = '<span class="sab-smoke" style="left:26%;top:34%;animation-delay:-' + (nowS % 6.5).toFixed(1) + 's"></span>' +
+          '<span class="sab-smoke" style="left:57%;top:28%;animation-delay:-' + ((nowS + 2.3) % 6.5).toFixed(1) + 's"></span>' +
+          '<span class="sab-smoke" style="left:74%;top:38%;animation-delay:-' + ((nowS + 4.1) % 6.5).toFixed(1) + 's"></span>' +
+          (spOf('cart') ? (function () {
+            /* THE CART KEEPS TO THE CART ROAD. It used to slide dead
+               straight across the picture at a fixed height, over walls,
+               water and rooftops alike; now it rolls the plate's widest
+               traced street — which on every plate is the one the painter
+               drew for carts. */
+            if (atlas) {
+              var wide = 0, ws = -1;
+              atlas.roads.forEach(function (rd, ri2) {
+                var xs = rd.map(function (pt) { return pt[0]; });
+                var span = Math.max.apply(null, xs) - Math.min.apply(null, xs);
+                if (span > ws) { ws = span; wide = ri2; }
+              });
+              return '<img class="sab-cross onroad" src="' + spOf('cart') + '" alt="" style="' +
+                'animation-name:sabrd-' + id + '-' + wide + ';animation-duration:64s;' +
+                'animation-delay:-' + ((nowS + 9) % 64).toFixed(1) + 's">';
+            }
+            return '<img class="sab-cross" src="' + spOf('cart') + '" alt="" style="animation-delay:-' +
+              ((nowS + 9) % 38).toFixed(1) + 's">';
+          })() : '');
+      }
+      /* THE BUILD PLOTS. The buildings were rows of text under the painting;
+         now the painting is the build board — Civ's own move. An unbuilt
+         plot is a ghost of the thing with its cost, a real button firing
+         the same 'build' action as the rows below (which stay: they carry
+         the full explanations). A built one stands on the scene for good,
+         and rises once, the first time this sitting sees it. */
+      bldSeenInit();
+      /* THE BUILDINGS STAND WHERE THEY BELONG. A row of plots along the
+         bottom edge put the granary on the street; the atlas now carries a
+         site for each one, read off the painting — the granary in the
+         middle of the largest field, the stepwell by the water, the bazaar
+         on the longest street, the rampart at the town's outer edge, the
+         fort inside the gate. Plates without an atlas keep the old row. */
+      var plots = '', PLOT_X = [0.5, 14.4, 28.3, 42.2, 56.1, 70, 84], plotPts = [];
+      var spots = (atlas && atlas.spots) || null;
+      Object.keys(BLD).filter(function (b2) {
+        if (BLD[b2].era > G.era) return false;
+        /* With the shelf on the board, an unbuilt plot is a second shop
+           that does not know the era rules: it was still offering era-0
+           Dholavira a thatched granary. What is BUILT keeps its plot,
+           because that plot is the door you tap to use it. */
+        if (KITC && !q.bld[b2]) return false;
+        return true;
+      }).slice(0, 7).forEach(function (bid, pi) {
+          var bd = BLD[bid], bsp = spOf(bid), left = PLOT_X[pi];
+          var at = kitPt(id, spots && spots[bid]);
+          var pos = at ? 'left:' + at[0] + '%;top:' + at[1] + '%;bottom:auto;transform:translate(-50%,-100%)'
+                       : 'left:' + left + '%';
+          plotPts.push(at ? [at[0], at[1]] : [left + 7.5, 98]);
+          var art2 = bsp ? '<img' + (q.bld[bid] ? '' : ' class="ghost"') + ' src="' + bsp + '" alt="">'
+                         : '<span style="font-size:26px">' + bd.icon + '</span>';
+          if (q.bld[bid]) {
+            var rise = !bldSeen[id + ':' + bid];
+            bldSeen[id + ':' + bid] = 1;
+            /* the built gurukul is a door, not a decoration: tap it to ask
+               the teacher — the bell rings when a question is ready */
+            if (bid === 'gurukul') {
+              var ready = (G.quizAt[id] || -999) + quizCdNow() - G.t <= 0;
+              plots += '<button class="sab-plot built teach' + (rise && !REDUCED ? ' rise' : '') +
+                '" style="' + pos + '" data-sab-act="' + (ready ? 'quizstart' : 'cjump') + '"' +
+                (ready ? '' : ' data-t="sab-sec-guru"') +
+                ' aria-label="The gurukul — ' + (ready ? 'the teacher will take a question' : 'the teacher rests') + '">' +
+                art2 + (ready && !REDUCED ? '<b class="pbell">🔔</b>' : '') +
+                '<i>' + esc(bd.name) + '</i></button>';
+            } else {
+              plots += '<div class="sab-plot built' + (rise && !REDUCED ? ' rise' : '') +
+                '" style="' + pos + '" title="' + esc(bd.what) + '">' + art2 +
+                '<i>' + esc(bd.name) + '</i></div>';
+            }
+          } else {
+            var c2 = costOf(bd.cost, 'building'), sh2 = canPay(c2) ? '' : shortOf(c2);
+            plots += '<button class="sab-plot' + (sh2 ? ' poor' : '') + '" style="' + pos + '" data-sab-act="plot" data-b="' + bid + '"' +
+              ' aria-label="Build the ' + esc(bd.name) + ' — ' + esc(bd.what) + (sh2 ? '. It ' + esc(words(sh2)) : '') + '">' + art2 +
+              '<em>' + esc(costStr(c2)) + '</em></button>';
+          }
+        });
+      /* a port keeps its boat moored — the city's kind, visible at a glance */
+      var moor = (PORTS.indexOf(id) >= 0 && spOf('boat'))
+        ? '<img class="sab-moor" src="' + spOf('boat') + '" alt="">' : '';
+      /* KHAZANA — the city's hidden treasure. A real artifact (sourced),
+         tucked at a spot on the plate: the folk whisper a hint below the
+         scene, a faint glint betrays it to a patient eye, and it can only
+         be found while the city LIVES — the fold takes unfound treasures
+         into memory with it. The spot is a real >=44px button, reachable
+         by tab as well as by hunting (accessibility is not a spoiler). */
+      var trez = (DATA.treasures || {})[id], treHunt = '';
+      if (trez && !G.tre[id]) {
+        /* NEVER TWO BUTTONS ON ONE SPOT (C7): where the hiding place falls on the scaffold,
+           the glint waits beside it instead — still on the plate, still findable */
+        var tx = trez.x, ty = trez.y, ma = atlas && !KITC ? atlas.mon : null;
+        if (!KITC) {
+          var pw = narrow ? 14 : 9;      /* a plot is at least 48px wide, a bigger share of a phone's plate */
+          var boxes = plotPts.map(function (pp) { return [pp[0] - pw, pp[1] - 20, pp[0] + pw, pp[1] + 2]; });
+          if (ma && !q.mon) boxes.push([ma[0] - 13, ma[1] - 44, ma[0] + 13, ma[1] + 6]);
+          var clear = function (x, y) {
+            return x > 4 && x < 96 && y > 8 && y < 92 && boxes.every(function (b) { return x + 4 < b[0] || x - 4 > b[2] || y + 5 < b[1] || y - 5 > b[3]; });
+          };
+          if (!clear(tx, ty)) {
+            var cand = null;
+            [8, 14, 20, 26, 32].some(function (d) {
+              return [[d, 0], [-d, 0], [0, -d], [0, d], [d, -d], [-d, -d], [d, d], [-d, d]].some(function (o) {
+                if (clear(trez.x + o[0], trez.y + o[1])) { cand = [trez.x + o[0], trez.y + o[1]]; return true; }
+                return false;
+              });
+            });
+            if (cand) { tx = cand[0]; ty = cand[1]; }
+          }
+        }
+        treHunt = '<button class="sab-trespot" style="left:' + tx + '%;top:' + ty + '%"' +
+          ' data-sab-act="khazana" aria-label="Search here"><span class="glint">✦</span></button>';
+      }
+      /* WALK MODE: the child's yatri (a tales-shelf buddy walks as the
+         piece; sacred and real figures never do — the explorer walks
+         instead) stands on the plate. Tap the plate or press the arrows
+         and they WALK there; the camera follows; walking onto the glint
+         digs the khazana. */
+      var yb2 = buddyPiece();
+      var ySrc2 = (yb2 && yb2.tier === 'tales' && yb2.src) || spOf('explorer');
+      var yatri = ySrc2 ? '<div class="sab-yatri" id="sab-yatri" style="left:' + av.x +
+        '%;top:' + av.y + '%"><img src="' + ySrc2 + '" alt=""></div>' : '';
+      var yav = kitPt(id, [av.x, av.y]);
+      if (KITC) yatri = ySrc2 ? '<div class="sab-yatri" id="sab-yatri" style="left:' +
+        yav[0].toFixed(2) + '%;top:' + yav[1].toFixed(2) + '%"><img src="' + ySrc2 +
+        '" alt=""></div>' : '';
+      var rep = reportHTML(), crewOn = !KITC && !!G.kitOpen;
+      var king = inKingdomOf(id);
+      return '<div class="sab-city" data-key="city-' + id + '" role="dialog" aria-label="' + esc(nameOf(s)) + (king ? ', in ' + esc(G.kingdoms[king].name) : '') + '">' +
+        '<div class="sab-scene' + (KITC ? ' iskit full' : ' painted') + (G.kitOpen ? ' shelfup' : '') + (hold && KITC ? ' holding' : '') + (narrow ? ' tight' : '') + '">' +
+        cityBand(id) +
+        (atlas && !KITC ? '<style>' + roadKeyframes(id) + '</style>' : '') +
+        '<div class="sab-view" id="sab-view"><div class="sab-cam" id="sab-cam">' +
+          (KITC ? kitBoard(id, scaf + treHunt + '<div class="sab-plots">' + plots + '</div>' + yatri)
+            : '<div class="sab-plate"><img class="sab-hero' + (q.mon ? '' : ' dim') + '" src="' + heroArt + '" alt="">' + greenLayer(id) +
+              '<div class="sab-praja" aria-hidden="true">' + breath + walkers + birds + moor + '</div>' +
+              scaf + treHunt + '<div class="sab-plots">' + plots + '</div>' + yatri + '</div>') +
+        '</div></div>' +
+        alarm + kitbar + (rep && !alarm ? '<div class="sab-cityrep">' + rep + '</div>' : '') + mithuBtn +
+        '<div class="sab-cbar">' + (KITC ? kitDrawer(id, 'handle') : crewHandle(id)) + growBtn(id) + cityTurnBar() + '</div>' +
+        kitCalls(id) + (KITC ? holdBarHTML(id) + (hold ? '' : kitDrawer(id)) : crewOn ? crewDrawer(id, j, pop, spec) : '') +
+        '</div></div>';
+    }
+    /* A PAINTED CITY HAS NO SHELF — its plots stand on the painting with their prices — but it has
+       people, and this is where they are put to work */
+    function crewOf(id) { var j = jobsOf(id); return JOB_IDS.filter(function (jid) { return (jobOpen(id, jid) || j[jid] > 0) && spOf(jid); }); }
+    function crewHandle(id) {
+      if (G.kitOpen || !crewOf(id).length || !sysOn('jobs')) return '';
+      return '<button class="sab-dhandle" data-sab-act="kitopen" aria-expanded="false" aria-label="The people of ' + esc(nameOf(byId[id])) + ' and their work"><em>👤</em><b>People</b></button>';
+    }
+    function crewDrawer(id, j, pop, spec) {
+      var total = 0; JOB_IDS.forEach(function (k) { total += j[k]; });
+      return '<div class="sab-crew" data-key="crew" role="group" aria-label="People">' + crewOf(id).map(function (jid) {
+        var jd = DATA.jobs[jid], up = total < pop || (j.kisan > 0 && jid !== 'kisan');
+        return '<div class="sab-station" data-key="st' + jid + '"><img src="' + spOf(jid) + '" alt=""><b>' + j[jid] + '</b><i>' + esc(jd.name) + (jid === spec ? ' ×2' : '') + '</i><span class="srow">' +
+          '<button class="pm" data-sab-act="job" data-j="' + jid + '" data-d="-1"' + (j[jid] ? '' : ' disabled') + ' aria-label="One fewer ' + esc(jd.name) + ' — ' + esc(jd.what) + '">−</button>' +
+          '<button class="pm" data-sab-act="job" data-j="' + jid + '" data-d="1"' + (up ? '' : ' disabled') + ' aria-label="One more ' + esc(jd.name) + ' — ' + esc(jd.what) + '">+</button></span></div>';
+      }).join('') + '<button class="sab-dclose" data-sab-act="kitopen" aria-label="Close">' + ic('close', 20) + '</button></div>';
     }
     /* THE CITY IS A PAGE, NOT A POPUP. It used to render absolutely positioned
        inside the map box — overflow hidden, 64vh tall — so its details could not
@@ -7957,8 +7184,8 @@
          panel at 100%; unusable full-screen at 200%. */
       var vOld = D.getElementById('sab-view');
       var keepV = vOld ? { l: vOld.scrollLeft, t: vOld.scrollTop } : null;
-      hostEl.innerHTML = open ? cityHTML(city) : '';
-      if (keepV) {
+      patch(hostEl, open ? cityHTML(city) : '');
+      if (keepV && open && D.getElementById('sab-view') !== vOld) {
         /* AFTER THE BOARD IS SIZED, NOT BEFORE. fit() is what gives the board
            its width and height; until it has run the fresh view has nothing to
            scroll, so a scrollLeft set here is clamped straight back to zero.
@@ -7977,7 +7204,7 @@
          scroll under it — a fixed surface over a scrolling page is how you
          get a city that slides away when a thumb brushes the edge. */
       try {
-        D.body.classList.toggle('sab-full', !!(open && kitOn(city)));
+        D.body.classList.toggle('sab-full', !!open);
       } catch (e0) {}
       paintSheet();   /* the sheet is the city's nav while inside */
       /* pin on repaint AND on the way out — swapping a page-sized block either way
@@ -7986,17 +7213,13 @@
       if (open && !cityOpened) {
         cityOpened = true; cityReturnY = keepY;
         /* the way out lives on the bar now — land the focus on its Map pill */
-        var f = D.querySelector('#sab-sheet .sab-act') || hostEl.querySelector('button');
+        var f = hostEl.querySelector('.sab-leave');
         if (f) f.focus({ preventScroll: true });
-        /* the topbar is sticky: without a scroll margin the nameplate and the
-           sky badges land underneath it and the city seems to have no name */
-        var hdr = D.querySelector('.topbar');
-        hostEl.style.scrollMarginTop = hdr ? (hdr.getBoundingClientRect().height + 8) + 'px' : '96px';
-        hostEl.scrollIntoView({ block: 'start' });
+        if (!kitOn(city)) plateLook();
       }
       /* the held piece's threads follow it (C8); with empty hands they go */
       if (open && hold && hold.cell && kitOn(city)) showThreads(city, { p: hold.p, x: hold.cell.x, y: hold.cell.y, f: hold.f || 0 }, 0);
-      else if (!threadTimed) showThreads(null);
+      else if (!threadTimed || !city || overlay || G.callAt || G.callsOpen || G.kitOpen) showThreads(null);   /* the why goes as soon as something else is opened */
       if (!open && cityOpened) {
         cityOpened = false;
         /* walking out shows you the map — deliberately. The page collapses to the
@@ -8017,26 +7240,25 @@
        bottom stay reachable). Touch walks, arrows walk (both, house
        rule), and arriving within reach of the treasure spot digs it.
        ================================================================ */
-    var CAM_S = 1.22;
-    function camStr() {
-      /* the painted plate is a wide picture and wants a camera pushed into it;
-         the built board IS the city, edge to edge, and cropping it throws away
-         the half you were about to look at.
-         ASKED OF THE CITY, NOT THE MODE. Eight cities have a board and the
-         other twenty-three are still paintings; asking the global flag took
-         the camera away from every one of those paintings the moment the kit
-         became the default, and the yatri walked out of frame. */
-      if (kitOn(city)) return 'scale(1) translate(0,0)';
-      var fit = function (p, o) {
-        var t = (0.5 - o) / CAM_S + o - p / 100;
-        var lo = o + (1 - o) / CAM_S - 1, hi = o - o / CAM_S;
-        return (Math.max(lo, Math.min(hi, t)) * 100).toFixed(2);
-      };
-      return 'scale(' + CAM_S + ') translate(' + fit(av.x, 0.5) + '%,' + fit(av.y, 0.6) + '%)';
+    /* the painted plate is as tall as the window and wider than a phone: it is panned like the built
+       board, and it opens on its own heart. The view follows the yatri when they walk out of it. */
+    function plateLook() {
+      var v = kitView(), pl = D.querySelector('#sab-view .sab-plate'), at = plateOf(city), p = (at && (at.mon || at.plaza)) || [50, 50];
+      if (!v || !pl) return;
+      v.scrollLeft = pl.offsetLeft + pl.offsetWidth * p[0] / 100 - v.clientWidth / 2;
+      v.scrollTop = pl.offsetHeight * p[1] / 100 - v.clientHeight * .45;
+      /* and every place to build is up out of the buttons, as far as the painting allows */
+      var bar = D.querySelector('.sab-cbar'), goal = D.querySelector('.sab-npgoal'), vt = v.getBoundingClientRect().top, lo = 0, hi = 1e9;
+      [].forEach.call(pl.querySelectorAll('.sab-plot'), function (x) { var r = x.getBoundingClientRect(); lo = Math.max(lo, r.bottom); hi = Math.min(hi, r.top); });
+      var clear = Math.min(bar ? bar.getBoundingClientRect().top : 1e9, gm && goal ? goal.getBoundingClientRect().top : 1e9) - 10;
+      if (lo > clear && hi < 1e9) v.scrollTop += Math.min(lo - clear, Math.max(0, hi - vt - 8));
     }
     function camFollow() {
-      var cam = D.getElementById('sab-cam');
-      if (cam) cam.style.transform = camStr();
+      var v = kitView(), pl = city && !kitOn(city) && D.querySelector('#sab-view .sab-plate'); if (!v || !pl) return;
+      var x = pl.offsetLeft + pl.offsetWidth * av.x / 100, y = pl.offsetHeight * av.y / 100, l = v.scrollLeft, t = v.scrollTop;
+      if (x < l + 70) l = x - 140; else if (x > l + v.clientWidth - 70) l = x - v.clientWidth + 140;
+      if (y < t + 90) t = y - 160; else if (y > t + v.clientHeight - 190) t = y - v.clientHeight + 260;
+      if (l !== v.scrollLeft || t !== v.scrollTop) { try { v.scrollTo({ left: l, top: t, behavior: STILL ? 'auto' : 'smooth' }); } catch (e) { v.scrollLeft = l; v.scrollTop = t; } }
     }
     function arrive() {
       if (!city) return;
@@ -8108,10 +7330,10 @@
       /* no coin here: one pay door, for learning (games spec §1.2) */
       var tzs = byId[city];
       fxAt(tzs.x, tzs.y, 'glory');
-      showOverlay('<div class="mono" style="color:var(--accent2)">\u2726 khazana \u2014 found!</div>' +
+      showOverlay('<div class="mono">Khazana \u2014 found</div>' +
         '<h3>' + esc(tz.name) + '</h3><p>' + esc(tz.what) + '</p>' +
-        '<p class="tiny" style="color:var(--accent);font-weight:700">\ud83e\ude99 +20 \u00b7 +20 \ud83d\udcdc \u2014 a story worth keeping</p>' +
-        '<p class="tiny" style="color:var(--muted)">' + esc(tz.src) + '</p>' +
+        '<p class="sab-gain">+20 \ud83d\udcdc</p>' +
+        '<details class="sab-know"><summary>Know more</summary><p>' + esc(tz.src) + '</p></details>' +
         '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Into the pothi</button></div>');
       say('Khazana! ' + tz.name + ' found at ' + nameOf(tzs) + '.', 'warm');
       paintCity();
@@ -8144,22 +7366,16 @@
         var eu = eurekaPct(t);
         /* a thing that waits on another sits under it and hangs off it: the
            relationship is the point, and a sentence is the weakest way to draw one */
-        return head + '<div class="sab-work' + (have ? ' built' : busy ? ' now atwork' : ' now') +
-          (soon || shut ? ' sab-shut' : '') + ((t.needs || []).length ? ' sab-branch' : '') + '">' +
-          (va ? '<img class="sab-vthumb" src="' + va + '" alt=""' + (have ? '' : ' style="filter:grayscale(.8)"') + '>' : '<i>' + (have ? '✓' : '?') + '</i>') +
-          '<span><b>' + esc(t.name) + '</b> · <span class="tiny" style="color:var(--muted)">' + esc(t.what) + '</span>' +
+        return head + workCard(have ? 'built' : busy ? 'now atwork' : 'now', soon || shut, va ? '<img class="sab-vthumb" src="' + va + '" alt="">' : '<span class="mk">' + (have ? ic('tick', 22) : '?') + '</span>',
+          t.name, t.what,
           (soon ? '<span class="sab-need">next age</span>'
                 : shut ? '<span class="sab-need">after ' + esc(techMissing(t).join(' and ')) + '</span>' : '') +
           (!have && !soon && !shut && eu ? '<span class="sab-eu">⚡ you already know ' +
-             Math.round(eu * 100) + '% of this — ' + eurekaCount(t.boost.of) + ' built</span>' : '') +
-          (busy ? '<span class="sab-projbar" style="--pc:' + (projPct() * 100).toFixed(1) + '%">' +
-            '<i></i><b>' + Math.round(projPct() * 100) + '%</b></span>' : '') + '</span>' +
-          '<span style="flex:1"></span>' +
-          (have ? '' : busy ? '<span class="tiny" style="color:var(--accent);font-weight:800">at work</span>'
-            : soon || shut ? ''
+             Math.round(eu * 100) + '% of this — ' + eurekaCount(t.boost.of) + ' built</span>' : ''),
+          busy ? '<span class="sab-projbar" style="--pc:' + (projPct() * 100).toFixed(1) + '%"><i></i><b>at work · ' + Math.round(projPct() * 100) + '%</b></span>'
+            : have ? '' : soon || shut ? ''
             : '<button class="sab-btn" data-sab-act="tech" data-t="' + t.id + '"' +
-            (canPay(c) && !G.proj ? '' : ' disabled') + '>' + costStr(c) + '</button>') +
-          '</div>';
+            (canPay(c) && !G.proj ? '' : ' disabled') + '>' + costStr(c) + '</button>');
       }).join('');
 
       /* ---- RITI: the second tree ---- */
@@ -8175,19 +7391,12 @@
         var shut = !soon && !ritiOpenFor(r);
         var c = costOf(r.cost, 'riti');
         var card = POL_BY[r.gives] || {};
-        return rhead + '<div class="sab-work' + (have ? ' built' : ' now') + (soon || shut ? ' sab-shut' : '') +
-          ((r.needs || []).length ? ' sab-branch' : '') + '">' +
-          '<i>' + (have ? '✓' : '○') + '</i>' +
-          '<span><b>' + esc(r.name) + '</b> · <span class="tiny" style="color:var(--muted)">' +
-          esc(r.what) + '</span>' +
-          '<span class="tiny" style="color:var(--accent2);font-weight:800">opens “' + esc(card.name || '') + '”</span>' +
+        return rhead + workCard(have ? 'built' : 'now', soon || shut, '<span class="mk">' + (have ? ic('tick', 22) : ic('scroll', 22)) + '</span>', r.name, r.what,
+          '<span class="sab-opens">opens “' + esc(card.name || '') + '”</span>' +
           (soon ? '<span class="sab-need">next age</span>'
-                : shut ? '<span class="sab-need">after ' + esc(ritiMissing(r).join(' and ')) + '</span>' : '') +
-          '</span><span style="flex:1"></span>' +
-          (have || soon || shut ? '' :
-            '<button class="sab-btn" data-sab-act="riti" data-r="' + r.id + '"' +
-            (canPay(c) ? '' : ' disabled') + '>' + costStr(c) + '</button>') +
-          '</div>';
+                : shut ? '<span class="sab-need">after ' + esc(ritiMissing(r).join(' and ')) + '</span>' : ''),
+          have || soon || shut ? '' :
+            '<button class="sab-btn" data-sab-act="riti" data-r="' + r.id + '"' + (canPay(c) ? '' : ' disabled') + '>' + costStr(c) + '</button>');
       }).join('');
 
       /* ---- THE SLOTS. Swapping is free; the cost was the custom, not the card. ---- */
@@ -8217,70 +7426,65 @@
         var got = t3.beats.filter(function (_, bi) { return G.sutra[t3.id + ':' + bi]; }).length;
         if (!got) return '';
         var whole = got === t3.beats.length;
-        return '<div class="sab-work' + (whole ? ' built' : ' now') + '">' +
-          '<i>' + (whole ? '✓' : got) + '</i>' +
-          '<span><b>' + esc(t3.name) + '</b> · <span style="letter-spacing:2px">' +
-          t3.beats.map(function (_, bi) {
-            return '<span style="color:' + (G.sutra[t3.id + ':' + bi] ? 'var(--accent2)' : 'var(--line)') + '">●</span>';
-          }).join('') + '</span>' +
-          (whole ? ' <span class="tiny" style="color:var(--muted)">— the mala is complete</span>' : '') +
-          '</span></div>';
+        return workCard(whole ? 'built' : 'now', false, '<span class="mk">' + (whole ? ic('tick', 22) : got) + '</span>', t3.name, whole ? 'the mala is complete' : got + ' of ' + t3.beats.length + ' beads met',
+          '<span class="sab-beads">' + t3.beats.map(function (_, bi) { return '<i' + (G.sutra[t3.id + ':' + bi] ? ' class="on"' : '') + '></i>'; }).join('') + '</span>', '');
       }).join('');
-      return '<div class="sab-city" role="dialog" aria-label="Vidya — what the age knows">' +
-        '<div class="chead"><h3>Vidya</h3><span class="mono">what the age knows how to do</span>' +
-        '<span style="flex:1"></span><button class="sab-btn" data-sab-act="techclose">Back to the map</button></div>' +
-        (threads
-          ? '<div class="mono" style="margin-top:8px">Sutras — the threads through the ages</div>' +
-            '<div class="sab-works">' + threads + '</div>'
-          : '') +
-        (function () {
-          var tot = Object.keys(DATA.treasures || {}).length;
-          if (!tot || campOff('khazana')) return '';   /* the khazana hunt is free play's (master F) */
-          var got2 = Object.keys(G.tre || {}).length;
-          return '<div class="mono" style="margin-top:8px">Khazana — ' + got2 + ' of ' + tot +
-            ' treasures found</div><p class="tiny" style="color:var(--muted);margin:2px 0 8px">' +
-            'Every living city hides one real thing. The folk whisper where; a patient eye catches the glint. ' +
-            'A city folded into memory keeps its unfound khazana forever.</p>';
-        })() +
-        '<div class="mono" style="margin-top:8px">Vidya — what the age knows how to do</div>' +
+      var H = function (t, sub) { return '<h4 class="sab-vh">' + t + '</h4>' + (sub ? '<p class="sab-vsub">' + sub + '</p>' : ''); };
+      return '<div class="sab-city vidya" data-key="vidya" role="dialog" aria-label="Vidya — what the age knows">' +
+        '<div class="chead"><button class="sab-leave" data-sab-act="techclose" aria-label="Back to the map">' + ic('back', 24) + '</button><h3>Vidya</h3>' +
+        '<span class="sab-gap"></span><span class="sab-chip" data-key="ck">' + ICON.katha + Math.floor(G.res.katha) + '</span></div>' +
+        H('What the age knows how to do', 'Build the thing first and the learning comes quicker.') +
         '<div class="sab-works">' + rows + '</div>' +
         /* a chapter that has not opened Riti shows only its Vidya doors (E2) */
         (campOff('riti') ? '' :
-        '<div class="mono" style="margin-top:12px">Riti — how your realm does things</div>' +
+        H('Riti — how your realm does things') +
         '<div class="sab-works">' + ritiRows + '</div>' +
-        '<div class="mono" style="margin-top:12px">In force — ' + polSlots() +
-          ' slot' + (polSlots() > 1 ? 's' : '') + ', and swapping costs nothing</div>' +
+        H('In force', polSlots() + ' slot' + (polSlots() > 1 ? 's' : '') + ', and swapping costs nothing.') +
         '<div class="sab-slots">' + slots + '</div>') +
-        '<p class="tiny" style="color:var(--muted)">Two trees run at once and the coins never stretch to both, ' +
-        'so the order is the strategy. Build the thing first and the learning comes quicker — ' +
-        'three fields and the plough half teaches itself.</p>' +
-        '</div>';
+        (threads ? H('Sutras', 'The threads through the ages.') + '<div class="sab-works">' + threads + '</div>' : '') +
+        (function () {
+          var tot = Object.keys(DATA.treasures || {}).length;
+          if (!tot || campOff('khazana')) return '';   /* the khazana hunt is free play's (master F) */
+          return H('Khazana — ' + Object.keys(G.tre || {}).length + ' of ' + tot + ' treasures found', 'Every living city hides one real thing. A patient eye catches the glint.');
+        })() + '</div>';
+    }
+    function workCard(cls, shut, mark, name, what, extra, foot) {
+      return '<div class="sab-work ' + cls + (shut ? ' sab-shut' : '') + '"><div class="top">' + mark + '<span><span class="nm">' + esc(name) + '</span><span class="wh">' + esc(what) + '</span>' + extra + '</span></div>' + foot + '</div>';
     }
     var techOpened = false;
     function paintTech() {
       var hostEl = D.getElementById('sab-cityhost');
       var stage = D.getElementById('sab-stage');
       stage.style.display = (techOpen || city) ? 'none' : '';
-      hostEl.innerHTML = techOpen ? techHTML() : (city ? hostEl.innerHTML : '');
+      if (techOpen) patch(hostEl, techHTML()); else if (!city) patch(hostEl, '');
       var tt = D.getElementById('sab-tabtech');
       if (tt) tt.setAttribute('aria-pressed', String(!!techOpen));
+      if (techOpen) D.body.classList.add('sab-full'); else if (!city) D.body.classList.remove('sab-full');
       if (techOpen && !techOpened) {
         techOpened = true;
-        var f = hostEl.querySelector('.sab-btn'); if (f) f.focus({ preventScroll: true });
-        hostEl.scrollIntoView({ block: 'start' });
+        var f = hostEl.querySelector('.sab-leave'); if (f) f.focus({ preventScroll: true });
       }
       if (!techOpen) techOpened = false;
     }
 
     /* ---- overlays: fact cards, era cards, endings, resume ---- */
-    function showOverlay(html) {
+    var ovN = 0;
+    function showOverlay(html, kind) {
       overlay = html;
       if (!html) { openPiece = null; openCall = null; }
-      D.getElementById('sab-ovhost').innerHTML =
-        html ? '<div class="sab-over"><div class="sab-card' +
-          (/sab-lampmap/.test(html) ? ' w2' : /sab-camphead|sab-beat|sab-ropts/.test(html) ? ' w1' : '') +
-          '" role="dialog" aria-modal="true">' + html + '</div></div>' : '';
-      if (html) { var f = D.querySelector('#sab-ovhost .sab-btn'); if (f) f.focus({ preventScroll: true }); }
+      ovN++;
+      var pt9 = D.querySelector('#sabwrap .sab-petals'); if (pt9) pt9.parentNode.removeChild(pt9);
+      var h2 = D.getElementById('sab-ovhost');
+      /* a card that opens on a picture keeps it apart from its words, so a phone on its side can
+         set them beside each other and the button is never under the fold */
+      var pic = html && html.match(/^(<img class="sab-cardart[^>]*>|<div class="sab-panelart[^>]*><img[^>]*><\/div>)/);
+      patch(h2, html ? '<div class="sab-over' + (kind ? ' ' + kind : '') + '" data-key="ov"><div class="sab-card' +
+          (/sab-lampmap/.test(html) ? ' w2' : /sab-camphead|sab-beat|sab-ropts/.test(html) ? ' w1' : '') + (pic ? ' pic' : '') +
+          '" data-key="c' + ovN + '" role="dialog" aria-modal="true">' + (pic ? pic[1] + '<div class="sab-cbody">' + html.slice(pic[1].length) + '</div>' : html) + '</div></div>' : '');
+      if (html) {
+        var sc = h2.firstChild; if (sc) sc.scrollTop = 0;
+        var f = D.querySelector('#sab-ovhost .sab-btn'); if (f) f.focus({ preventScroll: true });
+      }
     }
 
     /* ================================================================
@@ -8310,17 +7514,18 @@
       if (name === 'close') { sel = null; targeting = false; paintAll(); return; }
       if (name === 'city' && q.her) {
         /* a heritage city opens as a remembrance, not a to-do list */
-        showOverlay('<div class="mono" style="color:var(--accent2)">a remembered city</div>' +
+        showOverlay('<div class="mono">A remembered city</div>' +
           '<h3>' + esc(nameOf(s)) + '</h3>' +
           (artOf(sel) ? '<img class="sab-cardart" src="' + artOf(sel) + '" alt="">' : '') +
           '<p>' + esc(factFor(s)) + '</p>' +
-          '<p class="tiny" style="color:var(--muted)">The ages turned and its people walked on — but ' +
+          '<p class="tiny">The ages turned and its people walked on — but ' +
           (q.mon ? 'its monument still stands, and stone remembers: +1 📜 each turn, forever.'
                  : 'its stones still hold the story.') + '</p>' +
           '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Leave a lamp</button></div>');
         return;
       }
-      if (name === 'city' && !q.zzz) { city = sel; riddleWrong = false; riddleMiss = null;
+      if (name === 'city' && !q.zzz) { if (city !== sel) G.kitOpen = false;   /* a city is seen before its shelf is */
+        city = sel; riddleWrong = false; riddleMiss = null;
         /* Contained, a board half again as wide as it is tall sits inside a
            phone's frame as a postage stamp with grey all round. A phone opens
            the city already leaning in, and pans; a desktop sees all of it. */
@@ -8371,16 +7576,15 @@
         /* the city's own words, not Dholavira's in every city (D.1 #9) */
         var growFact = sel === 'dholavira' ? refLine('dholavira.more.2') : null;
         showOverlay('<h3>' + esc(nameOf(s)) + ' grows — which way?</h3>' +
-          '<p>The town may build further out on the side you choose — a city goes the way it decides to go.' +
+          '<p>The town may build further out on the side you choose.' +
           (kitOn(sel) ? ' The compass on the board shows which way north is.' : '') + '</p>' +
-          (growFact ? '<p class="tiny" style="color:var(--muted)">' + esc(growFact.t) + ' <i>(' + esc(growFact.src) + ')</i></p>' : '') +
-          '<div class="row">' + DIRS.map(function (d2) {
+          '<div class="row sab-dirs">' + DIRS.map(function (d2) {
             var had = (q.grown || []).indexOf(d2.id) >= 0;
-            return '<button class="sab-btn' + (had ? '' : ' go') +
+            return '<button class="sab-btn' +
               '" data-sab-act="growdir" data-d="' + d2.id + '" data-c="' + sel + '">' +
               d2.name.charAt(0).toUpperCase() + d2.name.slice(1) + (had ? ' ✓' : '') +
               '</button>';
-          }).join('') + '</div>');
+          }).join('') + '</div>' + (growFact ? factHTML(growFact.badge, growFact.t, growFact.src) : ''));
         say(s.name + ' grows \u2014 the land it may build on widens, and the '
             + 'shelf has more on it.', 'warm');
         if (city === sel) paintCity();
@@ -8413,10 +7617,10 @@
         var told = G.camp && (campCh().beats || []).some(function (b5) { return b5.on === 'awake:' + sel; });
         if (!q.seen && told) q.seen = true;
         if (!q.seen) { q.seen = true;
-          var wa = artOf(sel);
-          showOverlay((wa ? '<img class="sab-cardart" src="' + wa + '" alt="">' : '') +
-            '<h3>' + esc(s.name) + '</h3><p>' + esc(factFor(s)) + '</p>' +
-            '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Onward</button></div>'); }
+          showOverlay(cardArt(sel, 'woke') +
+            '<h3 class="sab-woke">' + lampSVG(true, 46) + '<span>' + esc(s.name) + ' is awake</span></h3>' +
+            factHTML((refLine(sel + '.fact') || {}).badge, factFor(s), (s.sources || []).join(' · ')) +
+            '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Onward</button></div>', 'story'); }
       }
       paintAll(); maybeEnd();
     }
@@ -8446,8 +7650,7 @@
       var name = ERAS[G.era].name;
       var lines = Object.keys(G.deeds || {}).map(function (k) {
         var d = DEED_BY[k]; if (!d) return '';
-        return '<li class="tiny">' + G.deeds[k] + ' × ' + esc(d.what) +
-               ' <span style="color:var(--muted)">(' + (d.n * G.deeds[k]) + ')</span></li>';
+        return '<li><b>' + G.deeds[k] + ' ×</b> ' + esc(d.what) + ' <span>' + (d.n * G.deeds[k]) + '</span></li>';
       }).filter(Boolean).join('');
       /* record it, so the timeline can be drawn from what really happened */
       if (!G.ages) G.ages = [];
@@ -8457,9 +7660,9 @@
 
       if (!good) {
         G.ded = null;
-        showOverlay('<div class="mono" style="color:var(--muted)">andhera — a thin age</div>' +
+        showOverlay('<div class="mono">Andhera — a thin age</div>' +
           '<h3>' + esc(name) + ' passes quietly</h3>' +
-          '<ul style="margin:6px 0;padding-left:18px">' + (lines || '<li class="tiny">very little was done</li>') + '</ul>' +
+          '<ul class="sab-log">' + (lines || '<li>very little was done</li>') + '</ul>' +
           '<p>' + sc + ' against ' + bar + '. The mist moves a little faster for a while — ' +
           '<b>and the next age asks less of you</b>, so a quiet age is where a great one starts. ' +
           'Nothing has been lost that cannot be woken.</p>' +
@@ -8467,14 +7670,13 @@
         if (after) after();
         return;
       }
-      showOverlay('<div class="mono" style="color:var(--accent2)">swarna yug — a golden age</div>' +
+      showOverlay('<div class="mono">Swarna yug — a golden age</div>' +
         '<h3>' + esc(name) + ' will be remembered</h3>' +
-        '<ul style="margin:6px 0;padding-left:18px">' + lines + '</ul>' +
+        '<ul class="sab-log">' + lines + '</ul>' +
         '<p>' + sc + ' against ' + bar + '. Choose what this age is remembered FOR — ' +
         'it holds for the whole of the next one.</p>' +
-        '<div class="row">' + DEDS.map(function (d) {
-          return '<button class="sab-btn go" data-sab-act="dedicate" data-d="' + d.id + '"' +
-            ' title="' + esc(d.what) + '">' + esc(d.name) + '</button>';
+        '<div class="sab-ropts">' + DEDS.map(function (d) {
+          return '<button class="sab-btn sab-ropt" data-sab-act="dedicate" data-d="' + d.id + '"><span><b>' + esc(d.name) + '</b><small>' + esc(d.what) + '</small></span></button>';
         }).join('') + '</div>');
       if (after) after();
     }
@@ -8565,14 +7767,14 @@
 
       var lines = '';
       if (folded.length) {
-        lines += '<p class="tiny" style="color:var(--muted)">' + folded.map(function (f) {
+        lines += '<p class="tiny">' + folded.map(function (f) {
           return 'The ages turn at <b>' + esc(f.from.name) + '</b> — its people walk to ' +
             (f.to ? '<b>' + esc(nameOf(f.to)) + '</b>' : 'the living towns') +
             (G.sites[f.from.id].mon ? ', and its monument keeps telling its story' : '') + '.';
         }).join(' ') + '</p>';
       }
       if (renamed.length) {
-        lines += '<p class="tiny" style="color:var(--muted)">' + renamed.map(function (s) {
+        lines += '<p class="tiny">' + renamed.map(function (s) {
           return '<b>' + esc(s.name) + '</b> now answers to <b>' + esc(nameOf(s)) + '</b> — the city is the same city.';
         }).join(' ') + '</p>';
       }
@@ -8596,7 +7798,7 @@
         if (G.era < maxEra() || !eraDone()) return;
         G.won = true; G.roads = ['short']; wipe();
         showOverlay(mascot('mithu', 'happy', 100) +
-          '<div class="mono" style="color:var(--accent2)">the short game · three ages lit</div>' +
+          '<div class="mono">The short game · three ages lit</div>' +
           '<h3>From Dholavira to the Great Sabha</h3>' +
           '<p>Three ages of India reached and woken — the first cities, the river towns, and one vast realm ' +
           'joined by roads. Not one place was conquered: every one was reached.</p>' +
@@ -8614,7 +7816,7 @@
         return v ? v.name : r5;
       });
       showOverlay(mascot('gattu', 'happy', 110) +
-        '<div class="mono" style="color:var(--accent2)">' + esc(vnames.join(' · ')) + '</div>' +
+        '<div class="mono">' + esc(vnames.join(' · ')) + '</div>' +
         '<h3>India remembers.</h3>' +
         '<p>From the first brick of Dholavira to this morning’s countdown at Sriharikota — ' +
         'every lamp lit, every road walked, and the mist gone back to the sea. ' +
@@ -8862,11 +8064,11 @@
       var art2 = pic ? 'art/bhugol/ph/' + pic.file
         : ((W.IND_BHUGOL_ART || []).indexOf(found.id) >= 0 ? 'art/bhugol/' + found.id + '.jpg' : null);
       var kind = giftKind(found);
-      showOverlay('<div class="mono" style="color:var(--accent2)">\u2726 a wonder of the land</div>' +
+      showOverlay('<div class="mono">A wonder of the land</div>' +
         '<h3>' + esc(found.n) + '</h3>' +
         (art2 ? '<img class="sab-cardart" src="' + art2 + '" alt="">' : '') +
         '<p>' + esc(found.f) + '</p>' +
-        '<p class="tiny" style="color:var(--accent);font-weight:700">+20 \ud83d\udcdc \u2014 and ' +
+        '<p class="sab-gain">+20 \ud83d\udcdc \u2014 and ' +
         (kind === 'beast' ? 'no beast troubles ' + (near ? esc(nameOf(near)) : 'the towns near it') + ' again'
                           : (WONDER_SAY[kind] || 'a gift for the land')) + '</p>' +
         '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Wonderful</button></div>');
@@ -9095,9 +8297,8 @@
           G.res.katha += 15 * (dedEff('exodus') ? 2 : 1); G.score += 20;
           var s2 = byId[id];
           tnote(s2.name + ' found');
-          showOverlay('<h3>' + esc(s2.name) + ' — found!</h3>' +
-            '<p>Your explorer walks into ' + esc(s2.name) + ' through the thinning mist. It sleeps — ' +
-            'reach it with a road, and wake it with its own story. The finding alone is worth 15 \ud83d\udcdc.</p>' +
+          showOverlay(cardArt(id, 'asleep') + '<h3>' + esc(s2.name) + ' — found!</h3>' +
+            '<p>It sleeps under the mist. Reach it with a road, then wake it with its own story. The finding is worth ' + 15 * (dedEff('exodus') ? 2 : 1) + ' \ud83d\udcdc.</p>' +
             '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Onward</button></div>');
           say(s2.name + ' is found!', 'warm');
         });
@@ -9156,10 +8357,7 @@
              Nanak are not power-ups: the card tells, from the inside, in the data's own words, and
              changes nothing in the realm. The boons in data-sabhyata.js wait for the reviewer. */
           fxAt(ds.x, ds.y, 'utsav');
-          showOverlay('<div class="mono" style="color:var(--accent2)">' +
-            (dar.frame === 'katha' ? '🪔 katha — as it is told' : '📜 itihaas — what evidence shows') + '</div>' +
-            '<h3>' + esc(dar.name) + '</h3><p>' + esc(dar.text) + '</p>' +
-            '<p class="tiny" style="color:var(--muted)">' + esc((dar.sources || []).join(' · ')) + '</p>' +
+          showOverlay(cardArt(dar.site) + '<h3>' + esc(dar.name) + '</h3>' + factHTML(dar.frame === 'katha' ? 'katha' : 'itihaas', dar.text, (dar.sources || []).join(' · ')) +
             '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Carry it onward</button></div>');
           say('A darshan at ' + nameOf(ds) + '.', 'warm');
         } else {
@@ -9187,17 +8385,14 @@
             var bs = byId[nb.site];
             fxAt(bs.x, bs.y, 'utsav');
             var dots = nt.beats.map(function (_, bi) {
-              return '<span style="color:' + (G.sutra[nt.id + ':' + bi] ? 'var(--accent2)' : 'var(--line)') + '">●</span>';
-            }).join(' ');
-            showOverlay('<div class="mono" style="color:var(--accent2)">' +
-              (nb.frame === 'katha' ? '🪔 katha — as it is told' : '📜 itihaas — what evidence shows') + '</div>' +
-              '<h3>' + esc(nt.name) + '</h3>' +
-              '<div style="font-size:12px;margin:0 0 8px">' + dots +
-              ' <span class="tiny" style="color:var(--muted)">bead ' + (ni + 1) + ' of ' + nt.beats.length + '</span></div>' +
-              '<p>' + esc(nb.text) + '</p>' +
-              '<p class="tiny" style="color:var(--accent);font-weight:700">+25 📜 — a thread worth telling' +
+              return '<i' + (G.sutra[nt.id + ':' + bi] ? ' class="on"' : '') + '></i>';
+            }).join('');
+            showOverlay(cardArt(nb.site) + '<h3>' + esc(nt.name) + '</h3>' +
+              '<div class="sab-beads">' + dots +
+              '</div><p class="tiny">bead ' + (ni + 1) + ' of ' + nt.beats.length + '</p>' +
+              factHTML(nb.frame === 'katha' ? 'katha' : 'itihaas', nb.text, nb.src) +
+              '<p class="tiny">+25 📜 — a thread worth telling' +
               (wholeMala ? ' · the mala is complete!' : '') + '</p>' +
-              '<p class="tiny" style="color:var(--muted)">' + esc(nb.src) + '</p>' +
               '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Carry it onward</button></div>');
             say('A thread continues at ' + nameOf(bs) + ' — ' + nt.name + '.', 'warm');
           }
@@ -9432,7 +8627,7 @@
        finger or with the mouse. ZOOM IS THE + AND \u2212 BUTTONS AND NOTHING
        ELSE — see the note by kitWheel's grave for why the wheel, the pinch
        and the double-tap all lost it. */
-    var ZOOMS = [0.6, 0.72, 0.85, 1, 1.4, 2, 2.8];
+    var ZOOMS = [0.4, 0.52, 0.66, 0.82, 1, 1.3, 1.7, 2.2, 2.8];
 
     function kitView() { return D.getElementById('sab-view'); }
 
@@ -9443,30 +8638,34 @@
       if (Math.abs(z - old) < 0.001) return;
       /* keep the point under the pointer under the pointer */
       var r = v.getBoundingClientRect();
-      var px = (ax == null ? r.width / 2 : ax - r.left) + v.scrollLeft;
-      var py = (ay == null ? r.height / 2 : ay - r.top) + v.scrollTop;
+      var off = boardOff();
+      var px = (ax == null ? r.width / 2 : ax - r.left) + v.scrollLeft - off.x;
+      var py = (ay == null ? r.height / 2 : ay - r.top) + v.scrollTop - off.y;
       G.kitZ = z;
       paintCity();
       var v2 = kitView(); if (!v2) return;
       W.IND_KIT.fit(D);
-      var k = z / old;
-      v2.scrollLeft = px * k - (ax == null ? r.width / 2 : ax - r.left);
-      v2.scrollTop = py * k - (ay == null ? r.height / 2 : ay - r.top);
+      var k = z / old; off = boardOff();
+      v2.scrollLeft = px * k + off.x - (ax == null ? r.width / 2 : ax - r.left);
+      v2.scrollTop = py * k + off.y - (ay == null ? r.height / 2 : ay - r.top);
     }
 
     /* One step of the + or \u2212 button. No pointer position any more:
        with the buttons the only way in, the thing to hold still is the middle
        of the view, which is what kitZoomTo does when it is given nothing. */
     function kitStep(d) {
-      var i = ZOOMS.indexOf(G.kitZ || 1); if (i < 0) i = ZOOMS.indexOf(1);
-      kitZoomTo(ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, i + d))]);
+      /* the city opens at the size that shows its whole reach, which is rarely a step: the next
+         step up or down from wherever it is */
+      var now = G.kitZ || 1, to = null;
+      (d > 0 ? ZOOMS : ZOOMS.slice().reverse()).some(function (z) { if (d > 0 ? z > now * 1.08 : z < now / 1.08) { to = z; return true; } return false; });
+      if (to) kitZoomTo(to);
     }
 
     var drag = null;
 
     function kitPointerDown(e) {
       var v = kitView();
-      if (!v || !city || !kitOn(city)) return;     /* holding a piece no longer pins the view (C6) */
+      if (!v || !city) return;     /* holding a piece no longer pins the view (C6) */
       if (e.target.closest && e.target.closest('[data-sab-act]')) return;
       if (!v.contains(e.target)) return;
       drag = { x: e.clientX, y: e.clientY, sl: v.scrollLeft, st: v.scrollTop, moved: 0 };
@@ -9560,13 +8759,13 @@
       var liftFee = {};
       Object.keys((it && it.cost) || {}).forEach(function (k) { var v = Math.ceil(it.cost[k] / 3); if (v) liftFee[k] = v; });
       showOverlay(
-        '<div class="mono" style="color:var(--accent2)">' + esc(nameOf(byId[id])) + '</div>' +
+        '<div class="mono">' + esc(nameOf(byId[id])) + '</div>' +
         '<h3>' + esc(def.name) + '</h3>' +
         '<img class="sab-pcart" src="' + (W.IND_KIT.src(pc.p, 0) || '') + '" alt="">' +
         (it ? '<p>' + esc(it.what) + '</p>' : '') + ledger +
-        (extra.length ? '<p class="tiny" style="color:var(--muted)">' + esc(extra.join(' \u00b7 ')) + '</p>' : '') +
+        (extra.length ? '<p class="tiny">' + esc(extra.join(' \u00b7 ')) + '</p>' : '') +
         (crewHtml ? '<div class="sab-pcrews"><div class="mono">Who works here</div>' + crewHtml + '</div>' : '') +
-        (n > 1 ? '<p class="tiny" style="color:var(--muted)">' + n + ' of these stand in the city.</p>' : '') +
+        (n > 1 ? '<p class="tiny">' + n + ' of these stand in the city.</p>' : '') +
         '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Back to the city</button>' +
         (pc.tile ? '' : '<button class="sab-btn" data-sab-act="piecemove" aria-label="Lift it and set it down somewhere better — ' +
           esc(costStr(liftFee) || 'free') + '">⇲ Move it <span class="tiny">' + esc(costStr(liftFee) || 'free') + '</span></button>') + '</div>');
@@ -9626,7 +8825,11 @@
         if (pc) showPiece(city, pc);
         return true;
       }
-      var it = BY_PART[hold.p];
+      return putDown(cell.x, cell.y);
+    }
+    /* THE ONE DOOR A PIECE IS SET DOWN THROUGH — a tap on the ground, the best spot, a site's panel */
+    function putDown(cx, cy) {
+      var cell = { x: cx, y: cy }, it = BY_PART[hold.p];
       var why = canPlace(city, it, cell.x, cell.y);
       if (why) { say('Not there — ' + why + '.', ''); paintCity(); return true; }
       /* WHAT IT EARNS, measured before it lands by the same arithmetic that pays (E.1, C8) */
@@ -9648,7 +8851,7 @@
       /* AT THE FINGER: the yield rises off the piece, and the threads show who boosted it */
       var placed = { p: it.p, x: cell.x, y: cell.y, f: q2.kit[q2.kit.length - 1].f };
       var ptp = pieceScreen(city, placed);
-      if (ptp) floatAt(ptp.x, ptp.y, (yieldStr(earnY) || (it.pop ? '+' + it.pop + ' 👤' : 'placed')) + ' <small>every year</small>', 'big');
+      if (ptp) floatAt(ptp.x, ptp.y, (yieldStr(earnY) ? yieldStr(earnY) + ' <small>every year</small>' : it.pop ? '+' + it.pop + ' 👤' : esc((W.IND_KIT.def(it.p) || {}).name) + ' stands'), 'big');
       showThreads(city, placed, 2400);
       return true;
     }
@@ -9710,16 +8913,18 @@
         if (a === 'zin')  { zoomTo(zlevel - 1, sel && byId[sel] ? byId[sel] : null); return; }
         if (a === 'zout') { zoomTo(zlevel + 1); return; }
         if (a === 'zreset') { zoomTo(2); return; }
-        var flashSec = function (secId) {
-          if (!secId) return;
-          var sec = D.getElementById(secId);
-          if (sec) {
-            sec.scrollIntoView({ block: 'center', behavior: 'smooth' });
-            sec.classList.remove('sab-flash'); void sec.offsetWidth;
-            sec.classList.add('sab-flash');
-          }
-        };
-        if (a === 'cjump') { flashSec(actEl.getAttribute('data-t')); return; }
+        if (a === 'cjump' && city) {      /* a thing standing in the city opens its own card */
+          var ck = String(actEl.getAttribute('data-t')).replace('sab-sec-', '');
+          if (/^(works|quest|quarrel|hero|guru)$/.test(ck)) { try { showCall(city, ck); } catch (e6) { callTrouble('opening', e6); G.callAt = ck; } paintCity(); }
+          return;
+        }
+        if (a === 'callshut') { G.callAt = null; openCall = null; G.callsOpen = false; paintCity(); return; }
+        if (a === 'site' && city) { buildPanel(city, actEl.getAttribute('data-p'), +actEl.getAttribute('data-x'), +actEl.getAttribute('data-y')); return; }
+        if (a === 'buildsite' && city) {
+          var sp7 = actEl.getAttribute('data-p'), sx = +actEl.getAttribute('data-x'), sy = +actEl.getAttribute('data-y');
+          showOverlay(null); hold = { p: sp7, f: 0 }; putDown(sx, sy); hold = null; paintCity(); paintAll(); return;
+        }
+        if (a === 'sitemove' && city) { showOverlay(null); hold = { p: actEl.getAttribute('data-p'), f: 0 }; G.kitOpen = false; paintCity(); return; }
         if (a === 'leave') { city = null; riddleWrong = false; riddleMiss = null; quiz = null; paintCity(); paintAll(); return; }
         if (a === 'khazana' && city && !G.tre[city]) {
           /* the glint calls: the yatri walks to the spot and digs on
@@ -9782,7 +8987,9 @@
           settleQuarrel(Number(actEl.getAttribute('data-i')));
           paintCity(); paintAll(); return;
         }
+        if (a === 'plot' && city) { plotPanel(city, actEl.getAttribute('data-b')); return; }
         if (a === 'build' && city) {
+          if (overlay) showOverlay(null);
           buildIn(city, actEl.getAttribute('data-b'));
           paintCity(); paintAll(); return;
         }
@@ -9797,7 +9004,7 @@
             DIRS.forEach(function (d3) { if (d3.id === gd) dn = d3.name; });
             say(nameOf(byId[gc2]) + ' spreads ' + dn + ' — there is room to build that way now.', 'warm');
           }
-          overlay = null; D.getElementById('sab-ovhost').innerHTML = '';
+          overlay = null; patch(D.getElementById('sab-ovhost'), '');
           paintAll(); if (city) paintCity();
           if (gq && kitOn(gc2)) {
             var homesUp = townFillsIn(gc2);
@@ -9863,7 +9070,7 @@
         }
         if (a === 'sisters') {
           var sis = sisters(), rem = remembered();
-          showOverlay('<div class="mono" style="color:var(--accent2)">the rest of India</div>' +
+          showOverlay('<div class="mono">The rest of India</div>' +
             '<h3>' + rem.lit + ' of ' + rem.all + ' lamps lit — ' + rem.pct + '%</h3>' +
             '<p>These places are not yours to light and their troubles are not yours to cause. ' +
             'The meter counts every lamp in India, not only the ones on your roads, and it only ' +
@@ -9877,22 +9084,30 @@
         if (a === 'advise') { doAdvice(); return; }
         if (a === 'digest') {
           var lg = (G.log || []).slice(0, 12).map(function (l) {
-            return '<li class="tiny"><b>turn ' + (l.t + 1) + '</b> · ' + esc(l.s) + '</li>';
+            return '<li><b>turn ' + (l.t + 1) + '</b> ' + esc(l.s) + '</li>';
           }).join('');
           /* AND THE REPLAY: which lamp lit when, which is the emotional payoff of a
              game that spans five thousand years and was nowhere on screen. */
           var lit = SITES.filter(function (x) { return G.sites[x.id].litAt != null; })
             .sort(function (a8, b8) { return G.sites[a8.id].litAt - G.sites[b8.id].litAt; })
             .map(function (x) {
-              return '<li class="tiny">turn ' + (G.sites[x.id].litAt + 1) + ' — <b>' +
-                esc(nameOf(x)) + '</b> woke</li>';
+              return '<li><b>turn ' + (G.sites[x.id].litAt + 1) + '</b> ' + esc(nameOf(x)) + ' woke</li>';
             }).join('');
-          showOverlay('<div class="mono" style="color:var(--accent2)">what has been happening</div>' +
+          showOverlay('<div class="mono">What has been happening</div>' +
             '<h3>The last dozen things</h3>' +
-            '<ul style="margin:6px 0;padding-left:18px">' + (lg || '<li class="tiny">Nothing yet.</li>') + '</ul>' +
-            (lit ? '<div class="mono" style="margin-top:10px">Every lamp, in the order you lit it</div>' +
-                   '<ul style="margin:6px 0;padding-left:18px">' + lit + '</ul>' : '') +
+            '<ul class="sab-log">' + (lg || '<li>Nothing yet.</li>') + '</ul>' +
+            (lit ? '<div class="mono">Every lamp, in the order you lit it</div><ul class="sab-log">' + lit + '</ul>' : '') +
             '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Back</button></div>');
+          return;
+        }
+        /* what one of the three things is for, and where this year's comes from */
+        if (a === 'resmean') {
+          var rk = actEl.getAttribute('data-k'), rn = netOf()[rk], rd = aYear(rn);
+          showOverlay('<div class="sab-resface">' + ICON[rk] + '</div><h3>' + RES_NAME[rk] + '</h3>' +
+            '<p class="sab-say">' + { anna: 'Feeds your people. Every one of them eats, every year.', kala: 'Builds: homes, workshops, wells and roads.', katha: 'Lights lamps, learns Vidya and turns the age.' }[rk] + '</p>' +
+            '<div class="sab-ledger"><div><span>You have</span><b>' + Math.floor(G.res[rk]) + '</b></div><div><span>Next year</span><b>' + (rd > 0 ? '+' : '') + rd + '</b></div>' +
+            (rk === 'anna' ? '<div><span>The stores hold</span><b>' + storeCap() + '</b></div>' : '') + '</div>' +
+            '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Good</button><button class="sab-btn" data-sab-act="yields">Where it comes from</button></div>');
           return;
         }
         if (a === 'yields') {
@@ -9902,28 +9117,25 @@
         }
         if (a === 'scen') {
           var sid3 = actEl.getAttribute('data-s');
-          overlay = null; D.getElementById('sab-ovhost').innerHTML = '';
+          overlay = null; patch(D.getElementById('sab-ovhost'), '');
           wipe(); startScenario(sid3); return;
         }
         if (a === 'dedicate') {
           G.ded = actEl.getAttribute('data-d');
           var dd3 = null; DEDS.forEach(function (x) { if (x.id === G.ded) dd3 = x; });
-          overlay = null; D.getElementById('sab-ovhost').innerHTML = '';
+          overlay = null; patch(D.getElementById('sab-ovhost'), '');
           say('This age is dedicated to ' + (dd3 ? dd3.name : '') + '. ' + (dd3 ? dd3.what : ''), 'warm');
           paintAll(); return;
         }
         if (a === 'timeline') {
           var past = (G.ages || []).map(function (a4) {
-            return '<div class="sab-work' + (a4.good ? ' built' : '') + '">' +
-              '<i>' + (a4.good ? '★' : '·') + '</i>' +
-              '<span><b>' + esc(a4.name) + '</b> · <span class="tiny" style="color:var(--muted)">' +
-              (a4.good ? 'a golden age' : 'a quiet age') + ' — ' + a4.score + ' of ' + a4.bar +
-              '</span></span></div>';
+            return workCard(a4.good ? 'built' : '', false, '<span class="mk">' + (a4.good ? '★' : '·') + '</span>', a4.name,
+              (a4.good ? 'a golden age' : 'a quiet age') + ' — ' + a4.score + ' of ' + a4.bar, '', '');
           }).join('');
-          showOverlay('<div class="mono" style="color:var(--accent2)">the ages behind you</div>' +
+          showOverlay('<div class="mono">The ages behind you</div>' +
             '<h3>Five thousand years, so far</h3>' +
             '<div class="sab-works">' + (past ||
-              '<div class="sab-work"><span>The first age is still going.</span></div>') + '</div>' +
+              '<p>The first age is still going.</p>') + '</div>' +
             '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Back</button></div>');
           return;
         }
@@ -9932,28 +9144,21 @@
             var r3 = (G.req || {})[pd2.id];
             var can = canSupply(pd2.wants);
             var pr = Math.round(marketPrice(pd2.wants) * 100);
-            return '<div class="sab-work' + (r3 ? ' now' : '') + '">' +
-              '<i>' + (G.diaspora && G.diaspora[pd2.id] ? '⚑' : favour(pd2.id) ? '★' : '○') + '</i>' +
-              '<span><b>' + esc(pd2.name) + '</b> · <span class="tiny" style="color:var(--muted)">' +
-              esc(pd2.blurb) + '</span>' +
-              '<span class="tiny" style="color:var(--accent2);font-weight:800">wants ' + esc(pd2.wants) +
-              (campOff('favour') ? '' : ' · paying ' + pr + '% · favour ' + favour(pd2.id)) + '</span>' +
-              (r3 ? '<span class="sab-need">asking now — ' + Math.max(0, r3.due - G.t) + ' turns left</span>'
-                  : '') +
-              '</span><span style="flex:1"></span>' +
-              (r3 ? (can ? '<button class="sab-btn go" data-sab-act="fill" data-p="' + pd2.id + '">send it</button>'
-                         : '<span class="tiny" style="color:var(--muted)">no road reaches it</span>')
-                  : campOff('favour') ? '<span class="tiny" style="color:var(--muted)">not asking now</span>'
-                  : '<button class="sab-btn" data-sab-act="envoy" data-p="' + pd2.id + '"' +
-                    (G.res.katha >= 20 ? '' : ' disabled') + '>envoy · 20 📜</button>') +
-              '</div>';
+            return workCard(r3 ? 'now' : '', false, '<span class="mk">' + (G.diaspora && G.diaspora[pd2.id] ? '⚑' : favour(pd2.id) ? '★' : '○') + '</span>', pd2.name, pd2.blurb,
+              '<span class="sab-opens">wants ' + esc(pd2.wants) + (campOff('favour') ? '' : ' · paying ' + pr + '% · favour ' + favour(pd2.id)) + '</span>' +
+              (r3 ? '<span class="sab-need">asking now — ' + Math.max(0, r3.due - G.t) + ' turns left</span>' : ''),
+              r3 ? (can ? '<button class="sab-btn go" data-sab-act="fill" data-p="' + pd2.id + '">Send it</button>'
+                        : '<span class="sab-need">no road reaches it</span>')
+                : campOff('favour') ? '<span class="sab-need">not asking now</span>'
+                : '<button class="sab-btn" data-sab-act="envoy" data-p="' + pd2.id + '"' +
+                  (G.res.katha >= 20 ? '' : ' disabled') + '>Send an envoy <span class="ct">20 📜</span></button>');
           }).join('');
-          showOverlay('<div class="mono" style="color:var(--accent2)">the sea roads</div>' +
+          showOverlay('<div class="mono">The sea roads</div>' +
             '<h3>Who is out there</h3>' +
-            '<p class="tiny">Nobody here is an enemy and nobody can be. They ask, they pay, and they ' +
-            'remember — and the price of a thing falls the more of it you sell, so a realm that reaches ' +
-            'many different places is worth more than a big one.</p>' +
-            '<div class="sab-works">' + (rows2 || '<div class="sab-work"><span>No ships this age.</span></div>') + '</div>' +
+            '<p>Nobody here is an enemy and nobody can be.</p>' +
+            '<div class="sab-works">' + (rows2 || '<p>No ships this age.</p>') + '</div>' +
+            '<details class="sab-know"><summary>Know more</summary><p>They ask, they pay, and they remember — and the price of a thing falls the more of it you sell, so a realm that reaches ' +
+            'many different places is worth more than a big one.</p></details>' +
             '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Back</button></div>');
           return;
         }
@@ -9973,7 +9178,7 @@
         }
         if (a === 'khushi') {
           var gr = goodsReached(), ks = Object.keys(gr).sort();
-          showOverlay('<div class="mono" style="color:var(--accent2)">khushi — what the roads reach</div>' +
+          showOverlay('<div class="mono">Khushi — what the roads reach</div>' +
             '<h3>' + khushiHave() + ' of ' + khushiWant() + ' kinds of thing</h3>' +
             '<p>A realm is content when its roads reach enough DIFFERENT places — not enough places. ' +
             'Eight farming towns are eight of the same thing; a farm, a workshop and a school are three. ' +
@@ -10039,7 +9244,6 @@
           act('city'); return;
         }
         if (a === 'mon' && city) {
-          flashSec(actEl.getAttribute('data-t'));
           beginMon(city);
           paintCity(); paintAll(); return;
         }
@@ -10053,11 +9257,10 @@
           paintCity(); paintAll(); return;
         }
         if (a === 'quizstart' && city) {
-          flashSec(actEl.getAttribute('data-t'));
-          quizStart(city);
+          quizStart(city); showCall(city, 'guru');
           paintCity(); return;
         }
-        if (a === 'quizaage' && city) { quiz = null; riddleMiss = null; riddleWrong = false; paintCity(); paintAll(); return; }
+        if (a === 'quizaage' && city) { G.callAt = null; openCall = null; quiz = null; riddleMiss = null; riddleWrong = false; paintCity(); paintAll(); return; }
         if (a === 'quiz' && city && quiz) {
           if (riddleMiss) return;
           var po = actEl.getAttribute('data-o'), qs = byId[quiz.of], qright = po === askList(qs)[quiz.qi || 0].o[0];
@@ -10070,7 +9273,8 @@
             if (G.camp) { var tq = G.camp.taught || (G.camp.taught = {}); tq[city] = tq[city] || {};
               tq[city][quiz.of] = (tq[city][quiz.of] || 0) + 1; }
             say('Well answered — +' + payq + ' \ud83d\udcdc from the gurukul of ' + byId[city].name + '.', 'warm');
-            quiz = null; riddleWrong = false;
+            quiz = null; riddleWrong = false; G.callAt = null; openCall = null;
+            var gq = actEl.getBoundingClientRect(); floatAt(gq.left + gq.width / 2, gq.top, '+' + payq + ' 📜', 'big');
           } else {
             /* one try: the answer and its source, the teacher rests, and nothing is paid */
             riddleWrong = true; G.quizAt[city] = G.t;
@@ -10232,17 +9436,7 @@
           }
           if (e.key === 'Enter' || e.key === ' ') {
             eat();
-            var inr2 = D.getElementById('sab-kitinner');
-            if (inr2) {
-              var rr = inr2.getBoundingClientRect(),
-                  kk = parseFloat(inr2.getAttribute('data-k')) || 1,
-                  cc = W.IND_KIT.turn(hold.cell.x, hold.cell.y, 1, 1,
-                                      G.kitRot || 0, C2.gw, C2.gh),
-                  an = W.IND_KIT.anchor(cc.x, cc.y, 1, 1),
-                  ox2 = ((G.kitRot || 0) % 2 ? C2.gw : C2.gh) * W.IND_KIT.W;
-              kitTap({ target: inr2, clientX: rr.left + (an.x + ox2) * kk,
-                       clientY: rr.top + (an.y + KIT_HEAD * W.IND_KIT.RISE - 16) * kk });
-            }
+            putDown(hold.cell.x, hold.cell.y);
             return;
           }
           if (e.key === 'r' || e.key === 'R') { eat(); hold.f = ((hold.f || 0) + 1) % 4; paintCity(); return; }
@@ -10535,13 +9729,11 @@
         city = null; techOpen = false; paintCity(); paintTech();
         showOverlay('<h3>Start the sabhyata again?</h3>' +
           '<p>The whole journey begins afresh at Dholavira, and this one is forgotten. There is no undo.</p>' +
-          '<div class="row"><button class="sab-btn go" data-sab-act="restart2">Start again</button>' +
-          '<button class="sab-btn" data-sab-act="ovclose">Keep playing</button></div>' +
-          '<p class="tiny" style="color:var(--muted);margin-top:10px">Or begin in the middle, with a realm ' +
-          'that already works — shorter, and the only way most players ever see the later ages:</p>' +
-          '<div class="row">' + SCENARIOS.map(function (sc2) {
-            return '<button class="sab-btn" data-sab-act="scen" data-s="' + sc2.id + '"' +
-              ' title="' + esc(sc2.blurb) + '">' + esc(sc2.name) + '</button>';
+          '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Keep playing</button>' +
+          '<button class="sab-btn" data-sab-act="restart2">Start again</button></div>' +
+          '<p class="sab-or">Or begin in the middle, with a realm that already works:</p>' +
+          '<div class="sab-ropts">' + SCENARIOS.map(function (sc2) {
+            return '<button class="sab-btn sab-ropt" data-sab-act="scen" data-s="' + sc2.id + '"><span><b>' + esc(sc2.name) + '</b><small>' + esc(sc2.blurb) + '</small></span></button>';
           }).join('') + '</div>');
       });
       var st2 = D.getElementById('sab-stage');
@@ -10611,7 +9803,7 @@
                     var led = []; var y = yieldOf(byId[id], led); return { y: y, led: led }; },
                   digestLog: function () { return G.log || []; },
                   goodLock: goodLock, sisters: sisters, remembered: remembered,
-                  zoom: zoomTo, labScale: labScale,
+                  zoom: zoomTo,
                   canPlace: function (id, part, x, y) {
                     return canPlace(id, BY_PART[part], x, y); },
                   adv: advance, foldPlan: function (e) { return foldPlan(e).map(function (x) { return x.id; }); },

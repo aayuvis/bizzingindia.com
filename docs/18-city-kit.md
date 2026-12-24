@@ -21,6 +21,14 @@ Machine-readable source: [`tools/city-kit.json`](../tools/city-kit.json).
 
 L = along +x (screen down-right), B = along +y (screen down-left), H = up. Figures are drawn at 1.5x true human scale, the one deliberate exaggeration.
 
+## The country round the board
+
+A board is not a tray. `IND_KIT.land(id)` (`app/kit.js`) draws the ground on past its edge in one
+SVG behind the pieces: the board's own earth, its river or coast carried on in the direction it was
+going, and grass, scrub and trees scattered by `K.jit` — arithmetic, so the same tree stands in the
+same place at every repaint. It is scenery: nothing on it can be tapped, built on or earned.
+`K.lookAt` counts its margin, so *look at this cell* still means that cell.
+
 ## Ground & terrain — 26 parts
 
 The board itself. Flat tiles unless a height is given; all four rotations must butt seamlessly.

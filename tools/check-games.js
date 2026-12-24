@@ -88,7 +88,9 @@ async function fakes(p) {
     reg('fakeh', { teaches: false });
   }, LEVELS);
 }
-const open = async (p, id) => { await p.evaluate(i => window.BI.go('game', i), id); await p.waitForTimeout(250); };
+/* every game opens on its start page (docs/34); a game with no levels is played straight on from it here */
+const open = async (p, id) => { await p.evaluate(i => window.BI.go('game', i), id); await p.waitForTimeout(250);
+  if (await p.evaluate(() => !document.querySelector('#gamehost .gm-lvl'))) await start(p); };
 const start = async p => { await p.evaluate(() => { const b = document.querySelector('#gamehost [data-gmh="start"]'); if (b) b.click(); }); await p.waitForTimeout(120); };
 /* report a round: items = [{id, right, firstTry}], spaced past the sound engine's 120 ms merge */
 const report = (p, id, items, gap) => p.evaluate(async ([id, items, gap]) => {
@@ -96,7 +98,7 @@ const report = (p, id, items, gap) => p.evaluate(async ([id, items, gap]) => {
 }, [id, items, gap || 0]);
 const finish = (p, id, res) => p.evaluate(([id, res]) => window.__ctl[id].done(res), [id, res || {}]);
 const coins = p => p.evaluate(() => window.BI.coins());
-const finText = p => p.evaluate(() => { const f = document.querySelector('#gamehost .gf-finish'); return f ? f.innerText : null; });
+const finText = p => p.evaluate(() => { const f = document.querySelector('#gamehost .gf-finish'); return f ? f.innerText.replace(/\s+/g, ' ') : null; });
 const R = (n, right, pre) => Array.from({ length: n }, (_, i) => ({ id: (pre || 'q') + i, right, firstTry: true }));
 
 check('opts', 'the engine gets skin, level, band, scope, answer, calm and reduced', async ({ p }) => {
@@ -104,7 +106,7 @@ check('opts', 'the engine gets skin, level, band, scope, answer, calm and reduce
   const o = await p.evaluate(() => { const o = window.__ctl.fakenl.opts;
     return { keys: Object.keys(o).sort().join(','), skin: o.skin, level: o.level, band: o.band, scope: o.scope,
              answer: typeof o.answer, calm: typeof o.calm, reduced: typeof o.reduced }; });
-  for (const k of ['answer', 'band', 'calm', 'level', 'reduced', 'scope', 'skin'])
+  for (const k of ['again', 'answer', 'band', 'calm', 'level', 'reduced', 'scope', 'setup', 'skin', 'stage'])
     if (!o.keys.split(',').includes(k)) throw new Error('opts has no ' + k + ': ' + o.keys);
   if (o.answer !== 'function') throw new Error('opts.answer is not a function');
   if (!(o.level >= 1 && o.level <= 5)) throw new Error('opts.level is ' + o.level);
@@ -120,7 +122,7 @@ check('counter', 'the counter is the engine\'s first-try rights; no reports, no 
   await report(p, 'fakenl', [...R(4, true), { id: 'm1', right: false, firstTry: true }, { id: 'm2', right: false, firstTry: true },
     { id: 'late', right: true, firstTry: false }, { id: 'q0', right: true, firstTry: true }]);
   const c = await p.evaluate(() => (document.querySelector('#gframe .gf-rights') || {}).textContent || '');
-  if (!/^4 right this game$/.test(c.trim())) throw new Error(`4 first-try rights reported, the counter says "${c}"`);
+  if (!/^4 right this game$/.test(c.trim().replace(/\s+/g, ' '))) throw new Error(`4 first-try rights reported, the counter says "${c}"`);
   await finish(p, 'fakenl', { win: true, score: 4, asked: 7, firstTryRight: 4 });
   const t = await finText(p);
   if (!t) throw new Error('no finish card');
@@ -128,32 +130,23 @@ check('counter', 'the counter is the engine\'s first-try rights; no reports, no 
   /* a game that never reports: no counter, no tally */
   await open(p, 'fakeh');
   await finish(p, 'fakeh', { win: true, score: 3 });
-  const h = await p.evaluate(() => ({ c: !!document.querySelector('#gframe .gf-rights'), t: (document.querySelector('#gamehost .gf-finish') || {}).innerText || '' }));
+  const h = await p.evaluate(() => ({ c: !!document.querySelector('#gframe .gf-rights'), t: ((document.querySelector('#gamehost .gf-finish') || {}).innerText || '').replace(/\s+/g, ' ') }));
   if (h.c) throw new Error('a game with no answers shows a counter');
   if (/right first time|right this game/.test(h.t)) throw new Error('a game with no answers claims rights: ' + h.t.slice(0, 120));
 });
 
-check('tap', 'a tap on the board in the first three seconds lands — the how-to folds on the click, not the press', async ({ p }) => {
-  await fakes(p); await open(p, 'fakenl');
-  const folded0 = await p.evaluate(() => document.getElementById('gftitle').classList.contains('folded'));
-  if (folded0) throw new Error('the how-to was already folded — nothing to test');
-  await p.click('#gamehost .fk-tap');
-  await p.waitForTimeout(150);
-  const r = await p.evaluate(() => ({ c: (document.querySelector('#gframe .gf-rights') || {}).textContent || '',
-    folded: document.getElementById('gftitle').classList.contains('folded') }));
-  if (!/^1 right this game$/.test(r.c.trim())) throw new Error('a tap on the board in the first seconds was lost: "' + r.c + '"');
-  if (!r.folded) throw new Error('the first tap on the board did not fold the how-to');
-  /* the three seconds run out while a finger is down: the fold waits for the release, so the
-     press still lands where it began */
-  await open(p, 'fakenl');
-  const box = await (await p.$('#gamehost .fk-tap')).boundingBox();
-  await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await p.mouse.down(); await p.waitForTimeout(3400); await p.mouse.up();
-  await p.waitForTimeout(150);
-  const h = await p.evaluate(() => ({ c: (document.querySelector('#gframe .gf-rights') || {}).textContent || '',
-    folded: document.getElementById('gftitle').classList.contains('folded') }));
-  if (!/^1 right this game$/.test(h.c.trim())) throw new Error('a press held across the three seconds was lost: "' + h.c + '"');
-  if (!h.folded) throw new Error('the how-to never folded after a held press');
+check('tap', 'the start page says how, once; Play opens the board, and nothing covers it or folds under a finger', async ({ p }) => {
+  await fakes(p); await p.evaluate(() => window.BI.go('game', 'fakenl')); await p.waitForTimeout(250);
+  const s = await p.evaluate(() => ({ how: (document.querySelector('.gm-start .gf-how') || {}).textContent || '', face: !!document.querySelector('.gm-start .gx-pal img'),
+    mounted: !!window.__ctl.fakenl, h1: document.querySelectorAll('.gx h1').length }));
+  if (!/Answer what is asked/.test(s.how)) throw new Error('the start page does not say how to play: ' + s.how);
+  if (!s.face || s.h1 !== 1) throw new Error('the start page has no character or not one name on it');
+  if (s.mounted) throw new Error('the engine mounted before Play');
+  await p.click('#gamehost [data-gmh="start"]'); await p.waitForTimeout(150);
+  await p.click('#gamehost .fk-tap'); await p.waitForTimeout(150);
+  const c = await p.evaluate(() => ({ c: (document.querySelector('#gframe .gf-rights') || {}).textContent || '', how: !!document.querySelector('#gframe .gf-how') }));
+  if (!/^1 right this game$/.test(c.c.trim())) throw new Error('the first tap on the board was lost: "' + c.c + '"');
+  if (c.how) throw new Error('the how-to is still on the board');
 });
 
 check('sound', 'one report is one sound, and nothing else plays while answering', async ({ p }) => {
@@ -268,8 +261,11 @@ check('level', 'the chip by touch and keys; 40% drops one, 60% keeps, 85% offers
   let st = await p.evaluate(() => ({ l: window.BI.S.lvl.fakeq, up: !!document.querySelector('#gamehost [data-gmh="up"]') }));
   if (st.l !== 2) throw new Error(`40% at level 3 left the level at ${st.l}, not 2`);
   if (st.up) throw new Error('40% was offered the next level');
-  /* Play again: the chip defaults to the level now held; touch picks Start */
+  /* Play again plays again, at the level now held, with no page in between; Change level is the start page */
   await p.click('#gfagain'); await p.waitForTimeout(250);
+  const ag = await p.evaluate(() => ({ l: window.__ctl.fakeq.opts.level, panel: !!document.querySelector('#gamehost .gm-start') }));
+  if (ag.panel || ag.l !== 2) throw new Error(`Play again opened ${ag.panel ? 'the start page' : 'level ' + ag.l}, not a round at level 2`);
+  await finish(p, 'fakeq', {}); await p.click('[data-gmh="menu"]'); await p.waitForTimeout(200);
   const on = await p.evaluate(() => document.querySelector('#gamehost .gm-lvl.on').getAttribute('data-l'));
   if (on !== '2') throw new Error('the chip does not default to the last level (' + on + ')');
   await p.click('#gamehost [data-gmh="start"]'); await p.waitForTimeout(120);
@@ -278,7 +274,7 @@ check('level', 'the chip by touch and keys; 40% drops one, 60% keeps, 85% offers
   st = await p.evaluate(() => ({ l: window.BI.S.lvl.fakeq, up: !!document.querySelector('#gamehost [data-gmh="up"]') }));
   if (st.l !== 2 || st.up) throw new Error(`60% at level 2: level ${st.l}, offer ${st.up} — it should keep 2 and offer nothing`);
   /* 85%: an offer, not a move */
-  await p.click('#gfagain'); await p.waitForTimeout(250);
+  await p.click('[data-gmh="menu"]'); await p.waitForTimeout(250);
   await p.click('#gamehost .gm-lvl[data-l="2"]'); await p.click('#gamehost [data-gmh="start"]'); await p.waitForTimeout(120);
   await report(p, 'fakeq', [...R(17, true), ...R(3, false, 'x')]); await finish(p, 'fakeq', {});
   st = await p.evaluate(() => ({ l: window.BI.S.lvl.fakeq, up: (document.querySelector('#gamehost [data-gmh="up"]') || {}).textContent || '' }));
@@ -378,22 +374,22 @@ check('lineup', 'Play: ≤ 13 cards in groups, none retired, each with a subtitl
     await p.evaluate(i => window.BI.go('game', i), id); await p.evaluate(() => window.BI.ready()); await p.waitForTimeout(150);
     /* a frame counts only with a game in it: an empty frame under a back pill is a dead end */
     const r = await p.evaluate(() => { const h = document.querySelector('#gframe #gamehost');
-      return { frame: !!(h && document.getElementById('gftitle') && h.children.length), hub: !!document.querySelector('#main .gcover'),
-               title: (document.querySelector('#gftitle b') || {}).textContent || '' }; });
+      return { frame: !!(h && h.querySelector('.gm-start [data-gmh="start"]')), hub: !!document.querySelector('#main .gcover'),
+               title: (document.querySelector('.gm-start .gm-name') || {}).textContent || '' }; });
     if (!r.frame && !r.hub) throw new Error('#/game/' + id + ' is a dead end');
     if (id === 'statehunt' && r.title !== 'New naksha') throw new Error('#/game/statehunt did not open its released replacement: ' + r.title);
   }
 });
 
 check('best', 'a best kept in the old points is dropped once; other bests stay; a new best is kept', async ({ p, base }) => {
-  await p.evaluate(() => { const S = window.BI.S; S.best = { statehunt: 640, festival: 300, jataka: 90, carrom: 7 }; delete S.bestV; window.BI.Store.saveProfile(S); });
+  await p.evaluate(() => { const S = window.BI.S; S.best = { statehunt: 640, festival: 300, jataka: 90, gyanpati: 900, carrom: 7 }; delete S.bestV; window.BI.Store.saveProfile(S); });
   await p.goto(base, { waitUntil: 'networkidle' }); await p.waitForTimeout(400);
   await fakes(p);
   await p.evaluate(async () => { window.BI.go('play'); await window.BI.ready(); await new Promise(r => setTimeout(r, 150)); });
-  const r = await p.evaluate(() => ({ best: Object.assign({}, window.BI.S.best), sh: (document.querySelector('.gcover[data-id="statehunt"] .gmin') || {}).textContent || '' }));
+  const r = await p.evaluate(() => ({ best: Object.assign({}, window.BI.S.best), sh: (document.querySelector('.gcover[data-id="gyanpati"] .gmin') || {}).textContent || '' }));
   if ('statehunt' in r.best || 'festival' in r.best || 'jataka' in r.best) throw new Error('a best in the old points survived: ' + JSON.stringify(r.best));
   if (r.best.carrom !== 7) throw new Error('a best that kept its meaning was dropped: ' + JSON.stringify(r.best));
-  if (!/min/.test(r.sh) || /best/.test(r.sh)) throw new Error('the State Hunt stall still shows an old best: ' + r.sh);
+  if (!/min/.test(r.sh) || /best/.test(r.sh)) throw new Error('the Gyanpati tile still shows an old best: ' + r.sh);
   /* and a new one is kept, and not dropped again */
   await p.evaluate(() => { window.BI.S.best.statehunt = 5; });
   await p.evaluate(async () => { window.BI.go('play'); await window.BI.ready(); });
@@ -414,21 +410,70 @@ check('fold', 'on a 390 × 844 phone the chips, Start, Aage and the finish butto
     const b = list.filter(x => x.top < 0 || x.bottom > x.bar + 0.5 || x.h < 44 || x.w < 44);
     if (b.length) throw new Error(what + ': ' + b.map(x => `${x.t} ${Math.round(x.top)}–${Math.round(x.bottom)} (bar at ${Math.round(x.bar)}, ${Math.round(x.h)}px)`).join('; '));
   };
-  await open(p, 'faket');      /* the how-to stays open over the start panel: measured with it open */
-  bad(await measure('#gamehost .gm-lvl, #gamehost [data-gmh="start"], #main .gf-back, #gftitle'), 'the level chips, Start, Back and the title');
+  await open(p, 'faket');
+  bad(await measure('#gamehost .gm-lvl, #gamehost [data-gmh="start"], #main .gf-back, #main .gx-snd'), 'the level chips, Play, the way out and sound');
   await start(p);
-  /* a miss at the foot of a board taller than the phone: the miss card's Aage rides above the tab bar */
-  await p.evaluate(() => {
-    const b = document.querySelector('#gamehost .fk-board');
-    b.insertAdjacentHTML('beforeend', '<div class="gm-miss" role="status"><b>Not quite.</b> <span class="gm-ans">Kerala</span>' +
-      '<p class="gm-teach">Its capital is Thiruvananthapuram.</p><button class="btn gm-aage" data-gm="aage">Aage →</button></div>');
-  });
-  await p.waitForTimeout(150);
+  /* a miss on a board taller than the phone: the sheet holds it, its Aage on the screen, whatever the scroll */
+  await p.evaluate(() => { window.__next = 0; window.__ctl.faket.opts.stage.miss({ answer: 'Kerala', teach: 'Its capital is Thiruvananthapuram.' }, () => { window.__next++; }); });
+  await p.waitForTimeout(350);
   bad(await measure('#gamehost .gm-aage'), 'the miss card\'s Aage');
+  /* it holds: other keys do nothing, the key that answered does not press it, Enter then does, once */
+  await p.keyboard.press('2'); await p.keyboard.press('ArrowDown'); await p.waitForTimeout(80);
+  if (await p.evaluate(() => window.__next || !document.querySelector('.gm-miss'))) throw new Error('the miss did not hold');
+  await p.keyboard.press('Enter'); await p.waitForTimeout(80);
+  if (await p.evaluate(() => window.__next !== 1 || !!document.querySelector('.gm-miss'))) throw new Error('Enter did not press Aage once');
   await report(p, 'faket', R(9, true)); await finish(p, 'faket', { score: 9 });
   await p.waitForTimeout(200);
   bad(await measure('#gamehost .gf-finish .btn'), 'the finish card\'s buttons');
 }, { vp: PHONE });
+
+check('setup', 'what a game must know is asked once, on its start page: by touch and keys, kept for next time, handed to the engine', async ({ p }) => {
+  await fakes(p);
+  await p.evaluate(() => window.__reg('fakes', { teaches: true, levels: ['a', 'b', 'c', 'd', 'e'], setup: [
+    { id: 'lang', ask: 'Language', options: ['hi', 'ta', 'bn', 'gu', 'pa'].map(id => ({ id, label: id.toUpperCase() })) },
+    { id: 'pack', ask: 'Words', options: [{ id: 'w', label: 'Words' }, { id: 'f', label: 'Family' }] }] }));
+  await open(p, 'fakes');
+  await p.click('[data-gmh="ask"]'); await p.waitForTimeout(250);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(80);
+  if (await p.$('.gx-sheet')) throw new Error('Escape does not shut the picker');
+  await p.click('[data-gmh="ask"]'); await p.waitForTimeout(250); await p.click('[data-opt="ta"]'); await p.waitForTimeout(80);
+  await p.click('[data-q="pack"][data-v="f"]'); await p.keyboard.press('3'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  let o = await p.evaluate(() => { const o = (window.__ctl.fakes || {}).opts; return o && { l: o.level, s: o.setup }; });
+  if (!o || o.l !== 3 || o.s.lang !== 'ta' || o.s.pack !== 'f') throw new Error('the engine was handed ' + JSON.stringify(o));
+  await p.evaluate(() => { delete window.__ctl.fakes; window.BI.go('play'); }); await p.waitForTimeout(150);
+  await open(p, 'fakes'); await start(p);
+  o = await p.evaluate(() => window.__ctl.fakes.opts.setup);
+  if (o.lang !== 'ta' || o.pack !== 'f') throw new Error('the choices were not kept: ' + JSON.stringify(o));
+});
+
+check('again', 'a miss waits in this child\'s list, is handed to the next round, and leaves when right first time; the end page opens its door', async ({ p }) => {
+  await fakes(p); await p.evaluate(() => { window.__reg('fakem', { teaches: true, set: { of: 12, noun: 'places found' } }); });
+  await open(p, 'fakem');
+  await p.evaluate(() => { const o = window.__ctl.fakem.opts; o.answer({ id: 'KL', right: false, firstTry: true, label: 'Kerala', door: '#/state/KL' }); o.answer({ id: 'GA', right: true, firstTry: true, label: 'Goa' }); });
+  await finish(p, 'fakem', {});
+  const f = await p.evaluate(() => ({ t: document.querySelector('.gf-finish').innerText.replace(/\s+/g, ' '), d: [...document.querySelectorAll('.gx-met a')].map(a => a.getAttribute('href') + a.textContent.trim()) }));
+  if (f.d.join() !== '#/state/KLKerala') throw new Error('the end page does not send the child back to what was missed: ' + f.d);
+  if (!/1 new · 1 of 12 places found/.test(f.t)) throw new Error('the long count is not on the end page: ' + f.t.slice(0, 200));
+  await p.click('#gfagain'); await p.waitForTimeout(150);
+  const a1 = await p.evaluate(() => window.__ctl.fakem.opts.again.join());
+  if (a1 !== 'KL') throw new Error('the next round was handed "' + a1 + '", not the miss');
+  await report(p, 'fakem', [{ id: 'KL', right: true, firstTry: true }]); await finish(p, 'fakem', {}); await p.click('#gfagain'); await p.waitForTimeout(150);
+  const a2 = await p.evaluate(() => window.__ctl.fakem.opts.again.join());
+  if (a2) throw new Error('right first time and still on the list: ' + a2);
+  await p.evaluate(() => window.BI.go('game', 'fakem')); await p.waitForTimeout(200);
+  const m = await p.evaluate(() => (document.querySelector('.gx-meter') || {}).innerText || '');
+  if (!/^2 of 12 places found/.test(m.replace(/\s+/g, ' '))) throw new Error('the start page says "' + m + '"');
+});
+
+check('mute', 'sound is one tap away in every game, and the game goes on', async ({ p }) => {
+  await fakes(p); await open(p, 'fakenl'); await report(p, 'fakenl', R(2, true));
+  const m0 = await p.evaluate(() => window.__ctl.fakenl.mounts);
+  await p.click('.gx-snd'); await p.waitForTimeout(150);
+  const r = await p.evaluate(() => ({ m: window.IND_SFX_MUTED(), n: window.__ctl.fakenl.mounts, l: document.querySelector('.gx-snd').getAttribute('aria-label') }));
+  if (!r.m || r.n !== m0 || !/on/.test(r.l)) throw new Error('muting: ' + JSON.stringify(r));
+  await p.click('.gx-snd'); await p.waitForTimeout(100);
+  if (await p.evaluate(() => window.IND_SFX_MUTED())) throw new Error('sound does not come back');
+});
 
 check('contract', 'the host reads reports, not classes, and finishing pays nothing (source)', async () => {
   const src = fs.readFileSync(path.join(APP, 'app.js'), 'utf8');

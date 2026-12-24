@@ -715,7 +715,8 @@
   function earn(ev, why) {
     var Wl = window.IND_WALLET;
     var n = Wl ? Wl.earn('india', S.name, ev) : 0;
-    if (n) toast('+' + n + ' coins' + (why ? ' · ' + why : ''));
+    /* on a game's stage nothing floats over the board: its end page says what was paid */
+    if (n && !document.documentElement.hasAttribute('data-stage')) toast('+' + n + (n === 1 ? ' coin' : ' coins') + (why ? ' · ' + why : ''));
     paintCoins();
     return n;
   }
@@ -6371,16 +6372,11 @@
     var G = window.IND_GAMES || [];
     if (!G.length) return '<div class="card"><h1>The Mela</h1><p>The games have not loaded.</p></div>';
     /* A TILE (docs/33): its picture, its name, what you do, how long — nothing else */
-    function pic(g) {
-      var d = MELA_DRESS[g.id] || {}, c = g.c || d.c || 'var(--accent)', plate = (window.IND_GAME_PLATES || []).indexOf(g.id) >= 0;
-      return '<span class="gart' + (window.IND_GAME_ART && window.IND_GAME_ART[g.id] ? ' art' : '') + (plate ? ' painted' : '') + '" style="background:' + c + '">' +
-        (plate ? '<img class="gplate" src="art/games/' + g.id + '.webp" alt="" loading="lazy" decoding="async">' : '') +
-        (g.id === 'saga' ? '<img class="gplate" src="art/banner/sm/map.jpg" alt=""><img class="gwho" src="art/gattu_wow.png" alt="">' : (window.IND_GAME_ART && window.IND_GAME_ART[g.id]) || g.scene || icon(g.icon || 'star', 46)) + '</span>';
-    }
+    function pic(g) { return window.IND_STAGE.cover(g.id); }
     function cover(g, i, l, fun) {
       return '<button class="gcover" data-act="game" data-id="' + g.id + '">' + pic(g) +
         '<span class="gbody"><b>' + esc(g.name) + '</b>' + (gameSub(g) ? '<span class="gsub">' + esc(gameSub(g)) + '</span>' : '') +
-        '<span class="gmin">' + (g.minutes || 2) + ' min' + (fun ? ' · for fun · no coins' : bestOf(g.id) != null ? ' · best ' + bestOf(g.id) : '') + '</span></span></button>';
+        '<span class="gmin">' + (g.minutes || 2) + ' min' + (fun ? ' · for fun · no coins' : metOf(g) ? ' · ' + metOf(g) : bestOf(g.id) != null ? ' · best ' + bestOf(g.id) : '') + '</span></span></button>';
     }
     var out = window.IND_SHELL.head({ title: 'Play' });
     playLineup().forEach(function (grp) {
@@ -6403,24 +6399,22 @@
     });
     /* the corners that are not games: the street, the songs (the Rishtey quiz is Shabd's
        Parivaar pack now, games spec §3.1; the Rishtey page stays) */
-    var corner = function (v, name, blurb, ic, c) {
-      return '<button class="gcover" data-act="go" data-v="' + v + '"><span class="gart" style="background:' + c + '">' + icon(ic, 46) + '</span>' +
+    var corner = function (v, name, blurb) {
+      return '<button class="gcover" data-act="go" data-v="' + v + '">' + window.IND_STAGE.cover(v) +
         '<span class="gbody"><b>' + esc(name) + '</b><span class="gsub">' + esc(blurb) + '</span></span></button>';
     };
-    var corners = (window.IND_GULLY ? corner('gully', 'Gully', window.IND_GULLY.games.length + ' street games to play outside', 'run', '#2f7a4d') : '') +
-      (window.IND_GEET ? corner('geet', 'Geet', 'the rhymes your parents knew by heart', 'sound', '#5b3fd6') : '');
+    var corners = (window.IND_GULLY ? corner('gully', 'Gully', window.IND_GULLY.games.length + ' street games to play outside') : '') +
+      (window.IND_GEET ? corner('geet', 'Geet', 'the rhymes your parents knew by heart') : '');
     if (corners) out += '<h2 class="lk-h2">Away from the screen</h2><div class="gshelf">' + corners + '</div>';
     return out;
   };
-  /* THE GAME FRAME (family standard §10; FIX-INDIA F3). Every game gets, from the host,
-     the same five things whatever its engine does: a TITLE CARD with a three-second how-to
-     (it folds to a title row and never covers the board), SOUND on every answer and at the
-     finish, MOTION on every answer, a FINISH screen that says what was practised, and
-     keyboard as well as touch (the engines' own, said on the card). The host reads nothing off
-     the page any more: an engine reports each answer through opts.answer and its end through
-     done() (docs/32, games spec §1.1). A registration may carry its own `how` and `practised`;
-     these are the lines for the games that predate that. Street and dice games say plainly that
-     they are for fun. */
+  /* THE GAME FRAME (docs/34; family standard §10). Every game is played on one stage (stage.js): a START
+     page (its name, its character, one line on how, the level, Play), a top row with the way out, how far
+     along and how many right first time, SOUND and MOTION on every answer, and an END page whose number is
+     the page. This file keeps the rules — levels, pay, what counts — and stage.js only shows them. The host
+     reads nothing off the page: an engine reports each answer through opts.answer and its end through
+     done() (docs/32). A registration may carry its own `how` and `practised`; the frame's lines are for the
+     games that predate that. Street and dice games say plainly that they are for fun. */
   /* the lines themselves ride with the games group (games.js, window.IND_GAME_FRAME): only a game's
      page and Play read them, and both have loaded it — the first screen never carries them */
   /* a game's two lines: its own registration first, then the frame's */
@@ -6432,17 +6426,10 @@
     var g = gameFor(view.arg);
     /* a hidden or retired id never dead-ends: with no engine to open, it is the hub */
     if (!g && (window.IND_GAMES || []).length) return V.play();
-    var f = g ? frameOf(g) : ['', ''];
-    return '<button class="backlink gf-back" data-act="go" data-v="play">' + icon('back', 18) + ' Play</button>' +
-      '<div class="card gframe" id="gframe">' +
-      (g ? '<button class="gf-title" id="gftitle" aria-expanded="true" data-act="gfhow">' +
-        '<span class="gf-ic">' + icon('game', 22) + '</span>' +
-        '<span class="gf-txt"><b>' + esc(g.name) + '</b><span class="gf-how">' + esc(f[0]) + '</span>' +
-        '<span class="gf-keys tiny muted">Tap to play — or use the keyboard: Tab, the arrows and Enter.</span></span>' +
-        '<i class="gf-bar" aria-hidden="true"></i></button>' : '') +
-      uncheckedNote(g) +
-      gameWays(g) +
-      '<div id="gamehost"></div></div>';
+    var back = '<button class="backlink gf-back" data-act="go" data-v="play" aria-label="Close — back to Play">' + (window.IND_STAGE ? window.IND_STAGE.icon.x : icon('back', 18)) + ' Play</button>';
+    /* a game that is a whole world of its own (`own: true`) draws its own chrome */
+    if (!g || g.own || !window.IND_STAGE) return back + '<div class="card gframe" id="gframe"><div id="gamehost"></div></div>';
+    return window.IND_STAGE.frame(g, { back: back, sound: soundOn });
   };
   /* THE WAYS TO PLAY IT (owner, 4 Oct 2026): the free way, and any bonus mode or theme the child
      has opened with coins for this game — chosen here, before playing, as well as in the Shop.
@@ -8258,7 +8245,8 @@
       onLock: function () { go('grown'); },
       onKid: function () { if ($('#kidmenu')) closeKidMenu(); else openKidMenu(); },
       onCoins: function () { openWallet(); },
-      onSound: function () { soundOn = !soundOn; Store.saveDevice('sound', soundOn); if (!soundOn) stopAudio(); applyLook(); musicNow(); toast(soundOn ? 'Sound on' : 'Muted'); if (view.name === 'me') render(); }
+      onSound: function () { soundOn = !soundOn; Store.saveDevice('sound', soundOn); if (!soundOn) stopAudio(); applyLook(); musicNow(); toast(soundOn ? 'Sound on' : 'Muted'); if (view.name === 'me') render();
+        var sb = $('.gx-snd'); if (sb && window.IND_STAGE) { sb.innerHTML = window.IND_STAGE.icon[soundOn ? 'on' : 'off']; sb.setAttribute('aria-label', soundOn ? 'Turn sound off' : 'Turn sound on'); } }
     });
   }
   /* which tab a screen lives under, and (PARENT) the page above it when it has no way back of its own */
@@ -8351,13 +8339,15 @@
         root.innerHTML = '<div id="main">' + V.landing(view.arg) + '</div>';
         return;
       }
-      r.removeAttribute('data-focus'); r.removeAttribute('data-root');
+      r.removeAttribute('data-focus'); r.removeAttribute('data-root'); r.removeAttribute('data-stage');
       root.innerHTML = (view.name === 'onboard') ? '<div id="main">' + V.onboard() + '</div>' : V.landing();
       return;
     }
     bindChrome();
     if (isFocus()) r.setAttribute('data-focus', ''); else r.removeAttribute('data-focus');
     if (isRoot()) r.setAttribute('data-root', ''); else r.removeAttribute('data-root');
+    var sg = view.name === 'game' && window.IND_STAGE && gameFor(view.arg);
+    if (sg && !sg.own) { r.setAttribute('data-stage', ''); r.style.setProperty('--sg', window.IND_STAGE.colour(sg.id, night)); r.style.setProperty('--gx-ban', window.IND_DEMO ? '44px' : '0px'); } else r.removeAttribute('data-stage');
     var sk = shellKey();
     if (!$('[data-bz=header]') || sk !== lastShell) {
       var keep = $('#main') ? $('#main').innerHTML : '';
@@ -8974,111 +8964,102 @@
   /* THE HOST (docs/32) owns the title, level chip, counter, answer sounds, pay and finish; the
      engine owns its board and miss card, and reports through opts.answer and done() — nothing is
      read off the page. */
+  function metIn(g) {
+    var set = g.set, n = Object.keys((S.met || {})[g.id] || {}).length, of = set && (typeof set.of === 'function' ? set.of() : set.of) || 0;
+    return set && teachesGame(g) ? { n: of ? Math.min(n, of) : n, of: of, noun: set.noun || 'things found' } : null;
+  }
+  function metOf(g) { var m = metIn(g); return m && m.n ? m.n + (m.of ? ' of ' + m.of : ' ' + m.noun) : ''; }
   function mountGame(id) {
-    var g = gameFor(id), host = $('#gamehost');
+    var g = gameFor(id), host = $('#gamehost'), SG = window.IND_STAGE;
     if (!g || !host) return;
-    var frame = $('#gframe'), title = $('#gftitle'), fr = frameOf(g), teach = teachesGame(g), lv = levelsOf(g);
-    /* the how-to folds three seconds into play or on the first tap — on the click, never the
-       press: a fold between press and release moved the board under the finger */
-    var foldT = 0, pressing = false, held = false;
-    var fold = function () {
-      clearTimeout(foldT);
-      if (pressing) { held = true; return; }     /* never while a finger is down: after its click */
-      if (title) { title.classList.add('folded'); title.setAttribute('aria-expanded', 'false'); }
-    };
-    var offs = [function () { clearTimeout(foldT); }];
-    var on = function (el, ev, fn, o) { el.addEventListener(ev, fn, o); offs.push(function () { el.removeEventListener(ev, fn, o); }); };
+    var frame = $('#gframe'), fr = frameOf(g), teach = teachesGame(g), lv = levelsOf(g), own = !!g.own || !SG;
+    var offs = [], on = function (el, ev, fn, o) { el.addEventListener(ev, fn, o); offs.push(function () { el.removeEventListener(ev, fn, o); }); };
     var unhost = function () { while (offs.length) { try { offs.pop()(); } catch (e) {} } };
-    var lift = function () { pressing = false; if (held) { held = false; setTimeout(fold, 0); } };
-    on(document, 'pointerdown', function () { pressing = true; }, true);
-    on(document, 'pointerup', lift, true); on(document, 'pointercancel', lift, true);
-    /* the bar under the how-to is the three seconds: held while the level is chosen, run with play */
-    var bar = title && title.querySelector('.gf-bar');
-    var foldSoon = function () {
-      clearTimeout(foldT); foldT = setTimeout(fold, 3000); on(host, 'click', fold, { once: true });
-      if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; bar.style.visibility = ''; }
-    };
-    if (bar && lv) bar.style.visibility = 'hidden';
-    var reduced = !!dev.motion || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    /* MOTION ON EVERY ANSWER (FIX-INDIA G6): a right answer throws a little burst of sparks from
-       the frame; a miss shakes the title row. Calm and reduced motion keep it still. */
-    var burst = function (big) {
-      if (!frame || dev.calm || reduced) return;
-      var b = document.createElement('span'); b.className = 'gf-burst' + (big ? ' big' : ''); b.setAttribute('aria-hidden', 'true');
-      b.innerHTML = new Array(big ? 19 : 9).join('<i></i>');
-      frame.appendChild(b); setTimeout(function () { b.remove(); }, big ? 1400 : 800);
-    };
-    var motion = function (ok) {
+    var reduced = !!dev.motion || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches), still = dev.calm || reduced;
+    var sub = function (k) { S[k] = S[k] || {}; return S[k][g.id] || (S[k][g.id] = {}); };
+    /* MOTION ON EVERY ANSWER (FIX-INDIA G6): a right answer turns the whole stage green for a moment and
+       the character jumps; a miss shakes the top row and it tilts its head. Calm and reduced keep it still. */
+    var stage = null, motion = function (ok) {
       if (!frame) return;
       frame.classList.remove('gf-yes', 'gf-no'); void frame.offsetWidth;
       frame.classList.add(ok ? 'gf-yes' : 'gf-no');
       setTimeout(function () { frame.classList.remove('gf-yes', 'gf-no'); }, 650);
-      if (ok) burst(false);
+      if (stage) stage.mood(still ? '' : ok ? 'cheer' : 'oops');
     };
     gameTeardown = unhost;
+    /* what this child has got right first time in this game, ever: the long count on the start page.
+       g.set = { of: 36, noun: 'places found' } — `of` may be a function; without it the count stands alone */
+    var metNow = function (plus) { var m = metIn(g); if (m) m.plus = plus || 0; return m; };
     var at = gameStartAt && gameStartAt.id === g.id ? gameStartAt.level : 0;
     gameStartAt = null;
-    if (lv && !at) chooseLevel(); else play(at || lastLevel(g.id));
+    if (own || at) play(at || lastLevel(g.id)); else begin();
 
-    /* THE LEVEL CHIP (games spec §1.3): before the board, the child picks 1–5, each saying what
-       it means in this game; by touch, or by the keys 1–5 and Enter */
-    function chooseLevel() {
-      var pick = lastLevel(g.id), sub = gameSub(g);
-      var paint = function () {
-        host.innerHTML = '<div class="gm-start">' +
-          '<h2 class="gm-name">' + esc(g.name) + '</h2>' + (sub ? '<p class="gm-sub">' + esc(sub) + '</p>' : '') +
-          '<div class="gm-lvls" role="radiogroup" aria-label="Choose your level">' + lv.map(function (m, i) {
-            var n = i + 1;
-            return '<button type="button" class="gm-lvl' + (n === pick ? ' on' : '') + '" role="radio" aria-checked="' + (n === pick) +
-              '" data-gmh="lvl" data-l="' + n + '" aria-label="Level ' + n + ': ' + esc(m) + '"><b>' + n + '</b><span>' + esc(m) + '</span></button>';
-          }).join('') + '</div>' +
-          '<p class="gm-means" aria-live="polite"><b>Level ' + pick + '</b> · ' + esc(lv[pick - 1]) + '</p>' +
-          '<button type="button" class="btn gm-go" data-gmh="start">Start level ' + pick + ' →</button>' +
-          '<p class="tiny muted gm-keys">Tap a level or press 1–5, then Start — or Enter.</p></div>';
+    /* THE START PAGE: before the board, the child picks 1–5, each saying what it means in this game, and
+       whatever else the game needs to know (g.setup: a language, a topic, who is playing) — once, here,
+       never on a second page. By touch, or 1–5, the arrows and Enter. */
+    function begin() {
+      var pick = lastLevel(g.id), good = (S.lvlok || {})[g.id] || {}, ask = typeof g.setup === 'function' ? g.setup() : g.setup || [], val = setupOf(ask);
+      clean(false);
+      var paint = function (then) {
+        host.innerHTML = SG.start(g, { levels: lv, pick: pick, good: good, how: fr[0], met: metNow(), setup: ask, val: val, ways: gameWays(g), note: uncheckedNote(g) });
+        var f = then && host.querySelector(then); if (f) f.focus({ preventScroll: true });
       };
-      var choose = function (n) {
-        if (!(n >= 1 && n <= 5) || n === pick) return;
-        pick = n; paint();
-        var c = host.querySelector('.gm-lvl[data-l="' + n + '"]'); if (c) c.focus({ preventScroll: true });
-      };
-      var go1 = function () { unhook(); play(pick); };
+      var asking = SG.make(host, { id: g.id, frame: frame });
+      offs.push(asking.destroy);
+      var set = function (q, v) { if (v == null) return; val[q] = v; sub('gset')[q] = v; save(); };
+      var choose = function (n) { if (n >= 1 && n <= 5 && n !== pick) { pick = n; paint('.gm-lvl[data-l="' + n + '"]'); } };
+      var go1 = function () { unhook(); asking.destroy(); play(pick, val); };
       var click = function (e) {
         var b = e.target.closest && e.target.closest('[data-gmh]'); if (!b) return;
-        var a = b.getAttribute('data-gmh');
+        var a = b.getAttribute('data-gmh'), q = b.getAttribute('data-q');
         if (a === 'lvl') choose(+b.getAttribute('data-l'));
         else if (a === 'start') go1();
-      };
-      var key = function (e) {
-        if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
-        if (/^[1-5]$/.test(e.key)) { e.preventDefault(); choose(+e.key); }
-        else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); choose(Math.max(1, Math.min(5, pick + (e.key === 'ArrowRight' ? 1 : -1)))); }
-        else if (e.key === 'Enter') {
-          /* Enter on another control (the Back pill, a tab) is that control's */
-          var tg = e.target, mine = !tg || tg === document.body || tg === document.documentElement || host.contains(tg);
-          if (!mine) return;
-          e.preventDefault();
-          var c = e.target && e.target.closest && e.target.closest('.gm-lvl');
-          if (c) pick = +c.getAttribute('data-l') || pick;
-          go1();
+        else if (a === 'set') { set(q, b.getAttribute('data-v')); paint('[data-q="' + q + '"][aria-pressed="true"]'); }
+        else if (a === 'ask') {
+          var it = ask.filter(function (x) { return x.id === q; })[0]; if (!it) return;
+          asking.ask({ head: it.ask, options: it.options, now: val[q] }, function (v) { set(q, v); paint('[data-gmh="ask"][data-q="' + q + '"]'); });
         }
       };
+      var key = function (e) {
+        if (asking.busy() || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
+        var tg = e.target, ctl = tg && tg.closest && tg.closest('button,a,summary');
+        if (lv && /^[1-5]$/.test(e.key)) { e.preventDefault(); choose(+e.key); }
+        else if (lv && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); choose(Math.max(1, Math.min(5, pick + (e.key === 'ArrowRight' ? 1 : -1)))); }
+        /* Enter on another control (the way out, sound, a language) is that control's */
+        else if (e.key === 'Enter' && (!ctl || ctl.classList.contains('gm-lvl') || ctl.classList.contains('gm-go'))) { e.preventDefault(); go1(); }
+      };
       var unhook = function () { host.removeEventListener('click', click); document.removeEventListener('keydown', key); };
-      paint();
+      paint('.gm-go');
       host.addEventListener('click', click); document.addEventListener('keydown', key);
       offs.push(unhook);
       if (window.scrollTo) window.scrollTo(0, 0);
-      var st = host.querySelector('.gm-go'); if (st) st.focus({ preventScroll: true });
+    }
+    function clean(playing) {
+      if (!frame || own) return;
+      frame.classList.remove('gx-over', 'gf-yes', 'gf-no'); frame.classList[playing ? 'add' : 'remove']('is-play');
+      var rc = frame.querySelector('.gf-rights'); if (rc) rc.remove();
+      frame.querySelector('.gx-prog').innerHTML = ''; frame.querySelector('.gx-name').textContent = '';
+    }
+    function setupOf(ask) {
+      var was = (S.gset || {})[g.id] || {}, v = {};
+      ask.forEach(function (q) { var ok = q.options.some(function (o) { return o.id === was[q.id]; }); v[q.id] = ok ? was[q.id] : q.def || q.options[0].id; });
+      return v;
     }
 
-    function play(level) {
+    function play(level, val) {
       if (lv) { S.lvl = S.lvl || {}; S.lvl[g.id] = level; save(); }
+      if (!val) val = setupOf(typeof g.setup === 'function' ? g.setup() : g.setup || []);
       host.innerHTML = '';
-      foldSoon();
-      var round = { asked: 0, right: 0, paid: 0, coins: 0, seen: {}, over: false };
+      clean(true);
+      if (stage) stage.destroy();
+      stage = own ? null : SG.make(host, { id: g.id, frame: frame });
+      if (stage) { offs.push(stage.destroy); stage.title(g.name, lv ? 'level ' + level : ''); }
+      var round = { asked: 0, right: 0, paid: 0, coins: 0, seen: {}, items: [], plus: 0, over: false };
       var counter = function () {
         var rc = frame && frame.querySelector('.gf-rights');
-        if (!rc && title) { title.insertAdjacentHTML('beforeend', '<span class="gf-rights" aria-live="polite"></span>'); rc = frame.querySelector('.gf-rights'); }
-        if (rc) rc.textContent = round.right + ' right this game';
+        if (!rc && round.right && frame && frame.querySelector('.gx-snd')) { frame.querySelector('.gx-snd').insertAdjacentHTML('beforebegin', '<span class="gf-rights" aria-live="polite"></span>'); rc = frame.querySelector('.gf-rights'); }
+        if (rc) { rc.innerHTML = SG.icon.tick + round.right + '<span> right this game</span>'; }
+        return rc;
       };
       /* ONE REPORT IS ONE ANSWER: one sound, one motion, the first-try count (only goes up, never
          a run), one pay. A second report for the same item in a round is ignored. */
@@ -9091,7 +9072,16 @@
         if (first) round.right++;
         if (window.IND_SFX) window.IND_SFX.play(ok ? 'right' : 'wrong');
         motion(ok);
-        counter();
+        var rc = counter(); if (rc && first && !still) { rc.classList.remove('up'); void rc.offsetWidth; rc.classList.add('up'); }
+        if (r.label) round.items.push({ label: r.label, lang: r.lang, door: r.door, first: first });
+        /* what a miss is for: it waits in this child's own short list and is asked again, first, next time */
+        if (key != null && teach) {
+          var wait = S.miss && S.miss[g.id] || [], i = wait.indexOf(key);
+          if (i >= 0) wait.splice(i, 1);
+          if (!first) wait.unshift(key);
+          if (wait.length || i >= 0) { S.miss = S.miss || {}; S.miss[g.id] = wait.slice(0, 20); }
+          if (first && g.set) { var m = sub('met'), mk = r.set != null ? String(r.set) : key; if (!m[mk] && Object.keys(m).length < 600) { m[mk] = 1; round.plus++; } }
+        }
         if (first) payAnswer(g, key, round);
       };
       var td = null, opened = false;
@@ -9119,15 +9109,16 @@
           S.lvl = S.lvl || {};
           if (ratio < 0.5 && level > 1) { dropped = level - 1; S.lvl[g.id] = dropped; }
           else S.lvl[g.id] = level;
-          if (ratio >= 0.8 && level < 5) offer = level + 1;
-          save();
+          if (ratio >= 0.8) { sub('lvlok')[level] = 1; if (level < 5) offer = level + 1; }
         }
         var sc = typeof res.score === 'number' && res.score >= 0 ? Math.round(res.score) : null;
         var was = bestOf(g.id), isBest = sc != null && (was == null || sc > was);
-        if (isBest) { S.best = S.best || {}; S.best[g.id] = sc; save(); }
+        if (isBest) { S.best = S.best || {}; S.best[g.id] = sc; }
+        save();
         if (opened) killEngine();
+        if (stage) stage.shut();
         if (!host.isConnected) return;
-        finish({ res: res, round: round, ratio: ratio, level: level, offer: offer, dropped: dropped, sc: sc, was: was, isBest: isBest });
+        finish({ res: res, round: round, ratio: ratio, level: level, val: val, offer: offer, dropped: dropped, sc: sc, was: was, isBest: isBest });
       };
       /* A CHAPTER FINISHED IS A STOP (games spec §1.2): `stop` 5, once per chapter per child,
          for a teaching game's own milestone — Sabhyata's lamps of Mithu's Lamps. Never for a round. */
@@ -9141,45 +9132,39 @@
         return true;
       };
       try {
-        td = g.engine(host, { skin: (S.skin || {})[g.id] || null, level: lv ? level : (level || 1), band: gameBand(),
+        td = g.engine(host, { id: g.id, stage: stage, setup: val, again: (S.miss && S.miss[g.id] || []).slice(), skin: (S.skin || {})[g.id] || null, level: lv ? level : (level || 1), band: gameBand(),
                               scope: null, answer: answer, stop: stop, calm: !!dev.calm, reduced: reduced }, done);
         opened = true;
         if (round.over) killEngine();          /* an engine that said done before it returned */
       } catch (e) { unhost(); host.innerHTML = errorState('This game could not open. Try again in a moment.', 'game', id); }
+      if (window.scrollTo) window.scrollTo(0, 0);
     }
 
-    /* THE FINISH (games spec §1.7): stays until the child chooses. "Shabash" only for 80% right
+    /* THE END PAGE (games spec §1.7): stays until the child chooses. "Shabash" only for 80% right
        first time (or a win with no questions); 0 of N never celebrates; it says only what it saw. */
     function finish(o) {
-      var round = o.round, asked = round.asked;
-      var cheer = asked ? o.ratio >= 0.8 : (!teach && !!o.res.win);
-      var head = asked ? (cheer ? 'Shabash — you did it!' : round.right ? 'Good practice — try again?' : 'Not this time — try again?')
-                       : (cheer ? 'Shabash — you did it!' : 'Well played!');
-      fold();
-      if (cheer) { if (window.IND_SFX) window.IND_SFX.play('finish'); burst(true); }
-      host.innerHTML = '<div class="gf-finish" role="status">' +
-        '<span class="gf-faces">' + wearer(64) + peacock(cheer ? 'cheer' : 'think', 64) + '</span>' +
-        '<h2>' + head + '</h2>' +
-        (asked ? '<p class="gf-tally"><b>' + round.right + '</b> of <b>' + asked + '</b> right first time</p>' : '') +
-        (o.sc != null ? '<p class="gf-score"><b>' + o.sc + '</b> this time · your best <b>' + Math.max(o.sc, o.was || 0) + '</b>' +
-          (o.isBest && o.was != null ? ' <span class="badge aaj">a new best</span>' : '') + '</p>' : '') +
-        (fr[1] ? '<p><b>What you practised:</b> ' + esc(fr[1]) + '</p>' : '') +
-        (teach
-          ? (round.coins ? '<p class="tiny">' + icon('coin', 14) + ' +' + round.coins + ' coins for what you knew first time</p>' : '')
-          : '<p class="tiny gf-fun">Played for fun — no coins</p>') +
-        (o.res.unscored ? '<p class="tiny gf-unscored">This round is for exploring — it was not scored, and your level stays.</p>' : '') +
-        (lv && asked && !o.res.unscored ? '<p class="tiny gf-lvl">' + (o.dropped
-            ? 'Next time: level ' + o.dropped + ' — a step back to build on.'
-            : 'Level ' + o.level + ' · ' + esc(lv[o.level - 1])) + '</p>' : '') +
-        '<div class="gf-acts">' +
-          (o.offer ? '<button class="btn gm-up" data-gmh="up" data-l="' + o.offer + '">Try level ' + o.offer + '? ' +
-            '<small>' + esc(lv[o.offer - 1]) + '</small></button>' : '') +
-          '<button class="btn' + (o.offer ? ' ghost' : '') + '" data-act="game" data-id="' + esc(g.id) + '" id="gfagain">Play again</button>' +
-          '<button class="btn ghost" data-act="go" data-v="play">Back to Play</button></div></div>';
-      var up = host.querySelector('[data-gmh="up"]');
-      if (up) on(up, 'click', function () { gameStartAt = { id: g.id, level: +up.getAttribute('data-l') }; go('game', g.id); });
+      var round = o.round, asked = round.asked, r = o.res;
+      var cheer = asked ? o.ratio >= 0.8 : (!teach && !!r.win);
+      var head = r.head || (asked ? (cheer ? 'Shabash!' : round.right ? 'Good practice' : 'Try it once more') : cheer ? 'You won!' : 'Well played!');
+      if (cheer && window.IND_SFX) window.IND_SFX.play('finish');
+      var doors = {}, again = round.items.filter(function (x) { return !x.first && !doors[x.label] && (doors[x.label] = 1); }).slice(0, 6);
+      var h = (SG || {}).finish ? SG.finish(g, { cheer: cheer, head: head, asked: asked, right: round.right, coins: teach ? round.coins : 0, facts: r.facts, sc: asked ? null : o.sc, was: o.was, isBest: o.isBest,
+        met: metNow(round.plus), practised: asked && !again.length ? fr[1] : '', fun: !teach, unscored: r.unscored, levels: lv, offer: o.offer, offerSays: o.offer ? lv[o.offer - 1] : '',
+        lvl: o.dropped ? 'Next time: level ' + o.dropped + ' — a step back to build on.' : '', again: again }) : '';
+      if (frame) { frame.classList.remove('is-play', 'gf-yes', 'gf-no'); frame.classList.add('gx-over'); }
+      if (stage) { stage.title(g.name, lv ? 'level ' + o.level : ''); var pr = frame.querySelector('.gx-prog'); if (pr) pr.innerHTML = ''; }
+      host.innerHTML = h;
+      if (cheer && !still && frame && SG) SG.petals(frame);
+      /* Play again plays again: the same choices, at the level the child now holds */
+      var next = function (e) {
+        var b = e.target.closest && e.target.closest('[data-gmh]'), a = b && b.getAttribute('data-gmh');
+        if (a !== 'up' && a !== 'again' && a !== 'menu') return;
+        host.removeEventListener('click', next);
+        if (a === 'menu') begin(); else play(a === 'up' ? +b.getAttribute('data-l') : o.dropped || o.level, o.val);
+      };
+      on(host, 'click', next);
       if (window.scrollTo) window.scrollTo(0, 0);
-      var ag = up || $('#gfagain'); if (ag) ag.focus({ preventScroll: true });
+      var ag = host.querySelector('[data-gmh="up"]') || $('#gfagain'); if (ag) ag.focus({ preventScroll: true });
     }
   }
 
@@ -9331,7 +9316,6 @@
     }
     if (a === 'celok')  { var cel = $('#celebrate'); if (cel) cel.remove(); setTimeout(showCelebration, 250); return; }
     if (a === 'celwear') { S.outfit = t.getAttribute('data-id'); save(); var cw = $('#celebrate'); if (cw) cw.remove(); render(); setTimeout(showCelebration, 250); return; }
-    if (a === 'gfhow')  { t.classList.toggle('folded'); t.setAttribute('aria-expanded', t.classList.contains('folded') ? 'false' : 'true'); return; }
     if (a === 'guest')  {
       return withGroups(STORYG, function () { guestStory(t.getAttribute('data-id')); });
     }

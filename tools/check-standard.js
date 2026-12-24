@@ -495,9 +495,10 @@ check('modes', 'a bonus mode costs its printed price, is chosen in the game, and
   for (const x of X) if (!games.includes(x.game) || !(x.price > 0)) throw new Error(x.id + ' has no game or no printed price');
   /* a game with levels opens on the host's level chip (games spec §1.3): its Start mounts the engine */
   const startHost = async () => { await p.evaluate(() => { const s = document.querySelector('#gamehost [data-gmh="start"]'); if (s) s.click(); }); await p.waitForTimeout(500); };
-  /* before buying: the free way, the classic ladder, and no picker */
-  await go(p, 'game', 'gyanpati'); await p.waitForTimeout(500); await startHost();
-  const free = await p.evaluate(() => ({ ways: !!document.querySelector('.gf-ways'), st: (document.getElementById('gamehost') || {}).__qzState }));
+  /* before buying: the free way, the classic ladder, and no picker on the start page (docs/34) */
+  await go(p, 'game', 'gyanpati'); await p.waitForTimeout(500);
+  const ways0 = await p.evaluate(() => !!document.querySelector('.gf-ways')); await startHost();
+  const free = await p.evaluate(ways => ({ ways, st: (document.getElementById('gamehost') || {}).__qzState }), ways0);
   if (free.ways) throw new Error('a picker of ways shows before anything is opened');
   if (!free.st || free.st.ladder !== 'classic' || free.st.bands.slice(0, 5).some(b => b !== 'easy')) throw new Error('the free ladder is not the classic one: ' + JSON.stringify(free.st && free.st.bands));
   /* buy it in the Shop, at the printed price */
@@ -507,8 +508,8 @@ check('modes', 'a bonus mode costs its printed price, is chosen in the game, and
   const bal1 = await p.evaluate(who => window.IND_WALLET.balance(who), who);
   const price = X.find(x => x.id === 'mode-gyanpati-hard').price;
   if (bal0 - bal1 !== price) throw new Error(`the hard ladder cost ${bal0 - bal1}, its price is ${price}`);
-  /* in the game: the picker, and the hard ladder when chosen */
-  await go(p, 'game', 'gyanpati'); await p.waitForTimeout(500); await startHost();
+  /* on its start page: the picker, and the hard ladder when chosen */
+  await go(p, 'game', 'gyanpati'); await p.waitForTimeout(500);
   const pick = await p.evaluate(() => [...document.querySelectorAll('.gf-ways [data-act="gameway"]')].map(b => b.getAttribute('data-id')));
   if (pick.length !== 2 || pick[0] !== '' || pick[1] !== 'mode-gyanpati-hard') throw new Error('the game does not offer the free way and the hard ladder: ' + JSON.stringify(pick));
   await p.evaluate(() => document.querySelector('.gf-ways [data-id="mode-gyanpati-hard"]').click()); await p.waitForTimeout(600); await startHost();
@@ -516,6 +517,7 @@ check('modes', 'a bonus mode costs its printed price, is chosen in the game, and
   if (!hard || hard.ladder !== 'hard' || hard.bands.includes('easy') || hard.bands.filter(b => b === 'hard').length < 10)
     throw new Error('the hard ladder is not hard: ' + JSON.stringify(hard && hard.bands));
   /* and back to the free way, one tap */
+  await go(p, 'play'); await go(p, 'game', 'gyanpati'); await p.waitForTimeout(400);
   await p.evaluate(() => document.querySelector('.gf-ways [data-id=""]').click()); await p.waitForTimeout(600); await startHost();
   const back = await p.evaluate(() => (document.getElementById('gamehost') || {}).__qzState);
   if (!back || back.ladder !== 'classic') throw new Error('the classic ladder did not come back');

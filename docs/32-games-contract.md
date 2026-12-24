@@ -1,5 +1,9 @@
 # 32 — The game contract (games spec §1, owner 8–9 Oct 2026)
 
+> What the child sees — the start page, the top row, the answers, the miss sheet, the end page — is
+> [docs/34, the stage](34-the-stage.md) since 24 Dec 2026. This page is still the rule for what an engine
+> reports and what pays. `opts` also carries `stage`, `setup`, `again` and `id`; the miss card is `ST.miss()`.
+
 Every game in `window.IND_GAMES` is built to this. The host (`mountGame()` in `app/app.js`) owns
 the level chip, the counter, the sounds for answers, the pay and the finish card. An engine owns
 its board, its questions and its miss card. Nothing here is guessed from CSS any more.

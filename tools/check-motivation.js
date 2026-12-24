@@ -89,7 +89,7 @@ check('sfx', 'right and wrong sound different, and the one mute silences both', 
   if (m.length) throw new Error('the mute is on and these still played: ' + JSON.stringify(m));
 });
 
-check('games', 'every game: a title card with a folding how-to; the host sounds and moves on every reported answer', async ({ p }) => {
+check('games', 'every game: a start page with its how-to, its character and Play by Enter; the host sounds and moves on every reported answer', async ({ p }) => {
   /* the games load with their screen (docs/27): load them first, or there is nothing to walk */
   await p.evaluate(() => window.IND_LOAD(['games']));
   const ids = await p.evaluate(() => (window.IND_GAMES || []).map(g => g.id));
@@ -104,15 +104,13 @@ check('games', 'every game: a title card with a folding how-to; the host sounds 
   for (const id of ids) {
     if (id === 'sabhyata') continue;          /* a full-screen game window with its own coach */
     await p.evaluate(i => window.BI.go('game', i), id); await p.waitForTimeout(400);
-    const t = await p.evaluate(() => { const e = document.getElementById('gftitle');
-      return e ? { txt: e.textContent, folded: e.classList.contains('folded') } : null; });
-    if (!t || !/keyboard/i.test(t.txt) || t.folded) throw new Error(id + ': no open title card with a how-to and the keys');
-    /* a game with levels opens on the host's level chip (games spec §1.3), the how-to open over it;
-       the three seconds start when play does */
-    await p.evaluate(() => { const s = document.querySelector('#gamehost [data-gmh="start"]'); if (s) s.click(); });
-    await p.waitForTimeout(3200);
-    const f = await p.evaluate(() => document.getElementById('gftitle').classList.contains('folded'));
-    if (!f) throw new Error(id + ': the how-to did not fold after three seconds');
+    const t = await p.evaluate(() => { const s = document.querySelector('.gm-start'); return s ? { how: (s.querySelector('.gf-how') || {}).textContent || '', name: (s.querySelector('h1') || {}).textContent || '',
+      keys: (s.querySelector('.gm-keys') || {}).textContent || '', go: !!s.querySelector('[data-gmh="start"]'), face: !!s.querySelector('.gx-pal img') } : null; });
+    if (!t || t.how.length < 12 || !t.name || !/Enter/.test(t.keys) || !t.go || !t.face) throw new Error(id + ': no start page with its name, its character, a how-to, the keys and Play — ' + JSON.stringify(t));
+    /* Enter plays: the engine draws, and the page's words are gone from the board */
+    await p.keyboard.press('Enter'); await p.waitForTimeout(350);
+    const f = await p.evaluate(() => ({ start: !!document.querySelector('.gm-start'), kids: document.getElementById('gamehost').children.length }));
+    if (f.start || !f.kids) throw new Error(id + ': Enter did not open the board');
   }
   await p.evaluate(() => window.BI.Store.saveDevice('tester', false));
   /* A GAME TO THE END, THROUGH THE CONTRACT (games spec §1.1, docs/32). The host used to count
@@ -126,6 +124,7 @@ check('games', 'every game: a title card with a folding how-to; the host sounds 
       engine(host, opts, done) { window.__g = { opts, done }; host.innerHTML = '<p>ladder</p>'; } });
   });
   await p.evaluate(() => window.BI.go('game', 'gyanpati')); await p.waitForTimeout(600);
+  await p.click('[data-gmh="start"]'); await p.waitForTimeout(200);
   await clearPlayed(p);
   let motions = 0;
   await p.exposeFunction('__gfMotion', () => { motions++; });
@@ -149,10 +148,10 @@ check('games', 'every game: a title card with a folding how-to; the host sounds 
   await p.evaluate(n => window.__g.done({ win: true, score: n, asked: n + 1, firstTryRight: n }), answers - 1);
   await p.waitForTimeout(2200);
   const fin = await p.evaluate(() => { const f = document.querySelector('#gamehost .gf-finish');
-    return { hash: location.hash, f: !!f, text: f ? f.innerText : '', again: !!(f && f.querySelector('[data-act="game"]')),
+    return { hash: location.hash, f: !!f, text: f ? f.innerText.replace(/\s+/g, ' ') : '', again: !!(f && f.querySelector('#gfagain')),
              back: f ? (f.querySelector('[data-act="go"]') || {}).getAttribute && f.querySelector('[data-act="go"]').getAttribute('data-v') : null }; });
   if (!/^#\/game/.test(fin.hash) || !fin.f) throw new Error(`the finish did not stay: ${fin.hash}, finish card ${fin.f}`);
-  if (!/your best/.test(fin.text) || !/What you practised/.test(fin.text)) throw new Error('the finish card has no best or no "what you practised": ' + fin.text.slice(0, 120));
+  if (!/What you practised/.test(fin.text)) throw new Error('the end page does not say what was practised: ' + fin.text.slice(0, 120));
   if (!new RegExp((answers - 1) + ' of ' + answers + ' right first time').test(fin.text)) throw new Error('the finish card does not say how many were right first time: ' + fin.text.slice(0, 160));
   if ((await played(p)).indexOf('finish') < 0) throw new Error('six of seven right first time, and the finish made no sound');
   if (!fin.again || fin.back !== 'play') throw new Error('the finish card needs Play again and Back to Play');

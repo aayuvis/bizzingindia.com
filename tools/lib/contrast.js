@@ -16,6 +16,7 @@ function collect(scope) {
     if (el.closest('svg, [aria-hidden="true"], .worldfrieze, button[disabled], .sr-only, #celebrate')) continue;
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+    if (parseFloat(cs.fontSize) === 0 || (cs.position === 'absolute' && cs.clip !== 'auto')) continue;   /* words for a screen reader only: nothing is drawn */
     /* the text's own box: a range around its text nodes, not the element's padding */
     const rg = document.createRange(); let box = null;
     for (const n of el.childNodes) if (n.nodeType === 3 && n.textContent.trim()) {

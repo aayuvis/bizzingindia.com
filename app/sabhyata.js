@@ -10676,7 +10676,7 @@
   W.IND_GAMES.push({
     /* HONEST LENGTHS (master C.4 #6): a campaign chapter is 15–20 minutes; the long game is
        hours and says so on its own start screen. The card no longer says 12. */
-    id: 'sabhyata', name: 'Sabhyata', icon: 'map', minutes: 20, tag: 'Civilization',
+    id: 'sabhyata', own: true, name: 'Sabhyata', icon: 'map', minutes: 20, tag: 'Civilization',
     sub: 'Mithu’s Lamps — a chapter in about 15–20 minutes',
     c: '#8a5a2b', c2: '#d9a23d',
     blurb: 'Grow the first cities, wake five thousand years of India lamp by lamp — and hold back the Forgetting. Nothing is conquered here; everything is reached.',

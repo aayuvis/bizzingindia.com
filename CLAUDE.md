@@ -116,11 +116,16 @@ The short version:
   2026: Panchang, Kaal Nadi, Katha Chain, the saga, Akshar's other scripts — "like the gita"), which is
   never a sign-off and puts "Not yet checked by its reviewer" on the game's page (`.gf-unchecked`).
   `check-games` holds the host; each engine has its own `check-<game>`.
+- **Every game is played on THE STAGE** (docs/34, owner 24 Dec 2026): `app/stage.js` draws the start page, the
+  top row, the answers, the miss sheet and the end page for all of them — one bright colour and one character a
+  game (`LOOKS`, nowhere else), one dark button, no set-up page inside an engine (`setup` on the registration),
+  nothing scrolls. What a child missed is handed to the next round (`opts.again`) and the start page keeps a long
+  count (`set`), never a streak. `check-stage` measures every game at five sizes, day and night.
 - **Medals, sound and the game frame** (docs/26): medals only from what the app saw, each
-  celebrated once; the host gives every game a how-to, sound, motion and "what you practised";
+  celebrated once; the stage gives every game a how-to, sound, motion and an end page;
   `sfx.js` makes its sounds (no audio files) under the one mute; every lock says how to open.
   Play is the ONE painted game hub (`#/mela`, `#/khel` are old names); every game ends on the
-  host's finish card (score, best, what was practised) and stays until the child chooses. A new
+  stage's end page and stays until the child chooses. A new
   rank is a ceremony, once, with its sash — earned, never sold. `tools/check-motivation.js` holds it.
 - **Reading screens are a spread on a landscape screen** (docs/31, owner 4 Oct 2026): the story
   reader, an epic card and a Gita verse share one layout chosen by the screen's *shape* — painting

@@ -1891,8 +1891,8 @@
   /* THE NOTE ON A GAME THE OWNER OPENED BEFORE REVIEW (9 Oct 2026; docs/32): the host's game page
      shows it under the how-to. It lives here, in the games group, so the first screen never carries it. */
   W.IND_GAME_UNCHECKED = function (g, esc) {
-    return '<p class="gf-unchecked" role="note"><b>Not yet checked by its reviewer.</b> Everything in this game comes from the ' +
+    return '<details class="gf-unchecked"><summary>Not yet checked by its reviewer</summary><p>Everything in this game comes from the ' +
       'app\u2019s own sourced pages, and nothing is written from memory \u2014 but ' + esc(g.open.who || 'the person who checks what this app tells children') +
-      ' has not checked it yet. The family who made this app opened it anyway. Ask a grown-up if anything seems wrong.</p>';
+      ' has not checked it yet. The family who made this app opened it anyway. Ask a grown-up if anything seems wrong.</p></details>';
   };
 })();

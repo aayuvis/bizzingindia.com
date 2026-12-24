@@ -178,7 +178,7 @@
     'body.sab-mapfull #gamehost,body.sab-full #gamehost{z-index:auto}',
     '.sab-wrap{position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;margin:0;background:var(--g);--bar:76px;--dock:0px;--safe:env(safe-area-inset-bottom,0px)}',
     '.sab-side{display:contents}',
-    '.sab-stage{position:absolute;top:var(--bar);right:0;bottom:0;left:0;overflow:hidden;background:#BFDDE2;touch-action:none}',
+    '.sab-stage{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;background:#BFDDE2;touch-action:none}',
     '[data-mode="night"] .sab-stage{background:#1B2A3A}',
     '.sab-stage>svg{display:block;width:100%;height:100%}',
     /* the top band: the way out, the age, what you have, and the few doors */
@@ -206,12 +206,18 @@
     '.sab-tab{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px 0 12px;border:0;border-radius:18px;background:var(--block);color:var(--text);font-weight:800;font-size:16px;cursor:pointer}',
     '.sab-tab[aria-pressed="true"]{background:var(--btn);color:var(--btn-t)}',
     '.sab-globals{display:flex;align-items:center;gap:8px;flex:none}',
-    '.sab-ages{display:none}',
+    '.sab-ages{display:flex;align-items:center;gap:5px;flex:none;margin-left:6px}',
+    '.sab-ages i{width:13px;height:13px;border-radius:50%;background:var(--soft)}',
+    '.sab-ages i.q{background:var(--muted)}',
+    '.sab-ages i.g{background:var(--sun)}',
+    '.sab-ages i.now{width:19px;height:19px;background:var(--btn)}',
+    '@media (max-width:1560px){.sab-ages{display:none}}',
+    '.gm .sab-ages{display:none}',
     '.sab-more{position:absolute;top:calc(100% + 8px);right:16px;z-index:9;display:flex;flex-direction:column;gap:8px;width:280px;padding:14px;border-radius:24px;border-bottom:6px solid var(--edge);background:var(--block)}',
     '.sab-more .sab-act{justify-content:flex-start;background:var(--card2);width:100%}',
     '.sab-more .sab-speed{min-height:48px;width:100%;padding:0 14px;border:0;border-radius:18px;background:var(--card2);color:var(--text);font:800 16px/1.2 inherit;font-family:inherit}',
     /* MITHU, ONE LINE AT A TIME: what he says, and the one tap that does it */
-    '.sab-coach{position:absolute;left:16px;bottom:16px;z-index:5;width:min(430px,calc(100% - 420px));display:flex;flex-direction:column;gap:8px;pointer-events:none}',
+    '.sab-coach{position:absolute;left:16px;bottom:16px;z-index:5;width:min(430px,30vw);display:flex;flex-direction:column;gap:8px;pointer-events:none}',
     '.sab-coach>*{pointer-events:auto}',
     '.sab-goal{display:flex;flex-wrap:wrap;gap:6px;align-items:center;order:-1}',
     '.sab-goal .sab-ghead{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}',
@@ -239,12 +245,13 @@
     '.sab-now{position:fixed;right:16px;bottom:116px;z-index:8;display:flex;flex-direction:column;align-items:flex-end;gap:10px}',
     '#sab-next{min-width:0;height:52px;width:auto;padding:0 16px 0 18px;border-radius:26px;background:var(--sun);color:#14161A;font-weight:900;font-size:17px;gap:8px}',
     '#sab-next:disabled{display:none}',
+    '[data-mode="night"] #sab-next{background:var(--block);color:var(--sun)}',
     '#sab-adv{min-height:60px;background:var(--ok);color:var(--ok-t);font-size:19px;font-weight:900;border-bottom:5px solid var(--edge)}',
     '#sab-adv em{font-style:normal;font-size:15px;margin-left:8px}',
     '.sab-zoom{position:fixed;right:16px;top:calc(var(--bar) + var(--demo,0px) + 16px);z-index:4;display:flex;flex-direction:column;gap:8px}',
     '.sab-zoom .sab-btn{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;background:var(--block)}',
     /* what wants you, worst first: a colour for a warning, and it is never red */
-    '.sab-rail{position:absolute;right:16px;bottom:252px;z-index:5;width:300px;display:flex;flex-direction:column;gap:8px}',
+    '.sab-rail{position:absolute;right:16px;bottom:252px;z-index:5;width:min(300px,20vw);display:flex;flex-direction:column;gap:8px}',
     '.sab-railrow{display:flex;border-radius:18px;background:var(--block);color:var(--text);overflow:hidden;animation:sabslide .25s ease-out}',
     '.sab-railgo{flex:1;min-width:0;min-height:52px;padding:8px 4px 8px 12px;border:0;background:none;color:inherit;font-weight:800;font-size:15px;line-height:1.25;text-align:left;cursor:pointer}',
     '.sab-railgo .si{width:26px;height:26px;margin-right:4px;vertical-align:-.5em}',
@@ -400,6 +407,16 @@
     '.sab-yes span{display:block;margin-top:5px;font-weight:800;font-size:17px}',
     '.sab-coinline{margin-top:10px !important}',
     '.sab-heroface{width:110px;height:120px;object-fit:contain;float:right;margin:0 0 8px 14px}',
+    '.sab-log{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:6px}',
+    '.sab-log li{padding:11px 14px;border-radius:16px;background:var(--card2);font-weight:700;font-size:15px;line-height:1.35;color:var(--text2)}',
+    '.sab-log li b{font-weight:900;color:var(--text);margin-right:6px}',
+    '.sab-gain{font-weight:900 !important;font-size:19px !important;color:var(--text) !important}',
+    '.sab-or{margin:22px 0 0 !important;font-weight:800;color:var(--text) !important}',
+    '.sab-ropt span b{display:block;font-weight:900;font-size:19px;line-height:1.15}',
+    '.sab-ropt span small{display:block;margin-top:4px;font-weight:700;font-size:15px;line-height:1.3;color:var(--muted)}',
+    '.sab-card .sab-works{grid-template-columns:1fr;margin-bottom:14px}',
+    '.sab-card .sab-work{background:var(--card2);border-bottom:0}',
+    '.sab-card .sab-work .mk{background:var(--card)}',
     '.sab-brk{padding:12px 0;border-bottom:2px solid var(--soft)}',
     '.sab-brk b{display:block;font-weight:900;font-size:19px;line-height:1.2}',
     '.sab-brk span{display:block;font-size:15px;font-weight:700;color:var(--muted);line-height:1.4}',
@@ -648,12 +665,14 @@
     '.sab-sitebtn .pl svg{position:absolute;right:-6px;bottom:-3px;width:22px;height:22px;padding:3px;border-radius:50%;background:#8BE04E;color:#14161A}',
     '.sab-sitebtn .si{width:22px;height:22px}',
     '.sab-btn .ct{white-space:nowrap}',
+    '.sab-btn.go .ct{padding:5px 8px 5px 12px;border-radius:15px;background:#FFFDF8;color:#14161A;font-size:16px}',
     '.sab-sitebtn.want{background:#FFC233}',
     '.gm .sab-sitebtn{padding:4px 7px 3px;border-radius:29px;min-width:58px;justify-content:center}',
     '.gm .sab-sitebtn .ct{display:none}',
     '.gm .iskit .sab-scafbtn em{display:block;width:max-content;font-size:14px;padding:6px 10px;text-align:center}',
     '.gm .iskit .sab-scafbtn em .ct{display:block;margin-top:3px;font-size:13px}',
     '.gm .iskit .sab-scafbtn em .si{width:15px;height:15px}',
+    '.sab-scafbtn .si svg>circle:first-child{fill:#FFFDF8}',          /* a gold coin on a gold pill is only its own ink */
     '.shelfup .sab-siteghost,.shelfup .sab-sitebtn,.holding .sab-sitebtn,.shelfup .sab-cbar,.holding .sab-cbar,.shelfup .sab-npgoal,.holding .sab-npgoal{display:none}',
     /* a building's own panel: picture, what it gives, what it costs, one button */
     '.sab-panelart{display:grid;place-items:end center;height:190px;margin:-28px -28px 20px;padding:14px;background:var(--g2);border-radius:30px 30px 0 0;overflow:hidden}',
@@ -858,8 +877,11 @@
     '.gm .sab-advisebtn .face{width:54px;height:54px}',
     '.gm .sab-advisebtn .sab-doit{font-size:19px}',
     '.gm .sab-advisebtn .tx{font-size:15px}',
-    '.gm .sab-goal{gap:5px}',
+    '.gm .sab-goal{gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}',
+    '.gm .sab-goal::-webkit-scrollbar{display:none}',
+    '.gm .sab-goal .sab-gchip{flex:none;white-space:nowrap}',
     '.gm .sab-gchip{min-height:32px;font-size:14px}',
+    '.gm .sab-tray .sab-act.sq{width:48px;min-width:48px;height:48px;min-height:48px;flex:none}',
     '.gm #sab-turn{right:10px;left:auto;bottom:calc(10px + var(--safe));min-width:0;width:calc(100% - 102px);min-height:76px;padding:8px 10px;border-radius:22px;border-bottom-width:5px}',
     '.gm.novidya #sab-turn{width:calc(100% - 20px)}',
     '.gm #sab-turn .lbl{font-size:25px;gap:6px}',
@@ -933,7 +955,8 @@
     '.gm .sab-cityrep{max-width:calc(100% - 140px);left:10px;transform:none}',
     '.gm .sab-alarm{left:10px;right:68px;max-width:none;transform:none}',
     '.gm .sab-calllist{left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;max-height:70%;border-radius:28px 28px 0 0;border-bottom:0;padding:16px 14px calc(16px + var(--safe))}',
-    '.gm .sab-calllist.iscard{bottom:0}',
+    /* a card stands on the dock: Build, Grow and the year stay under the thumb while it is read */
+    '.gm .sab-calllist{left:8px;right:8px;bottom:calc(var(--dock) + 4px);max-height:min(62%,calc(100% - var(--bar) - var(--dock) - 14px));border-radius:28px;padding:14px}',
     '.gm .sab-drawer{padding:12px 10px calc(12px + var(--safe))}',
     '.gm .sab-dtab{padding:0 14px;font-size:15px}',
     '.gm .sab-tile{flex-basis:132px;min-height:170px}',
@@ -951,8 +974,8 @@
     '.gm .vidya .chead{min-height:72px}',
     '.gm .vidya .chead .sab-gap{display:block}',
     '@media (max-width:374px){.gm .sab-chip small{display:none}.gm .sab-cityturn em{display:none}.gm .sab-grow small{display:none}.gm .sab-ot h1{font-size:58px}}',
-    '@media (min-width:600px){.gm .sab-coach,.gm .sab-npgoal{right:auto;width:min(520px,calc(100% - 20px))}.gm .sab-over{align-items:center;padding:24px}.gm .sab-card{margin:auto;border-radius:30px;padding:28px}.gm .sab-cardart,.gm .sab-panelart{width:calc(100% + 56px);margin:-28px -28px 20px;height:230px}.gm #sab-turn{width:300px}.gm.novidya #sab-turn{width:300px}.gm .sab-cbar{left:auto}.gm .sab-dhandle{flex:none;min-width:104px}.gm .sab-grow{flex:none;min-width:190px}.gm .sab-cityturn{flex:none;min-width:230px}.gm .sab-calllist{left:10px;right:auto;bottom:auto;top:calc(var(--bar) + 10px);width:400px;border-radius:28px}.gm .sab-grow b .lng,.gm .sab-grow small .lng{display:inline}.gm .sab-over.open .sab-card{grid-template-rows:minmax(280px,42vh) auto}.gm .sab-ot h1{font-size:104px}.gm .sab-lampmap{grid-template-columns:1fr 1.2fr}.gm .sab-lamps i{width:32px;height:32px}}',
-    '@media (max-height:520px){.sab-wrap.gm{--bar:62px;--dock:calc(72px + var(--safe))}.gm .sab-bar,.gm .sab-ctop{flex-wrap:nowrap;align-content:center;padding:7px 10px}.gm .sab-bar .sab-res,.gm .sab-ctop .sab-cityres{order:0;flex:0 0 auto;display:flex}.gm .sab-chip small{display:none}.gm .sab-coach{right:auto;width:360px;bottom:calc(10px + var(--safe))}.gm .sab-npgoal{right:auto;width:300px;bottom:calc(10px + var(--safe));min-height:62px}.gm .sab-goal{display:none}.gm #sab-turn{width:210px;min-height:62px}.gm.novidya #sab-turn{width:210px}.gm .sab-tabs{left:auto;right:228px}.gm .sab-tab{min-height:62px}.gm .sab-advisebtn{min-height:62px}.gm .sab-zoom{position:fixed;right:10px;bottom:auto;top:calc(var(--bar) + 10px)}.gm .sab-cbar{left:auto;width:auto}.gm .sab-dhandle,.gm .sab-grow,.gm .sab-cityturn .sab-act{min-height:62px}.gm .sab-cityturn{min-width:150px}.gm .sab-over.open .sab-card{grid-template-columns:.8fr 1fr;grid-template-rows:auto}.gm .sab-ot h1{font-size:60px}.gm .sab-drawer .sab-tile{min-height:140px}.gm .sab-tile .art{height:56px}.gm .sab-tile .art img{max-height:56px}.gm .sab-tray{width:560px;right:auto;border-radius:0 28px 0 0}.gm .iskit .sab-cam{padding:90px 150px 110px}.gm .sab-calllist{left:10px;right:auto;bottom:auto;top:calc(var(--bar) + 8px);width:380px;max-height:calc(100% - var(--bar) - 16px);border-radius:28px}}',
+    '@media (min-width:600px){.gm .sab-zoom{position:fixed;right:16px;bottom:calc(var(--dock) + 14px)}.gm .sab-goal{flex-wrap:wrap}.gm .sab-coach,.gm .sab-npgoal{right:auto;width:min(520px,calc(100% - 20px))}.gm .sab-over{align-items:center;padding:24px}.gm .sab-card{margin:auto;border-radius:30px;padding:28px}.gm .sab-cardart,.gm .sab-panelart{width:calc(100% + 56px);margin:-28px -28px 20px;height:230px}.gm #sab-turn{width:300px}.gm.novidya #sab-turn{width:300px}.gm .sab-cbar{left:auto}.gm .sab-dhandle{flex:none;min-width:104px}.gm .sab-grow{flex:none;min-width:190px}.gm .sab-cityturn{flex:none;min-width:230px}.gm .sab-calllist{left:10px;right:auto;bottom:auto;top:calc(var(--bar) + 10px);width:400px;border-radius:28px}.gm .sab-grow b .lng,.gm .sab-grow small .lng{display:inline}.gm .sab-over.open .sab-card{grid-template-rows:minmax(280px,42vh) auto}.gm .sab-ot h1{font-size:104px}.gm .sab-lampmap{grid-template-columns:1fr 1.2fr}.gm .sab-lamps i{width:32px;height:32px}}',
+    '@media (max-height:520px){.sab-wrap.gm{--bar:62px;--dock:calc(72px + var(--safe))}.gm .sab-bar,.gm .sab-ctop{flex-wrap:nowrap;align-content:center;padding:7px 10px}.gm .sab-bar .sab-res,.gm .sab-ctop .sab-cityres{order:0;flex:0 0 auto;display:flex}.gm .sab-chip small{display:none}.gm .sab-coach{right:auto;width:360px;bottom:calc(10px + var(--safe))}.gm .sab-npgoal{right:auto;width:330px;bottom:calc(10px + var(--safe));min-height:62px}.gm .sab-goal{display:none}.gm #sab-turn{width:210px;min-height:62px}.gm.novidya #sab-turn{width:210px}.gm .sab-tabs{left:auto;right:228px}.gm .sab-tab{min-height:62px}.gm .sab-npgoal .face{width:40px;height:40px}.gm .sab-npgoal i{white-space:nowrap}.gm .sab-advisebtn{min-height:62px}.gm .sab-zoom{position:fixed;right:10px;bottom:auto;top:calc(var(--bar) + 10px)}.gm .sab-cbar{left:auto;width:auto}.gm .sab-dhandle,.gm .sab-grow,.gm .sab-cityturn .sab-act{min-height:62px}.gm .sab-cityturn{min-width:150px}.gm .sab-over{padding:14px}.gm .sab-card.pic{display:flex;max-width:780px;padding:0;overflow:hidden}.gm .sab-card.pic .sab-cbody{flex:1;min-width:0;overflow:auto;scrollbar-width:none;padding:22px}.gm .sab-card.pic .sab-cardart,.gm .sab-card.pic .sab-panelart{flex:0 0 36%;width:36%;height:auto;min-height:0;margin:0;border-radius:0}.gm .sab-over.open .sab-card{grid-template-columns:.8fr 1fr;grid-template-rows:auto}.gm .sab-ot h1{font-size:60px}.gm .sab-drawer .sab-tile{min-height:140px}.gm .sab-tile .art{height:56px}.gm .sab-tile .art img{max-height:56px}.gm .sab-tray{right:232px;padding:10px 12px calc(10px + var(--safe));border-radius:0 28px 0 0}.gm .sab-now{position:fixed;right:10px;bottom:calc(82px + var(--safe))}.gm .sab-tray .sab-who{display:flex;align-items:center;gap:12px;min-height:46px;padding-right:52px}.gm .sab-tray .sab-who b{font-size:24px}.gm .sab-tray .sab-who span{margin:0;font-size:14px;white-space:nowrap}.gm .sab-tray .sab-enter{order:0;flex:2 1 220px;min-height:64px;padding:6px 12px 6px 6px;font-size:18px}.gm .sab-tray .sab-act{min-height:64px;padding:6px 4px;flex:1 1 74px}.gm .sab-tray .sab-act .sab-tico{display:none}.gm .sab-tray .sab-act.sq{top:6px;right:8px;flex:none}.gm.picked #sab-turn{display:block}.gm .iskit .sab-cam{padding:90px 150px 110px}.gm .sab-calllist{left:10px;right:auto;bottom:auto;top:calc(var(--bar) + 8px);width:380px;max-height:calc(100% - var(--bar) - 16px);border-radius:28px}}',
     '@media (max-width:1180px){.sab-wrap:not(.gm) .sab-tab span{display:none}.sab-wrap:not(.gm) .sab-tab{padding:0 12px}.sab-wrap:not(.gm) .sab-chip small{display:none}}',
     '@media (max-width:1080px){.sab-wrap:not(.gm) .sab-realm{display:none}.sab-wrap:not(.gm) .sab-grow .gl{min-width:120px}}',
     /* still: every end state, and nothing on its way there */
@@ -1161,8 +1184,9 @@
     '▶': ['', flat('<path d="M7 4.500l12.5 7.500L7 19.500z" fill="currentColor"/>')],
     '⚑': ['', flat('<path d="M6 3.500v17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M7 4.500h11.500l-3 4 3 4H7z" fill="currentColor"/>')]
   };
-  var SIGN_RE = new RegExp('(<style[\\s\\S]*?<\\/style>|<text[\\s\\S]*?<\\/text>|<[^>]*>)|(' + Object.keys(SIGN).join('|') + ')\\uFE0F?', 'g');
-  var WORD_RE = new RegExp('(' + Object.keys(SIGN).filter(function (k) { return SIGN[k][0]; }).join('|') + ')\\uFE0F?', 'g');
+  var VS = String.fromCharCode(0xFE0F) + '?';      /* the mark that asks for the coloured picture */
+  var SIGN_RE = new RegExp('(<style[\\s\\S]*?<\\/style>|<text[\\s\\S]*?<\\/text>|<[^>]*>)|(' + Object.keys(SIGN).join('|') + ')' + VS, 'g');
+  var WORD_RE = new RegExp('(' + Object.keys(SIGN).filter(function (k) { return SIGN[k][0]; }).join('|') + ')' + VS, 'g');
   function words(s) { return String(s).replace(WORD_RE, function (m, k) { return SIGN[k][0]; }); }
   function ico(html) {
     return String(html).replace(SIGN_RE, function (m, tag, k) {
@@ -1492,7 +1516,7 @@
           }).join('') + '</div>';
       }).filter(Boolean).join('');
       var appetite = Math.round(popOf(id) * T.eat * (polEff('eat') || 1) * 10) / 10;
-      showOverlay('<div class="mono">where the numbers come from</div>' +
+      showOverlay('<div class="mono">Where the numbers come from</div>' +
         '<h3>' + esc(nameOf(x)) + ' — every turn</h3>' +
         rows +
         '<p class="tiny">And ' + popOf(id) + ' praja eat ' + appetite +
@@ -1922,6 +1946,7 @@
           if (city !== ad.go) act('city');
           /* a question already on the board waits for its answer: Mithu never re-rolls it */
           if (!(quiz && quiz.at === ad.go)) quizStart(ad.go);
+          showCall(ad.go, 'guru');          /* and the teacher's card is open, with the question on it */
           paintCity(); return ad;
         }
         case 'feed': {
@@ -2240,7 +2265,7 @@
       G.diaspora[pid] = { at: G.t };
       var pd = null; PARTNERS.forEach(function (x) { if (x.id === pid) pd = x; });
       G.score += 60;
-      showOverlay('<div class="mono">a street of your own, far away</div>' +
+      showOverlay('<div class="mono">A street of your own, far away</div>' +
         '<h3>' + esc(pd ? pd.name : '') + ' makes room</h3>' +
         '<p>Traders from your roads have been coming so long that ' + esc(pd ? pd.name : 'they') +
         ' has given them a quarter of their own — a street where your language is spoken and ' +
@@ -2668,7 +2693,7 @@
         '<p class="sab-goalline"><b>The lamp lights when:</b> ' + esc(bandOf(ch).goal || ch.goal) + '</p>' +
         '<div class="sab-guidecard">' + gd.face + '<div><b>' + esc(ch.guide.name) + '</b> <span class="sab-made">made up — the places are real</span>' +
           '<p>' + esc(ch.guide.who) + '.</p></div></div>' +
-        '<div class="row"><button class="sab-btn go" data-sab-act="campgo">Light the lamp</button></div>' +
+        '<div class="row"><button class="sab-btn go" data-sab-act="campgo">Light the lamp</button><button class="sab-btn" data-sab-act="lampmap">The lamp-map</button></div>' +
         '<details class="sab-know"><summary>Know more</summary><p class="tiny">' + esc(badgeOf(ch.badge)) + '</p><p class="tiny">' + esc(ch.guide.note) + '</p>' +
           '<p class="tiny">About ' + esc(ch.minutes) + ' minutes · ' + ch.turns + ' turns is good time, and more is fine.</p></details>', 'story');
       return true;
@@ -3802,7 +3827,7 @@
           });
         }
       }
-      return '<svg class="sab-reachline' + (G.reachPulse === id ? ' grow' : '') + '" width="' + w + '" height="' + h + '"' +
+      return '<svg data-key="reach" class="sab-reachline' + (G.reachPulse === id ? ' grow' : '') + '" width="' + w + '" height="' + h + '"' +
         ' viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true"><path d="' + segs + '"/></svg>';
     }
     /* A COMPASS ON THE BOARD (D.1 #9): Grow asks north, east, south or west of a board that
@@ -3842,7 +3867,7 @@
         var by = {}; ['anna', 'kala', 'katha', 'watch'].forEach(function (k) { by[k] = ((gb.best.pv && gb.best.pv.base[k]) || 0) + ((gb.best.pv && gb.best.pv.bonus[k]) || 0); });
         line += '<span class="best">★ best spot: ' + esc(yieldStr(by) || 'beside the heart') + ' · ' + gb.cells.length + ' places</span>';
       } else if (gb) line += '<span class="no">nowhere it can go yet — grow the city, or put it back</span>';
-      return '<div class="sab-holdbar" role="status">' +
+      return '<div class="sab-holdbar" data-key="holdbar" role="status">' +
         '<img src="' + (W.IND_KIT.src(hold.p, hold.f || 0) || '') + '" alt="">' +
         '<div class="hb"><b>Holding: ' + esc(def.name) + '</b><div class="pv">' + line + '</div>' +
         (tightScreen() ? '' : '<div class="keys"><kbd>←↑→↓</kbd> move · <kbd>Enter</kbd> place · <kbd>R</kbd> rotate · <kbd>Esc</kbd> put back · drag to look around</div>') +
@@ -3951,7 +3976,7 @@
         out += '<polygon class="sab-glowbest" points="' + poly(gl.best.x, gl.best.y) + '"/>';
         void bc; void y0; void top;
       }
-      return '<svg class="sab-glow" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + out + '</svg>';
+      return '<svg data-key="glow" class="sab-glow" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + out + '</svg>';
     }
     /* THE BEST SPOT'S NAME, as a pin over everything — a tall building never hides it, and a
        tap on it places the piece there */
@@ -4139,7 +4164,7 @@
       if (!G.goal.met && goalMet()) {
         G.goal.met = true; G.res.katha += 40; G.score += 60;
         tnote('the age’s goal is met');
-        showOverlay(mascot('mithu', 'happy', 80) + '<div class="mono">the age’s goal · met</div>' +
+        showOverlay(mascot('mithu', 'happy', 80) + '<div class="mono">The age’s goal · met</div>' +
           '<h3>' + esc(d.title) + ' — the realm is ready</h3>' +
           '<p>Your cities are joined and stocked before the trouble came. +40 📜 — and the age can turn now: ' +
           'press <b>New era</b> when you are ready.</p>' +
@@ -4278,13 +4303,13 @@
           var jig = Math.floor(i / spots.length);
           var px = a2.x + ox + (jig ? (jig % 2 ? 13 : -13) : 0);
           var py = a2.y + oy - K2.H + (jig ? -5 * Math.ceil(jig / 2) : 0);
-          out += '<img class="sab-kworker" src="' + sp + '" alt=""' +
+          out += '<img class="sab-kworker" data-key="k' + r.j + i + '" src="' + sp + '" alt=""' +
             ' data-at="' + b2.p + '" data-cell="' + b2.x + ',' + b2.y + '"' +
             ' style="left:' + px.toFixed(1) + 'px;top:' + py.toFixed(1) + 'px">';
         }
       });
       out += streetLife(id);
-      return out ? '<div class="sab-kcrowd" aria-hidden="true">' + out + '</div>' : '';
+      return out ? '<div class="sab-kcrowd" data-key="crowd" aria-hidden="true">' + out + '</div>' : '';
     }
 
     /* THE STREETS ARE WALKED. People, a cow, a cart pace the straight runs of the city's own roads,
@@ -4340,13 +4365,13 @@
     /* THE EVENING: one flat veil over the whole of the land, and every home's lamp above it */
     function duskHTML(id) {
       var K2 = W.IND_KIT, C = (W.IND_KIT_CITIES || {})[id], rot = G.kitRot || 0, out = '';
-      if (G.sites[id].zzz) return '<div class="sab-dusk"></div>';
+      if (G.sites[id].zzz) return '<div class="sab-dusk" data-key="veil"></div>';
       kitOf(id).kit.forEach(function (b) {
         if (!/^(hs|bd|wa)-/.test(b.p)) return;
         var d = K2.def(b.p), L = (d && d.d[0]) || 1, B = (d && d.d[1]) || 1, c = K2.turn(b.x, b.y, L, B, rot, C.gw, C.gh), a = K2.anchor(c.x, c.y, c.L, c.B);
         out += '<i class="sab-lampg" data-key="l' + b.x + ',' + b.y + '" style="left:' + (a.x + (rot % 2 ? C.gw : C.gh) * K2.W).toFixed(1) + 'px;top:' + (a.y + KIT_HEAD * K2.RISE - 4).toFixed(1) + 'px"></i>';
       });
-      return '<div class="sab-dusk"></div>' + out;
+      return '<div class="sab-dusk" data-key="veil"></div>' + out;
     }
 
     /* ==================================================================
@@ -4624,7 +4649,7 @@
           (give && !lock ? '<span class="g">' + give + '</span>' : '') + '</button>';
       }).join('');
 
-      return '<div class="sab-drawer" id="sab-sec-build" role="group" aria-label="Build">' +
+      return '<div class="sab-drawer" data-key="drawer" id="sab-sec-build" role="group" aria-label="Build">' +
           /* On a phone the tab row cannot carry the reach readout and Grow as
              well; squeezed onto one line the tabs shrank to two letters. There,
              Grow takes its own line and the readout goes, because the tabs are
@@ -4893,8 +4918,8 @@
             ? '<h4 class="sab-cardtitle">' + card.t + '</h4>' +
               '<div class="sab-cardbody">' + card.h + '</div>'
             : '<div class="sab-cardbody"><p>Sorry — this one would not open.</p>' +
-              '<p class="tiny" style="opacity:.7">' + esc(callErr) + '</p>' +
-              '<p class="tiny" style="opacity:.7">A grown-up can copy this from ' +
+              '<p class="tiny">' + esc(callErr) + '</p>' +
+              '<p class="tiny">A grown-up can copy this from ' +
               'Me \u2192 Grown-ups and send it on.</p></div>') +
           '</div>';
       }
@@ -5603,13 +5628,15 @@
       var st = D.getElementById('sab-stage');
       if (!st) return { l: 10, r: 10, t: 10, b: 90 };
       var sr = st.getBoundingClientRect(), I = { l: gm ? 8 : 16, r: gm ? 8 : 16, t: 10, b: gm ? 10 : 16 };
+      /* the country starts under the bar: the board itself runs behind it, to the window's edge */
+      var ba = D.querySelector('#sabwrap .sab-bar'); if (ba) I.t = Math.max(10, ba.getBoundingClientRect().bottom - sr.top + 10);
       var box = function (q) {
         var el = D.querySelector('#sabwrap ' + q), r = el && !el.hidden && el.getBoundingClientRect();
         return r && r.height && r.width ? r : null;
       };
       if (!gm) {
-        var re = box('.sab-realm'), tn = box('#sab-turn');
-        if (re) I.l = re.right - sr.left + 14;
+        var re = box('.sab-realm'), co = box('.sab-coach'), tn = box('#sab-turn');
+        if (re || co) I.l = Math.max(re ? re.right : 0, co ? co.right : 0) - sr.left + 14;
         if (tn) I.r = sr.right - tn.left + 14;
         return I;
       }
@@ -5631,8 +5658,22 @@
       var wr = D.getElementById('sabwrap');
       if (wr) ['l', 'r', 't', 'b'].forEach(function (k) { wr.style.setProperty('--gw-' + k, Math.round(I[k]) + 'px'); });
     }
+    /* the country's own box, read once off the paths it is drawn with, so the whole of it fills
+       the ground it is given and none of the drawing's empty margin does */
+    var landB = null;
+    function landBox() {
+      if (landB) return landB;
+      var b = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
+      [].forEach.call(D.querySelectorAll('#sab-stage path.sab-terr'), function (el) {
+        var q; try { q = el.getBBox(); } catch (e) { return; }
+        if (!q || !q.width) return;
+        b.x0 = Math.min(b.x0, q.x); b.y0 = Math.min(b.y0, q.y); b.x1 = Math.max(b.x1, q.x + q.width); b.y1 = Math.max(b.y1, q.y + q.height);
+      });
+      if (!(b.x1 > b.x0)) return { x0: 0, y0: 0, x1: 1000, y1: 1100 };
+      return (landB = { x0: b.x0 - 12, y0: b.y0 - 12, x1: b.x1 + 12, y1: b.y1 + 12 });
+    }
     function gwZoom(at) {
-      if (zlevel === 2) { gwFit({ x0: 0, y0: 0, x1: 1000, y1: 1100 }); return; }
+      if (zlevel === 2) { gwFit(landBox()); return; }
       var b = revealedBox(), cx, cy, r;
       if (zlevel === 0) {
         cx = at ? at.x : VZ.x + VZ.w / 2; cy = at ? at.y : VZ.y + VZ.h / 2; r = 150;
@@ -5874,6 +5915,7 @@
           /* TIME, SAID. Dates stay RANGES (docs/16 §3) — an interpolated single year would be a
              precision the evidence does not have — so the turn count carries the passing time. */
           '<div class="sab-era"><b id="sab-eraname"></b><span><i id="sab-eradate"></i><i class="tn"> · turn <i id="sab-turnno">1</i></i></span></div>' +
+          '<div class="sab-ages" id="sab-ages" role="img"></div>' +
           '<div class="sab-res" id="sab-res" aria-live="off"></div>' +
           '<span class="sab-gap"></span>' +
           '<div class="sab-tabs" id="sab-tabs">' +
@@ -6143,7 +6185,7 @@
          perhaps twice an hour. */
       if (G.era < ERAS.length - 1 && canAdvance()) {
         adv.hidden = false;
-        adv.disabled = false; adv.classList.toggle('same', ad.go === 'adv');
+        adv.disabled = false; adv.classList.toggle('same', ad.act === 'advance');
         patch(adv, '<span class="lbl">Turn the age<em>' + ERAS[G.era].katha + ' 📜</em></span>');
       } else adv.hidden = true;
     }
@@ -6484,7 +6526,7 @@
       var src = K2.src(d.id, K2.face(b.f, rot, 4)); if (!src) return '';
       var x = a.x + (rot % 2 ? C.gw : C.gh) * K2.W + K2.artNudge(c.L, c.B), y = a.y + KIT_HEAD * K2.RISE;
       var w = K2.box(c.L, c.B, Hu).w * K2.fill(d.id), zi = 1000 + Math.round(K2.depth(c, Hu) * 4) + 1;
-      return '<div class="sab-lv" style="left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + w.toFixed(1) +
+      return '<div class="sab-lv" data-key="lv' + pkey(b) + '" style="left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + w.toFixed(1) +
         'px;z-index:' + zi + '"><img class="sz" src="' + src + '" alt="">' + inner + '</div>';
     }
     function livePt(f, extra) {
@@ -6559,12 +6601,12 @@
         var zi = 1000 + Math.round(K2.depth({ x: tc.x, y: tc.y, L: 1, B: 1 }, Hu) * 4);
         var src = K2.src(part, K2.face(K2.jit(c[0], c[1]) % 4, rot, 4)); if (!src) return;
         var sh = K2.shadowFor(a.x + ox, a.y + oy, w);
-        out += '<div class="kit-shadow sab-oshadow" style="left:' + sh.x.toFixed(1) + 'px;top:' + sh.y.toFixed(1) + 'px;width:' + sh.w.toFixed(1) +
+        out += '<div class="kit-shadow sab-oshadow" data-key="os' + c[0] + ',' + c[1] + '" style="left:' + sh.x.toFixed(1) + 'px;top:' + sh.y.toFixed(1) + 'px;width:' + sh.w.toFixed(1) +
             'px;height:' + sh.h.toFixed(1) + 'px;z-index:' + (zi - 1) + '"></div>' +
-          '<img class="kit-p sab-ohouse" data-live="outskirt" alt="" src="' + src + '" style="left:' + (a.x + ox).toFixed(1) + 'px;top:' + (a.y + oy).toFixed(1) +
+          '<img class="kit-p sab-ohouse" data-key="oh' + c[0] + ',' + c[1] + '" data-live="outskirt" alt="" src="' + src + '" style="left:' + (a.x + ox).toFixed(1) + 'px;top:' + (a.y + oy).toFixed(1) +
             'px;width:' + w.toFixed(1) + 'px;z-index:' + zi + '">';
       });
-      return out ? '<div class="sab-outskirts" aria-hidden="true">' + out + '</div>' : '';
+      return out ? '<div class="sab-outskirts" data-key="outsk" aria-hidden="true">' + out + '</div>' : '';
     }
     /* THE LIVING LAYERS of a built board. UNDER the pieces, light on the ground: the
        monument's glow and the land a growth has just reached. AMONG them, in the painter's
@@ -6623,9 +6665,9 @@
         }
         if (fx) boxes += liveBox(id, b, fx);
       }
-      return (under ? '<svg class="sab-live under" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + under + '</svg>' : '') +
+      return (under ? '<svg class="sab-live under" data-key="lunder" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + under + '</svg>' : '') +
         liveOutskirtsHTML(id) +
-        (boxes ? '<div class="sab-live among" aria-hidden="true">' + boxes + '</div>' : '');
+        (boxes ? '<div class="sab-live among" data-key="lamong" aria-hidden="true">' + boxes + '</div>' : '');
     }
     /* event sparks at a point on the board — fire and forget, self-removing */
     /* ==================================================================
@@ -6933,7 +6975,7 @@
       }
       /* turn the view a quarter, and step the zoom: buttons and nothing else (the founder's rule).
          "TURN" read as "end the turn" (D.1 #6), so it says View and wears a camera. */
-      var kitbar = KITC ? '<div class="sab-kitbar">' + compassHTML(id) +
+      var kitbar = KITC ? '<div class="sab-kitbar" data-key="kitbar">' + compassHTML(id) +
           '<button data-sab-act="kitturn" class="sab-viewbtn" aria-label="Turn the view a quarter — the camera, not the year">' + ic('turn', 24) + '<u>\u27f3 View</u></button>' +
           '<button data-sab-act="kitzoom" data-d="1" aria-label="Zoom in">' + ic('plus', 24) + '</button>' +
           '<button data-sab-act="kitzoom" data-d="-1" aria-label="Zoom out">' + ic('minus', 24) + '</button>' +
@@ -7100,7 +7142,7 @@
     }
     function crewDrawer(id, j, pop, spec) {
       var total = 0; JOB_IDS.forEach(function (k) { total += j[k]; });
-      return '<div class="sab-crew" role="group" aria-label="People">' + crewOf(id).map(function (jid) {
+      return '<div class="sab-crew" data-key="crew" role="group" aria-label="People">' + crewOf(id).map(function (jid) {
         var jd = DATA.jobs[jid], up = total < pop || (j.kisan > 0 && jid !== 'kisan');
         return '<div class="sab-station" data-key="st' + jid + '"><img src="' + spOf(jid) + '" alt=""><b>' + j[jid] + '</b><i>' + esc(jd.name) + (jid === spec ? ' ×2' : '') + '</i><span class="srow">' +
           '<button class="pm" data-sab-act="job" data-j="' + jid + '" data-d="-1"' + (j[jid] ? '' : ' disabled') + ' aria-label="One fewer ' + esc(jd.name) + ' — ' + esc(jd.what) + '">−</button>' +
@@ -7272,10 +7314,10 @@
       /* no coin here: one pay door, for learning (games spec §1.2) */
       var tzs = byId[city];
       fxAt(tzs.x, tzs.y, 'glory');
-      showOverlay('<div class="mono">\u2726 khazana \u2014 found!</div>' +
+      showOverlay('<div class="mono">Khazana \u2014 found</div>' +
         '<h3>' + esc(tz.name) + '</h3><p>' + esc(tz.what) + '</p>' +
-        '<p class="tiny" style="color:var(--accent);font-weight:700">\ud83e\ude99 +20 \u00b7 +20 \ud83d\udcdc \u2014 a story worth keeping</p>' +
-        '<p class="tiny">' + esc(tz.src) + '</p>' +
+        '<p class="sab-gain">+20 \ud83d\udcdc</p>' +
+        '<details class="sab-know"><summary>Know more</summary><p>' + esc(tz.src) + '</p></details>' +
         '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Into the pothi</button></div>');
       say('Khazana! ' + tz.name + ' found at ' + nameOf(tzs) + '.', 'warm');
       paintCity();
@@ -7417,9 +7459,12 @@
       ovN++;
       var pt9 = D.querySelector('#sabwrap .sab-petals'); if (pt9) pt9.parentNode.removeChild(pt9);
       var h2 = D.getElementById('sab-ovhost');
+      /* a card that opens on a picture keeps it apart from its words, so a phone on its side can
+         set them beside each other and the button is never under the fold */
+      var pic = html && html.match(/^(<img class="sab-cardart[^>]*>|<div class="sab-panelart[^>]*><img[^>]*><\/div>)/);
       patch(h2, html ? '<div class="sab-over' + (kind ? ' ' + kind : '') + '" data-key="ov"><div class="sab-card' +
-          (/sab-lampmap/.test(html) ? ' w2' : /sab-camphead|sab-beat|sab-ropts/.test(html) ? ' w1' : '') +
-          '" data-key="c' + ovN + '" role="dialog" aria-modal="true">' + html + '</div></div>' : '');
+          (/sab-lampmap/.test(html) ? ' w2' : /sab-camphead|sab-beat|sab-ropts/.test(html) ? ' w1' : '') + (pic ? ' pic' : '') +
+          '" data-key="c' + ovN + '" role="dialog" aria-modal="true">' + (pic ? pic[1] + '<div class="sab-cbody">' + html.slice(pic[1].length) + '</div>' : html) + '</div></div>' : '');
       if (html) {
         var sc = h2.firstChild; if (sc) sc.scrollTop = 0;
         var f = D.querySelector('#sab-ovhost .sab-btn'); if (f) f.focus({ preventScroll: true });
@@ -7453,7 +7498,7 @@
       if (name === 'close') { sel = null; targeting = false; paintAll(); return; }
       if (name === 'city' && q.her) {
         /* a heritage city opens as a remembrance, not a to-do list */
-        showOverlay('<div class="mono">a remembered city</div>' +
+        showOverlay('<div class="mono">A remembered city</div>' +
           '<h3>' + esc(nameOf(s)) + '</h3>' +
           (artOf(sel) ? '<img class="sab-cardart" src="' + artOf(sel) + '" alt="">' : '') +
           '<p>' + esc(factFor(s)) + '</p>' +
@@ -7463,7 +7508,8 @@
           '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Leave a lamp</button></div>');
         return;
       }
-      if (name === 'city' && !q.zzz) { city = sel; riddleWrong = false; riddleMiss = null;
+      if (name === 'city' && !q.zzz) { if (city !== sel) G.kitOpen = false;   /* a city is seen before its shelf is */
+        city = sel; riddleWrong = false; riddleMiss = null;
         /* Contained, a board half again as wide as it is tall sits inside a
            phone's frame as a postage stamp with grey all round. A phone opens
            the city already leaning in, and pans; a desktop sees all of it. */
@@ -7588,8 +7634,7 @@
       var name = ERAS[G.era].name;
       var lines = Object.keys(G.deeds || {}).map(function (k) {
         var d = DEED_BY[k]; if (!d) return '';
-        return '<li class="tiny">' + G.deeds[k] + ' × ' + esc(d.what) +
-               ' <span style="color:var(--muted)">(' + (d.n * G.deeds[k]) + ')</span></li>';
+        return '<li><b>' + G.deeds[k] + ' ×</b> ' + esc(d.what) + ' <span>' + (d.n * G.deeds[k]) + '</span></li>';
       }).filter(Boolean).join('');
       /* record it, so the timeline can be drawn from what really happened */
       if (!G.ages) G.ages = [];
@@ -7599,9 +7644,9 @@
 
       if (!good) {
         G.ded = null;
-        showOverlay('<div class="mono">andhera — a thin age</div>' +
+        showOverlay('<div class="mono">Andhera — a thin age</div>' +
           '<h3>' + esc(name) + ' passes quietly</h3>' +
-          '<ul style="margin:6px 0;padding-left:18px">' + (lines || '<li class="tiny">very little was done</li>') + '</ul>' +
+          '<ul class="sab-log">' + (lines || '<li>very little was done</li>') + '</ul>' +
           '<p>' + sc + ' against ' + bar + '. The mist moves a little faster for a while — ' +
           '<b>and the next age asks less of you</b>, so a quiet age is where a great one starts. ' +
           'Nothing has been lost that cannot be woken.</p>' +
@@ -7609,14 +7654,13 @@
         if (after) after();
         return;
       }
-      showOverlay('<div class="mono">swarna yug — a golden age</div>' +
+      showOverlay('<div class="mono">Swarna yug — a golden age</div>' +
         '<h3>' + esc(name) + ' will be remembered</h3>' +
-        '<ul style="margin:6px 0;padding-left:18px">' + lines + '</ul>' +
+        '<ul class="sab-log">' + lines + '</ul>' +
         '<p>' + sc + ' against ' + bar + '. Choose what this age is remembered FOR — ' +
         'it holds for the whole of the next one.</p>' +
-        '<div class="row">' + DEDS.map(function (d) {
-          return '<button class="sab-btn go" data-sab-act="dedicate" data-d="' + d.id + '"' +
-            ' title="' + esc(d.what) + '">' + esc(d.name) + '</button>';
+        '<div class="sab-ropts">' + DEDS.map(function (d) {
+          return '<button class="sab-btn sab-ropt" data-sab-act="dedicate" data-d="' + d.id + '"><span><b>' + esc(d.name) + '</b><small>' + esc(d.what) + '</small></span></button>';
         }).join('') + '</div>');
       if (after) after();
     }
@@ -7738,7 +7782,7 @@
         if (G.era < maxEra() || !eraDone()) return;
         G.won = true; G.roads = ['short']; wipe();
         showOverlay(mascot('mithu', 'happy', 100) +
-          '<div class="mono">the short game · three ages lit</div>' +
+          '<div class="mono">The short game · three ages lit</div>' +
           '<h3>From Dholavira to the Great Sabha</h3>' +
           '<p>Three ages of India reached and woken — the first cities, the river towns, and one vast realm ' +
           'joined by roads. Not one place was conquered: every one was reached.</p>' +
@@ -8004,11 +8048,11 @@
       var art2 = pic ? 'art/bhugol/ph/' + pic.file
         : ((W.IND_BHUGOL_ART || []).indexOf(found.id) >= 0 ? 'art/bhugol/' + found.id + '.jpg' : null);
       var kind = giftKind(found);
-      showOverlay('<div class="mono">\u2726 a wonder of the land</div>' +
+      showOverlay('<div class="mono">A wonder of the land</div>' +
         '<h3>' + esc(found.n) + '</h3>' +
         (art2 ? '<img class="sab-cardart" src="' + art2 + '" alt="">' : '') +
         '<p>' + esc(found.f) + '</p>' +
-        '<p class="tiny" style="color:var(--accent);font-weight:700">+20 \ud83d\udcdc \u2014 and ' +
+        '<p class="sab-gain">+20 \ud83d\udcdc \u2014 and ' +
         (kind === 'beast' ? 'no beast troubles ' + (near ? esc(nameOf(near)) : 'the towns near it') + ' again'
                           : (WONDER_SAY[kind] || 'a gift for the land')) + '</p>' +
         '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Wonderful</button></div>');
@@ -8329,7 +8373,7 @@
             }).join('');
             showOverlay(cardArt(nb.site) + '<h3>' + esc(nt.name) + '</h3>' +
               '<div class="sab-beads">' + dots +
-              ' <span class="tiny" style="color:var(--muted)">bead ' + (ni + 1) + ' of ' + nt.beats.length + '</span></div>' +
+              '</div><p class="tiny">bead ' + (ni + 1) + ' of ' + nt.beats.length + '</p>' +
               factHTML(nb.frame === 'katha' ? 'katha' : 'itihaas', nb.text, nb.src) +
               '<p class="tiny">+25 📜 — a thread worth telling' +
               (wholeMala ? ' · the mala is complete!' : '') + '</p>' +
@@ -9010,7 +9054,7 @@
         }
         if (a === 'sisters') {
           var sis = sisters(), rem = remembered();
-          showOverlay('<div class="mono">the rest of India</div>' +
+          showOverlay('<div class="mono">The rest of India</div>' +
             '<h3>' + rem.lit + ' of ' + rem.all + ' lamps lit — ' + rem.pct + '%</h3>' +
             '<p>These places are not yours to light and their troubles are not yours to cause. ' +
             'The meter counts every lamp in India, not only the ones on your roads, and it only ' +
@@ -9024,21 +9068,19 @@
         if (a === 'advise') { doAdvice(); return; }
         if (a === 'digest') {
           var lg = (G.log || []).slice(0, 12).map(function (l) {
-            return '<li class="tiny"><b>turn ' + (l.t + 1) + '</b> · ' + esc(l.s) + '</li>';
+            return '<li><b>turn ' + (l.t + 1) + '</b> ' + esc(l.s) + '</li>';
           }).join('');
           /* AND THE REPLAY: which lamp lit when, which is the emotional payoff of a
              game that spans five thousand years and was nowhere on screen. */
           var lit = SITES.filter(function (x) { return G.sites[x.id].litAt != null; })
             .sort(function (a8, b8) { return G.sites[a8.id].litAt - G.sites[b8.id].litAt; })
             .map(function (x) {
-              return '<li class="tiny">turn ' + (G.sites[x.id].litAt + 1) + ' — <b>' +
-                esc(nameOf(x)) + '</b> woke</li>';
+              return '<li><b>turn ' + (G.sites[x.id].litAt + 1) + '</b> ' + esc(nameOf(x)) + ' woke</li>';
             }).join('');
-          showOverlay('<div class="mono">what has been happening</div>' +
+          showOverlay('<div class="mono">What has been happening</div>' +
             '<h3>The last dozen things</h3>' +
-            '<ul style="margin:6px 0;padding-left:18px">' + (lg || '<li class="tiny">Nothing yet.</li>') + '</ul>' +
-            (lit ? '<div class="mono" style="margin-top:10px">Every lamp, in the order you lit it</div>' +
-                   '<ul style="margin:6px 0;padding-left:18px">' + lit + '</ul>' : '') +
+            '<ul class="sab-log">' + (lg || '<li>Nothing yet.</li>') + '</ul>' +
+            (lit ? '<div class="mono">Every lamp, in the order you lit it</div><ul class="sab-log">' + lit + '</ul>' : '') +
             '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Back</button></div>');
           return;
         }
@@ -9071,16 +9113,13 @@
         }
         if (a === 'timeline') {
           var past = (G.ages || []).map(function (a4) {
-            return '<div class="sab-work' + (a4.good ? ' built' : '') + '">' +
-              '<i>' + (a4.good ? '★' : '·') + '</i>' +
-              '<span><b>' + esc(a4.name) + '</b> · <span class="tiny" style="color:var(--muted)">' +
-              (a4.good ? 'a golden age' : 'a quiet age') + ' — ' + a4.score + ' of ' + a4.bar +
-              '</span></span></div>';
+            return workCard(a4.good ? 'built' : '', false, '<span class="mk">' + (a4.good ? '★' : '·') + '</span>', a4.name,
+              (a4.good ? 'a golden age' : 'a quiet age') + ' — ' + a4.score + ' of ' + a4.bar, '', '');
           }).join('');
-          showOverlay('<div class="mono">the ages behind you</div>' +
+          showOverlay('<div class="mono">The ages behind you</div>' +
             '<h3>Five thousand years, so far</h3>' +
             '<div class="sab-works">' + (past ||
-              '<div class="sab-work"><span>The first age is still going.</span></div>') + '</div>' +
+              '<p>The first age is still going.</p>') + '</div>' +
             '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Back</button></div>');
           return;
         }
@@ -9089,28 +9128,21 @@
             var r3 = (G.req || {})[pd2.id];
             var can = canSupply(pd2.wants);
             var pr = Math.round(marketPrice(pd2.wants) * 100);
-            return '<div class="sab-work' + (r3 ? ' now' : '') + '">' +
-              '<i>' + (G.diaspora && G.diaspora[pd2.id] ? '⚑' : favour(pd2.id) ? '★' : '○') + '</i>' +
-              '<span><b>' + esc(pd2.name) + '</b> · <span class="tiny" style="color:var(--muted)">' +
-              esc(pd2.blurb) + '</span>' +
-              '<span class="tiny" style="color:var(--accent2);font-weight:800">wants ' + esc(pd2.wants) +
-              (campOff('favour') ? '' : ' · paying ' + pr + '% · favour ' + favour(pd2.id)) + '</span>' +
-              (r3 ? '<span class="sab-need">asking now — ' + Math.max(0, r3.due - G.t) + ' turns left</span>'
-                  : '') +
-              '</span><span style="flex:1"></span>' +
-              (r3 ? (can ? '<button class="sab-btn go" data-sab-act="fill" data-p="' + pd2.id + '">send it</button>'
-                         : '<span class="tiny" style="color:var(--muted)">no road reaches it</span>')
-                  : campOff('favour') ? '<span class="tiny" style="color:var(--muted)">not asking now</span>'
-                  : '<button class="sab-btn" data-sab-act="envoy" data-p="' + pd2.id + '"' +
-                    (G.res.katha >= 20 ? '' : ' disabled') + '>envoy · 20 📜</button>') +
-              '</div>';
+            return workCard(r3 ? 'now' : '', false, '<span class="mk">' + (G.diaspora && G.diaspora[pd2.id] ? '⚑' : favour(pd2.id) ? '★' : '○') + '</span>', pd2.name, pd2.blurb,
+              '<span class="sab-opens">wants ' + esc(pd2.wants) + (campOff('favour') ? '' : ' · paying ' + pr + '% · favour ' + favour(pd2.id)) + '</span>' +
+              (r3 ? '<span class="sab-need">asking now — ' + Math.max(0, r3.due - G.t) + ' turns left</span>' : ''),
+              r3 ? (can ? '<button class="sab-btn go" data-sab-act="fill" data-p="' + pd2.id + '">Send it</button>'
+                        : '<span class="sab-need">no road reaches it</span>')
+                : campOff('favour') ? '<span class="sab-need">not asking now</span>'
+                : '<button class="sab-btn" data-sab-act="envoy" data-p="' + pd2.id + '"' +
+                  (G.res.katha >= 20 ? '' : ' disabled') + '>Send an envoy <span class="ct">20 📜</span></button>');
           }).join('');
-          showOverlay('<div class="mono">the sea roads</div>' +
+          showOverlay('<div class="mono">The sea roads</div>' +
             '<h3>Who is out there</h3>' +
-            '<p class="tiny">Nobody here is an enemy and nobody can be. They ask, they pay, and they ' +
-            'remember — and the price of a thing falls the more of it you sell, so a realm that reaches ' +
-            'many different places is worth more than a big one.</p>' +
-            '<div class="sab-works">' + (rows2 || '<div class="sab-work"><span>No ships this age.</span></div>') + '</div>' +
+            '<p>Nobody here is an enemy and nobody can be.</p>' +
+            '<div class="sab-works">' + (rows2 || '<p>No ships this age.</p>') + '</div>' +
+            '<details class="sab-know"><summary>Know more</summary><p>They ask, they pay, and they remember — and the price of a thing falls the more of it you sell, so a realm that reaches ' +
+            'many different places is worth more than a big one.</p></details>' +
             '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Back</button></div>');
           return;
         }
@@ -9130,7 +9162,7 @@
         }
         if (a === 'khushi') {
           var gr = goodsReached(), ks = Object.keys(gr).sort();
-          showOverlay('<div class="mono">khushi — what the roads reach</div>' +
+          showOverlay('<div class="mono">Khushi — what the roads reach</div>' +
             '<h3>' + khushiHave() + ' of ' + khushiWant() + ' kinds of thing</h3>' +
             '<p>A realm is content when its roads reach enough DIFFERENT places — not enough places. ' +
             'Eight farming towns are eight of the same thing; a farm, a workshop and a school are three. ' +
@@ -9212,7 +9244,7 @@
           quizStart(city); showCall(city, 'guru');
           paintCity(); return;
         }
-        if (a === 'quizaage' && city) { quiz = null; riddleMiss = null; riddleWrong = false; paintCity(); paintAll(); return; }
+        if (a === 'quizaage' && city) { G.callAt = null; openCall = null; quiz = null; riddleMiss = null; riddleWrong = false; paintCity(); paintAll(); return; }
         if (a === 'quiz' && city && quiz) {
           if (riddleMiss) return;
           var po = actEl.getAttribute('data-o'), qs = byId[quiz.of], qright = po === askList(qs)[quiz.qi || 0].o[0];
@@ -9225,7 +9257,8 @@
             if (G.camp) { var tq = G.camp.taught || (G.camp.taught = {}); tq[city] = tq[city] || {};
               tq[city][quiz.of] = (tq[city][quiz.of] || 0) + 1; }
             say('Well answered — +' + payq + ' \ud83d\udcdc from the gurukul of ' + byId[city].name + '.', 'warm');
-            quiz = null; riddleWrong = false;
+            quiz = null; riddleWrong = false; G.callAt = null; openCall = null;
+            var gq = actEl.getBoundingClientRect(); floatAt(gq.left + gq.width / 2, gq.top, '+' + payq + ' 📜', 'big');
           } else {
             /* one try: the answer and its source, the teacher rests, and nothing is paid */
             riddleWrong = true; G.quizAt[city] = G.t;
@@ -9680,13 +9713,11 @@
         city = null; techOpen = false; paintCity(); paintTech();
         showOverlay('<h3>Start the sabhyata again?</h3>' +
           '<p>The whole journey begins afresh at Dholavira, and this one is forgotten. There is no undo.</p>' +
-          '<div class="row"><button class="sab-btn go" data-sab-act="restart2">Start again</button>' +
-          '<button class="sab-btn" data-sab-act="ovclose">Keep playing</button></div>' +
-          '<p class="tiny" style="color:var(--muted);margin-top:10px">Or begin in the middle, with a realm ' +
-          'that already works — shorter, and the only way most players ever see the later ages:</p>' +
-          '<div class="row">' + SCENARIOS.map(function (sc2) {
-            return '<button class="sab-btn" data-sab-act="scen" data-s="' + sc2.id + '"' +
-              ' title="' + esc(sc2.blurb) + '">' + esc(sc2.name) + '</button>';
+          '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Keep playing</button>' +
+          '<button class="sab-btn" data-sab-act="restart2">Start again</button></div>' +
+          '<p class="sab-or">Or begin in the middle, with a realm that already works:</p>' +
+          '<div class="sab-ropts">' + SCENARIOS.map(function (sc2) {
+            return '<button class="sab-btn sab-ropt" data-sab-act="scen" data-s="' + sc2.id + '"><span><b>' + esc(sc2.name) + '</b><small>' + esc(sc2.blurb) + '</small></span></button>';
           }).join('') + '</div>');
       });
       var st2 = D.getElementById('sab-stage');

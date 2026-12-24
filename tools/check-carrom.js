@@ -368,6 +368,13 @@ check('trays', 'a coin is counted at its own side; a foul takes one back; the qu
   if (!/striker fell in/i.test((await trays(p)).you.say)) throw new Error('a foul is not said: ' + (await trays(p)).you.say);
   await p.waitForTimeout(1000); t = await trays(p);
   if (t.you.n !== 0 || (await whites()) !== w0 + 1) throw new Error('the foul gave nothing back: ' + t.you.n + ' in the tray, ' + (await whites()) + ' on the board');
+  /* the striker follows a white straight in: that white comes back, and no tray is left holding it */
+  await start(p); await table(p, [['you', 92.625, 10], ...rest, ['gattu', 10, 66]]);
+  await shoot(p, 60, [94.8, 5.2], 136); await until(p, s => s.phase === 'show', 9000);
+  const in2 = await Z(p, () => document.getElementById('gamehost').__carState.shotPocketed.map(x => x.kind).sort().join()); if (in2 !== 'coin,striker') throw new Error('the scene for a coin and the striker together sank ' + in2);
+  await p.waitForTimeout(1200);
+  const both = await Z(p, () => { const s = document.getElementById('gamehost').__carState; return ['you', 'gattu'].map(k => 6 - s.bodies.filter(b => b.owner === k && b.kind === 'coin' && !b.dead).length); }); t = await trays(p);
+  if (both[0] !== t.you.n || Math.min(3, both[1]) !== t.gattu.n) throw new Error('the trays show ' + t.you.n + ' and ' + t.gattu.n + ', the board says ' + both.join(' and '));
   /* the queen: explained where she dropped, the same player shoots, and an uncovered queen goes back */
   for (const cover of [true, false]) {
     await start(p); await table(p, [['queen', 80, 20.5], ['you', 20, 20.5], ...[0, 1, 2, 3, 4].map(i => ['you', 46.5, 28 + i * 6.4]), ...[0, 1, 2, 3, 4, 5].map(i => ['gattu', 53.5, 25 + i * 6.4])]);

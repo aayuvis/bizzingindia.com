@@ -246,12 +246,14 @@
     }
     function noPop() { if (popEl) popEl.remove(); popEl = null; }
 
-    /* ------------------------------------------------ the trays */
-    var tray = { you: 0, gattu: 0 }, qAt = null;
+    /* ------------------------------------------------ the trays: what is off the board, less what is still
+       on its way there — so a tray can never say more, or fewer, than the match does */
+    var flying = { you: 0, gattu: 0 }, qAt = null;
+    function trayOf(side) { return Math.max(0, scoreOf(side) - flying[side]); }
     function paintTrays() {
       ['you', 'gattu'].forEach(function (side) {
         var s = P[side].querySelectorAll('.car-slot'), i;
-        for (i = 0; i < goal; i++) put(s[i], i < tray[side] ? side : '');
+        for (i = 0; i < goal; i++) put(s[i], i < trayOf(side) ? side : '');
         put(s[goal], qAt === side ? 'queen' : ''); s[goal].classList.toggle('wait', qAt === side && st.queenPending);
       });
       function put(el, kind) { var c = el.firstChild; if ((c ? c.getAttribute('data-c') : '') !== kind) el.innerHTML = kind ? '<i class="car-c ' + kind + '" data-c="' + kind + '"></i>' : ''; }
@@ -324,11 +326,11 @@
     }
     /* a coin comes back to the middle, out of the tray it was in */
     function comeBack(b, side) {
+      var q = b.kind === 'queen', el = slotOf(side, q, trayOf(side) - 1), kind = q ? 'queen' : side;
       revive(b);
-      var q = b.kind === 'queen', el = slotOf(side, q, tray[side] - 1), kind = q ? 'queen' : side;
       if (!RM) b.hide = true;
       var a = el.getBoundingClientRect(), o = play.getBoundingClientRect(), from = { x: a.left + a.width / 2 - o.left, y: a.top + a.height / 2 - o.top, w: a.width };
-      if (q) qAt = null; else tray[side] = Math.max(0, tray[side] - 1);
+      if (q) qAt = null;
       paintTrays();
       fly(kind, from, onBoard(b.x, b.y, b.r), 460, function () { b.hide = false; sfx('knock', 'tap'); });
     }
@@ -343,10 +345,10 @@
       if (b.kind === 'striker') return;
       /* it drops, then rolls to the side it counts for: a coin to its own colour, the queen to the shooter */
       var side = b.kind === 'queen' ? st.shooter : b.owner, q = b.kind === 'queen';
-      var land = function () { if (q) qAt = side; else tray[side]++; paintTrays(); if (!RM) sfx('tap', 'tap'); };
-      if (RM) land(); else wait(170, function () { fly(q ? 'queen' : side, onBoard(pk[0], pk[1], b.r * 0.6), slotOf(side, q, tray[side] + flying[side]), 420, function () { if (!q) flying[side]--; land(); }); if (!q) flying[side]++; });
+      var land = function () { if (q) qAt = b.dead ? side : null; else flying[side]--; paintTrays(); if (!RM) sfx('tap', 'tap'); };
+      if (!q) flying[side]++;
+      if (RM) land(); else wait(170, function () { fly(q ? 'queen' : side, onBoard(pk[0], pk[1], b.r * 0.6), slotOf(side, q, scoreOf(side) - 1), 420, land); });
     }
-    var flying = { you: 0, gattu: 0 };
     function physStep(dt) {
       var bs = st.bodies, i, j, b, c;
       for (i = 0; i < bs.length; i++) {

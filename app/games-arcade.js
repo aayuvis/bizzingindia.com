@@ -561,13 +561,15 @@
       { id: '3g', label: 'Three and Gattu', sub: p.slice(0, 3).join(', ') }, { id: '4', label: 'Four of us', sub: p.slice(0, 4).join(', ') }
     ];
   }
+  /* a middling game of Jaldi and of Classic, by who plays: measured, not guessed (check-ludo `setup`) */
+  var LU_MINS = { g: [3, 7], '2': [4, 11], '2g': [5, 14], '3': [6, 17], '3g': [8, 18], '4': [8, 20] };
   function ludoSetup() {
     var pc = (profile().skin || {}).ludo === 'mode-ludo-pachisi', tier = LU_TIERS[luLoad().tier] || LU_TIERS[1];
-    var ludoOn = function () { return chosen('ludo', 'board', 'ludo') !== 'saapsidi'; };
+    var ludoOn = function () { return chosen('ludo', 'board', 'ludo') !== 'saapsidi'; }, mins = function () { return LU_MINS[chosen('ludo', 'who', 'g')] || LU_MINS.g; };
     return [
       ask('ludo', 'board', 'Which board', 'ludo', function () { return [{ id: 'ludo', label: pc ? 'Pachisi' : 'Ludo', sub: pc ? 'six cowries' : 'race home' }, { id: 'saapsidi', label: 'Saap-Sidi', sub: 'climb to 100' }]; }),
       ask('ludo', 'who', 'Who plays', 'g', whoOptions),
-      ask('ludo', 'len', 'How long', 'jaldi', function () { return ludoOn() ? [{ id: 'jaldi', label: 'Jaldi', sub: '4 min' }, { id: 'classic', label: 'Classic', sub: '10 min' }, { id: 'lambi', label: 'Lambi', sub: '15 min' }] : []; }),
+      ask('ludo', 'len', 'How long', 'jaldi', function () { return ludoOn() ? [{ id: 'jaldi', label: 'Jaldi', sub: mins()[0] + ' min' }, { id: 'classic', label: 'Classic', sub: mins()[1] + ' min' }, { id: 'lambi', label: 'Lambi', sub: 'every rule' }] : []; }),
       ask('ludo', 'gattu', 'Gattu plays', 'pace', function () {
         return ludoOn() && /g/.test(chosen('ludo', 'who', 'g')) ? [{ id: 'pace', label: 'At your pace', sub: 'now ' + tier.name }].concat(LU_TIERS.map(function (t) { return { id: t.id, label: t.name, sub: t.how }; })) : []; })
     ];
@@ -824,7 +826,7 @@
       /* it runs across the tray and comes to rest in a new place */
       var tray = turn.classList.contains('pane') ? Math.max(0, (dieB.parentNode.clientWidth - d * 1.5) / 2) : 0, r0 = rest, r1 = [0.42, -0.5, 0.08, -0.28, 0.55, -0.1][stat[cur].rolls % 6] * tray; rest = r1;
       cube = { x: to[0], y: to[1] };
-      C.anim(RM ? 0 : 640, function (k) {
+      C.anim(RM ? 0 : isBot(cur) ? 480 : 640, function (k) {
         var e = 1 - Math.pow(1 - Math.min(1, k / 0.86), 2.4), up = k < 0.68 ? Math.sin(Math.PI * k / 0.68) * 0.62 : k < 0.9 ? Math.sin(Math.PI * (k - 0.68) / 0.22) * 0.13 : 0;
         turnCube(lerp(x0, x1, e), lerp(y0, y1, e)); c.style.marginTop = r2(-up * d) + 'px'; sh.style.transform = 'scale(' + r2(1 - up * 0.55) + ')';
         dieB.style.transform = 'translateX(' + r2(lerp(r0, r1, e)) + 'px)';
@@ -1077,6 +1079,7 @@
       function near2(o, px, py) { var d = Math.sqrt(Math.pow(px - x, 2) + Math.pow(py - y, 2)); if (d < bd) { bd = d; best = o; } }
       SS_SNAKES.forEach(function (n) { ssSpine(n).forEach(function (p) { near2(n, p[0], p[1]); }); });
       SS_LADDERS.forEach(function (l) { var A = ssXYu(l.foot), B = ssXYu(l.top), k; for (k = 0; k <= 20; k++) near2(l, lerp(A.x, B.x, k / 20), lerp(A.y, B.y, k / 20)); });
+      var sq = toSq(e); best = ladAt[sq] || snkAt[sq] || best;       /* the square it starts from is its own, whatever lies across it */
       if (!best) return false;
       say(best.name, best.gloss + '.'); sayAloud(best.name + '. ' + best.gloss); return true;
     }

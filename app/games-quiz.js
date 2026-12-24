@@ -875,6 +875,7 @@
     /* ---- one question ---- */
     function ask() {
       if (!again && idx >= total) { if (later.length && !sprint) return oneMore(); return finish(); }
+      if (ST.mood) ST.mood('');
       phase = 'ask'; selected = -1; lifeArmed = false;
       current = again || qs[idx];
       deal = dealOptions(current);

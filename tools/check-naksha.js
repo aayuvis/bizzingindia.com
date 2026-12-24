@@ -1,41 +1,56 @@
 #!/usr/bin/env node
-/* Bizzing India — Naksha, the map game (games spec §4.3, §8 T10; docs/32).
+/* Bizzing India — Naksha, the map game (games spec §4.3, §8 T10; docs/32, docs/34).
 
-     register   the IND_GAMES entry is docs/32's: teaches, five levels, review false, icon map
-     N5         the neighbours in app/data-naksha.js are reproduced, pair for pair, from the
-                outlines in map-data.js by tools/build-naksha.js — and are symmetric
-     N3         every state's outline on the board IS map-data.js's (J&K whole, the national
-                outline untouched), in four locales; nothing in the engine reads a locale
-     N2 / T10   across whole rounds (rights, misses, the cursor, zoom), no boundary path's d,
-                stroke, stroke-width, stroke-opacity or dash changes, and none animates
+     register   the IND_GAMES entry is docs/32's: teaches, five levels, review false, icon map, a long count of 36
+     N5         the neighbours in app/data-naksha.js are reproduced, pair for pair, from the outlines in
+                map-data.js by tools/build-naksha.js — and are symmetric
+     N3         every state's outline on the board IS map-data.js's (J&K whole, the national outline untouched),
+                in four locales; nothing in the engine reads a locale
+     N2 / T10   across whole rounds with motion ON (rights, misses, the cursor, zoom, the last map), no boundary
+                path's d, stroke, stroke-width, stroke-opacity or dash changes, none animates or transitions, and
+                none is ever transformed
      N1         a random tapper (seeded) scores under 10% at L1
      N4         the arrow keys reach all 37 states and territories, Lakshadweep included
      keyboard   a whole L1 round played with the keyboard alone ends in done() with asked = 10
-     holds      a wrong tap holds: "Not quite.", the right state warm and named, the tapped one
-                grey and named; no new prompt for 3 s; a second tap is not a second answer;
-                Enter is Aage. The engine never plays right/wrong itself (the host does)
-     leak       L2 (capitals): no capital dot and no answer's name on screen before the tap;
-                the dot after it. L1 offers no letter jump (it would spell the answer)
-     neighbours L4: every neighbour tapped is one right answer, reported once
+     holds      a wrong tap holds: "Not quite.", the right state green and named, the tapped one grey and named;
+                no new question for 3 s; a second tap is not a second answer; Enter is Aage; the engine never
+                plays right/wrong itself (the host does)
+     retry      what was missed comes back once more before the round ends, before the last one, and is not
+                reported again; asked stays 10
+     again      up to three from opts.again come first, and only this level's
+     reports    every report carries a label, a door to the state's page and a set; the sets are among 36, and
+                Dadra & Nagar Haveli counts with Daman & Diu — one union territory since 2020
+     leak       L2: no capital dot and no answer's name on screen before the tap; the dot after it. L1 offers no
+                letter jump (it would spell the answer)
+     past       a child who found all 36 before sees a plain map while a question is open, at every level; the
+                whole map, quieter, comes only after the last answer
+     patchwork  every state has a colour of its own, no two that touch are alike, and none is the green that
+                means "here it is"
+     letters    L2: three letters; a key or a tap chooses which to deliver; a letter dragged to its state answers
+     clues      L3: for all 37, a painting that is that state's own and one to three clues, none of which names
+                the state, its capital or another state; "Another clue" shows another
+     neighbours L4: every neighbour tapped is one right answer, reported once; the ring fills; a state that stops
+                a hair short of the border is told, not judged
      touch      on a touch phone a tap answers and the zoom buttons zoom without moving a border
-     phone      390 × 844: the map, the zoom buttons and Aage sit above the tab bar, nothing
-                sideways; targets ≥ 44 px
-     night      the prompt and the miss card read at ≥ 4.5:1 in day and in night
-     clock      a right answer's beat does not run while the tab is hidden
+     crowd      on a phone a touch among the small north-eastern states looks closer and answers nothing, the
+                next one answers; a mouse there answers at once
+     phone      390 × 844 and 360 × 640: the map fills the width, the sheet never covers the state it is about,
+                nothing sideways; targets ≥ 44 px
+     night      the question and the miss sheet read at AA on the pixels, day and night
+     clock      nothing moves on while the tab is hidden, and it does once the tab is back
+     alone      mounted with no stage (a chapter of the saga) it draws a board of its own height with the same map
      copy       no streak copy ("in a row", "streak", × multipliers) in the engine
-     rivers     L5's data (app/data-rivers.js): every river has a source with a URL, a title and a
-                publisher; every state on its course is on the map, none twice; and each state
-                touches the next one on the map's own outlines (data-naksha.js) — a course that
-                jumps a state was mis-typed. It loads lazily, in the games group
-     L5         a whole rivers round played right by mouse: reachable at level 5, ≥ 6 rivers, one
-                report each (naksha.river), the prompt names no state, the lit labels carry no
-                order and do not sit in the page in the river's order every time
-     L5miss     a tap out of order holds: "Not quite.", the whole course in order, a source line;
-                no new prompt for 3 s; a tap off the river is not an answer; Enter is Aage
+     rivers     L5's data (app/data-rivers.js): every river has a source with a URL, a title and a publisher; every
+                state on its course is on the map, none twice; and each state touches the next one on the map's own
+                outlines (data-naksha.js). It loads lazily, in the games group
+     L5         a whole rivers round played right by mouse: ≥ 6 rivers, one report each (naksha.river), the question
+                names no state, the lit labels carry no order and do not sit in the page in the river's order
+                every time; every river in the data plays
+     L5miss     a tap out of order holds: "Not quite.", the whole course in order and numbered, a source line; a tap
+                off the river is not an answer; Enter is Aage
      L5keys     a whole rivers round with the arrows and Enter alone
-     L5touch    a whole rivers round on a touch phone (390 × 844), every tap a touch, Aage above
-                the tab bar; and a touch that misses holds — the browser's own click after the
-                touch must not land on the miss card drawn under the finger and press Aage
+     L5touch    a whole rivers round on a touch phone (390 × 844), every tap a touch; a touch that misses holds —
+                the browser's own click after the touch must not press Aage
 
    Each check was watched to fail by breaking the thing it holds — see the end of this file.
    Run:  CHROME=/opt/pw-browsers/chromium NODE_PATH=…/node_modules node tools/check-naksha.js [--only N2] [--shots DIR]
@@ -63,42 +78,42 @@ function serve() {
   return new Promise(r => s.listen(port, '127.0.0.1', () => r(s)));
 }
 
-const DESK = { width: 1280, height: 800 }, PHONE = { width: 390, height: 844 };
+const { measureView } = require('./lib/contrast');
+const DESK = { width: 1280, height: 800 }, PHONE = { width: 390, height: 844 }, SMALL = { width: 360, height: 640 };
 const CHECKS = [];
 const check = (id, what, fn, o) => CHECKS.push(Object.assign({ id, what, fn }, o || {}));
 const shotDir = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : null;
 
-/* in the page: mount the engine where the host would, with a stub opts that records */
+/* in the page: the real stage, and the engine on it as the host mounts it, with opts that record */
 const PAGE_HELPERS = () => {
+  const $ = s => document.querySelector(s);
   window.__mount = function (o) {
     if (window.__td) { try { window.__td(); } catch (e) {} window.__td = null; }
-    const old = document.querySelector('#gamehost');
-    const h = document.createElement('div'); h.id = 'gamehost';
-    if (old) old.replaceWith(h); else document.querySelector('#main').appendChild(h);
+    if (window.__st) window.__st.destroy();
+    const g = window.IND_GAMES.filter(x => x.id === 'naksha')[0], main = $('#main');
+    main.innerHTML = window.IND_STAGE.frame(g, { back: '', sound: true });
+    const fr = $('#gframe'), h = $('#gamehost'); fr.classList.add('is-play');
+    const st = window.__st = window.IND_STAGE.make(h, { id: 'naksha', frame: fr });
     const rec = window.__rec = { answers: [], done: null };
-    const g = window.IND_GAMES.filter(x => x.id === 'naksha')[0];
-    window.__td = g.engine(h, Object.assign({ level: 1, band: '8-10', scope: null, calm: false, reduced: false, skin: null,
+    scrollTo(0, 0);
+    window.__td = g.engine(h, Object.assign({ stage: st, level: 1, band: '8-10', scope: null, calm: false, reduced: true, skin: null, again: [],
       answer: r => rec.answers.push(r) }, o || {}), r => { rec.done = r; });
   };
-  window.__byName = function (n) {
-    const G = window.IND_GEO.states;
-    return Object.keys(G).filter(c => G[c].name === n)[0] || null;
-  };
-  /* what the prompt asks for, worked out the way a child would — from the words on screen */
+  window.__byName = function (n) { const G = window.IND_GEO.states; return Object.keys(G).filter(c => G[c].name === n)[0] || null; };
+  /* what is asked for, worked out the way a child would — from what is on the screen */
   window.__want = function () {
-    const q = document.querySelector('.nk-q'); if (!q) return null;
-    const b = q.querySelector('b'), t = b ? b.textContent : '';
-    const mode = document.querySelector('.nk').getAttribute('data-mode');
-    const G = window.IND_GEO.states;
-    if (mode === 'find') return [window.__byName(t)];
-    if (mode === 'capital') return Object.keys(G).filter(c => G[c].capital === t);
-    if (mode === 'neighbours') return window.IND_NAKSHA.neighbours[window.__byName(t)];
-    if (mode === 'river') { const r = window.IND_RIVERS.rivers.filter(r => r.name === t)[0]; return r ? r.course.slice() : null; }
+    const r = $('.nk'); if (!r || r.hasAttribute('data-end')) return null;
+    const mode = r.getAttribute('data-mode'), G = window.IND_GEO.states, q = $('.nk-q') ? $('.nk-q').textContent : '';
+    if (mode === 'find') return [window.__byName(q.replace(/\?$/, ''))];
+    if (mode === 'capital') return Object.keys(G).filter(c => G[c].capital === $('.nk-letter.on span').textContent);
+    if (mode === 'neighbours') return window.IND_NAKSHA.neighbours[window.__byName(q)];
+    if (mode === 'river') { const v = window.IND_RIVERS.rivers.filter(r => r.name === q)[0]; return v ? v.course.slice() : null; }
+    if (mode === 'clue') { const s = $('.nk-card img').getAttribute('src'), b = /bhugol\/(.+)\.jpg/.exec(s); return [b ? window.IND_BHUGOL.features.filter(f => f.id === b[1])[0].st : /state\/(..)\.jpg/.exec(s)[1]]; }
     return null;
   };
   window.__pt = function (c) {
     const M = window.IND_MAP, a = c === 'LD' ? M.capitals.LD : M.anchors[c];
-    const svg = document.querySelector('.nk-map'), m = svg.getScreenCTM(), p = svg.createSVGPoint();
+    const svg = $('.nk-map'), m = svg.getScreenCTM(), p = svg.createSVGPoint();
     p.x = a[0]; p.y = a[1];
     const q = p.matrixTransform(m);
     return { x: q.x, y: q.y };
@@ -107,24 +122,30 @@ const PAGE_HELPERS = () => {
     return [...document.querySelectorAll('.nk-st, .nk-outline')].map(e => {
       const cs = getComputedStyle(e);
       return [e.getAttribute('data-c') || 'outline', e.getAttribute('d') || [e.getAttribute('cx'), e.getAttribute('cy'), e.getAttribute('r')].join(','),
-        cs.stroke, cs.strokeWidth, cs.strokeOpacity, cs.strokeDasharray, cs.animationName, /[1-9]/.test(cs.transitionDuration) ? cs.transitionProperty : 'none'].join('|');
+        cs.stroke, cs.strokeWidth, cs.strokeOpacity, cs.strokeDasharray, cs.animationName, /[1-9]/.test(cs.transitionDuration) ? cs.transitionProperty : 'none',
+        e.getAttribute('transform') || '', cs.transform].join('|');
     });
   };
+  window.__q = () => { const r = $('.nk'); return !r || r.hasAttribute('data-end') ? '' : ($('.nk-letter.on') || $('.nk-q') || $('.nk-clue')).textContent; };
 };
 
 async function boot(p, base, o) {
   await p.goto(base + (o && o.q || ''), { waitUntil: 'networkidle' });
   await skipOnboarding(p);
-  await p.evaluate(() => window.IND_LOAD(['map', 'content', 'games']));
-  await p.waitForFunction(() => (window.IND_GAMES || []).some(g => g.id === 'naksha') && window.IND_MAP && window.IND_GEO && window.IND_NAKSHA && window.IND_RIVERS, null, { timeout: 30000 });
-  await p.evaluate(() => window.BI.go('game', 'naksha')).catch(() => {});
-  await p.waitForTimeout(500);
+  await p.evaluate(() => window.IND_LOAD(['map', 'content', 'games', 'bhugol'])).catch(() => p.evaluate(() => window.IND_LOAD(['map', 'content', 'games'])));
+  await p.evaluate(() => window.BI.go('game', 'naksha')); await p.waitForTimeout(250);        /* the app's own page: it puts the chrome away */
+  await p.waitForFunction(() => (window.IND_GAMES || []).some(g => g.id === 'naksha') && window.IND_MAP && window.IND_GEO && window.IND_NAKSHA && window.IND_RIVERS && window.IND_BHUGOL && window.IND_STAGE, null, { timeout: 30000 });
   await p.evaluate(PAGE_HELPERS);
 }
-const mount = (p, o) => p.evaluate(o => window.__mount(o), o || {});
+const mount = async (p, o) => { await p.evaluate(o => window.__mount(o), o || {}); await p.waitForTimeout(60); };
 const rec = p => p.evaluate(() => window.__rec);
-const tapCode = async (p, c) => { const pt = await p.evaluate(c => window.__pt(c), c); await p.mouse.click(pt.x, pt.y); await p.waitForTimeout(40); };
-const aage = async p => { await p.evaluate(() => { const b = document.querySelector('#gamehost .gm-aage'); if (b) b.click(); }); await p.waitForTimeout(30); };
+const at = (p, c) => p.evaluate(c => window.__pt(c), c);
+const tapCode = async (p, c) => { const pt = await at(p, c); await p.mouse.click(pt.x, pt.y); await p.waitForTimeout(40); };
+/* the sheet: up (a right answer or a miss), and away again */
+const sheet = (p, ms) => p.waitForSelector('#gamehost .gx-sheet', { timeout: ms || 6000 }).then(() => true, () => false);
+const aage = async p => { if (await sheet(p)) { await p.evaluate(() => { const b = document.querySelector('.gx-sheet .gm-aage') || document.querySelector('.gx-sheet .gx-card'); b.click(); }); await p.waitForTimeout(40); } };
+const over = p => p.evaluate(() => !!window.__rec.done || !!document.querySelector('.nk[data-end]'));
+const ended = async p => { await p.waitForFunction(() => window.__rec.done, null, { timeout: 8000 }).catch(() => {}); return rec(p); };
 
 /* a seeded random, so a "random" bot is the same bot every run */
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -138,7 +159,7 @@ check('register', 'the IND_GAMES entry is docs/32’s', async ({ p }) => {
   if (g.name !== 'Naksha') bad.push('name'); if (g.sub !== 'find it on the map') bad.push('sub');
   if (g.teaches !== true) bad.push('teaches'); if (g.review !== false) bad.push('review');
   if (!Array.isArray(g.levels) || g.levels.length !== 5 || g.levels.some(l => typeof l !== 'string' || !l)) bad.push('levels');
-  if (g.icon !== 'map') bad.push('icon'); if (g.minutes !== 4) bad.push('minutes'); if (g.engine !== 'function') bad.push('engine');
+  if (g.icon !== 'map') bad.push('icon'); if (!g.set || g.set.of !== 36 || !g.set.noun) bad.push('set'); if (g.minutes !== 4) bad.push('minutes'); if (g.engine !== 'function') bad.push('engine');
   if (bad.length) throw new Error('wrong fields: ' + bad.join(', '));
 });
 
@@ -182,46 +203,59 @@ check('N3', 'every outline is map-data.js’s — J&K whole, the national outlin
   }
 });
 
-check('N2', 'across whole rounds no boundary path’s d or stroke changes, and none animates', async ({ p }) => {
-  for (const level of [1, 2, 4, 5]) {
-    await mount(p, { level });
+check('N2', 'across whole rounds, motion on, no boundary path’s d, stroke or place changes, and none animates', async ({ p }) => {
+  for (const level of [1, 2, 3, 4, 5]) {
+    await mount(p, { level, reduced: false, met: ['RJ', 'KL', 'AS', 'DD'] });
     const base0 = await p.evaluate(() => window.__snap());
     const anim = base0.filter(s => { const f = s.split('|'); return f[6] !== 'none' || f[7] !== 'none'; });
     if (anim.length) throw new Error('a boundary animates or transitions: ' + anim[0].slice(0, 80));
+    const same = async when => {
+      const now = await p.evaluate(() => window.__snap()), changed = now.filter((s, k) => s !== base0[k]);
+      if (changed.length || now.length !== base0.length) throw new Error(`L${level}: a boundary changed ${when}: ` + (changed[0] || '').slice(0, 120));
+    };
     let steps = 0, miss = 0;
-    for (let i = 0; i < 40 && !(await rec(p)).done; i++) {
+    for (let i = 0; i < 24 && !(await over(p)); i++) {
+      await p.waitForTimeout(560);                                 /* the crow is home and the camera at rest */
       const want = await p.evaluate(() => window.__want());
-      /* alternate: a wrong tap, then right ones, so both the grey and the warm fills are seen */
-      const all = await p.evaluate(() => Object.keys(window.IND_MAP.paths));
-      const tgt = await p.evaluate(() => { const e = document.querySelector('.nk-st.nk-tgt'); return e && e.getAttribute('data-c'); });
-      /* at L5 the wrong tap is one of the river's own states, out of order (a tap off the river is no answer) */
-      const wrong = level === 5 ? want[want.length - 1]
-        : all.find(c => !want.includes(c) && c !== 'LD' && !['CH', 'DL', 'DD', 'DN', 'GA', 'PY', 'SK'].includes(c) && c !== tgt);
-      if (i % 3 === 1) { await tapCode(p, wrong); if (await p.$('#gamehost .gm-miss')) miss++; else throw new Error('tapping ' + wrong + ' for ' + want + ' showed no miss card'); }
-      else for (const c of want) { await tapCode(p, c); if (await p.$('#gamehost .gm-miss')) break; }
-      await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight');
-      await p.evaluate(() => document.querySelector('.nk-zb[data-nk="zin"]').click());
-      const now = await p.evaluate(() => window.__snap());
-      const changed = now.filter((s, k) => s !== base0[k]);
-      if (changed.length) throw new Error(`L${level}: a boundary changed mid-round: ` + changed[0].slice(0, 120));
-      await p.evaluate(() => document.querySelector('.nk-zb[data-nk="zreset"]').click());
-      await aage(p); steps++;
+      if (i === 1) {
+        /* one wrong tap, so the grey and the green are both seen; at L5 it is one of the river's own states, out of order */
+        const wrong = level === 5 ? want[want.length - 1] : await p.evaluate(w => {
+          const h = document.querySelector('.nk').getBoundingClientRect(), tgt = document.querySelector('.nk-st.nk-tgt'), t = tgt && tgt.getAttribute('data-c');
+          return ['RJ', 'MP', 'MH', 'UP', 'KA', 'OR', 'GJ', 'TN', 'AP', 'CT', 'JH', 'HR', 'PB', 'BR', 'AS', 'LA', 'HP'].filter(c => c !== t && !w.includes(c)).filter(c => { const q = window.__pt(c); return q.x > h.left + 460 && q.x < h.right - 30 && q.y > h.top + 90 && q.y < h.bottom - 30; })[0]; }, want);
+        await tapCode(p, wrong); await same('on a miss'); await sheet(p);
+        if (!(await p.$('.gx-sheet .gm-miss'))) throw new Error(`L${level}: tapping ${wrong} for ${want} showed no miss sheet`);
+        miss++;
+      } else for (const c of want) { await tapCode(p, c); await same('on a right tap'); }
+      if (!(await sheet(p))) throw new Error(`L${level}: no sheet after ${want}`);
+      await same('with the sheet up'); await aage(p);
+      if (i < 3 && !(await over(p))) {
+        await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight');
+        await p.evaluate(() => document.querySelector('.nk-zb[data-nk="zin"]').click()); await p.waitForTimeout(110);
+        await same('in the middle of a zoom'); await p.waitForTimeout(200); await same('when zoomed');
+        await p.evaluate(() => document.querySelector('.nk-zb[data-nk="zreset"]').click());
+      }
+      steps++;
+      if (i === 3 && level !== 1) break;                           /* one whole round to its last map is enough */
     }
-    const r = await rec(p);
-    if (!r.done) throw new Error(`L${level}: the round never ended`);
-    if (!miss) throw new Error(`L${level}: no miss was exercised in ${steps} steps; done ${JSON.stringify(r.done)}`);
+    if (!miss) throw new Error(`L${level}: no miss was exercised in ${steps} steps`);
+    if (level === 1) {
+      if (!(await p.$('.nk[data-end]'))) throw new Error('the round did not come to its whole map');
+      await same('on the last map');
+      if (!(await ended(p)).done) throw new Error('L1: the round never ended');
+    }
   }
-});
+}, { slow: true });
 
 check('N1', 'a random tapper scores under 10% at L1', async ({ p }) => {
   const R = rng(1009);
   let asked = 0, right = 0;
   for (let round = 0; round < 5; round++) {
-    await mount(p, { level: 1 });
+    await mount(p, { level: 1, scope: { mode: 'find' } });
     const all = await p.evaluate(() => Object.keys(window.IND_MAP.paths).concat(['LD']));
-    for (let i = 0; i < 12 && !(await rec(p)).done; i++) {
-      await tapCode(p, all[Math.floor(R() * all.length)]);
-      await aage(p);
+    for (let i = 0; i < 24 && !(await rec(p)).done; i++) {
+      const c = all[Math.floor(R() * all.length)], pt = await at(p, c);
+      await p.mouse.click(pt.x, pt.y); await p.waitForTimeout(20);
+      if (await p.$('.gx-sheet')) await aage(p);
     }
     const r = await rec(p);
     if (!r.done) throw new Error('a round did not finish');
@@ -233,38 +267,35 @@ check('N1', 'a random tapper scores under 10% at L1', async ({ p }) => {
   if (pct >= 0.10) throw new Error(`a random tapper scored ${(pct * 100).toFixed(1)}% at L1`);
 });
 
+const cur = p => p.evaluate(() => { const e = document.querySelector('.nk-cur[data-cur]'); return e && e.getAttribute('data-cur'); });
+async function walkTo(p, c) {
+  for (let s = 0; s < 40 && (await cur(p)) !== c; s++) await p.keyboard.press('ArrowRight');
+  if ((await cur(p)) !== c) throw new Error('the arrows never reached ' + c);
+}
+
 check('N4', 'the arrow keys reach all 37 states and territories', async ({ p }) => {
-  await mount(p, { level: 2 });
+  await mount(p, { level: 3 });
   const seen = new Set();
-  for (let i = 0; i < 40; i++) {
-    await p.keyboard.press('ArrowRight');
-    const c = await p.evaluate(() => { const e = document.querySelector('.nk-cur[data-cur]'); return e && e.getAttribute('data-cur'); });
-    if (c) seen.add(c);
-  }
+  for (let i = 0; i < 40; i++) { await p.keyboard.press('ArrowRight'); const c = await cur(p); if (c) seen.add(c); }
   const all = await p.evaluate(() => Object.keys(window.IND_GEO.states));
   const missing = all.filter(c => !seen.has(c));
   if (all.length !== 37) throw new Error(all.length + ' territories in data-geo, not 37');
   if (missing.length) throw new Error('not reachable by keyboard: ' + missing.join(' '));
   /* ↑ ↓ move too, and a letter jumps from L2 */
+  const a = await cur(p); await p.keyboard.press('ArrowDown'); if ((await cur(p)) === a) throw new Error('the down arrow did not move');
   await p.keyboard.press('k');
-  const k = await p.evaluate(() => document.querySelector('.nk-cur').getAttribute('data-cur'));
-  if (!/^K/.test(await p.evaluate(c => window.IND_GEO.states[c].name, k))) throw new Error('the letter K did not jump to a K state');
+  if (!/^K/.test(await p.evaluate(c => window.IND_GEO.states[c].name, await cur(p)))) throw new Error('the letter K did not jump to a K state');
 });
 
 check('keyboard', 'a whole L1 round with the keyboard alone', async ({ p }) => {
   await mount(p, { level: 1 });
   await p.evaluate(() => document.activeElement && document.activeElement.blur());
-  for (let i = 0; i < 12 && !(await rec(p)).done; i++) {
-    const want = (await p.evaluate(() => window.__want()))[0];
-    for (let s = 0; s < 40; s++) {
-      const c = await p.evaluate(() => { const e = document.querySelector('.nk-cur[data-cur]'); return e && e.getAttribute('data-cur'); });
-      if (c === want) break;
-      await p.keyboard.press('ArrowRight');
-    }
-    await p.keyboard.press('Enter'); await p.waitForTimeout(30);
-    await p.keyboard.press('Enter'); await p.waitForTimeout(30);
+  for (let i = 0; i < 12 && !(await over(p)); i++) {
+    await walkTo(p, (await p.evaluate(() => window.__want()))[0]);
+    await p.keyboard.press('Enter'); await sheet(p); await p.waitForTimeout(200);
+    await p.keyboard.press('Enter'); await p.waitForTimeout(40);
   }
-  const r = await rec(p);
+  const r = await ended(p);
   if (!r.done) throw new Error('the keyboard round did not finish');
   if (r.done.asked !== 10 || r.done.firstTryRight !== 10) throw new Error('keyboard round: ' + JSON.stringify(r.done));
   if (r.done.levelNext !== 2) throw new Error('10/10 should offer level 2, got ' + r.done.levelNext);
@@ -274,153 +305,316 @@ check('keyboard', 'a whole L1 round with the keyboard alone', async ({ p }) => {
   if (await p.$('.nk-cur')) throw new Error('a letter jumped the cursor at L1');
 });
 
-check('holds', 'a wrong tap holds with the miss card until Aage; the engine plays no right/wrong', async ({ p }) => {
+check('holds', 'a wrong tap holds with the miss sheet until Aage; the engine plays no right/wrong', async ({ p }) => {
   await p.evaluate(() => { window.IND_SFX && (window.IND_SFX.played.length = 0); });
-  await mount(p, { level: 1 });
+  await mount(p, { level: 1, reduced: false }); await p.waitForTimeout(600);
   const want = (await p.evaluate(() => window.__want()))[0];
-  const q0 = await p.evaluate(() => document.querySelector('.nk-q').textContent);
-  const wrong = want === 'RJ' ? 'MP' : 'RJ';
+  const q0 = await p.evaluate(() => window.__q());
+  const wrong = want === 'MH' ? 'MP' : 'MH';
   await tapCode(p, wrong);
+  /* what was tapped changes at once, before the crow is there */
+  if (!(await p.evaluate(c => document.querySelector('.nk-st[data-c="' + c + '"]').classList.contains('nk-no'), wrong))) throw new Error('the tapped state did not answer the touch at once');
+  await sheet(p);
   const m = await p.evaluate((a) => {
-    const miss = document.querySelector('#gamehost .gm-miss');
-    return { miss: !!miss, text: miss ? miss.textContent : '', ans: !!document.querySelector('#gamehost .gm-miss .gm-ans'),
-      teach: !!document.querySelector('#gamehost .gm-miss .gm-teach'), aage: !!document.querySelector('#gamehost .gm-miss .gm-aage[data-gm="aage"]'),
+    const miss = document.querySelector('.gx-sheet .gm-miss');
+    return { miss: !!miss, text: miss ? miss.textContent : '', ans: !!(miss && miss.querySelector('.gm-ans')), teach: !!(miss && miss.querySelector('.gm-teach')), aage: !!(miss && miss.querySelector('.gm-aage[data-gm="aage"]')),
       grey: document.querySelector('.nk-st[data-c="' + a.wrong + '"]').classList.contains('nk-no'),
-      warm: document.querySelector('.nk-st[data-c="' + a.want + '"]').classList.contains('nk-ok'),
+      green: document.querySelector('.nk-st[data-c="' + a.want + '"]').classList.contains('nk-ok'),
       labels: [...document.querySelectorAll('.nk-over .nk-lab')].map(t => t.textContent).join('|') };
   }, { want, wrong });
-  if (!m.miss || !/Not quite\./.test(m.text) || !m.ans || !m.teach || !m.aage) throw new Error('no full miss card: ' + JSON.stringify(m));
-  if (!m.grey || !m.warm) throw new Error('the tapped state is not grey or the right one not warm');
+  if (!m.miss || !/^Not quite\./.test(m.text.trim()) || !m.ans || !m.teach || !m.aage) throw new Error('no full miss sheet: ' + JSON.stringify(m));
+  if (!m.grey || !m.green) throw new Error('the tapped state is not grey or the right one not green');
   const names = await p.evaluate(a => [window.IND_GEO.states[a.want].name, window.IND_GEO.states[a.wrong].name], { want, wrong });
   if (!m.labels.includes(names[0]) || !m.labels.includes(names[1])) throw new Error('both states are not named on the map: ' + m.labels);
   await p.waitForTimeout(3000);
   await tapCode(p, want);
-  const r = await rec(p), q1 = await p.evaluate(() => document.querySelector('.nk-q').textContent);
-  if (q1 !== q0 || !(await p.$('#gamehost .gm-miss'))) throw new Error('the miss did not hold: a new prompt rendered before Aage');
+  const r = await rec(p), q1 = await p.evaluate(() => window.__q());
+  if (q1 !== q0 || !(await p.$('.gx-sheet .gm-miss'))) throw new Error('the miss did not hold: a new question before Aage');
   if (r.answers.length !== 1 || r.answers[0].right !== false || r.answers[0].firstTry !== true) throw new Error('answers after a miss and a retry: ' + JSON.stringify(r.answers));
-  await p.keyboard.press('Enter');
-  const q2 = await p.evaluate(() => document.querySelector('.nk-q').textContent);
-  if (q2 === q0) throw new Error('Enter did not press Aage');
-  /* a right answer: one report, the beat, then the next — and no sound from the engine */
-  const w2 = (await p.evaluate(() => window.__want()))[0];
-  await tapCode(p, w2);
+  await p.keyboard.press('Enter'); await p.waitForTimeout(700);
+  if ((await p.evaluate(() => window.__q())) === q0) throw new Error('Enter did not press Aage');
+  /* a right answer: one report, its sheet, then the next by itself — and no sound from the engine */
+  const w2 = (await p.evaluate(() => window.__want()))[0], q2 = await p.evaluate(() => window.__q());
+  await tapCode(p, w2); await sheet(p);
   const r2 = await rec(p);
   if (r2.answers.length !== 2 || r2.answers[1].right !== true || r2.answers[1].skill !== 'naksha.find' || !r2.answers[1].id) throw new Error('a right answer reported: ' + JSON.stringify(r2.answers[1]));
+  if (!(await p.$('.gx-sheet .gm-right')) || !(await p.$('.nk-pic img'))) throw new Error('a right answer gave no picture and no line');
+  const words = await p.evaluate(() => document.querySelector('.gx-sheet .gm-teach').textContent.split(/\s+/).filter(w => /[A-Za-z0-9]/.test(w)).length);
+  if (words > 14) throw new Error('the line after a right answer is ' + words + ' words');
+  await p.waitForFunction(q => window.__q() !== q, q2, { timeout: 6000 }).catch(() => { throw new Error('a right answer did not move on by itself'); });
   const played = await p.evaluate(() => (window.IND_SFX ? window.IND_SFX.played : []).filter(k => k === 'right' || k === 'wrong'));
   if (played.length) throw new Error('the engine played ' + played.join(', ') + ' itself');
 });
 
+check('retry', 'a missed place comes back once before the last one, and is not reported twice', async ({ p }) => {
+  await mount(p, { level: 1 });
+  const asked = [];
+  for (let i = 0; i < 16 && !(await over(p)); i++) {
+    const want = (await p.evaluate(() => window.__want()))[0]; asked.push(want);
+    await tapCode(p, i === 2 ? (want === 'KA' ? 'OR' : 'KA') : want); await sheet(p); await aage(p);
+  }
+  const r = await ended(p), missed = asked[2];
+  if (!r.done || r.done.asked !== 10 || r.done.firstTryRight !== 9 || r.answers.length !== 10) throw new Error('a round with one miss: ' + JSON.stringify(r.done) + ', ' + r.answers.length + ' reports');
+  if (asked.length !== 11 || asked.filter(c => c === missed).length !== 2) throw new Error('the missed place was asked ' + asked.filter(c => c === missed).length + ' times: ' + asked.join(' '));
+  if (asked.lastIndexOf(missed) !== 9) throw new Error('the missed place did not come back just before the last one: ' + asked.join(' '));
+});
+
+check('again', 'up to three this child missed last time come first, and only this level’s', async ({ p }) => {
+  const again = ['find:SK', 'capital:RJ', 'find:JH', 'find:GJ', 'find:KL', 'river:ganga'];
+  await mount(p, { level: 1, again });
+  const got = [];
+  for (let i = 0; i < 4; i++) { const w = (await p.evaluate(() => window.__want()))[0]; got.push(w); await tapCode(p, w); await aage(p); }
+  if (got.slice(0, 3).join() !== 'SK,JH,GJ' || got[3] === 'KL') throw new Error('the first asked were ' + got.join(' '));
+  await mount(p, { level: 5, again: ['river:teesta', 'find:SK'] });
+  if ((await p.evaluate(() => document.querySelector('.nk-q').textContent)) !== 'Teesta') throw new Error('the river missed last time did not come first');
+});
+
+check('reports', 'every report has a label, a door and a set among 36', async ({ p }) => {
+  const sets = await p.evaluate(() => Object.keys(window.IND_GEO.states).filter(c => c !== 'DN'));
+  if (sets.length !== 36) throw new Error('the places in the long count are ' + sets.length + ', not 36');
+  for (const level of [1, 2, 3, 4, 5]) {
+    await mount(p, { level, scope: null });
+    for (let i = 0; i < 2; i++) { for (const c of await p.evaluate(() => window.__want())) await tapCode(p, c); await aage(p); }
+    for (const a of (await rec(p)).answers) {
+      if (!a.right) throw new Error(`L${level}: ${a.id} tapped right was reported wrong`);
+      if (!a.label || !/^#\/state\/[A-Z]{2}$/.test(a.door || '') || !sets.includes(a.set)) throw new Error(`L${level}: ${JSON.stringify(a)}`);
+    }
+  }
+  await mount(p, { level: 3, scope: { mode: 'clue', set: ['DN'] } });
+  await tapCode(p, 'DN');
+  const a = (await rec(p)).answers[0];
+  if (!a || a.set !== 'DD' || a.door !== '#/state/DN') throw new Error('Dadra & Nagar Haveli reported ' + JSON.stringify(a));
+});
+
 check('leak', 'L2 shows no capital dot and no answer before the tap; the dot after it', async ({ p }) => {
   for (let round = 0; round < 3; round++) {
-    await mount(p, { level: 2 });
+    await mount(p, { level: 2, reduced: false }); await p.waitForTimeout(500);
     const want = await p.evaluate(() => window.__want());
-    const pre = await p.evaluate(w => ({ dot: !!document.querySelector('.nk-cap'), text: document.querySelector('#gamehost').innerText,
+    const pre = await p.evaluate(w => ({ dot: !!document.querySelector('.nk-cap'), text: document.querySelector('#gamehost').innerText + ' ' + document.querySelector('.nk-live').textContent,
       name: window.IND_GEO.states[w[0]].name, labels: document.querySelector('.nk-over').textContent }), want);
     if (pre.dot) throw new Error('the capital dot shows before the tap');
     if (pre.text.includes(pre.name) || pre.labels.includes(pre.name)) throw new Error('the answer, ' + pre.name + ', is on screen before the tap');
     await tapCode(p, want[0]);
     if (!(await p.$('.nk-cap'))) throw new Error('no capital dot after the tap');
   }
+  /* L1's question is the name; nothing on the map may point at it: no title, no label, no mark */
+  await mount(p, { level: 1, reduced: false }); await p.waitForTimeout(500);
+  const w = (await p.evaluate(() => window.__want()))[0];
+  const hint = await p.evaluate(c => { const e = document.querySelector('.nk-st[data-c="' + c + '"]'); return { t: e.textContent, cls: e.getAttribute('class'), st: e.getAttribute('style') || '', labs: document.querySelector('.nk-over').textContent }; }, w);
+  if (hint.t !== 'A state' || hint.cls !== 'nk-st' || hint.st || hint.labs) throw new Error('L1 marks the answer before the tap: ' + JSON.stringify(hint));
 });
 
-check('neighbours', 'L4: each neighbour found once, one report for the whole item', async ({ p }) => {
-  await mount(p, { level: 4 });
+check('past', 'places found on other days never show while a question is open; the whole map comes after the last', async ({ p }) => {
+  const met = await p.evaluate(() => Object.keys(window.IND_GEO.states).filter(c => c !== 'DN'));
+  for (const level of [1, 2, 3, 4, 5]) {
+    await mount(p, { level, met });
+    const seen = await p.evaluate(() => [...document.querySelectorAll('.nk-st')].filter(e => /nk-(past|in|ok|no)/.test(e.getAttribute('class')) || e.style.fill).map(e => e.getAttribute('data-c')));
+    if (seen.length) throw new Error(`L${level}: a question is open and the map is already marked at ${seen.join(' ')}`);
+  }
+  await mount(p, { level: 1, met });
+  for (let i = 0; i < 12 && !(await over(p)); i++) { await tapCode(p, (await p.evaluate(() => window.__want()))[0]); await aage(p); }
+  const end = await p.evaluate(() => ({ past: document.querySelectorAll('.nk-st.nk-past').length, now: document.querySelectorAll('.nk-st.nk-in').length }));
+  if (end.now !== 10 || end.past !== 27) throw new Error(`the last map shows ${end.now} from this round and ${end.past} from before, not 10 and 27`);
+  if (!(await ended(p)).done) throw new Error('the round did not end after its map');
+});
+
+check('patchwork', 'every state its own colour, no two that touch alike, none the green of an answer', async ({ p }) => {
+  const met = await p.evaluate(() => Object.keys(window.IND_GEO.states).filter(c => c !== 'DN'));
+  await mount(p, { level: 1, met });
+  for (let i = 0; i < 12 && !(await over(p)); i++) { await tapCode(p, (await p.evaluate(() => window.__want()))[0]); await aage(p); }
+  const r = await p.evaluate(() => {
+    const col = {}, NB = window.IND_NAKSHA.neighbours, bad = [];
+    document.querySelectorAll('.nk-st').forEach(e => { col[e.getAttribute('data-c')] = getComputedStyle(e).fill; });
+    Object.keys(NB).forEach(c => NB[c].forEach(n => { if (c < n && col[c] === col[n]) bad.push(c + '-' + n); }));
+    const b = document.createElement('b'); b.style.color = 'var(--ok)'; document.querySelector('.nk').appendChild(b); const ok = getComputedStyle(b).color; b.remove();
+    const w = document.createElement('b'); w.style.color = 'var(--block)'; document.querySelector('.nk').appendChild(w); const plain = getComputedStyle(w).color; w.remove();
+    return { bad, n: Object.keys(col).length, kinds: new Set(Object.values(col)).size, ok: Object.keys(col).filter(c => col[c] === ok), plain: Object.keys(col).filter(c => col[c] === plain) };
+  });
+  if (r.bad.length) throw new Error('neighbours in one colour: ' + r.bad.join(' '));
+  if (r.plain.length || r.n !== 37) throw new Error('not every place has a colour: ' + r.plain.join(' '));
+  if (r.ok.length) throw new Error('a found state wears the answer’s green: ' + r.ok.join(' '));
+  if (r.kinds < 5) throw new Error('only ' + r.kinds + ' colours on the map');
+});
+
+check('letters', 'L2: three letters; a key or a tap chooses; a letter dragged to its state answers', async ({ p }) => {
+  await mount(p, { level: 2 });
+  const L = () => p.evaluate(() => [...document.querySelectorAll('.nk-letter')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')));
+  const l0 = await L(); if (l0.length !== 3 || !/\*$/.test(l0[0])) throw new Error('the hand is ' + l0.join(' '));
+  await p.keyboard.press('3'); if (!/\*$/.test((await L())[2])) throw new Error('the key 3 did not choose the third letter');
+  await p.click('.nk-letter[data-letter="1"]'); if (!/\*$/.test((await L())[1])) throw new Error('a tap did not choose the second letter');
+  /* drag the first letter, which is not the one in hand, to its own state */
+  const cap = l0[0].replace('*', ''), code = await p.evaluate(c => Object.keys(window.IND_GEO.states).filter(k => window.IND_GEO.states[k].capital === c)[0], cap);
+  const b = await (await p.$('.nk-letter[data-letter="0"]')).boundingBox(), to = await at(p, code);
+  await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.mouse.move(b.x + 80, b.y + 60, { steps: 4 });
+  if (!(await p.$('.nk-ghost'))) throw new Error('the letter does not come away under the finger');
+  await p.mouse.move(to.x, to.y, { steps: 6 }); await p.mouse.up(); await sheet(p);
+  const a = (await rec(p)).answers;
+  if (a.length !== 1 || !a[0].right || a[0].id !== 'capital:' + code) throw new Error(cap + ' dragged to its state: ' + JSON.stringify(a));
+  await aage(p); if ((await L()).length !== 3) throw new Error('a new letter did not come into the hand');
+});
+
+check('clues', 'L3: a painting of the state’s own, and no clue that names it, its capital or another state', async ({ p }) => {
+  const codes = await p.evaluate(() => Object.keys(window.IND_GEO.states)), few = [];
+  for (const c of codes) {
+    await mount(p, { level: 3, scope: { mode: 'clue', set: [c] } });
+    const r = await p.evaluate(c => {
+      const G = window.IND_GEO.states, img = document.querySelector('.nk-card img'), out = { src: img ? img.getAttribute('src') : '', texts: [] };
+      const b = document.querySelector('[data-nk="clue"]');
+      for (let i = 0; i < 4; i++) { out.texts.push(document.querySelector('.nk-clue').textContent); if (!b) break; document.querySelector('[data-nk="clue"]').click(); }
+      const m = /bhugol\/(.+)\.jpg/.exec(out.src), f = m && window.IND_BHUGOL.features.filter(f => f.id === m[1])[0];
+      out.of = f ? f.st : (/state\/(..)\.jpg/.exec(out.src) || [])[1]; out.kind = f && f.t;
+      out.names = Object.keys(G).map(k => G[k].name).filter(n => out.texts.some(t => t.includes(n)));
+      const cap = String(G[c].capital).split(/[ (·]/)[0]; out.cap = cap.length > 3 && out.texts.some(t => t.includes(cap));
+      return out;
+    }, c);
+    if (r.of !== c) throw new Error(c + ': its painting is ' + (r.src || 'missing') + (r.of ? ', of ' + r.of : ''));
+    if (/^(river|range|desert)$/.test(r.kind || '')) throw new Error(c + ': its painting is a ' + r.kind + ', which runs through more than one state');
+    if (r.names.length) throw new Error(c + ': a clue names ' + r.names.join(', '));
+    if (r.cap) throw new Error(c + ': a clue names its capital');
+    const kinds = new Set(r.texts).size; if (kinds < 2) few.push(c);
+    if (r.texts.length > 1 && r.texts[0] === r.texts[1]) throw new Error(c + ': "Another clue" shows the same clue');
+  }
+  if (few.length > 4) throw new Error('only one clue for ' + few.join(' '));
+});
+
+check('neighbours', 'L4: each neighbour found once, one report for the whole item; a hair short is not judged', async ({ p }) => {
+  await mount(p, { level: 4, scope: { mode: 'neighbours', set: ['MP'] } });
   const want = await p.evaluate(() => window.__want());
   if (!want || want.length < 2) throw new Error('an L4 item with fewer than two neighbours');
-  for (const c of want) { await tapCode(p, c); await tapCode(p, c); }
+  if ((await p.evaluate(() => document.querySelectorAll('.nk-slot').length)) !== want.length) throw new Error('the ring does not have a place for every neighbour');
+  for (const c of want) { await tapCode(p, c); if (!(await rec(p)).answers.length) await tapCode(p, c); }
   const r = await rec(p);
   if (r.answers.length !== 1 || !r.answers[0].right || r.answers[0].skill !== 'naksha.neighbours') throw new Error('L4 reports: ' + JSON.stringify(r.answers));
-  const warm = await p.evaluate(w => w.every(c => document.querySelector('.nk-st[data-c="' + c + '"]').classList.contains('nk-ok')), want);
-  if (!warm) throw new Error('found neighbours are not tinted');
+  const got = await p.evaluate(w => ({ tint: w.every(c => document.querySelector('.nk-st[data-c="' + c + '"]').classList.contains('nk-in')), ring: document.querySelectorAll('.nk-slot.on svg path').length }), want);
+  if (!got.tint || got.ring !== want.length) throw new Error('found neighbours are not on the map and in the ring: ' + JSON.stringify(got));
+  await mount(p, { level: 4, scope: { mode: 'neighbours', set: ['UK'] } });
+  await tapCode(p, 'HR');
+  const h = await p.evaluate(() => ({ n: window.__rec.answers.length, tip: document.querySelector('.nk-tip').textContent, miss: !!document.querySelector('.gm-miss') }));
+  if (h.n || h.miss || !/So close/.test(h.tip)) throw new Error('Haryana, a hair from Uttarakhand, was judged: ' + JSON.stringify(h));
+  await p.keyboard.press('0'); await tapCode(p, 'RJ'); if ((await rec(p)).answers.length !== 1) throw new Error('Rajasthan for Uttarakhand was not judged');
 });
+
+const phone = async (browser, base, vp, fn) => {
+  const ctx = await browser.newContext({ viewport: vp, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+  const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+  try { await boot(p, base); await fn(p); if (errs.length) throw new Error('page error: ' + errs[0]); } finally { await ctx.close(); }
+};
+const touchAt = async (p, c) => { const pt = await at(p, c); await p.touchscreen.tap(pt.x, pt.y); await p.waitForTimeout(70); };
+/* a touch that may first look closer (crowd): then the same place again */
+const touchCode = async (p, c) => { await touchAt(p, c); if (await p.evaluate(() => { const t = document.querySelector('.nk-tip'); return t && !t.hidden && /closer/.test(t.textContent); })) await touchAt(p, c); };
 
 check('touch', 'on a touch phone a tap answers; zoom buttons zoom and no border moves', async ({ browser, base }) => {
-  const ctx = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
-  const p = await ctx.newPage();
-  try {
-    await boot(p, base); await mount(p, { level: 1 });
+  await phone(browser, base, PHONE, async p => {
+    await mount(p, { level: 1, reduced: false }); await p.waitForTimeout(600);
     const want = (await p.evaluate(() => window.__want()))[0];
-    const pt = await p.evaluate(c => window.__pt(c), want);
-    await p.touchscreen.tap(pt.x, pt.y); await p.waitForTimeout(80);
+    await touchAt(p, want);
     const r = await rec(p);
     if (r.answers.length !== 1 || !r.answers[0].right) throw new Error('a touch tap on ' + want + ' did not answer it: ' + JSON.stringify(r.answers));
-    /* the right answer's card may sit over the zoom row on a phone (it goes to the top when the
-       answer is in the south); wait — polling, not sleeping — for the next prompt, then zoom */
-    await p.waitForFunction(() => !document.querySelector('#gamehost .nk-fb').children.length, null, { timeout: 15000 });
+    await aage(p); await p.waitForTimeout(700);
     const s0 = await p.evaluate(() => window.__snap()), vb0 = await p.evaluate(() => document.querySelector('.nk-map').getAttribute('viewBox'));
-    const zb = await p.$('.nk-zb[data-nk="zin"]'); const bb = await zb.boundingBox();
-    await p.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.waitForTimeout(80);
+    const bb = await (await p.$('.nk-zb[data-nk="zin"]')).boundingBox();
+    await p.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.waitForTimeout(400);
     const vb1 = await p.evaluate(() => document.querySelector('.nk-map').getAttribute('viewBox'));
     if (vb1 === vb0) throw new Error('the zoom button did not zoom');
-    const s1 = await p.evaluate(() => window.__snap());
-    if (JSON.stringify(s0) !== JSON.stringify(s1)) throw new Error('zooming changed a boundary path');
-  } finally { await ctx.close(); }
-});
-
-check('phone', '390 × 844: the map, the zoom and Aage above the tab bar; nothing sideways; targets ≥ 44 px', async ({ browser, base }) => {
-  const ctx = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
-  const p = await ctx.newPage();
-  try {
-    await boot(p, base); await mount(p, { level: 1 });
-    await p.waitForTimeout(300);
-    const want = (await p.evaluate(() => window.__want()))[0];
-    await tapCode(p, want === 'RJ' ? 'MP' : 'RJ');
-    const m = await p.evaluate(() => {
-      const bar = document.querySelector('[data-bz=tabbar]'), barTop = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().top : innerHeight;
-      const r = s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { t: b.top, b: b.bottom, h: b.height, w: b.width }; };
-      const small = [...document.querySelectorAll('#gamehost button')].filter(b => { const x = b.getBoundingClientRect(); return x.width && (x.width < 44 || x.height < 44); }).map(b => b.className);
-      return { barTop, map: r('.nk-mapbox'), aage: r('#gamehost .gm-aage'), zoom: r('.nk-zoom'), q: r('.nk-q'), small,
-        over: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth };
+    if (JSON.stringify(s0) !== JSON.stringify(await p.evaluate(() => window.__snap()))) throw new Error('zooming changed a boundary path');
+    for (const k of ['zout', 'zreset']) { const b = await (await p.$('.nk-zb[data-nk="' + k + '"]')).boundingBox(); if (!b || b.width < 44 || b.height < 44) throw new Error('zoomed in, there is no ' + k + ' of 44 px'); }
+    /* two fingers: the pinch zooms about the fingers and answers nothing */
+    const n0 = (await rec(p)).answers.length, k0 = await p.evaluate(() => document.querySelector('.nk-map').getScreenCTM().a);
+    await p.evaluate(() => {
+      const s = document.querySelector('.nk-map'), r = s.getBoundingClientRect(), y = r.top + r.height * 0.55, f = (t, id, x) => s.dispatchEvent(new PointerEvent(t, { pointerId: id, pointerType: 'touch', isPrimary: id === 11, bubbles: true, cancelable: true, clientX: x, clientY: y, button: t === 'pointermove' ? -1 : 0 }));
+      f('pointerdown', 11, 160); f('pointerdown', 12, 220); f('pointermove', 11, 120); f('pointermove', 12, 260); f('pointerup', 11, 120); f('pointerup', 12, 260);
     });
-    if (m.over > 0) throw new Error('the page is ' + m.over + 'px wider than the phone');
-    for (const k of ['map', 'aage', 'zoom', 'q']) {
-      const b = m[k]; if (!b) throw new Error('no ' + k);
-      if (b.t < 0 || b.b > m.barTop + 0.5) throw new Error(`${k} is off-screen or under the tab bar (${Math.round(b.t)}–${Math.round(b.b)}, bar at ${Math.round(m.barTop)})`);
-    }
-    if (m.small.length) throw new Error('targets under 44 px: ' + m.small.join(', '));
-    if (shotDir) await p.screenshot({ path: path.join(shotDir, 'naksha-phone-miss.png') });
-  } finally { await ctx.close(); }
+    const k1 = await p.evaluate(() => document.querySelector('.nk-map').getScreenCTM().a);
+    if (!(k1 > k0 * 1.5)) throw new Error(`two fingers drawn apart zoomed ${k0.toFixed(2)} → ${k1.toFixed(2)}`);
+    if ((await rec(p)).answers.length !== n0) throw new Error('a pinch was taken for an answer');
+  });
 });
 
-function lum(c) {
-  const m = String(c).match(/[\d.]+/g).map(Number);
-  const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-  return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]);
-}
-check('night', 'the prompt and the miss card read at ≥ 4.5:1, day and night', async ({ p }) => {
+check('crowd', 'a finger among small states looks closer first and answers nothing; a mouse answers at once', async ({ browser, base, p }) => {
+  await phone(browser, base, PHONE, async q => {
+    for (const c of ['MZ', 'GA', 'CH', 'TR']) {
+      await mount(q, { level: 1, scope: { mode: 'find', set: [c] } });
+      const k0 = await q.evaluate(() => document.querySelector('.nk-map').getScreenCTM().a);
+      await touchAt(q, c);
+      const r1 = await q.evaluate(() => ({ n: window.__rec.answers.length, k: document.querySelector('.nk-map').getScreenCTM().a }));
+      if (r1.n) throw new Error(c + ': one touch in a crowd was taken as an answer');
+      if (r1.k < k0 * 2) throw new Error(c + ': the map did not look closer');
+      await touchAt(q, c);
+      const a = (await rec(q)).answers; if (a.length !== 1 || !a[0].right) throw new Error(c + ': the second touch did not answer it: ' + JSON.stringify(a));
+    }
+    /* a big state is answered by the first touch */
+    await mount(q, { level: 1, scope: { mode: 'find', set: ['MP'] } });
+    await touchAt(q, 'MP'); if ((await rec(q)).answers.length !== 1) throw new Error('Madhya Pradesh needed more than one touch');
+  });
+  await mount(p, { level: 1, scope: { mode: 'find', set: ['MZ'] } });
+  await tapCode(p, 'MZ'); if (!((await rec(p)).answers[0] || {}).right) throw new Error('a mouse on Mizoram did not answer at once');
+});
+
+check('phone', 'on a phone and a small phone the map fills the width and the sheet never covers what it is about', async ({ browser, base }) => {
+  for (const vp of [PHONE, SMALL]) await phone(browser, base, vp, async p => {
+    await mount(p, { level: 1 });
+    const fill = await p.evaluate(() => { const r = document.querySelector('.nk-outline').getBoundingClientRect(), q = document.querySelector('.nk-q').getBoundingClientRect(); return { w: r.width / innerWidth, l: r.left, rr: r.right, t: r.top, b: r.bottom, q: q.bottom, h: innerHeight }; });
+    if (fill.w < 0.88) throw new Error(`${vp.width}: India is ${Math.round(100 * fill.w)}% of the width`);
+    if (fill.l < 0 || fill.rr > vp.width || fill.b > fill.h || fill.t < fill.q) throw new Error(`${vp.width}: the whole of India is not in sight under the question`);
+    for (const [ask, tap] of [['KL', 'TN'], ['TN', 'LA'], ['LA', 'KA']]) {
+      await mount(p, { level: 1, scope: { mode: 'find', set: [ask] } });
+      await touchCode(p, tap); await sheet(p);
+      const m = await p.evaluate(a => {
+        const card = document.querySelector('.gx-sheet .gx-card').getBoundingClientRect(), y = c => window.__pt(c).y;
+        const small = [...document.querySelectorAll('#gamehost button')].filter(b => { const x = b.getBoundingClientRect(); return x.width && (x.width < 44 || x.height < 44); }).map(b => b.className);
+        const ag = document.querySelector('.gm-aage').getBoundingClientRect(), top = document.querySelector('.gx-top').getBoundingClientRect().bottom;
+        return { card: card.top, ask: y(a[0]), tap: y(a[1]), top, small, ag: ag.bottom, over: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth };
+      }, [ask, tap]);
+      if (m.over > 0) throw new Error('the page is ' + m.over + 'px wider than the phone');
+      for (const k of ['ask', 'tap']) if (m[k] > m.card - 4 || m[k] < m.top) throw new Error(`${vp.width}: ${k === 'ask' ? ask : tap} is hidden by the sheet or the top row (${Math.round(m[k])}, sheet at ${Math.round(m.card)})`);
+      if (m.ag > vp.height) throw new Error('Aage is off the screen');
+      if (m.small.length) throw new Error('targets under 44 px: ' + m.small.join(', '));
+    }
+    if (shotDir) await p.screenshot({ path: path.join(shotDir, `naksha-${vp.width}-miss.png`) });
+  });
+});
+
+check('night', 'the question and the miss sheet read at AA on the pixels, day and night', async ({ p }) => {
   for (const night of [false, true]) {
     await p.evaluate(n => { if (n) document.documentElement.setAttribute('data-mode', 'night'); else document.documentElement.removeAttribute('data-mode'); }, night);
-    await mount(p, { level: 2 });
-    const want = await p.evaluate(() => window.__want());
-    await tapCode(p, want[0] === 'RJ' ? 'MP' : 'RJ');
-    const cs = await p.evaluate(() => {
-      const g = (s, prop) => { const e = document.querySelector(s); return e ? getComputedStyle(e)[prop] : null; };
-      return [[g('.nk-q', 'color'), g('.nk-ask', 'backgroundColor')], [g('.nk-fb .gm-ans', 'color'), g('.nk-fb .gm-miss', 'backgroundColor')],
-        [g('.nk-fb .gm-teach', 'color'), g('.nk-fb .gm-miss', 'backgroundColor')]];
-    });
-    for (const [fg, bg] of cs) {
-      if (!fg || !bg) throw new Error('missing element for contrast');
-      const a = lum(fg), b = lum(bg), ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-      if (ratio < 4.5) throw new Error(`${night ? 'night' : 'day'}: ${fg} on ${bg} is ${ratio.toFixed(2)}:1`);
+    for (const level of [1, 2, 3, 4, 5]) {
+      await mount(p, { level });
+      const see = async w => { const m = await measureView(p, '#gframe *'); if (m.checked < 2) throw new Error('nothing was measured'); if (m.fails.length) throw new Error(`${night ? 'night' : 'day'} L${level}, ${w}: ${JSON.stringify(m.fails[0])}`); };
+      await see('the question');
+      const want = await p.evaluate(() => window.__want());
+      if (level < 4) { await tapCode(p, want[0] === 'RJ' ? 'MP' : 'RJ'); await sheet(p); await p.waitForTimeout(450); await see('the miss'); }
+      if (shotDir) await p.screenshot({ path: path.join(shotDir, `naksha-desk-L${level}-${night ? 'night' : 'day'}.png`) });
     }
-    if (shotDir) await p.screenshot({ path: path.join(shotDir, `naksha-desk-${night ? 'night' : 'day'}.png`) });
   }
   await p.evaluate(() => document.documentElement.removeAttribute('data-mode'));
 });
 
-check('clock', 'a right answer’s beat does not run while the tab is hidden', async ({ p }) => {
-  await mount(p, { level: 1 });
-  const want = (await p.evaluate(() => window.__want()))[0];
-  await p.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
-  await tapCode(p, want);
-  const q0 = await p.evaluate(() => document.querySelector('.nk-q').textContent);
-  await p.waitForTimeout(3000);
-  const q1 = await p.evaluate(() => document.querySelector('.nk-q').textContent);
-  await p.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); });
+check('clock', 'nothing moves on while the tab is hidden, and it does once the tab is back', async ({ p }) => {
+  const hide = h => p.evaluate(h => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange')); }, h);
+  await mount(p, { level: 1, reduced: false }); await p.waitForTimeout(600);
+  const q0 = await p.evaluate(() => window.__q());
+  await tapCode(p, (await p.evaluate(() => window.__want()))[0]); await sheet(p); await hide(true);
+  await p.waitForTimeout(3600);
+  const q1 = await p.evaluate(() => window.__q());
+  await hide(false);
   if (q1 !== q0) throw new Error('the game moved on while the tab was hidden');
-  await p.waitForTimeout(2600);
-  const q2 = await p.evaluate(() => document.querySelector('.nk-q').textContent);
-  if (q2 === q0) throw new Error('the game did not move on once the tab came back');
+  await p.waitForFunction(q => window.__q() !== q, q0, { timeout: 5000 }).catch(() => { throw new Error('the game did not move on once the tab came back'); });
+});
+
+check('alone', 'with no stage passed (a chapter of the saga) the board has its own height and the same map', async ({ p }) => {
+  const r = await p.evaluate(() => {
+    if (window.__td) { window.__td(); window.__td = null; }
+    document.documentElement.removeAttribute('data-stage'); document.documentElement.removeAttribute('data-focus');
+    const main = document.querySelector('#main'), h = document.createElement('div'); h.id = 'sg-host'; main.innerHTML = ''; main.appendChild(h);
+    const got = []; const g = window.IND_GAMES.filter(x => x.id === 'naksha')[0];
+    const td = g.engine(h, { skin: null, level: 2, band: '8-10', scope: { mode: 'clues', set: [] }, answer: r => got.push(r), calm: false, reduced: true }, () => {});
+    const k = h.querySelector('.nk'), b = k.getBoundingClientRect(), o = h.querySelector('.nk-outline').getBoundingClientRect();
+    const res = { mode: k.getAttribute('data-mode'), h: b.height, w: b.width, in: o.top >= b.top && o.bottom <= b.bottom && o.left >= b.left && o.right <= b.right, oh: o.height / b.height, bg: getComputedStyle(k).backgroundColor, card: !!h.querySelector('.nk-card img') };
+    td(); return res;
+  });
+  if (r.mode !== 'clue' || !r.card) throw new Error('the saga’s clues round is ' + JSON.stringify(r));
+  if (r.h < 430 || !r.in || r.oh < 0.6) throw new Error('the map does not fill its own board: ' + JSON.stringify(r));
+  if (/rgba\(0, 0, 0, 0\)/.test(r.bg)) throw new Error('the board has no sea of its own');
 });
 
 /* ------------------------------------------------------------------ L5: rivers in order */
@@ -461,34 +655,35 @@ async function riverItem(p, tap) {
 
 check('L5', 'a whole rivers round by mouse: reachable, one report a river, no order on screen before the taps', async ({ p }) => {
   await mount(p, { level: 5 });
-  const n = await p.evaluate(() => document.querySelectorAll('.nk-pip').length);
+  const n = await p.evaluate(() => document.querySelectorAll('.gx-prog i').length);
   if (n < 6) throw new Error('an L5 round of ' + n + ' rivers');
   if ((await p.evaluate(() => document.querySelector('.nk').getAttribute('data-mode'))) !== 'river') throw new Error('level 5 is not the rivers mode');
-  for (let i = 0; i < 12 && !(await rec(p)).done; i++) {
+  let longest = 0, last = 0;
+  for (let i = 0; i < 12 && !(await over(p)); i++) {
     const pre = await p.evaluate(() => {
       const want = window.__want(), G = window.IND_GEO.states;
-      const ask = document.querySelector('.nk-ask').innerText + ' ' + document.querySelector('.nk-fb').innerText;
-      const labs = [...document.querySelectorAll('.nk-over .nk-lab')].map(t => t.textContent);
-      const lit = [...document.querySelectorAll('.nk-st.nk-tgt')].map(e => e.getAttribute('data-c'));
-      return { want, names: want.map(c => G[c].name), ask, labs, lit, river: document.querySelector('.nk-q b').textContent };
+      return { want, names: want.map(c => G[c].name), ask: document.querySelector('.nk-ask').innerText + ' ' + document.querySelector('.nk-tip').innerText + ' ' + document.querySelector('.nk-live').textContent,
+        labs: [...document.querySelectorAll('.nk-over .nk-lab')].map(t => t.textContent), nums: document.querySelectorAll('.nk-over .nk-num').length,
+        lit: [...document.querySelectorAll('.nk-st.nk-lit')].map(e => e.getAttribute('data-c')), river: document.querySelector('.nk-q').textContent };
     });
     const named = pre.names.filter(nm => pre.ask.includes(nm));
-    if (named.length) throw new Error('before any tap the prompt names ' + named.join(', '));
-    if (pre.labs.some(t => /\d/.test(t))) throw new Error('a lit label carries a number before any tap: ' + pre.labs.join('|'));
+    if (named.length) throw new Error('before any tap the question names ' + named.join(', '));
+    if (pre.nums || pre.labs.some(t => /\d/.test(t))) throw new Error('a lit label carries a number before any tap: ' + pre.labs.join('|'));
     if (JSON.stringify(pre.lit.slice().sort()) !== JSON.stringify(pre.want.slice().sort())) throw new Error(pre.river + ': the lit states are not its course');
     const missing = pre.names.filter(nm => !pre.labs.includes(nm));
     if (missing.length) throw new Error(pre.river + ': a lit state is not named on the map: ' + missing.join(', '));
-    await riverItem(p, c => tapCode(p, c));
-    const yes = await p.evaluate(() => { const y = document.querySelector('#gamehost .nk-yes'); return y ? y.innerText : ''; });
-    if (!/Yes/.test(yes) || !/Source:/.test(yes)) throw new Error(pre.river + ' (' + pre.want.join(' ') + '): no "Yes" card with its source after tapping its course in order — ' +
-      (yes || await p.evaluate(() => document.querySelector('.nk-q').innerText + ' / ' + document.querySelector('.nk-clue').innerText)));
+    longest = Math.max(longest, pre.want.length); last = pre.want.length;
+    await riverItem(p, c => tapCode(p, c)); await sheet(p);
+    const yes = await p.evaluate(() => { const y = document.querySelector('.gx-sheet .gm-right'); return y ? y.innerText : ''; });
+    if (!/Yes/.test(yes) || !/Source: \S/.test(yes)) throw new Error(pre.river + ' (' + pre.want.join(' ') + '): no "Yes" sheet with its source after tapping its course in order — ' + yes);
     await aage(p);
   }
-  const r = await rec(p);
+  const r = await ended(p);
   if (!r.done) throw new Error('the rivers round never ended');
   if (r.done.asked !== n || r.done.firstTryRight !== n) throw new Error('rivers round: ' + JSON.stringify(r.done));
   if (r.answers.length !== n || r.answers.some(a => a.skill !== 'naksha.river' || !a.right || !/^river:/.test(a.id))) throw new Error('reports: ' + JSON.stringify(r.answers.slice(0, 3)));
   if (new Set(r.answers.map(a => a.id)).size !== n) throw new Error('a river was asked twice in one round');
+  if (last !== longest) throw new Error('the last river is not the longest of the round');
   if (r.done.levelNext !== 5) throw new Error('a perfect L5 round should keep the top level, got ' + r.done.levelNext);
   /* the labels' page order is shuffled: over a few mounts the Ganga's labels are not always in its order */
   let same = 0, seen = 0;
@@ -499,8 +694,8 @@ check('L5', 'a whole rivers round by mouse: reachable, one report a river, no or
     seen++; if (t === g) same++;
   }
   if (same === seen) throw new Error('the lit labels always sit in the page in the river’s own order');
-  /* every river in the data plays: each of its states takes a tap at its own middle (a zoom button
-     once stood on Arunachal Pradesh and swallowed the Brahmaputra's first tap) */
+  /* every river in the data plays: each of its states takes a tap at its own middle (a zoom button once
+     stood on Arunachal Pradesh and swallowed the Brahmaputra's first tap) */
   const ids = await p.evaluate(() => window.IND_RIVERS.rivers.map(r => r.id));
   for (const id of ids) {
     await mount(p, { level: 5, scope: { mode: 'rivers', set: [id] } });
@@ -512,41 +707,36 @@ check('L5', 'a whole rivers round by mouse: reachable, one report a river, no or
 
 check('L5miss', 'a tap out of order holds with the whole course and its source; a tap off the river is no answer', async ({ p }) => {
   await p.evaluate(() => { window.IND_SFX && (window.IND_SFX.played.length = 0); });
-  await mount(p, { level: 5 });
+  await mount(p, { level: 5, scope: { mode: 'rivers', set: ['krishna', 'mahi'] } });
   const want = await p.evaluate(() => window.__want());
-  /* a big state well away from the river: not on its course and touching none of it */
-  const off = await p.evaluate(w => Object.keys(window.IND_MAP.paths).filter(c => !w.includes(c) && !['CH', 'DL', 'DD', 'DN', 'GA', 'PY', 'SK', 'LD', 'AN'].includes(c))
-    .filter(c => w.every(x => !(window.IND_NAKSHA.neighbours[x] || []).includes(c)))[0], want);
-  await tapCode(p, off);
+  /* a state next to the river's but not on its course */
+  await tapCode(p, want.includes('KA') ? 'TN' : 'UP');
   let r = await rec(p);
-  if (r.answers.length || (await p.$('#gamehost .gm-miss'))) throw new Error('a tap off the river (' + off + ') was taken as an answer');
-  const hint = await p.evaluate(() => document.querySelector('.nk-clue').innerText);
-  if (!/lit states/.test(hint)) throw new Error('a tap off the river says nothing: ' + hint);
-  const q0 = await p.evaluate(() => document.querySelector('.nk-q').textContent);
-  await tapCode(p, want[want.length - 1]);
+  if (r.answers.length || (await p.$('.gx-sheet .gm-miss'))) throw new Error('a tap off the river was taken as an answer');
+  const hint = await p.evaluate(() => { const t = document.querySelector('.nk-tip'); return t.hidden ? '' : t.innerText; });
+  if (!/lit state/.test(hint)) throw new Error('a tap off the river says nothing: ' + hint);
+  const q0 = await p.evaluate(() => window.__q());
+  await tapCode(p, want[want.length - 1]); await sheet(p);
   const m = await p.evaluate(w => {
-    const miss = document.querySelector('#gamehost .gm-miss'), G = window.IND_GEO.states;
-    const ans = miss && miss.querySelector('.gm-ans') ? miss.querySelector('.gm-ans').innerText : '';
-    const tail = ans.slice(ans.indexOf('In order:'));
-    const pos = w.map(c => tail.indexOf(G[c].name));
-    return { miss: !!miss, text: miss ? miss.innerText : '', ordered: ans.indexOf('In order:') >= 0 && pos.every((x, i) => x >= 0 && (!i || x > pos[i - 1])),
-      src: !!(miss && miss.querySelector('.nk-src') && /Source: \S/.test(miss.querySelector('.nk-src').innerText)),
-      teach: !!(miss && miss.querySelector('.gm-teach')), aage: !!(miss && miss.querySelector('.gm-aage[data-gm="aage"]')),
-      nums: [...document.querySelectorAll('.nk-over .nk-lab[data-n]')].map(t => t.getAttribute('data-n') + ':' + t.textContent) };
+    const miss = document.querySelector('.gx-sheet .gm-miss'), G = window.IND_GEO.states;
+    const line = miss && miss.querySelector('.nk-course') ? miss.querySelector('.nk-course').innerText : '', pos = w.map(c => line.indexOf(G[c].name));
+    return { miss: !!miss, text: miss ? miss.innerText : '', ordered: pos.every((x, i) => x >= 0 && (!i || x > pos[i - 1])),
+      src: !!(miss && miss.querySelector('.gm-src') && /Source: \S/.test(miss.querySelector('.gm-src').innerText)),
+      aage: !!(miss && miss.querySelector('.gm-aage[data-gm="aage"]')), nums: [...document.querySelectorAll('.nk-over .nk-lab[data-n]')].map(t => t.getAttribute('data-n') + ':' + t.textContent).sort(),
+      should: w.map((c, i) => (i + 1) + ':' + G[c].name) };
   }, want);
-  if (!m.miss || !/Not quite\./.test(m.text) || !m.teach || !m.aage) throw new Error('no full miss card: ' + JSON.stringify(m));
-  if (!m.ordered) throw new Error('the miss card does not name the course in order: ' + m.text);
-  if (!m.src) throw new Error('the miss card names no source');
-  if (m.nums.length !== want.length) throw new Error('the map does not number the whole course after a miss: ' + m.nums.join(' '));
+  if (!m.miss || !/Not quite\./.test(m.text) || !m.aage) throw new Error('no full miss sheet: ' + JSON.stringify(m));
+  if (!m.ordered) throw new Error('the miss sheet does not name the course in order: ' + m.text);
+  if (!m.src) throw new Error('the miss sheet names no source');
+  if (m.nums.join() !== m.should.join()) throw new Error('the map does not number the course in its order after a miss: ' + m.nums.join(' '));
   if (shotDir) await p.screenshot({ path: path.join(shotDir, 'naksha-desk-L5-miss.png') });
   await p.waitForTimeout(3000);
   await tapCode(p, want[0]);
   r = await rec(p);
-  const q1 = await p.evaluate(() => document.querySelector('.nk-q').textContent);
-  if (q1 !== q0 || !(await p.$('#gamehost .gm-miss'))) throw new Error('the miss did not hold');
+  if ((await p.evaluate(() => window.__q())) !== q0 || !(await p.$('.gx-sheet .gm-miss'))) throw new Error('the miss did not hold');
   if (r.answers.length !== 1 || r.answers[0].right !== false || r.answers[0].skill !== 'naksha.river') throw new Error('answers after a miss and a retry: ' + JSON.stringify(r.answers));
-  await p.keyboard.press('Enter');
-  if ((await p.evaluate(() => document.querySelector('.nk-q').textContent)) === q0) throw new Error('Enter did not press Aage');
+  await p.keyboard.press('Enter'); await p.waitForTimeout(60);
+  if ((await p.evaluate(() => window.__q())) === q0) throw new Error('Enter did not press Aage');
   const played = await p.evaluate(() => (window.IND_SFX ? window.IND_SFX.played : []).filter(k => k === 'right' || k === 'wrong'));
   if (played.length) throw new Error('the engine played ' + played.join(', ') + ' itself');
 });
@@ -554,64 +744,39 @@ check('L5miss', 'a tap out of order holds with the whole course and its source; 
 check('L5keys', 'a whole rivers round with the arrows and Enter alone', async ({ p }) => {
   await mount(p, { level: 5 });
   await p.evaluate(() => document.activeElement && document.activeElement.blur());
-  const cur = () => p.evaluate(() => { const e = document.querySelector('.nk-cur[data-cur]'); return e && e.getAttribute('data-cur'); });
-  for (let i = 0; i < 12 && !(await rec(p)).done; i++) {
-    await riverItem(p, async c => {
-      for (let s = 0; s < 40 && (await cur()) !== c; s++) await p.keyboard.press('ArrowRight');
-      if ((await cur()) !== c) throw new Error('the arrows never reached ' + c);
-      await p.keyboard.press('Enter'); await p.waitForTimeout(20);
-    });
-    await p.keyboard.press('Enter'); await p.waitForTimeout(30);
+  for (let i = 0; i < 12 && !(await over(p)); i++) {
+    await riverItem(p, async c => { await walkTo(p, c); await p.keyboard.press('Enter'); await p.waitForTimeout(20); });
+    await sheet(p); await p.waitForTimeout(200); await p.keyboard.press('Enter'); await p.waitForTimeout(40);
   }
-  const r = await rec(p);
+  const r = await ended(p);
   if (!r.done || r.done.asked < 6 || r.done.firstTryRight !== r.done.asked) throw new Error('keyboard rivers round: ' + JSON.stringify(r.done));
 });
 
-check('L5touch', 'a whole rivers round on a touch phone; Aage above the tab bar', async ({ browser, base }) => {
-  const ctx = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
-  const p = await ctx.newPage();
-  try {
-    await boot(p, base);
-    const touch = async c => { const pt = await p.evaluate(c => window.__pt(c), c); await p.touchscreen.tap(pt.x, pt.y); await p.waitForTimeout(60); };
-    /* the ghost click: the browser sends a touch on as a click too, and a miss card drawn under the
-       finger once took it as a press of Aage — the Krishna's last state sits where the card's Aage
-       lands, so touching it first must leave the miss card holding */
+check('L5touch', 'a whole rivers round on a touch phone; a touch that misses holds', async ({ browser, base }) => {
+  await phone(browser, base, PHONE, async p => {
+    /* the ghost click: the browser sends a touch on as a click too, and a miss sheet drawn under the finger once
+       took it as a press of Aage — the Krishna's last state sits low on the map, where the sheet comes up */
     await mount(p, { level: 5, scope: { mode: 'rivers', set: ['krishna'] } });
-    const q0 = await p.evaluate(() => document.querySelector('.nk-q').innerText);
-    await touch('AP');
+    const q0 = await p.evaluate(() => window.__q());
+    await touchCode(p, 'AP');
     await p.waitForTimeout(800);
-    const g = await p.evaluate(() => ({ miss: !!document.querySelector('#gamehost .gm-miss'), q: document.querySelector('.nk-q').innerText, done: !!window.__rec.done }));
-    if (!g.miss || g.q !== q0 || g.done) throw new Error('a touch that missed did not hold: the miss card took the touch’s own click as Aage (' + JSON.stringify(g) + ')');
+    const g = await p.evaluate(() => ({ miss: !!document.querySelector('.gx-sheet .gm-miss'), q: window.__q(), done: !!window.__rec.done }));
+    if (!g.miss || g.q !== q0 || g.done) throw new Error('a touch that missed did not hold: the sheet took the touch’s own click as Aage (' + JSON.stringify(g) + ')');
     await mount(p, { level: 5 });
-    await p.waitForTimeout(300);
-    let first = true;
-    for (let i = 0; i < 12 && !(await rec(p)).done; i++) {
-      if (first) {
-        /* the first river is missed on purpose, so the miss card's place on a phone is measured */
-        const want = await p.evaluate(() => window.__want());
-        await touch(want[want.length - 1]);
-        const m = await p.evaluate(() => {
-          const bar = document.querySelector('[data-bz=tabbar]'), barTop = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().top : innerHeight;
-          const a = document.querySelector('#gamehost .gm-aage'), b = a && a.getBoundingClientRect();
-          return { barTop, b: b && { t: b.top, bo: b.bottom, w: b.width, h: b.height }, over: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth };
-        });
-        if (!m.b) throw new Error('no Aage after a miss on the phone — touched ' + want[want.length - 1] + ' of ' + want.join(' ') + ' at ' +
-          JSON.stringify(await p.evaluate(c => window.__pt(c), want[want.length - 1])) + '; ' +
-          await p.evaluate(() => document.querySelector('.nk-q').innerText + ' / ' + document.querySelector('.nk-clue').innerText + ' / ' + innerHeight + ' / ' +
-            JSON.stringify(document.querySelector('.nk-map').getBoundingClientRect())));
-        if (m.b.t < 0 || m.b.bo > m.barTop + 0.5) throw new Error(`Aage is off-screen or under the tab bar (${Math.round(m.b.t)}–${Math.round(m.b.bo)}, bar ${Math.round(m.barTop)})`);
-        if (m.b.w < 44 || m.b.h < 44) throw new Error('Aage is under 44 px');
-        if (m.over > 0) throw new Error('the page is ' + m.over + 'px wider than the phone');
-        if (shotDir) await p.screenshot({ path: path.join(shotDir, 'naksha-phone-L5-miss.png') });
-        first = false;
-      } else await riverItem(p, touch);
-      const ab = await p.$('#gamehost .gm-aage');
-      if (ab) { const bb = await ab.boundingBox(); if (bb) { await p.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.waitForTimeout(60); } }
+    for (let i = 0; i < 12 && !(await over(p)); i++) {
+      if (!i) { const want = await p.evaluate(() => window.__want()); await touchCode(p, want[want.length - 1]); }      /* the first is missed on purpose */
+      else await riverItem(p, c => touchCode(p, c));
+      if (!(await sheet(p))) throw new Error('no sheet after ' + (await p.evaluate(() => window.__q())));
+      await p.waitForTimeout(320);                                  /* the sheet has come all the way up */
+      const b = await p.evaluate(() => { const a = document.querySelector('.gx-sheet .gm-aage') || document.querySelector('.gx-sheet .gx-card'), r = a.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, bo: r.bottom, h: r.height, over: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth }; });
+      if (b.bo > PHONE.height + 0.5 || b.h < 44) throw new Error('Aage is off the screen or under 44 px');
+      if (b.over > 0) throw new Error('the page is ' + b.over + 'px wider than the phone');
+      await p.waitForTimeout(180); await p.touchscreen.tap(b.x, b.y); await p.waitForTimeout(80);
     }
-    const r = await rec(p);
+    const r = await ended(p);
     if (!r.done) throw new Error('the touch rivers round did not finish');
     if (r.done.asked < 6 || r.done.firstTryRight !== r.done.asked - 1) throw new Error('touch rivers round: ' + JSON.stringify(r.done));
-  } finally { await ctx.close(); }
+  });
 });
 
 check('copy', 'no streak copy in the engine', async () => {
@@ -648,23 +813,23 @@ check('copy', 'no streak copy in the engine', async () => {
 })();
 
 /* PROVED BY BREAKING (each watched to fail, then restored):
-     N2        a stroke added to `.nk-st.nk-ok` — "a boundary changed mid-round"
-     leak      the capital dot drawn before the tap — "the capital dot shows before the tap"
-     N5        Uttar Pradesh dropped from Madhya Pradesh's neighbours in data-naksha.js
-     rivers    the Ganga's course typed UK, BR, UP… — "ganga: UK → BR do not touch on the map";
-               the Beas's URLs stripped — "beas: no source with a URL…"
-     L5        the lit labels left in course order — "always sit in the page in the river's own
-               order"; the course written into the prompt — "the prompt names Madhya Pradesh…";
-               the zoom buttons back in a column — "brahmaputra: its course tapped in order is
-               not one right answer"
-     L5miss    the source line dropped — "names no source"; the river's miss moving on by itself
-               — "the miss did not hold"
-     L5keys    keyboard taps ignored at L5 — "keyboard rivers round: null"
-     L5touch   the miss card padded below the fold — "Aage is off-screen or under the tab bar";
-               the map's touchend guard removed — "the miss card took the touch's own click as Aage"
-     N2 (L5)   a found river state's stroke thickened — "L5: a boundary changed mid-round"
-   Caught real faults while the game was built: phone (the map ran under the tab bar before the
-   stage fitted itself to the screen), N2 (an L2 round of one item — the capital filter dropped
-   every capital as "leaking" its own name), L5 (the zoom column stood on Arunachal Pradesh's
-   middle and swallowed the Brahmaputra's first tap), L5touch (on a phone the touch's own click
-   pressed Aage on a miss card drawn under the finger, so a miss there never held — every level). */
+     N2         a wider stroke on `.nk-st.nk-ok` — "a boundary changed with the sheet up: MH…"
+     N5         Uttar Pradesh dropped from Madhya Pradesh's neighbours in data-naksha.js
+     leak       the capital dot drawn before the tap — "the capital dot shows before the tap"
+     retry      the missed item never put back — "the missed place was asked 1 times"
+     again      opts.again ignored — "the first asked were MP KA OR BR"
+     reports    Dadra & Nagar Haveli counted as a 37th place — "Dadra & Nagar Haveli reported {…set: DN}"
+     past       the earlier days' tint drawn with the question — "a question is open and the map is already marked at…"
+     patchwork  three colours given out by first letter — "neighbours in one colour: AP-MH AR-AS…"
+     letters    the 1–3 keys off — "the key 3 did not choose the third letter"
+     clues      the three-letter names let through — "GA: a clue names Goa"
+     neighbours the near miss judged — "Haryana, a hair from Uttarakhand, was judged"
+     crowd      the closer look off — "MZ: one touch in a crowd was taken as an answer"
+     alone      the board given no height of its own — "the map does not fill its own board"
+     rivers     the Ganga's course typed UK, BR, UP… — "ganga: UK → BR do not touch on the map";
+                the Beas's URLs stripped — "beas: no source with a URL…"
+   Caught real faults while the game was built: clues (Goa is three letters, and the rule that keeps a state's
+   name out of its own clue began at four), N2 (an L2 round of one item — the capital filter dropped every capital
+   as "leaking" its own name), L5 (the zoom column stood on Arunachal Pradesh's middle and swallowed the
+   Brahmaputra's first tap), L5touch (on a phone the touch's own click pressed Aage on a sheet drawn under the
+   finger, so a miss there never held — every level). */

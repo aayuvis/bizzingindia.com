@@ -966,6 +966,12 @@ This is the family art rule: a model letters badly and counts badly.
 | K4 | No card carries a sensitive-topic tag |
 | K5 | The reviewer has signed the card set before release |
 
+**As rebuilt on the stage (24 December 2026, docs/34).** One drawn river is the board. A moment is a picture and a
+short title; its date and its sentence appear only once it is placed. Levels: 1 which of two came first · 2 three onto
+stones · 3 which stone, between dated landmarks · 4 before, after or between · 5 the one out of place. The evidence
+level is gone from the ladder ("how we know" is said when a moment is placed). A round ends with a walk along the
+river the child filled. 54 moments can be asked; `check-kaalnadi` holds it.
+
 ### 5.2 Akshar (Script): new, in for the Rishtey quiz's card
 
 **The promise:**
@@ -1056,6 +1062,13 @@ All have morals already tagged in `data-neeti-stories.js`.
 | C4 | Every moral distractor is another tale's real moral |
 
 ---
+
+**As rebuilt on the stage (24 December 2026, docs/34).** All 38 tales have five pictures each, composed in code from
+the app's own characters, with captions cut from the tale's own scene. Levels: 1 fill a story box · 2 mend a chain ·
+3 what happens next · 4 who said it · 5 which lesson belongs to this tale. A right order opens the box, plays the tale
+in about four seconds and rests on the app's painting. The box is after the kaavad, the painted story-box of
+Rajasthan, credited on screen. The long count ("tales put back together") counts levels 1 and 2 only. The pictures are
+a reading of the tales, so the tales' reviewer should see them; `check-katha` holds the rest.
 
 ## 6. Pay table (after)
 

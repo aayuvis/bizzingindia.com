@@ -305,6 +305,9 @@ check('gate', 'G5: unsigned, opened by the owner (9 Oct 2026) — every child ge
 
 check('scope', 'G2: every chapter launches its engine with its own opts as scope, and level, band, answer, calm, reduced', async ({ p }) => {
   await sagaReady(p); await stubEngines(p);
+  /* a game that asks something before it starts is not asked in a chapter: it plays by its defaults */
+  await p.evaluate(() => window.IND_SAGA.chapters.forEach(c => { const g = window.IND_GAMES.find(x => x.id === c.engine);
+    if (!g.setup) g.setup = [{ id: 'q1', ask: 'Which?', options: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], def: 'b' }, { id: 'q2', ask: 'How long?', options: [{ id: 'short', label: 'Short' }, { id: 'full', label: 'Full' }] }]; }));
   const S = await p.evaluate(() => window.IND_SAGA.chapters.map(c => ({ n: c.n, engine: c.engine, opts: c.opts })));
   for (const c of S) {
     await p.evaluate(() => { window.__spy = []; });
@@ -624,6 +627,10 @@ check('read', '"Read to me" is off until tapped, reads the line on the screen, i
   if (await p.getAttribute('#sg-root [data-sg="read"]', 'aria-pressed') !== 'true') throw new Error('the button does not say it is on');
   await p.click('#sg-root .sg-primary'); await p.waitForTimeout(60);
   s = await said(); if (s.length !== 2 || s[1].trim() !== await line()) throw new Error('the next line was not read');
+  /* on to the round: it stops */
+  const c0 = await p.evaluate(() => window.__cut);
+  await p.click('#sg-root .sg-skip'); await p.waitForSelector('#sg-root[data-phase="ready"]');
+  if (await p.evaluate(() => window.__cut) <= c0 || (await said()).length !== 2) throw new Error('skipping to the round did not stop the voice');
   /* off the page: it stops */
   const cut = await p.evaluate(() => window.__cut);
   await p.evaluate(() => window.BI.go('saga')); await p.waitForSelector('#main .sg-map');

@@ -541,8 +541,12 @@ check('shots', 'phones, a tablet and a desk, day and night: the board takes the 
       for (const [what, set, skin] of [['ludo', { who: '3', len: 'classic' }, null], ['pachisi', { who: 'g', len: 'jaldi' }, 'mode-ludo-pachisi'], ['saapsidi', { who: '4', board: 'saapsidi' }, null]]) {
         await mount(p, set, { opts: { skin, reduced: true } }); await p.waitForTimeout(250); await fits(what);
         if (what === 'saapsidi') continue;
-        for (let k = 0; k < 400; k++) { const s = await st(p); if (s.phase === 'choose' && !s.bot) break; if (!s.bot && s.phase === 'roll') await click(p, '.arc-die'); await p.waitForTimeout(60); }
-        await p.waitForTimeout(200); await fits(what + '-choose');
+        /* the fullest block there is: four ways to go, each with its words (Ludo); a grace with two (Pachisi) */
+        await L(p, (g, pc) => { g.seats[0].T = pc ? [3, -1] : [3, 10, 30, 51]; g.seats[1].T[0] = pc ? 20 : 41; g.redraw(); }, !!skin);
+        await p.evaluate(pc => { const o = Math.random, q = pc ? [0.9, 0.9, 0.2, 0.9, 0.9, 0.9] : [0.7]; Math.random = () => q.length ? q.shift() : o(); }, !!skin);
+        await click(p, '.arc-die'); await p.waitForTimeout(900);
+        if ((await st(p)).phase !== 'choose') throw new Error(n + ' ' + what + ': the set position offered no choice');
+        await fits(what + '-choose');
       }
       await ctx.close();
     }

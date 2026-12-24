@@ -25,6 +25,8 @@
               by a cover on the very next shot, and each is said in one line
      level    Naya, Saathi and Ustaad are 0, 2 and 4; "at your pace" moves one notch on two running, and
               a chosen strength never moves it
+     two      two players on one device: whose shot it is, by name, colour and which way up; the end
+              names the winner and leaves Gattu's pace alone
      same     the same shot always ends the same way, and nothing moves while the page is hidden
 
    Each check was watched to fail by breaking the thing it holds.
@@ -400,6 +402,28 @@ check('level', 'Naya, Saathi and Ustaad are levels 0, 2 and 4; "at your pace" mo
   let r = await win({ gattu: 'ustaad' }); if (r.mem.lvl !== 2 || r.mem.run.length || !r.win) throw new Error('a chosen strength moved the pace: ' + JSON.stringify(r));
   r = await win({ gattu: 'pace' }); if (r.mem.lvl !== 2 || r.mem.run.join() !== 'win') throw new Error('after one win: ' + JSON.stringify(r));
   r = await win({ gattu: 'pace' }); if (r.mem.lvl !== 3 || !/Gattu aims next/.test(r.facts)) throw new Error('after two wins: ' + JSON.stringify(r));
+}, { vp: PHONE, touch: true });
+
+check('two', 'two players: the one whose shot it is is named, in their own colour, right way up for them; nothing is cut off; the end names the winner and moves nobody’s pace', async ({ p, ctx }) => {
+  const seen = async q => Z(q, () => [...document.querySelectorAll('.car-p')].map(e => { const r = e.getBoundingClientRect(), out = [...e.querySelectorAll('.car-say,.car-key,.car-tray,.car-face')].filter(x => { const b = x.getBoundingClientRect(); return b.width && (b.top < r.top - 1 || b.bottom > r.bottom + 1 || b.left < r.left - 1 || b.right > r.right + 1); }).map(x => x.className);
+    return { side: e.dataset.side, on: e.classList.contains('on'), say: e.querySelector('.car-say').textContent, bg: getComputedStyle(e).backgroundColor, up: !/matrix\(-1/.test(getComputedStyle(e).transform), out }; }));
+  const soft = async q => { await q.keyboard.down(' '); await q.waitForTimeout(120); await q.keyboard.up(' '); };
+  for (const vp of [PHONE, { width: 360, height: 640 }, LAND, DESK]) {
+    await p.setViewportSize(vp); await start(p, { match: '2p' }, { matches: 0 });
+    const at = vp.width + '×' + vp.height, v1 = await seen(p), me = v1.find(x => x.side === 'you');
+    if (!me.on || !/your shot/.test(me.say) || /^your/i.test(me.say)) throw new Error(at + ': the first player is told "' + me.say + '"');
+    await soft(p); await until(p, s => s.phase === 'aim' && s.turn === 'gattu'); await p.waitForTimeout(100);
+    const v2 = await seen(p), you = v2.find(x => x.side === 'gattu'), was = v2.find(x => x.side === 'you');
+    if (!you.on || was.on || !/, your shot/.test(you.say) || you.say === me.say || you.bg === me.bg) throw new Error(at + ': the second player is told ' + JSON.stringify(you));
+    if (you.up !== (vp.width > vp.height)) throw new Error(at + ': the second player’s words are ' + (you.up ? 'upside down to them' : 'turned for nobody'));
+    for (const x of v1.concat(v2)) if (x.out.length) throw new Error(at + ': cut off in ' + x.side + '’s block: ' + x.out.join());
+  }
+  await Z(p, () => window.IND_STORE.kidSet('carrom.gattu', '{"lvl":2,"run":["win"]}'));
+  await p.setViewportSize(PHONE); await start(p, { match: '2p' });
+  await table(p, [['you', 80, 20.5], ...row('gattu', 5, 10, 58), ['queen', 38, 66]]);
+  await shoot(p, 60, POT, 136); await p.waitForSelector('.gf-finish', { timeout: 15000 });
+  const d = await Z(p, () => ({ h: window.__done.head, w: window.__done.win, a: window.__done.asked, m: window.IND_STORE.kidGet('carrom.gattu') }));
+  if (!/^\S+ got there first!$/.test(d.h) || /^You/.test(d.h) || d.a || d.m !== '{"lvl":2,"run":["win"]}') throw new Error('the end: ' + JSON.stringify(d));
 }, { vp: PHONE, touch: true });
 
 check('same', 'the same shot always ends the same way, and nothing moves while the page is hidden', async ({ p }) => {

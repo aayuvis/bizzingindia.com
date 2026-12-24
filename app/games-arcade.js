@@ -65,7 +65,7 @@
     '.lu-tok img,.lu-tok svg.pw{position:absolute;left:3%;bottom:15%;width:94%;height:auto;aspect-ratio:1/1;object-fit:contain;display:block}',
     '.lu-tok .no{display:none}',
     '.lu-tok.live .bs{box-shadow:0 0 0 calc(var(--tw)*.09) #FFFDF8,0 0 0 calc(var(--tw)*.18) #14161A}',
-    '.lu-tok.live .no{position:absolute;right:-22%;top:-8%;display:grid;place-items:center;min-width:20px;height:20px;padding:0 3px;box-sizing:border-box;border-radius:10px;background:#14161A;color:#FFFDF8;font:900 14px/1 var(--display)}',
+    '.lu-tok.live .no{position:absolute;right:-22%;top:-8%;display:grid;place-items:center;min-width:max(20px,calc(var(--tw)*.48));height:max(20px,calc(var(--tw)*.48));padding:0 3px;box-sizing:border-box;border-radius:99px;background:#14161A;color:#FFFDF8;font:900 max(14px,calc(var(--tw)*.32))/1 var(--display)}',
     '.lu-tok.live.sel .bs{box-shadow:0 0 0 calc(var(--tw)*.09) #FFFDF8,0 0 0 calc(var(--tw)*.27) #14161A}',
 
     /* where a move would end, and the steps on the way */
@@ -785,7 +785,7 @@
       if (pc) q('.lu-cowline').innerHTML = cowLineHTML(-1);
       if (isBot(cur)) {
         if (!again) say(seats[cur].name + '’s turn', (seen & 4) ? '' : 'Tap to hurry him');
-        C.later(roll, RM ? 200 : again ? 260 : 420);
+        C.later(roll, RM ? 200 : again ? 240 : 320);
         return;
       }
       /* the phone goes round: say who takes it, in their own colour, with their own face */
@@ -977,7 +977,7 @@
         if (firstIn < 0) firstIn = i;
         sfx('home'); bloom({ x: 0.5, y: 0.5 }, 0.3, 900); pop({ x: 0.5, y: 0.5 }, homeOf(i) === se.T.length ? 'All home!' : 'Home!', 1100);
         say(homeOf(i) + ' of ' + se.T.length + ' home', ''); hold = 900;
-      } else if (p >= 0 && p <= 50 && LU_SAFE[luRidx(se.q, p)] && mv.from !== -1) { sfx('star'); shine(at); if (!isBot(i)) say('Safe!', 'Nobody can catch you on a star.'); hold = 420; }
+      } else if (p >= 0 && p <= 50 && LU_SAFE[luRidx(se.q, p)] && mv.from !== -1) { sfx('star'); shine(at); if (!isBot(i)) say('Safe!', 'Nobody can catch you on a star.'); hold = isBot(i) ? 220 : 420; }
       place();
       if (homeOf(i) === se.T.length) { C.later(function () { gameOver(i); }, 700); return; }
       var again = (pc ? enters(die) : die === 6 && sixes < 3) || (LEN.bonus && (caught.length > 0 || p === L_HOME_P));

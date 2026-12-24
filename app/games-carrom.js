@@ -63,7 +63,7 @@
     '.car-face img{width:88%;height:88%;object-fit:contain;display:block}',
     '.car-in{min-width:0;display:grid;gap:8px}',
     '.car-say{margin:0;color:inherit;font:900 var(--fz)/1.1 var(--display);letter-spacing:-.02em;text-wrap:balance}.car-say.long{font-size:calc(var(--fz)*.8);line-height:1.15}',
-    '.car-key{margin:-2px 0 0;color:inherit;font:700 15px/1.3 var(--body)}.car-key:empty{display:none}',
+    '.car-key{margin:-2px 0 0;color:inherit;font:700 15px/1.3 var(--body)}.car-key:empty,.car-play.low .car-key{display:none}',
     '.car-tray{display:flex;align-items:center;gap:calc(var(--s)*.18);margin:0;padding:0;list-style:none}',
     '.car-slot{position:relative;width:var(--s);height:var(--s);border-radius:50%;background:rgba(20,22,26,.2);flex:none}',
     '.car-slot.q{margin-left:calc(var(--s)*.22);background:none;box-shadow:inset 0 0 0 3px rgba(215,38,61,.75)}',
@@ -512,8 +512,8 @@
     }
     function invite(side) {
       var fine = false; try { fine = W.matchMedia('(pointer:fine)').matches; } catch (e) {}
-      tell(side, !coached ? 'Pull back and let go' : !slid && st.fired > 0 ? 'Slide it sideways first' : two ? nm(side) + ', your shot' : 'Your shot',
-        fine && play.classList.contains('side') && st.fired < 2 ? 'Or ← → slide, ↑ ↓ aim, hold Space' : '');
+      tell(side, !coached ? 'Pull back and let go' : two ? nm(side) + ', your shot' : !slid && st.fired > 0 ? 'Slide it sideways first' : 'Your shot',
+        two && coached && !slid ? 'Slide it sideways first' : fine && play.classList.contains('side') && st.fired < 2 ? 'Or ← → slide, ↑ ↓ aim, hold Space' : '');
     }
 
     /* --------------------------------------------------------- Gattu
@@ -652,9 +652,9 @@
       if (side) { s = Math.min(h, w - 320); pw = Math.min(400, w - s - 24); ph = (s - 16) / 2; }
       else { s = Math.min(w, h - 2 * 86 - 24); pw = Math.min(w, s + 40); ph = Math.min(150, (h - s - 24) / 2); }
       s = Math.floor(Math.max(180, s));
-      play.classList.toggle('side', side);
-      var fc = side ? Math.min(104, ph * 0.4) : Math.min(72, ph - 26), fz = side ? (ph > 200 ? 32 : 22) : ph > 118 ? 25 : 19;
-      var room = pw - fc - 46, n = goal + 1, slot = Math.floor(Math.min(side && ph > 200 ? 46 : 34, ph * 0.33, room / (n + n * 0.18 + 0.22)));
+      play.classList.toggle('side', side); play.classList.toggle('low', !side && ph <= 118);
+      var fc = side ? Math.min(104, ph * 0.4) : Math.min(pw > 600 ? 100 : 72, ph - 26), fz = side ? (ph > 200 ? 32 : 22) : pw > 600 && ph > 118 ? 34 : ph > 118 ? 25 : 19;
+      var room = pw - fc - 46, n = goal + 1, slot = Math.floor(Math.min((side && ph > 200) || (pw > 600 && ph > 118) ? 46 : 34, ph * 0.33, room / (n + n * 0.18 + 0.22)));
       play.style.setProperty('--fc', Math.round(fc) + 'px'); play.style.setProperty('--fz', fz + 'px'); play.style.setProperty('--s', slot + 'px');
       ['you', 'gattu'].forEach(function (k) { P[k].style.width = Math.floor(pw) + 'px'; P[k].style.height = Math.floor(ph) + 'px'; });
       if (two) P.gattu.style.transform = side ? '' : 'rotate(180deg)';          /* they sit across the board */

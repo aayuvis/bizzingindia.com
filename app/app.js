@@ -9081,7 +9081,7 @@
           if (i >= 0) wait.splice(i, 1);
           if (!first) wait.unshift(key);
           if (wait.length || i >= 0) { S.miss = S.miss || {}; S.miss[g.id] = wait.slice(0, 20); }
-          if (first && g.set) { var m = sub('met'), mk = r.set != null ? String(r.set) : key; if (!m[mk] && Object.keys(m).length < 600) { m[mk] = 1; round.plus++; } }
+          if (first && g.set && r.set !== false) { var m = sub('met'), mk = r.set != null ? String(r.set) : key; if (!m[mk] && Object.keys(m).length < 600) { m[mk] = 1; round.plus++; } }
         }
         if (first) payAnswer(g, key, round);
       };
@@ -9133,7 +9133,7 @@
         return true;
       };
       try {
-        td = g.engine(host, { id: g.id, stage: stage, setup: val, again: (S.miss && S.miss[g.id] || []).slice(), skin: (S.skin || {})[g.id] || null, level: lv ? level : (level || 1), band: gameBand(),
+        td = g.engine(host, { id: g.id, stage: stage, setup: val, again: (S.miss && S.miss[g.id] || []).slice(), met: Object.keys((S.met || {})[g.id] || {}), skin: (S.skin || {})[g.id] || null, level: lv ? level : (level || 1), band: gameBand(),
                               scope: null, answer: answer, stop: stop, calm: !!dev.calm, reduced: reduced }, done);
         opened = true;
         if (round.over) killEngine();          /* an engine that said done before it returned */

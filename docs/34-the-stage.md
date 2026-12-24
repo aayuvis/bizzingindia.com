@@ -26,7 +26,7 @@ Three options or fewer sit in a row; more open a sheet. The choice is kept per c
 `opts.setup = { lang: 'ta' }`. `opts.again` is up to 20 item ids this child missed and has not yet put
 right: **ask up to three of them first**. `opts.answer` may also carry `label` (what the end page calls the
 item), `lang` (its script), `door` (`'#/state/KL'`, a real page about it) and `set` (the id the long count
-keeps, when it is not the item's own). `done` may carry `facts: [{ n: 7, t: 'captures' }]` for a game with
+keeps, when it is not the item's own; `false` when nothing new was found). `opts.met` lists the ids already in the long count. `done` may carry `facts: [{ n: 7, t: 'captures' }]` for a game with
 no questions, and `head`.
 
 ## What an engine calls

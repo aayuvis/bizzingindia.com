@@ -73,6 +73,7 @@
     '.nk-cur{fill:none;stroke:var(--gi);stroke-width:4;vector-effect:non-scaling-stroke;pointer-events:none}',
     '.nk-cur2{fill:none;stroke:var(--block);stroke-width:9;vector-effect:non-scaling-stroke;pointer-events:none}',
     '.nk-lab{fill:#14161A;stroke:#FFFDF8;stroke-opacity:.92;paint-order:stroke;stroke-linejoin:round;font-family:var(--display);font-weight:900;letter-spacing:-.02em;text-anchor:middle;pointer-events:none}',
+    '.nk-lab.of-tgt{fill:#FFFDF8;stroke:#14161A;stroke-opacity:1}',   /* the state asked about is dark: its name is light, with a dark edge for where it runs over a neighbour */
     '.nk-cap{fill:#14161A;stroke:#FFFDF8;stroke-width:3;vector-effect:non-scaling-stroke;pointer-events:none}',
     '.nk-num{fill:#14161A;stroke:#FFFDF8;stroke-width:2.5;vector-effect:non-scaling-stroke;pointer-events:none}.nk-numt{fill:#FFFDF8;font-family:var(--display);font-weight:900;text-anchor:middle;pointer-events:none}',
     /* the question: over the map, on the sea's own colour, so the map can slide under it */
@@ -629,7 +630,7 @@
           if (i === 5 || !boxes.some(function (o) { return b[0] < o[0] + o[2] && o[0] < b[0] + b[2] && b[1] < o[1] + o[3] && o[1] < b[1] + b[3]; })) {
             boxes.push(b);
             var mx = cam.x + (x + tries[i][0]) / k, my = cam.y + (y + tries[i][1] + fs * 0.35) / k;
-            out += '<text class="nk-lab" data-l="' + c + '" x="' + mx.toFixed(1) + '" y="' + my.toFixed(1) + '" font-size="' + (fs / k).toFixed(2) + '" stroke-width="' + (4 / k).toFixed(2) + '"' + (n ? ' data-n="' + n + '"' : '') + '>' + esc(t) + '</text>';
+            out += '<text class="nk-lab' + (it.target === c ? ' of-tgt' : '') + '" data-l="' + c + '" x="' + mx.toFixed(1) + '" y="' + my.toFixed(1) + '" font-size="' + (fs / k).toFixed(2) + '" stroke-width="' + (4 / k).toFixed(2) + '"' + (n ? ' data-n="' + n + '"' : '') + '>' + esc(t) + '</text>';
             return;
           }
         }
@@ -748,9 +749,9 @@
       asked++; if (right) firstRight++;
       if (typeof opts.answer !== 'function') return;
       /* the long count keeps places FOUND. On a ring of neighbours that is the first one the child found; on a
-         river the names were on the map, so it counts a place this child already has, if there is one */
+         river the names were on the map, so nothing new was found: `set: false` */
       var c = it.answer, set = it.target ? setId(Object.keys(found)[0] || c) : setId(c);
-      if (it.lit && opts.met && opts.met.length) set = opts.met[0];
+      if (it.lit) set = false;
       try {
         opts.answer({ id: it.id, right: right, firstTry: true, skill: it.skill, objective: null, set: set,
           label: it.river ? it.river.name : name(c), door: '#/state/' + c });

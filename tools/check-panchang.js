@@ -284,10 +284,10 @@ check('many', 'the last of L1 comes more than once a year by its own entry, says
 });
 
 check('season', 'L2: names that share a month, and that month is the only one in every window; then each goes home', async ({ p }) => {
-  const months = new Set(), homes = new Set();
+  const months = new Set(), homes = new Set(), firsts = new Set();
   for (let round = 0; round < 8; round++) {
     await mount(p, { level: 2 });
-    let ids = null, left = null, n = 0; const homed = new Set();
+    let ids = null, left = null, n = 0, first = null; const homed = new Set();
     for (let i = 0; i < 16 && !(await over(p)); i++) {
       const w = await want(p);
       if (w.k === 'bunch') {
@@ -295,7 +295,7 @@ check('season', 'L2: names that share a month, and that month is the only one in
         if (w.ids.length < 3 || w.m.length !== 1) throw new Error(w.ids + ' share ' + w.m.length + ' months');
         const hv = await p.evaluate(ids => ids.filter(id => { const f = window.__fest(id); return !/harvest|new year|new-year|year begins|first day of the year|different name in almost every state/i.test(f.kid + ' ' + f.big); }), w.ids);
         if (hv.length) throw new Error('neither a harvest nor a new year by its own entry: ' + hv);
-        months.add(w.m[0]); ids = w.ids; left = ids.filter(id => !homed.has(id)); n++;      /* Bihu, in January and in April, goes home once */
+        months.add(w.m[0]); if (first == null) first = w.m[0]; ids = w.ids; left = ids.filter(id => !homed.has(id)); n++;      /* Bihu, in January and in April, goes home once */
       } else {
         if (w.k !== 'home' || !left.includes(w.id)) throw new Error(w.id + ' was not in the bundle');
         left.splice(left.indexOf(w.id), 1);
@@ -308,8 +308,11 @@ check('season', 'L2: names that share a month, and that month is the only one in
       const s = await answer(p, true); if (s.kind !== 'right') throw new Error('marked wrong: ' + JSON.stringify(w)); await aage(p);
     }
     if (n !== 2) throw new Error(n + ' months in a round');
+    firsts.add(first);
   }
   if (months.size < 3) throw new Error('eight rounds and only the months ' + [...months]);
+  for (let k = 0; k < 24; k++) { await mount(p, { level: 2 }); firsts.add((await want(p)).m[0]); }
+  if (firsts.size < 2) throw new Error('every round opens on the same month: ' + [...firsts]);
   console.log(`         ${months.size} months, ${homes.size} festivals taken home`);
 });
 

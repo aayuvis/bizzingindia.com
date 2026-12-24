@@ -467,11 +467,11 @@
     }
     function buildMausam() {
       var gs = []; for (var m = 0; m < 12; m++) { var g = groupOf(m); if (g) gs.push(g); }
-      var small = gs.filter(function (g) { return g.fs.length === 3; }), big = gs.filter(function (g) { return g.fs.length > 3; }), out = [];
-      var pick = [shuffle(small)[0], shuffle(big)[0]].filter(Boolean);
-      if (!pick.length) pick = shuffle(gs).slice(0, 2);
-      /* something missed last time brings its month back */
-      again.forEach(function (id) { var k = id.replace(/^season:/, ''); if (k === id) return; big.concat(small).forEach(function (g) { if (g.fs.some(function (f) { return f.id === k; }) || MONTHS[g.m].long.toLowerCase() === k) { var i = g.fs.length === 3 ? 0 : pick.length - 1; if (pick[i] && (pick[i].fs.length === 3) === (g.fs.length === 3)) pick[i] = g; } }); });
+      /* two of the months that hold three names or more, the smaller bundle first; what was missed last time brings its month back */
+      var out = [], many = gs.filter(function (g) { return g.fs.length > 2; }), back = [], pick;
+      if (many.length < 2) many = gs;
+      again.forEach(function (id) { var k = id.replace(/^season:/, ''); if (k === id) return; many.forEach(function (g) { if (back.length < 2 && back.indexOf(g) < 0 && (MONTHS[g.m].long.toLowerCase() === k || g.fs.some(function (f) { return f.id === k; }))) back.push(g); }); });
+      pick = back.concat(shuffle(many.filter(function (g) { return back.indexOf(g) < 0; }))).slice(0, 2).sort(function (a, b) { return a.fs.length - b.fs.length; });
       var been = {};      /* Bihu comes in January and in April: it goes home once, and is there already the second time */
       pick.forEach(function (g) {
         var w = windowOf(g.fs[0]).filter(function (m) { return g.fs.every(function (f) { return windowOf(f).indexOf(m) >= 0; }); }), mn = MONTHS[g.m].long;

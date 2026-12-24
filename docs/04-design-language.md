@@ -1,5 +1,7 @@
 # 04 — Design Language
 
+> **Type, blocks and layout are docs/33 (THE LOOK) since 24 December 2026.** One UI face, Hanken Grotesk. The rules here on scripts, folk art and worlds still hold.
+
 ## 1. Identity
 
 Bizzing Bee's default skin is **Marquee** — a theatrical playbill, warm brass on deep

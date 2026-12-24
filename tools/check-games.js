@@ -311,8 +311,8 @@ check('lineup', 'Play: ≤ 13 cards in groups, none retired, each with a subtitl
     const m = document.getElementById('main');
     const ids = [...m.querySelectorAll('.ghero[data-id], .gcover[data-act="game"]')].map(b => b.getAttribute('data-id'));
     const covers = [...m.querySelectorAll('.gcover[data-act="game"]')].map(b => ({ id: b.getAttribute('data-id'),
-      sub: (b.querySelector('.gsub') || {}).textContent || '', mono: (b.querySelector('.mono') || {}).textContent || '' }));
-    return { ids, covers, heads: [...m.querySelectorAll('.shelfhead h3')].map(h => h.textContent),
+      sub: (b.querySelector('.gsub') || {}).textContent || '', mono: (b.querySelector('.gmin') || {}).textContent || '' }));
+    return { ids, covers, heads: [...m.querySelectorAll('.lk-h2')].map(h => h.textContent),
              rishtey: !!m.querySelector('[data-v="rishtey"], [data-act="rishquiz"]') };
   });
   const a = await hub();
@@ -321,7 +321,7 @@ check('lineup', 'Play: ≤ 13 cards in groups, none retired, each with a subtitl
   const gone = ['triviamaster', 'saapsidi', 'kancha', 'gutte'].filter(x => a.ids.includes(x));
   if (gone.length) throw new Error('retired cards are on Play: ' + gone.join(', '));
   if (a.rishtey) throw new Error('the Rishtey quiz is still offered from Play');
-  for (const h of ['Flagships', 'Know', 'Map · Time · Calendar', 'Language', 'Story and art', 'Aangan ke khel'])
+  for (const h of ['Quiz, map and time', 'Words, stories and art', 'Aangan ke khel'])
     if (!a.heads.includes(h)) throw new Error('no "' + h + '" group on Play: ' + a.heads.join(' | '));
   const nosub = a.covers.filter(c => !c.sub.trim()).map(c => c.id);
   if (nosub.length) throw new Error('cards with no English subtitle: ' + nosub.join(', '));
@@ -390,10 +390,10 @@ check('best', 'a best kept in the old points is dropped once; other bests stay; 
   await p.goto(base, { waitUntil: 'networkidle' }); await p.waitForTimeout(400);
   await fakes(p);
   await p.evaluate(async () => { window.BI.go('play'); await window.BI.ready(); await new Promise(r => setTimeout(r, 150)); });
-  const r = await p.evaluate(() => ({ best: Object.assign({}, window.BI.S.best), sh: (document.querySelector('.gcover[data-id="statehunt"] .mono') || {}).textContent || '' }));
+  const r = await p.evaluate(() => ({ best: Object.assign({}, window.BI.S.best), sh: (document.querySelector('.gcover[data-id="statehunt"] .gmin') || {}).textContent || '' }));
   if ('statehunt' in r.best || 'festival' in r.best || 'jataka' in r.best) throw new Error('a best in the old points survived: ' + JSON.stringify(r.best));
   if (r.best.carrom !== 7) throw new Error('a best that kept its meaning was dropped: ' + JSON.stringify(r.best));
-  if (/your best/.test(r.sh)) throw new Error('the State Hunt stall still shows an old best: ' + r.sh);
+  if (!/min/.test(r.sh) || /best/.test(r.sh)) throw new Error('the State Hunt stall still shows an old best: ' + r.sh);
   /* and a new one is kept, and not dropped again */
   await p.evaluate(() => { window.BI.S.best.statehunt = 5; });
   await p.evaluate(async () => { window.BI.go('play'); await window.BI.ready(); });

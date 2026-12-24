@@ -1,5 +1,7 @@
 # 29 — The family standard v2, in Bizzing India
 
+> **The chrome described here was replaced on 24 December 2026 by docs/33 (THE LOOK).** The shared code, avatars, worlds, coins and Settings rules below still hold; the top bar, the ☰, the six tabs and `checkShell` do not.
+
 FIX-INDIA v2 (2 Oct 2026) asked for two things at once: fix the seven things a parent should
 never have found, and bring India into line with the family standard v2 so the five Bizzing
 apps feel like one family. This is what changed, what holds each change, and what is still

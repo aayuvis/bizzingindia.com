@@ -2,8 +2,8 @@
 /* Bizzing India — Home, in the family's anatomy (FIX-INDIA B1, B2, B3, A3, A5; family
    standard §2, §4, §14). docs/24-home.md says why each one exists.
 
-     anatomy   Home is Bee's three rows from family/bizzing-shell.js — greeting · ring · word
-               of the hour / ONE Continue · the map / tip · quote — and a footer, nothing else
+     anatomy   Today (docs/33) is its name and greeting, the world's painting, ONE Continue, the day's
+               cards, five minutes, the week, a word, three numbers, a verse and a line of links
      primary   exactly one filled primary button on Home, and it is Continue — desktop and phone
      fold      on a 390×844 phone the Continue button is fully on screen, above the tab bar
      onenext   Continue and #/continue are one function: for a new child, a story left
@@ -49,26 +49,25 @@ const check = (id, what, fn, o) => CHECKS.push(Object.assign({ id, what, fn }, o
 const tap = async (p, sel) => { await p.evaluate(s => { const e = document.querySelector(s); if (!e) throw new Error('no ' + s); e.click(); }, sel); await p.waitForTimeout(350); };
 const home = async p => { await tap(p, '[data-bz=tab][data-v="home"]'); };
 const profile = p => p.evaluate(() => JSON.parse(localStorage.getItem('bi_v1') || 'null'));
-const filled = p => p.evaluate(() => [...document.querySelectorAll('#main .btn, #main .bz-btn')]
+const filled = p => p.evaluate(() => [...document.querySelectorAll('#main .btn')]
   .filter(b => !b.classList.contains('ghost') && !b.classList.contains('out') && getComputedStyle(b).display !== 'none')
   .map(b => (b.getAttribute('data-act') || '') + ':' + b.textContent.trim()));
 
-check('anatomy', 'Home is Bee\'s three rows — greeting · ring · word of the hour / Continue · the map / tip · quote — and a footer, nothing else', async ({ p }) => {
+const BLOCKS = ['lk-sky', 'next', 'feed', 'tip', 'ring', 'hour', 'lk-stats', 'quote', 'lk-foot'];
+check('anatomy', 'Today is one Continue, then the day\'s cards, five minutes, the week, a word, three numbers and a verse — and nothing else', async ({ p }) => {
   const a = await p.evaluate(() => {
-    const m = document.getElementById('main'), h = m.querySelector('[data-bz=home]');
-    const kids = sel => h ? [...h.querySelectorAll(sel)].map(x => x.getAttribute('data-bz')) : [];
-    return { top: [...m.children].map(x => x.getAttribute('data-bz') || x.className || x.tagName),
-      home: h ? [...h.children].map(x => x.getAttribute('data-bz') || x.className) : [],
-      r1: kids('[data-bz=r1] > *'), r2: kids('[data-bz=r2] > *'), r3: kids('[data-bz=r3] > *'),
-      ring: !!m.querySelector('[data-bz=ring] .goring'), cont: m.querySelectorAll('[data-bz=continue][data-act="cont"]').length };
+    const m = document.getElementById('main'), h = m.querySelector('[data-bz=home]'), nm = x => x.getAttribute('data-bz') || x.className.split(' ').filter(c => c !== 'lk-pg' && c !== 'lk-two')[0] || '';
+    const pg = h && h.querySelector('.lk-pg'), out = [];
+    if (pg) [...pg.children].forEach(x => x.classList.contains('lk-two') ? [...x.children].forEach(y => out.push(nm(y))) : out.push(nm(x)));
+    return { top: [...m.children].map(x => x.getAttribute('data-bz') || x.className || x.tagName), blocks: out,
+      h1: h && [...h.querySelectorAll('h1')].map(x => x.textContent), greet: h && h.querySelector('.lk-head .lk-tag').textContent,
+      cont: m.querySelectorAll('[data-bz=continue][data-act="cont"]').length, dead: h ? [...h.querySelectorAll('a')].filter(x => !/^#\//.test(x.getAttribute('href') || '')).length : -1 };
   });
-  if (JSON.stringify(a.top) !== '["home"]') throw new Error('Home carries blocks outside Bee\'s home: ' + JSON.stringify(a.top));
-  if (JSON.stringify(a.home) !== '["r1","r2","r3","bz-foot"]') throw new Error('Home is not three rows and a footer: ' + JSON.stringify(a.home));
-  if (JSON.stringify(a.r1) !== '["greet","ring","hour"]') throw new Error('row 1 is not greeting · ring · word of the hour: ' + JSON.stringify(a.r1));
-  if (JSON.stringify(a.r2) !== '["next","second"]') throw new Error('row 2 is not Continue · the second journey: ' + JSON.stringify(a.r2));
-  if (JSON.stringify(a.r3) !== '["tip","quote"]') throw new Error('row 3 is not tip · quote: ' + JSON.stringify(a.r3));
-  if (!a.ring) throw new Error('the ring tile has no ring');
-  if (a.cont !== 1) throw new Error(a.cont + ' Continue buttons on Home — there must be exactly one');
+  if (JSON.stringify(a.top) !== '["home"]') throw new Error('Today carries blocks outside itself: ' + JSON.stringify(a.top));
+  if (JSON.stringify(a.blocks) !== JSON.stringify(BLOCKS)) throw new Error('Today\'s blocks are ' + a.blocks.join(' · '));
+  if (JSON.stringify(a.h1) !== '["Today"]' || !/^Good (morning|afternoon|evening), \S/.test(a.greet || '')) throw new Error('Today does not open with its name and a greeting: ' + JSON.stringify([a.h1, a.greet]));
+  if (a.cont !== 1) throw new Error(a.cont + ' Continue buttons on Today — there must be exactly one');
+  if (a.dead) throw new Error(a.dead + ' links on Today go nowhere');
 });
 
 check('primary', 'exactly one filled primary button on Home — Continue — on desktop and phone', async ({ p }) => {
@@ -123,7 +122,7 @@ check('onenext', 'Continue and #/continue open the same next thing, every time',
   const mid = await bothDoors(p, ctx, base, 'a story left part-way');
   if (mid.dots !== left) throw new Error(`the story was left on scene ${left} and Continue opened scene ${mid.dots}`);
   /* a language lesson, started more recently, is the next thing now — and it opens under way */
-  await tap(p, '[data-bz=tab][data-v="bhasha"]');
+  await p.evaluate(() => { location.hash = '#/bhasha'; }); await p.waitForSelector('[data-act="pack"][data-id="hi"]', { timeout: 20000 });
   await tap(p, '[data-act="pack"][data-id="hi"]');
   await tap(p, '.bh-next');
   const lang = await bothDoors(p, ctx, base, 'a language lesson');
@@ -140,7 +139,7 @@ check('onenext', 'Continue and #/continue open the same next thing, every time',
    bright as by day. And the Continue card says what finishing does once, not twice (03-home-new). */
 async function plateLum(p) {
   const out = [];
-  for (const sel of ['[data-bz=next] .bz-plate', '[data-bz=second] .bz-plate']) {
+  for (const sel of ['[data-bz=next] .lk-now-art', '.lk-sky']) {
     const el = await p.$(sel); if (!el) { out.push(null); continue; }
     const png = (await el.screenshot()).toString('base64');
     out.push(await p.evaluate(async b64 => {
@@ -157,35 +156,32 @@ async function plateLum(p) {
 check('night', 'at night Home\'s plates dim with the page; Continue says what finishing does once', async ({ p }) => {
   await p.evaluate(() => window.BI.go('home')); await p.waitForTimeout(500);
   const t = await p.evaluate(() => { const n = document.querySelector('[data-bz=next]'); return n ? n.innerText : ''; });
-  const chip = await p.evaluate(() => (document.querySelector('[data-bz=next] .bz-chiprow span') || {}).textContent || '');
-  if (chip && t.split(chip).length > 2) throw new Error(`the Continue card says "${chip}" twice`);
+  const chip = await p.evaluate(() => (document.querySelector('[data-bz=next] .lk-now-r small') || {}).textContent || '');
+  if (!chip) throw new Error('Continue does not say how long, or how far');
+  if (t.split(chip).length > 2) throw new Error(`the Continue card says "${chip}" twice`);
   const day = await plateLum(p);
   await p.click('[data-bz=theme]'); await p.waitForTimeout(600);
   if ((await p.evaluate(() => document.documentElement.getAttribute('data-mode'))) !== 'night') throw new Error('the moon did not turn night on');
   const night = await plateLum(p);
   await p.click('[data-bz=theme]'); await p.waitForTimeout(300);
-  ['story', 'map'].forEach((w, i) => {
+  ['Continue', 'world'].forEach((w, i) => {
     if (day[i] == null || night[i] == null) throw new Error(`no ${w} plate on Home`);
     if (night[i] > 0.6 * day[i]) throw new Error(`the ${w} plate is ${Math.round(night[i] / day[i] * 100)}% as bright at night as by day — still daylight`);
   });
 });
 
-check('progress', 'rank, a bar and the map\'s own place count sit on Home, the map beside Continue', async ({ p }) => {
-  /* Home draws before the map group loads (docs/27); its count must still be the MAP's */
+check('progress', 'rank, the bar under Continue, the week and the map\'s own place count sit on Today', async ({ p }) => {
+  /* Today draws before the map group loads (docs/27); its count must still be the MAP's */
   await p.evaluate(() => window.IND_LOAD && window.IND_LOAD(['map']));
-  const m = await p.evaluate(() => {
-    const w = document.querySelector('[data-bz=second]'), c = document.querySelector('[data-bz=next]'), r = document.querySelector('[data-bz=ring]');
-    const total = Object.keys((window.IND_MAP && window.IND_MAP.paths) || {}).length;
-    const wr = w && w.getBoundingClientRect(), cr = c && c.getBoundingClientRect();
-    return { has: !!w, text: w ? w.textContent : '', rank: r ? r.textContent : '', total,
-             meters: document.querySelectorAll('[data-bz=r2] .bz-prog').length,
-             beside: !!(wr && cr && Math.abs(wr.top - cr.top) < 4 && wr.left > cr.right - 2) };
-  });
-  if (!m.has) throw new Error('no map journey on Home');
-  if (!m.beside) throw new Error('the map is not beside the Continue card');
-  if (!/Shishya|Vidyarthi|Sadhak|Khoji|Pandit|Vidwan|Acharya|Rishi/.test(m.rank)) throw new Error('no rank shown in the ring tile');
-  if (m.meters < 2) throw new Error('Continue and the map need a bar each; found ' + m.meters);
-  if (m.text.indexOf('of ' + m.total + ' places') < 0) throw new Error(`the place count is not the map's ${m.total}: "${m.text.slice(0, 80)}"`);
+  await p.evaluate(() => { const id = window.BI.allStories()[0].id; window.BI.S.resume = { story: { id, i: 3, at: Date.now() } }; window.BI.go('map'); window.BI.go('home'); }); await p.waitForTimeout(400);
+  const m = await p.evaluate(() => ({ ring: (document.querySelector('[data-bz=ring]') || {}).innerText || '', stats: (document.querySelector('.lk-stats') || {}).innerText || '',
+    total: Object.keys((window.IND_MAP && window.IND_MAP.paths) || {}).length, bar: (document.querySelector('[data-bz=next] .lk-meter i') || { style: {} }).style.width || '',
+    week: document.querySelectorAll('[data-bz=ring] .lk-week span').length, map: (document.querySelector('.lk-stats a[href="#/map"]') || {}).textContent || '' }));
+  if (!/Shishya|Vidyarthi|Sadhak|Khoji|Pandit|Vidwan|Acharya|Rishi/.test(m.ring)) throw new Error('no rank shown beside the week: ' + m.ring);
+  if (m.week !== 7) throw new Error('the week has ' + m.week + ' days');
+  if (!(parseFloat(m.bar) > 0)) throw new Error('a story left part-way shows no bar under Continue');
+  if (m.map.indexOf('of ' + m.total + ' places') < 0) throw new Error(`the place count is not the map's ${m.total}: "${m.map}"`);
+  if (/streak/i.test(m.ring + m.stats)) throw new Error('Today counts a streak');
 }, { vp: DESK });
 
 /* THE NEXT PLACE GLOWS — ITS FILL, NEVER ITS BOUNDARY (owner, 4 Oct 2026; v4 D8): on the map the
@@ -280,7 +276,7 @@ check('demo', '?demo is a labelled sample with progress, and the real household 
   if (!before.bi_v1) throw new Error('the harness has no real child to protect');
   await p.goto(base + '?demo', { waitUntil: 'networkidle' }); await p.waitForTimeout(500);
   const d = await p.evaluate(() => ({ bar: (document.querySelector('.demobar') || {}).textContent || '',
-    pill: /sample/.test((document.querySelector('[data-bz=greet] strong') || {}).textContent || ''), name: (document.querySelector('[data-bz=greet] strong') || {}).textContent || '',
+    pill: /nothing is saved/i.test((document.querySelector('.demobar') || {}).textContent || ''), name: (document.querySelector('.lk-head .lk-tag') || {}).textContent || '',
     coins: window.BI ? window.BI.coins() : 0, rank: window.BI ? window.BI.level() : 0,
     heard: Object.keys((JSON.parse(localStorage.getItem('bi_v1')) || {}).read || {}).length,
     days: window.BI ? window.BI.goodDays() : 0 }));
@@ -294,8 +290,8 @@ check('demo', '?demo is a labelled sample with progress, and the real household 
   const after = await p.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; });
   const changed = Object.keys(Object.assign({}, before, after)).filter(k => k !== 'bi_device' && before[k] !== after[k]);
   if (changed.length) throw new Error('the demo touched the real household: ' + changed.join(', '));
-  const real = await p.evaluate(() => (document.querySelector('[data-bz=greet] strong') || {}).textContent || '');
-  if (/Meera|· sample/.test(real)) throw new Error('the real app now shows the sample child');
+  const real = await p.evaluate(() => (document.querySelector('.lk-head .lk-tag') || {}).textContent || '');
+  if (!real || /Meera/.test(real)) throw new Error('the real app now shows the sample child');
 });
 
 (async () => {

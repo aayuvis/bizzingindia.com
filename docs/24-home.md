@@ -1,5 +1,7 @@
 # 24 — Home, in the family's anatomy
 
+> **Today, since 24 December 2026, is drawn as docs/33 says.** What follows is why Home has one Continue and what the words on it promise; the three rows and Bee's geometry are history.
+
 FIX-INDIA B1 (home layout), B2 (one Continue), B3 (progress on home), A3 (time to first
 learning) and A5 (demo mode), against the Bizzing family standard §2, §4 and §14.
 

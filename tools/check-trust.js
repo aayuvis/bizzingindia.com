@@ -64,7 +64,7 @@ check('back', 'Back never leaves the app, and a shared link opens its screen', a
   await p.goBack(); await p.waitForTimeout(400);
   const back1 = await where(p);
   if (!back1.url.startsWith(base) || back1.hash !== '#/map')
-    throw new Error(`Back from Paathshala did not return to the map (landed on ${back1.url})`);
+    throw new Error(`Back from Learn did not return to the map (landed on ${back1.url})`);
   await p.goBack(); await p.waitForTimeout(400);
   const back2 = await where(p);
   if (!back2.url.startsWith(base) || !back2.app)
@@ -73,7 +73,7 @@ check('back', 'Back never leaves the app, and a shared link opens its screen', a
   await p.goto(base + '#/stories', { waitUntil: 'networkidle' });
   await p.waitForTimeout(500);
   const linked = await where(p);
-  /* the story shelves live inside Paathshala now (FIX-INDIA C1), so that tab lights */
+  /* the story shelves are a room of Learn, so that tab lights */
   if (!/#\/stories$/.test(linked.hash) || linked.view !== 'paath') throw new Error(`#/stories opened ${linked.hash} under ${linked.view || 'nothing'}`);
   await p.goBack(); await p.waitForTimeout(500);
   const out = await where(p);
@@ -220,12 +220,12 @@ check('pin', 'starting again, backups and the report are behind a PIN', async ({
     reset: !!document.querySelector('#main [data-act="reset"]'),
     dev: !!document.querySelector('#main [data-act="devmode"]'),
     backup: !!document.querySelector('#main [data-act="backup"]'),
-    door: !!document.querySelector('#main [data-act="go"][data-v="grown"]') }));
+    door: !!document.querySelector('#main [data-bz-act="lock"]') }));
   if (me.reset) throw new Error('"Start again" is on the child\'s own page');
   if (me.dev) throw new Error('the developer unlock is on the child\'s own page');
   if (me.backup) throw new Error('backups are on the child\'s own page');
   if (!me.door) throw new Error('there is no door to the grown-ups\' page');
-  await p.evaluate(() => document.querySelector('#main [data-act="go"][data-v="grown"]').click());
+  await p.evaluate(() => document.querySelector('#main [data-bz-act="lock"]').click());
   await p.waitForTimeout(400);
   const gate = await p.evaluate(() => ({ pad: document.querySelectorAll('.pinkey').length,
     reset: !!document.querySelector('#main [data-act="reset"]'),

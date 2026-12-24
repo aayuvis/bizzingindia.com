@@ -453,6 +453,8 @@ function serve() {
   return new Promise(r => s.listen(0, '127.0.0.1', () => r(s)));
 }
 const DESK = { width: 1280, height: 860 }, PHONE = { width: 390, height: 844 };
+/* one card at a time (docs/33): bring a card to the front, as a swipe does */
+const bring = async (p, id) => { await p.evaluate(id => { const c = document.querySelector(`.fd-card[data-fid="${id}"]`); c.parentNode.scrollTo({ left: c.offsetLeft - c.parentNode.firstElementChild.offsetLeft, behavior: 'instant' }); }, id); await p.waitForTimeout(350); };
 const openFeed = async p => { await p.evaluate(() => window.BI.go('feed')); await p.waitForSelector('.fd-end', { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(300); };
 
 check('screen', 'the page head, about twenty cards, the finished card; no counts or streaks; no sound before a tap; fits 390', async ({ p, base }) => {
@@ -464,15 +466,19 @@ check('screen', 'the page head, about twenty cards, the finished card; no counts
     await p.waitForTimeout(400);
     const r = await p.evaluate(() => {
       const cards = [...document.querySelectorAll('.fd-card:not(.fd-end)')];
-      return { head: !!document.querySelector('#main [data-bz=phead] h1'), n: cards.length, end: !!document.querySelector('.fd-end'),
+      return { head: (document.querySelector('#main h1') || {}).textContent === 'My Feed', x: !!document.querySelector('#main .lk-x[data-v="home"]'), n1: (document.querySelector('.fd-n') || {}).textContent,
+        front: [...document.querySelectorAll('.fd-list > .fd-card:not([inert])')].length, below: (document.querySelector('.fd-nav') || document.body).getBoundingClientRect().bottom - innerHeight, n: cards.length, end: !!document.querySelector('.fd-end'),
         last: document.querySelector('.fd-list') && document.querySelector('.fd-list').lastElementChild.classList.contains('fd-end'),
         why: cards.filter(c => (c.querySelector('.fd-why') || {}).textContent).length,
         badge: cards.filter(c => c.querySelector('.badge')).length, text: document.getElementById('main').innerText,
         sfx: window.IND_SFX ? window.IND_SFX.played.length : 0, music: window.IND_AUDIO && window.IND_AUDIO.playing ? window.IND_AUDIO.playing() : null,
         wide: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth,
-        maxw: Math.max(...cards.map(c => c.getBoundingClientRect().width)), tab: (document.querySelector('[data-bz=tab][aria-current="page"]') || {}).textContent };
+        maxw: Math.max(...cards.map(c => c.getBoundingClientRect().width)) };
     });
     if (!r.head) throw new Error('no page head');
+    if (!r.x) throw new Error('the feed has no ✕ back to Today');
+    if (r.front !== 1 || !/^1 of \d+$/.test(r.n1 || '')) throw new Error('not one card at a time: ' + r.front + ' in front, "' + r.n1 + '"');
+    if (r.below > 1) throw new Error('the card and its buttons do not fit the screen by ' + Math.round(r.below) + 'px');
     /* only the groups this session's cards live in: the feed is thousands of cards, and a session is twenty */
     const g = await p.evaluate(() => {
       const want = new Set((window.BI.S.feed.ids || []).map(x => 'feed-' + x.g));
@@ -489,8 +495,7 @@ check('screen', 'the page head, about twenty cards, the finished card; no counts
     if (FEED_COUNTER.test(r.text)) throw new Error('the feed counts likes, views or streaks');
     if (r.sfx || r.music) throw new Error('the feed made a sound before any tap: ' + JSON.stringify([r.sfx, r.music]));
     if (vp.width < 400 && r.wide > 0) throw new Error(`the feed is ${r.wide}px wider than the phone`);
-    if (vp.width > 900 && r.maxw > 561) throw new Error('a card is ' + r.maxw + 'px wide, not 560');
-    if (!/My Feed/.test(r.tab || '')) throw new Error('the My Feed tab is not lit on #/feed');
+    if (vp.width > 900 && r.maxw > 621) throw new Error('a card is ' + r.maxw + 'px wide, not 620');
   }
 });
 
@@ -519,6 +524,7 @@ check('play', 'a question: a first miss asks again and leaks nothing; a second n
              marked: [...c.querySelectorAll('.fd-opt.right')].map(b => +b.getAttribute('data-o')),
              live: [...c.querySelectorAll('[data-act="feedans"]:not([disabled])')].map(b => +b.getAttribute('data-o')),
              door: !!c.querySelector('.fd-go'), said: [...c.querySelectorAll('[role=status]')].map(e => e.innerText).join(' ') }; }, q);
+  await bring(p, q.id);
   await p.focus(`.fd-card[data-fid="${q.id}"] [data-act="feedans"][data-o="${wrongs[0]}"]`); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
   const once = await look();
   if (once.cont) throw new Error('a first miss held for Continue instead of a second try');
@@ -537,6 +543,7 @@ check('play', 'a question: a first miss asks again and leaks nothing; a second n
     if (!c) return null; const id = c.getAttribute('data-fid'); return { id, a: window.IND_FEED_BODY[id].play.a }; }, q);
   if (!q2) throw new Error('only one question in the feed');
   const c1 = await p.evaluate(() => window.BI.coins());
+  await bring(p, q2.id);
   await p.tap(`.fd-card[data-fid="${q2.id}"] [data-act="feedans"][data-o="${q2.a}"]`); await p.waitForTimeout(300);
   const r = await p.evaluate(q2 => ({ coins: window.BI.coins(), text: document.querySelector(`.fd-card[data-fid="${q2.id}"]`).innerText,
     paid: window.BI.S.feed.paid[q2.id] }), q2);
@@ -553,6 +560,7 @@ check('play', 'a question: a first miss asks again and leaks nothing; a second n
     if (!c) return null; const id = c.getAttribute('data-fid'), it = window.IND_FEED_BODY[id]; return { id, a: it.play.a, w: [0, 1, 2].filter(o => o !== it.play.a)[0] }; }, [q.id, q2.id]);
   if (q3) {
     const c3 = await p.evaluate(() => window.BI.coins());
+    await bring(p, q3.id);
     await p.tap(`.fd-card[data-fid="${q3.id}"] [data-act="feedans"][data-o="${q3.w}"]`); await p.waitForTimeout(250);
     await p.tap(`.fd-card[data-fid="${q3.id}"] [data-act="feedans"][data-o="${q3.a}"]`); await p.waitForTimeout(250);
     const r3 = await p.evaluate(q3 => ({ coins: window.BI.coins(), text: document.querySelector(`.fd-card[data-fid="${q3.id}"]`).innerText }), q3);
@@ -561,14 +569,22 @@ check('play', 'a question: a first miss asks again and leaks nothing; a second n
   }
 }, { touch: true });
 
-check('keys', 'j / k and the arrows move from card to card', async ({ p }) => {
+check('keys', 'the arrows, j / k and the two buttons turn the deck; only the card in front can be reached; the end is the end', async ({ p }) => {
   await openFeed(p);
-  await p.focus('.fd-card'); const f0 = await p.evaluate(() => document.activeElement.getAttribute('data-fid'));
-  await p.keyboard.press('j'); await p.keyboard.press('ArrowDown');
-  const f2 = await p.evaluate(() => [...document.querySelectorAll('.fd-card')].indexOf(document.activeElement));
-  await p.keyboard.press('k');
-  const f1 = await p.evaluate(() => [...document.querySelectorAll('.fd-card')].indexOf(document.activeElement));
-  if (!f0 || f2 !== 2 || f1 !== 1) throw new Error(`j/k moved focus to ${f2} then ${f1}, not 2 then 1`);
+  const at = () => p.evaluate(() => [...document.querySelectorAll('.fd-list > .fd-card')].findIndex(c => !c.hasAttribute('inert')));
+  const press = async k => { await p.keyboard.press(k); await p.waitForTimeout(650); };
+  const seen = [await at()];
+  await press('ArrowRight'); seen.push(await at()); await press('j'); seen.push(await at()); await press('k'); seen.push(await at()); await press('ArrowLeft'); seen.push(await at());
+  await p.click('.fd-next'); await p.waitForTimeout(650); seen.push(await at()); await p.click('.fd-prev'); await p.waitForTimeout(650); seen.push(await at());
+  if (seen.join() !== '0,1,2,1,0,1,0') throw new Error('→ j k ← Next Back went ' + seen.join());
+  /* it was read up to the third card: leaving and coming back does not start again */
+  await p.evaluate(() => { window.BI.go('home'); }); await p.waitForTimeout(300);
+  const left = await p.evaluate(() => (document.querySelector('[data-bz=feed]') || {}).innerText || '');
+  if (!/of \d+ cards left/.test(left)) throw new Error('Today does not say how many cards are left: ' + left);
+  await openFeed(p); if (await at() !== 2) throw new Error('coming back opened card ' + (await at()) + ', not the third');
+  await bring(p, 'end');
+  const e = await p.evaluate(() => ({ n: document.querySelector('.fd-n').textContent, next: document.querySelector('.fd-next').disabled }));
+  if (e.n !== 'Done' || !e.next) throw new Error('the finished card is not the end: ' + JSON.stringify(e));
 });
 
 check('lands', 'every card opens the screen of that very thing, with that thing first', async ({ p }) => {
@@ -649,14 +665,13 @@ check('whole', 'on a phone, the thing a card opens on is shown whole, never clip
   if (bad.length) throw new Error(bad.length + ' of ' + routes.length + ' landings clip the thing they name: ' + bad.slice(0, 4).join(' · '));
 });
 
-check('pin', 'the grown-up\'s switch takes the tab and the ☰ row away, and #/feed says it is off', async ({ p }) => {
+check('pin', 'the grown-up\'s switch takes the pile off Today, and #/feed says it is off', async ({ p }) => {
   await p.evaluate(() => window.BI.go('grown'));
   for (const d of '13571357') { await p.keyboard.press(d); await p.waitForTimeout(40); }
   await p.evaluate(() => window.BI.ready()); await p.waitForTimeout(400);
   await p.evaluate(() => document.querySelector('#main [data-act="feedtoggle"]').click()); await p.waitForTimeout(300);
-  const r = await p.evaluate(() => ({ tabs: [...document.querySelectorAll('[data-bz=tab]')].map(t => t.getAttribute('data-v')),
-    dr: [...document.querySelectorAll('[data-bz=drawer] a')].map(a => a.getAttribute('href')) }));
-  if (r.tabs.indexOf('feed') >= 0 || r.dr.indexOf('#/feed') >= 0) throw new Error('switched off, My Feed is still in the tabs or ☰');
+  await p.evaluate(() => window.BI.go('home')); await p.waitForTimeout(300);
+  if (await p.evaluate(() => !!document.querySelector('#main a[href="#/feed"], [data-bz=tab][data-v="feed"]'))) throw new Error('switched off, My Feed is still on Today');
   await p.evaluate(() => window.BI.go('feed')); await p.waitForTimeout(400);
   const t = await p.evaluate(() => ({ cards: document.querySelectorAll('.fd-card').length, text: document.getElementById('main').innerText }));
   if (t.cards || !/switched off/.test(t.text)) throw new Error('#/feed still shows cards when it is switched off');

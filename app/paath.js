@@ -121,13 +121,9 @@
      an alt line, because an uncredited picture is the thing docs/05 forbids. */
   var CSS = [
     '.pa-wrap{display:flex;flex-direction:column;gap:0}',
-    /* PAPER. The first atlas draft had no surface of its own, so ten plates and their
-       titles sat straight on the page's world artwork — a bazaar mural ran through "My
-       India" and the rows nearest the bunting read lighter than the rest. Every other
-       view in this app sits on a `.card` for exactly this reason. An atlas is printed on
-       paper anyway, so the surface is the design rather than a patch on it. */
-    '.pa-paper{background:var(--card);border:1px solid var(--line);' +
-      'border-radius:var(--radius-xl,20px);padding:26px 28px;box-shadow:var(--shadow)}',
+    /* a page of reading sits on one block */
+    '.pa-paper{background:var(--card);border:0;' +
+      'border-radius:var(--radius-xl,20px);padding:26px 28px;}',
     '@media (max-width:620px){.pa-paper{padding:16px 13px;border-radius:14px}}',
 
     /* ---------- the masthead ---------- */
@@ -141,113 +137,95 @@
     '@media (min-width:820px){' +
       '.pa-mast{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:32px;align-items:end}' +
       '.pa-mast>.pa-kick,.pa-mast>h2,.pa-mast>.pa-lead{grid-column:1}' +
-      '.pa-mast>.pa-tally{grid-column:2;grid-row:1/span 3;align-self:end;margin:0;' +
-        'justify-content:flex-end}}',
-    '.pa-kick{font:800 11px/1.4 var(--body);letter-spacing:.18em;text-transform:uppercase;' +
+      '}',
+    '.pa-kick{font:800 13px/1.4 var(--body);' +
       'color:var(--text2);margin:0 0 8px}',
-    '.pa-mast h2{font:800 clamp(30px,5vw,46px)/1.02 var(--display,Georgia,serif);' +
+    '.pa-mast h2{font:800 clamp(30px,5vw,46px)/1.02 var(--display);' +
       'margin:0 0 8px;letter-spacing:-.015em}',
     '.pa-lead{color:var(--text2);margin:0;max-width:58ch;font-size:15px;line-height:1.6}',
-    '.pa-lede2{color:var(--muted);margin:12px 0 0;max-width:62ch;font-size:12.5px;line-height:1.6}',
-    '.pa-tally{display:flex;gap:20px;flex-wrap:wrap;margin:16px 0 0;padding:0;list-style:none}',
-    '.pa-tally li{font:800 10.5px/1.3 var(--body);letter-spacing:.13em;text-transform:uppercase;' +
-      'color:var(--muted)}',
-    '.pa-tally b{display:block;font:800 22px/1.1 var(--display,Georgia,serif);color:var(--text);' +
-      'letter-spacing:-.01em;text-transform:none;margin-bottom:2px}',
-
+    '.pa-lede2{color:var(--muted);margin:12px 0 0;max-width:62ch;font-size:13px;line-height:1.6}',
     /* ---------- a course plate ---------- */
-    /* Rules, not boxes. Ten bordered cards in a grid is a settings screen; ten plates
-       separated by a hairline is a contents page, and the pictures do the dividing. */
-    '.pa-plates{display:flex;flex-direction:column;gap:0}',
-    '.pa-card{display:grid;grid-template-columns:200px 1fr;gap:22px;align-items:start;' +
-      'width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);' +
-      'background:none;padding:22px 6px;cursor:pointer;position:relative;font:inherit;color:inherit}',
-    '.pa-card:first-child{padding-top:6px}',
-    '.pa-card:hover{background:var(--ground2)}',
-    '.pa-card:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}',
-    '.pa-fig{display:block;position:relative;aspect-ratio:4/3;border-radius:3px;overflow:hidden;' +
-      'background:var(--ground2);box-shadow:0 1px 3px rgba(30,20,64,.18)}',
-    '.pa-fig img{width:100%;height:100%;object-fit:cover;display:block}',
-    '.pa-no{position:absolute;left:0;top:0;background:var(--text);color:var(--card);' +
-      'font:800 10px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;padding:6px 9px}',
-    '.pa-body{display:block;min-width:0}',
-    '.pa-body b{display:block;font:800 clamp(20px,2.5vw,26px)/1.12 var(--display,Georgia,serif);' +
-      'letter-spacing:-.015em;margin:0 0 6px}',
-    '.pa-sub{display:block;font:800 10.5px/1.3 var(--body);letter-spacing:.14em;' +
-      'text-transform:uppercase;color:var(--accent-ink,var(--accent));margin:0 0 5px}',
-    '.pa-t{display:block;margin:0;font-size:14px;line-height:1.55;color:var(--text2);max-width:58ch}',
-    '.pa-meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:11px}',
-    '.pa-pill{font:700 11px/1.3 var(--body);letter-spacing:.07em;text-transform:uppercase;' +
+    '.pa-wrap>.backlink{align-self:flex-start}',
+    '.pa-plates{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}',
+    '.pa-card{display:flex;flex-direction:column;width:100%;padding:0;border:0;border-radius:22px;overflow:hidden;' +
+      'background:var(--card);color:var(--text);font:inherit;text-align:left;cursor:pointer}',
+    '.pa-card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}',
+    '.pa-card.here{background:var(--tint)}',
+    '.pa-fig{display:block;position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--card2)}',
+    '.pa-fig img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}',
+    '.pa-lk{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(20,16,26,.78);color:#fff}',
+    '.pa-body{display:flex;flex-direction:column;gap:3px;min-width:0;padding:14px 18px 17px}',
+    '.pa-body b{font:900 23px/1.12 var(--display);letter-spacing:-.02em}',
+    '.pa-sub{font-size:16px;line-height:1.35;color:var(--text2)}',
+    '.pa-meta{margin-top:4px;font-size:15px;line-height:1.35;color:var(--muted)}',
+    '@media (min-width:640px){.pa-plates{grid-template-columns:repeat(2,minmax(0,1fr))}}',
+    '@media (min-width:1100px){.pa-plates{grid-template-columns:repeat(3,minmax(0,1fr))}}',
+    '.pa-pill{font:700 13px/1.3 var(--body);' +
       'color:var(--muted);display:inline-flex;align-items:center;gap:4px}',
     '.pa-pill.on{color:var(--accent)}',
     '.pa-pill.lock{color:var(--text2)}',
     '.pa-pill svg{flex:none}',
-    '.pa-badge{font:800 10.5px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;' +
-      'padding:5px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--text2);' +
+    '.pa-badge{font:800 13px/1 var(--body);' +
+      'padding:5px 9px;border-radius:999px;border:0;color:var(--text2);' +
       'background:var(--card2)}',
     '.pa-badge.katha,.pa-badge.dharma{color:#7f4f10;background:#fdf3e2;border-color:#f0dcb8}',
     '.pa-badge.itihaas{color:#2a5b9e;background:#eaf1fb;border-color:#c9dcf2}',
     '.pa-badge.aaj{color:#1a7a54;background:#e7f6ef;border-color:#bfe6d5}',
-    '.pa-bar{display:block;height:2px;background:var(--line);margin-top:12px;max-width:240px}',
-    '.pa-bar.wide{max-width:none;margin-top:16px}',
-    '.pa-bar i{display:block;height:100%;background:var(--accent)}',
-    '@media (max-width:620px){' +
-      '.pa-card{grid-template-columns:104px 1fr;gap:14px;padding:16px 2px}' +
-      '.pa-fig{aspect-ratio:1/1}' +
-      '.pa-no{font-size:8.5px;padding:4px 6px;letter-spacing:.1em}' +
-      '.pa-tally{gap:14px}.pa-tally b{font-size:18px}}',
+    '.pa-bar{display:block;height:8px;border-radius:8px;overflow:hidden;background:var(--mist);margin:8px 0 2px}',
+    '.pa-bar.wide{margin-top:16px}',
+    '.pa-bar i{display:block;height:100%;border-radius:8px;background:var(--accent)}',
 
     /* ---------- the chapter opener ---------- */
-    '.pa-hero{position:relative;border-radius:4px;overflow:hidden;margin:0 0 10px;' +
+    '.pa-hero{position:relative;border-radius:16px;overflow:hidden;margin:0 0 10px;' +
       'background:var(--ground2);min-height:clamp(168px,21vw,238px);display:flex;align-items:flex-end}',
     '.pa-hero img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover}',
     '.pa-scrim{position:relative;width:100%;padding:36px 22px 18px;' +
       'background:linear-gradient(to top,rgba(20,13,34,.94) 0%,rgba(20,13,34,.74) 46%,rgba(20,13,34,0) 100%);' +
       'color:#fff}',
-    '.pa-scrim h2{font:800 clamp(27px,4.6vw,42px)/1.04 var(--display,Georgia,serif);' +
+    '.pa-scrim h2{font:800 clamp(27px,4.6vw,42px)/1.04 var(--display);' +
       'margin:0 0 6px;letter-spacing:-.02em;color:#fff}',
     '.pa-scrim .pa-kick{color:rgba(255,255,255,.92);margin-bottom:6px;text-shadow:0 1px 3px rgba(0,0,0,.7)}',
     '.pa-scrim .pa-sub{color:#f3c98b;margin:0 0 8px}',
     '.pa-scrim p{margin:0;max-width:58ch;font-size:14px;line-height:1.55;color:rgba(255,255,255,.92)}',
-    '.pa-credit{font:700 10.5px/1.4 var(--body);color:var(--muted);margin:0 0 20px;' +
-      'text-align:right;letter-spacing:.04em}',
+    '.pa-credit{font:700 13px/1.4 var(--body);color:var(--muted);margin:0 0 20px;' +
+      'text-align:right;}',
 
     /* ---------- the parts ---------- */
     '.pa-secthead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;' +
       'margin:28px 0 2px;border-bottom:2px solid var(--text);padding-bottom:7px}',
-    '.pa-secthead h3{font:800 17px/1.1 var(--display,Georgia,serif);margin:0}',
-    '.pa-secthead span{font:800 10.5px/1.3 var(--body);letter-spacing:.13em;' +
-      'text-transform:uppercase;color:var(--muted);flex:none}',
+    '.pa-secthead h3{font:800 17px/1.1 var(--display);margin:0}',
+    '.pa-secthead span{font:800 13px/1.3 var(--body);' +
+      'color:var(--muted);flex:none}',
     '.pa-mods{display:flex;flex-direction:column;gap:0}',
     '.pa-mod{display:grid;grid-template-columns:58px 1fr;gap:16px;' +
-      'border-bottom:1px solid var(--line);padding:20px 2px}',
-    '.pa-modno{font:800 34px/.95 var(--display,Georgia,serif);color:var(--line2);' +
+      'padding:20px 2px}',
+    '.pa-modno{font:800 34px/.95 var(--display);color:var(--line2);' +
       'text-align:right;font-variant-numeric:lining-nums}',
     '.pa-mod.learned .pa-modno{color:var(--accent)}',
     '.pa-modbody{min-width:0}',
-    '.pa-mod h4{margin:0 0 4px;font:800 18px/1.2 var(--display,Georgia,serif)}',
+    '.pa-mod h4{margin:0 0 4px;font:800 18px/1.2 var(--display)}',
     '.pa-obj{margin:0 0 12px;font-size:13px;line-height:1.5;color:var(--muted)}',
     '.pa-obj b{color:var(--text);font-weight:700}',
     '.pa-less{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}',
     '.pa-l{display:inline-flex;gap:8px;align-items:center;text-align:left;' +
-      'border:1px solid var(--line);cursor:pointer;background:var(--card);border-radius:3px;' +
+      'border:0;cursor:pointer;background:var(--card);border-radius:16px;' +
       'padding:8px 11px;min-height:38px;font:inherit;color:inherit}',
     '.pa-l:hover{border-color:var(--accent);background:var(--accent-soft)}',
     '.pa-l:focus-visible{outline:2px solid var(--accent);outline-offset:1px}',
-    '.pa-l .k{font:800 9px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;' +
+    '.pa-l .k{font:800 13px/1 var(--body);' +
       'color:var(--muted);flex:none}',
     /* a check is the only lesson that can write to the record, so it is marked */
     '.pa-l.c{border-left:3px solid var(--accent2)}',
     '.pa-l.done .k{color:var(--accent)}',
     '.pa-l.done{border-color:var(--accent-soft);background:var(--accent-soft)}',
-    '.pa-l span:not(.k){font:700 12.5px/1.2 var(--body)}',
-    '.pa-l i{font-style:normal;font-size:10.5px;color:var(--muted)}',
+    '.pa-l span:not(.k){font:700 13px/1.2 var(--body)}',
+    '.pa-l i{font-style:normal;font-size:13px;color:var(--muted)}',
     '.pa-proj{border-left:3px solid var(--accent2);padding:2px 0 2px 14px;margin:12px 0 0}',
-    '.pa-proj h5{margin:0 0 4px;font:800 10px/1 var(--body);letter-spacing:.14em;' +
-      'text-transform:uppercase;color:var(--muted)}',
-    '.pa-proj b{display:block;font:800 15px/1.25 var(--display,Georgia,serif);margin:0 0 5px}',
+    '.pa-proj h5{margin:0 0 4px;font:800 13px/1 var(--body);' +
+      'color:var(--muted)}',
+    '.pa-proj b{display:block;font:800 15px/1.25 var(--display);margin:0 0 5px}',
     '.pa-proj p{margin:0 0 8px;font-size:13px;line-height:1.55;color:var(--text2)}',
-    '.pa-made{font-size:11.5px;color:var(--muted);margin:0 0 9px;font-style:italic}',
+    '.pa-made{font-size:13px;color:var(--muted);margin:0 0 9px;font-style:italic}',
     '@media (max-width:620px){.pa-mod{grid-template-columns:34px 1fr;gap:11px;padding:16px 2px}' +
       '.pa-modno{font-size:23px}.pa-scrim{padding:34px 15px 17px}}',
 
@@ -257,30 +235,30 @@
        A shut stage is not dimmed, it is CLOSED and says what opens it; dimming a
        paragraph is the readable rule broken, and dimming a lock is how a child decides
        the app is broken rather than that they have not got there yet. */
-    '.pa-stage{border-top:1px solid var(--line);padding:13px 0 0;margin:12px 0 0}',
+    '.pa-stage{padding:13px 0 0;margin:12px 0 0}',
     '.pa-stage:first-of-type{border-top:0;padding-top:0;margin-top:2px}',
     '.pa-stagehead{display:flex;align-items:baseline;gap:9px;margin:0 0 9px}',
     '.pa-sno{flex:none;width:19px;height:19px;border-radius:50%;background:var(--text);' +
-      'color:var(--card);font:800 11px/19px var(--body);text-align:center}',
+      'color:var(--card);font:800 13px/19px var(--body);text-align:center}',
     '.pa-stage.shut .pa-sno{background:var(--line2);color:var(--card)}',
-    '.pa-stagehead b{font:800 13px/1.2 var(--body);letter-spacing:.02em}',
-    '.pa-stagehead span{font:700 10.5px/1.3 var(--body);letter-spacing:.1em;' +
-      'text-transform:uppercase;color:var(--muted)}',
-    '.pa-note{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}',
+    '.pa-stagehead b{font:800 13px/1.2 var(--body);}',
+    '.pa-stagehead span{font:700 13px/1.3 var(--body);' +
+      'color:var(--muted)}',
+    '.pa-note{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}',
     '.pa-note.ok{color:var(--accent)}',
-    '.pa-shutsay{margin:0;font-size:12.5px;line-height:1.55;color:var(--text2);' +
+    '.pa-shutsay{margin:0;font-size:13px;line-height:1.55;color:var(--text2);' +
       'display:flex;gap:7px;align-items:flex-start}',
     '.pa-shutsay svg{flex:none;margin-top:2px}',
-    '.pa-pname{display:block;font:800 15px/1.25 var(--display,Georgia,serif);margin:12px 0 5px}',
+    '.pa-pname{display:block;font:800 15px/1.25 var(--display);margin:12px 0 5px}',
 
     /* the door into the workshop — the one thing on a part that is done in the app */
     '.pa-open{display:block;width:100%;text-align:left;border:1px solid var(--accent);' +
-      'background:var(--accent-soft);border-radius:4px;padding:11px 13px;cursor:pointer;' +
+      'background:var(--accent-soft);border-radius:16px;padding:11px 13px;cursor:pointer;' +
       'font:inherit;color:inherit;margin:0 0 4px}',
     '.pa-open:hover{background:var(--card);box-shadow:0 2px 10px rgba(30,20,64,.10)}',
     '.pa-open:focus-visible{outline:2px solid var(--accent);outline-offset:1px}',
-    '.pa-open b{display:block;font:800 14.5px/1.3 var(--display,Georgia,serif);margin:2px 0 2px}',
-    '.pa-open i{display:block;font-style:normal;font-size:11.5px;color:var(--muted)}',
+    '.pa-open b{display:block;font:800 14.5px/1.3 var(--display);margin:2px 0 2px}',
+    '.pa-open i{display:block;font-style:normal;font-size:13px;color:var(--muted)}',
     '.pa-open .pa-pill{margin-top:6px}',
 
     /* ============================== THE COURSE ATLAS ==============================
@@ -291,12 +269,12 @@
     /* on paper, like every title in the app: on a world's backdrop its kicker read at 2:1 */
     '.pa-atitle{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;' +
       'flex-wrap:wrap;margin:0 0 12px;padding:12px 16px;background:var(--card);' +
-      'border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}',
-    '.pa-atitle h2{font:800 clamp(24px,3.6vw,34px)/1.08 var(--display,Georgia,serif);margin:0;' +
+      'border:0;border-radius:16px;}',
+    '.pa-atitle h2{font:800 clamp(24px,3.6vw,34px)/1.08 var(--display);margin:0;' +
       'letter-spacing:-.015em}',
     '.pa-atools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}',
-    '.pa-tpill{display:inline-flex;align-items:center;gap:5px;font:700 11.5px/1 var(--body);' +
-      'padding:8px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);' +
+    '.pa-tpill{display:inline-flex;align-items:center;gap:5px;font:700 13px/1 var(--body);' +
+      'padding:8px 12px;border-radius:999px;background:var(--card);border:0;' +
       'color:var(--text2);min-height:32px}',
     '.pa-tpill.act{cursor:pointer;color:var(--accent);border-color:var(--accent)}',
     '.pa-tpill.act:hover{background:var(--accent-soft)}',
@@ -316,13 +294,13 @@
       'radial-gradient(ellipse at center,rgba(20,13,34,.12) 0%,rgba(20,13,34,.46) 100%)}',
     '.pa-route{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;' +
       'filter:drop-shadow(0 1px 3px rgba(24,14,4,.55))}',
-    '.pa-pin{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;' +
+    '.pa-pin{position:absolute;width:max-content;transform:translate(-50%,-50%);display:grid;justify-items:center;' +
       'gap:5px;z-index:2;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}',
     '.pa-pin:focus-visible .pa-dot{outline:3px solid #FFD24D;outline-offset:3px}',
     '.pa-dot{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;' +
       'background:rgba(22,30,34,.6);border:2px solid rgba(255,255,255,.82);' +
       'box-shadow:0 4px 12px rgba(10,20,24,.45);color:#fff;overflow:hidden;' +
-      'font:800 15px/1 var(--display,Georgia,serif)}',
+      'font:800 15px/1 var(--display)}',
     '.pa-dot img,.pa-dot svg{width:36px;height:36px;display:block}',
     '.pa-pin.cur{z-index:3}',
     '.pa-pin.cur .pa-dot{width:56px;height:56px;border-color:#fff;' +
@@ -333,25 +311,25 @@
     '.pa-pin.part .pa-dot{border-color:#FFD24D}',
     '.pa-chip{display:grid;background:rgba(14,24,28,.8);color:#fff;border-radius:12px;padding:5px 10px;' +
       'text-align:center;border:1px solid rgba(255,255,255,.18);max-width:132px}',
-    '.pa-chip b{font:800 12px/1.2 var(--display,Georgia,serif);display:-webkit-box;' +
+    '.pa-chip b{font:800 13px/1.2 var(--display);display:-webkit-box;' +
       '-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
-    '.pa-chip i{font-style:normal;font-size:10.5px;opacity:.85;font-weight:700;margin-top:1px}',
+    '.pa-chip i{font-style:normal;font-size:13px;opacity:.85;font-weight:700;margin-top:1px}',
     '.pa-pin.cur .pa-chip{border-color:color-mix(in srgb,var(--ja) 70%,#fff)}',
     '.pa-pin:hover .pa-chip{background:rgba(14,24,28,.94)}',
     /* on paper, like everything else that is read — the mural runs under this line */
     '.pa-here{margin:10px 0 0;padding:10px 14px;font-size:13px;color:var(--muted);' +
-      'background:var(--card);border:1px solid var(--line);border-radius:14px}',
+      'background:var(--card);border:0;border-radius:14px}',
     '.pa-here b{color:var(--text)}',
-    '.pa-herecred{display:block;margin-top:4px;font:700 10.5px/1.4 var(--body);color:var(--muted);' +
-      'letter-spacing:.03em}',
+    '.pa-herecred{display:block;margin-top:4px;font:700 13px/1.4 var(--body);color:var(--muted);' +
+      '}',
     '.pa-atlas .pa-here{margin-bottom:16px}',
-    '@media (max-width:620px){.pa-chip{max-width:108px;padding:4px 7px}.pa-chip b{font-size:11px}' +
+    '@media (max-width:620px){.pa-chip{max-width:108px;padding:4px 7px}.pa-chip b{font-size:13px}' +
       '.pa-dot{width:38px;height:38px}.pa-pin.cur .pa-dot{width:48px;height:48px}' +
       '.pa-pin.cur .pa-dot img,.pa-pin.cur .pa-dot svg{width:40px;height:40px}}',
 
     /* a part: the painted banner */
     '.pa-act{position:relative;border-radius:18px;overflow:hidden;background:var(--card);margin:0 0 8px;' +
-      'box-shadow:0 0 0 1px var(--line),0 2px 6px rgba(12,30,34,.04),0 14px 34px rgba(12,30,34,.06)}',
+      '}',
     '.pa-act.here{box-shadow:0 0 0 2px color-mix(in srgb,var(--ja) 65%,var(--line)),0 14px 34px rgba(12,30,34,.10)}',
     '.pa-actban{position:relative;display:block;width:100%;height:86px;border:0;padding:0;' +
       'cursor:pointer;text-align:left;font:inherit;' +
@@ -367,7 +345,7 @@
       'color:rgba(255,255,255,.26);font-size:34px;line-height:1.7;white-space:nowrap;overflow:hidden;' +
       'max-width:62%;justify-content:flex-end;pointer-events:none}',
     '.pa-act.open .pa-actwords{font-size:42px}',
-    '.pa-actwords.num{font:800 86px/1 var(--display,Georgia,serif);color:rgba(255,255,255,.16);' +
+    '.pa-actwords.num{font:800 86px/1 var(--display);color:rgba(255,255,255,.16);' +
       'letter-spacing:-.04em}',
     '.pa-act.open .pa-actwords.num{font-size:112px}',
     '.pa-actban.words .pa-actscrim{background:linear-gradient(90deg,rgba(14,22,26,.34) 0%,rgba(14,22,26,0) 55%)}',
@@ -377,27 +355,27 @@
       'rgba(14,22,26,.20) 0%,rgba(14,22,26,.30) 45%,rgba(14,22,26,.82) 100%)}',
     '.pa-actrow{position:absolute;left:16px;right:16px;bottom:12px;display:flex;align-items:flex-end;gap:12px}',
     '.pa-actno{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;' +
-      'background:rgba(255,255,255,.92);color:#1d1a16;font:800 17px/1 var(--display,Georgia,serif);' +
+      'background:rgba(255,255,255,.92);color:#1d1a16;font:800 17px/1 var(--display);' +
       'box-shadow:0 3px 8px rgba(0,0,0,.35)}',
     /* the part you are on: a white disc ringed in the course colour — white on a light
        course colour read at 2:1 (FIX-INDIA L5) */
     '.pa-act.here .pa-actno{background:#fff;color:#1d1a16;box-shadow:0 0 0 3px var(--ja),0 3px 8px rgba(0,0,0,.35)}',
     '.pa-acttext{flex:1;min-width:0;display:grid}',
-    '.pa-acttext b{font:800 18px/1.15 var(--display,Georgia,serif);color:#fff;' +
+    '.pa-acttext b{font:800 18px/1.15 var(--display);color:#fff;' +
       'text-shadow:0 1px 3px rgba(0,0,0,.85),0 2px 10px rgba(0,0,0,.6)}',
-    '.pa-acttext i{font-style:normal;font:700 11.5px/1.3 var(--body);color:rgba(255,255,255,.9);' +
-      'text-shadow:0 1px 4px rgba(0,0,0,.6);margin-top:3px;letter-spacing:.02em}',
+    '.pa-acttext i{font-style:normal;font:700 13px/1.3 var(--body);color:rgba(255,255,255,.9);' +
+      'text-shadow:0 1px 4px rgba(0,0,0,.6);margin-top:3px;}',
     '.pa-ring{position:relative;display:inline-grid;place-items:center;flex:none}',
     '.pa-ring svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}',
-    '.pa-ring b{position:relative;font:800 11px/1 var(--display,Georgia,serif);color:#fff;' +
+    '.pa-ring b{position:relative;font:800 13px/1 var(--display);color:#fff;' +
       'text-shadow:0 1px 3px rgba(0,0,0,.6)}',
 
     /* the rail */
     '.pa-railwrap{padding:14px 16px 16px}',
     '.pa-railwrap .pa-obj{margin:0 0 10px;font-size:13px}',
     '.pa-rail{position:relative}',
-    '.pa-railline{position:absolute;left:17px;top:24px;bottom:24px;width:2px;border-radius:2px;background:var(--line)}',
-    '.pa-railline span{position:absolute;left:0;right:0;top:0;border-radius:2px;' +
+    '.pa-railline{position:absolute;left:17px;top:24px;bottom:24px;width:2px;border-radius:16px;background:var(--line)}',
+    '.pa-railline span{position:absolute;left:0;right:0;top:0;border-radius:16px;' +
       'background:linear-gradient(180deg,#FFD24D,#E0922E);box-shadow:0 0 8px rgba(240,180,41,.45)}',
     '.pa-stop{position:relative;display:block;width:100%;text-align:left;padding:10px 12px 10px 52px;' +
       'margin:0 0 2px;border-radius:14px;font:inherit;color:inherit;background:transparent;border:0;' +
@@ -411,8 +389,8 @@
       'box-shadow:0 0 0 1px color-mix(in srgb,var(--ja) 45%,var(--line)),0 6px 18px rgba(12,30,34,.12)}',
     'div.pa-stop.cur:hover{background:linear-gradient(150deg,color-mix(in srgb,var(--ja) 14%,var(--card)),var(--card) 62%)}',
     '.pa-med{position:absolute;left:0;top:12px;width:36px;height:36px;border-radius:50%;display:grid;' +
-      'place-items:center;z-index:2;font:800 14px/1 var(--display,Georgia,serif);background:var(--card);' +
-      'border:1.5px solid var(--line2);color:var(--muted);overflow:hidden}',
+      'place-items:center;z-index:2;font:800 14px/1 var(--display);background:var(--card2);' +
+      'border:0;color:var(--muted);overflow:hidden}',
     '.pa-stop.cur .pa-med{top:16px}',
     '.pa-med img,.pa-med svg{width:30px;height:30px;display:block}',
     '.pa-med.passed{background:linear-gradient(160deg,#FFD24D,#E0922E);color:#4A2E00;border:0;' +
@@ -422,26 +400,26 @@
     '.pa-med.chk{border-style:dashed}',
     '.pa-med.locked{background:var(--ground2)}',
     '.pa-stbody{display:grid;gap:2px;min-width:0}',
-    '.pa-sttag{font:800 10px/1.3 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}',
+    '.pa-sttag{font:800 13px/1.3 var(--body);color:var(--muted)}',
     '.pa-stop.cur .pa-sttag{color:color-mix(in srgb,var(--ja) 55%,#000)}',
-    '.pa-sttitle{font:600 15px/1.25 var(--display,Georgia,serif)}',
+    '.pa-sttitle{font:600 15px/1.25 var(--display)}',
     '.pa-stop.cur .pa-sttitle{font-weight:800;font-size:17px}',
     '.pa-stop.passed .pa-sttitle{font-weight:700}',
     '.pa-stop.locked .pa-sttitle{color:var(--text2)}',
-    '.pa-stblurb{font-size:12.5px;line-height:1.5;margin-top:5px;color:var(--text2);max-width:56ch}',
+    '.pa-stblurb{font-size:13px;line-height:1.5;margin-top:5px;color:var(--text2);max-width:56ch}',
     '.pa-stgo{display:inline-flex;align-items:center;margin-top:11px;padding:10px 18px;border-radius:999px;' +
-      'background:var(--accent);color:#fff;font:800 13.5px/1 var(--body);justify-self:start}',
+      'background:var(--accent);color:var(--on-accent);font:800 13.5px/1 var(--body);justify-self:start}',
     '.pa-strow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}',
     '.pa-go{display:inline-flex;align-items:center;padding:10px 16px;border-radius:999px;min-height:40px;' +
-      'background:var(--accent);color:#fff;font:800 13px/1 var(--body);border:0;cursor:pointer}',
-    '.pa-go.ghost{background:var(--card);color:var(--text);box-shadow:0 0 0 1px var(--line2)}',
+      'background:var(--accent);color:var(--on-accent);font:800 13px/1 var(--body);border:0;cursor:pointer}',
+    '.pa-go.ghost{background:var(--card);color:var(--text);}',
     '.pa-go:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}',
 
     /* ON PAPER. The first atlas left this on the page itself, and the bazaar mural ran
        through "Why this course" — the same fault the hub had before it got .pa-paper. */
-    '.pa-afoot{margin:18px 0 0;padding:16px 20px;border:1px solid var(--line);border-radius:18px;' +
-      'background:var(--card);box-shadow:var(--shadow);' +
-      'font-size:12.5px;line-height:1.6;color:var(--muted)}',
+    '.pa-afoot{margin:18px 0 0;padding:16px 20px;border:0;border-radius:18px;' +
+      'background:var(--card);' +
+      'font-size:13px;line-height:1.6;color:var(--muted)}',
     '.pa-afoot p{margin:0 0 8px}',
     '.pa-afoot b{color:var(--text2)}',
     '.pa-afoot ul{margin:0;padding-left:18px}',
@@ -449,16 +427,16 @@
     '.py-hero{position:relative;display:flex;align-items:flex-end;gap:22px;min-height:340px;margin:0 0 12px;' +
       'padding:26px 28px;border-radius:24px;overflow:hidden;color:#fff;' +
       'background:var(--plate) center 32%/cover no-repeat;background-color:#2a1d10;' +
-      'box-shadow:0 0 0 1px var(--line),0 18px 44px rgba(20,12,4,.22)}',
+      '}',
     '.py-scrim{position:absolute;top:0;right:0;bottom:0;left:0;background:' +
       'linear-gradient(90deg,rgba(18,10,4,.88) 0%,rgba(18,10,4,.72) 46%,rgba(18,10,4,.18) 100%),' +
       'linear-gradient(0deg,rgba(18,10,4,.55) 0%,rgba(18,10,4,0) 45%)}',
     '.py-herobody{position:relative;flex:1;min-width:0;max-width:640px}',
-    '.py-kick{margin:0 0 6px;font:800 11.5px/1.3 var(--body);letter-spacing:.18em;text-transform:uppercase;color:#FFD9A0}',
+    '.py-kick{margin:0 0 6px;font:800 13px/1.3 var(--body);color:#FFD9A0}',
     '.py-deva{margin:0;font:700 clamp(30px,4.4vw,44px)/1.7 "Mukta","Noto Sans Devanagari",var(--body);color:#fff;' +
       'text-shadow:0 2px 12px rgba(0,0,0,.5)}',
     '.py-deva.small{font-size:24px;color:var(--text);text-shadow:none;line-height:1.7}',
-    '.py-chtitle{margin:0 0 4px;font:800 clamp(19px,2.4vw,24px)/1.2 var(--display,Georgia,serif);color:#fff}',
+    '.py-chtitle{margin:0 0 4px;font:800 clamp(19px,2.4vw,24px)/1.2 var(--display);color:#fff}',
     '.py-range{margin:0 0 16px;font:600 14px/1.5 var(--body);color:rgba(255,255,255,.88)}',
     '.py-strip{display:flex;gap:6px;flex-wrap:wrap;list-style:none;margin:0 0 16px;padding:0}',
     '.py-step{display:flex;align-items:center;gap:8px;padding:7px 11px 7px 8px;border-radius:12px;' +
@@ -467,12 +445,12 @@
     '.py-step.done{background:rgba(123,211,161,.20);border-color:rgba(123,211,161,.7)}',
     '.py-step.locked{opacity:.78}',
     '.py-stepdot{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;' +
-      'font:800 11px/1 var(--body);background:rgba(255,255,255,.18);color:#fff}',
+      'font:800 13px/1 var(--body);background:rgba(255,255,255,.18);color:#fff}',
     '.py-step.cur .py-stepdot{background:#FFD24D;color:#2a1d10}',
     '.py-step.done .py-stepdot{background:#7BD3A1;color:#10301f}',
     '.py-steptxt{display:grid;min-width:0}',
-    '.py-steptxt i{font:800 10px/1.2 var(--body);letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:rgba(255,255,255,.75)}',
-    '.py-steptxt b{font:700 12.5px/1.3 var(--body);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}',
+    '.py-steptxt i{font:800 13px/1.2 var(--body);font-style:normal;color:rgba(255,255,255,.75)}',
+    '.py-steptxt b{font:700 13px/1.3 var(--body);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}',
     '.py-gorow{display:flex;gap:10px;flex-wrap:wrap}',
     '.py-go{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border:0;border-radius:999px;' +
       'background:#FFD24D;color:#2a1d10;font:800 15px/1.2 var(--body);cursor:pointer;' +
@@ -484,69 +462,69 @@
     '.py-ring svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}',
     '.py-ringface{position:relative;display:block;margin-bottom:26px}',
     '.py-ringface svg,.py-ringface img{position:static;width:52px;height:52px}',
-    '.py-ringtxt{position:absolute;bottom:30px;left:0;right:0;text-align:center;font:600 11px/1.2 var(--body);color:rgba(255,255,255,.9)}',
-    '.py-ringtxt b{display:block;font:800 22px/1 var(--display,Georgia,serif);color:#fff}',
-    '.py-warn{margin:0 0 14px;padding:12px 16px;border-radius:14px;border:1px dashed var(--line2,var(--line));' +
-      'background:var(--card);color:var(--text);font-size:13.5px;line-height:1.55}',
+    '.py-ringtxt{position:absolute;bottom:30px;left:0;right:0;text-align:center;font:600 13px/1.2 var(--body);color:rgba(255,255,255,.9)}',
+    '.py-ringtxt b{display:block;font:800 22px/1 var(--display);color:#fff}',
+    '.py-warn{margin:0 0 14px;padding:12px 16px;border-radius:14px;border:0;' +
+      'background:var(--card2);color:var(--text);font-size:13.5px;line-height:1.55}',
     '.py-warn summary{cursor:pointer;color:var(--text2)}',
     '.py-warn p{margin:8px 0 0;color:var(--text)}',
-    '.py-head{margin:18px 0 10px;padding:12px 16px;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px var(--line)}',
-    '.py-h{margin:0;font:800 21px/1.2 var(--display,Georgia,serif);color:var(--text)}',
+    '.py-head{margin:18px 0 10px;padding:12px 16px;border-radius:16px;background:var(--card);}',
+    '.py-h{margin:0;font:800 21px/1.2 var(--display);color:var(--text)}',
     '.py-sub{margin:2px 0 0;font-size:13.5px;color:var(--text2)}',
     '.py-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;margin:4px 0 14px}',
     '.py-ch{position:relative;display:flex;flex-direction:column;text-align:left;padding:0;border:0;cursor:pointer;' +
       'border-radius:18px;overflow:hidden;background:var(--card);color:var(--text);font:inherit;' +
-      'box-shadow:0 0 0 1px var(--line),0 8px 22px rgba(20,12,4,.08);transition:transform .15s,box-shadow .15s}',
-    '.py-ch:hover{transform:translateY(-2px);box-shadow:0 0 0 1px var(--line),0 14px 30px rgba(20,12,4,.14)}',
+      'transition:transform .15s,box-shadow .15s}',
+    '.py-ch:hover{transform:translateY(-2px);}',
     '.py-ch:focus-visible{outline:3px solid var(--ja);outline-offset:2px}',
     '.py-ch.here{box-shadow:0 0 0 3px var(--ja),0 14px 30px rgba(20,12,4,.16)}',
     '.py-ch.open{box-shadow:0 0 0 3px color-mix(in srgb,var(--ja) 70%,#fff),0 14px 30px rgba(20,12,4,.16)}',
     '.py-chimg{display:block;aspect-ratio:16/10;overflow:hidden;background:#2a1d10}',
     '.py-chimg img{display:block;width:100%;height:100%;object-fit:cover}',
     '.py-chno{position:absolute;top:10px;left:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;' +
-      'background:rgba(255,255,255,.94);color:#1d1a16;font:800 15px/1 var(--display,Georgia,serif);box-shadow:0 3px 8px rgba(0,0,0,.35)}',
+      'background:rgba(255,255,255,.94);color:#1d1a16;font:800 15px/1 var(--display);box-shadow:0 3px 8px rgba(0,0,0,.35)}',
     '.py-ch.done .py-chno{background:#7BD3A1;color:#10301f}',
     '.py-chface{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;overflow:hidden;' +
       'box-shadow:0 0 0 3px var(--ja),0 3px 8px rgba(0,0,0,.35);background:#fff}',
     '.py-chface svg,.py-chface img{width:36px;height:36px;display:block}',
     '.py-chbody{display:grid;gap:2px;padding:10px 12px 12px}',
     '.py-chdeva{font:700 17px/1.7 "Mukta","Noto Sans Devanagari",var(--body);color:var(--text)}',
-    '.py-chbody b{font:800 14.5px/1.25 var(--display,Georgia,serif)}',
-    '.py-chbody i{font:600 12px/1.3 var(--body);font-style:normal;color:var(--text2)}',
+    '.py-chbody b{font:800 14.5px/1.25 var(--display)}',
+    '.py-chbody i{font:600 13px/1.3 var(--body);font-style:normal;color:var(--text2)}',
     '.py-dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}',
     '.py-dots span{width:11px;height:11px;border-radius:50%;border:2px solid var(--line2,var(--line));background:transparent}',
     '.py-dots .done{background:#3fa66b;border-color:#3fa66b}',
     '.py-dots .part{background:color-mix(in srgb,var(--ja) 45%,transparent);border-color:var(--ja)}',
     '.py-dots .here{background:var(--ja);border-color:var(--ja);box-shadow:0 0 0 3px color-mix(in srgb,var(--ja) 30%,transparent)}',
     '.py-panel{margin:6px 0 0;padding:16px;border-radius:22px;background:var(--card);' +
-      'box-shadow:0 0 0 1px var(--line),0 14px 34px rgba(20,12,4,.08);scroll-margin-top:84px}',
+      'scroll-margin-top:84px}',
     '.py-panelhead{display:flex;gap:14px;align-items:center;margin:0 0 12px}',
     '.py-panelimg{flex:none;width:96px;height:72px;border-radius:14px;background:var(--plate) center/cover no-repeat;' +
-      'box-shadow:0 0 0 1px var(--line)}',
-    '.py-panelhead h3{margin:0;font:800 20px/1.2 var(--display,Georgia,serif)}',
-    '.py-week{border-radius:16px;margin:0 0 8px;background:var(--card);box-shadow:0 0 0 1px var(--line);scroll-margin-top:84px}',
+      '}',
+    '.py-panelhead h3{margin:0;font:800 20px/1.2 var(--display)}',
+    '.py-week{border-radius:16px;margin:0 0 8px;background:var(--card);scroll-margin-top:84px}',
     '.py-week.here{box-shadow:0 0 0 2px var(--ja)}',
     '.py-weekhead{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;background:none;' +
       'cursor:pointer;text-align:left;font:inherit;color:var(--text);min-height:56px}',
     '.py-weekhead:focus-visible{outline:3px solid var(--ja);outline-offset:-3px;border-radius:16px}',
     '.py-wdot{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;overflow:hidden;' +
-      'font:800 13px/1 var(--display,Georgia,serif);background:var(--surface,#f4efe6);color:var(--text);box-shadow:0 0 0 1px var(--line)}',
+      'font:800 13px/1 var(--display);background:var(--surface,#f4efe6);color:var(--text);}',
     '.py-wdot svg,.py-wdot img{width:34px;height:34px;display:block}',
     '.py-week.done .py-wdot{background:#3fa66b;color:#fff;box-shadow:none}',
     '.py-week.here .py-wdot{box-shadow:0 0 0 3px var(--ja)}',
     '.py-wtxt{flex:1;min-width:0;display:grid}',
     '.py-wtxt b{font:800 15px/1.3 var(--body)}',
-    '.py-wtxt i{font:600 12px/1.4 var(--body);font-style:normal;color:var(--text2)}',
+    '.py-wtxt i{font:600 13px/1.4 var(--body);font-style:normal;color:var(--text2)}',
     '.py-wbar{flex:none;width:72px;height:6px;border-radius:99px;background:var(--line);overflow:hidden}',
     '.py-wbar span{display:block;height:100%;background:var(--ja);border-radius:99px}',
-    '.py-week .pa-railwrap{border-top:1px solid var(--line)}',
+    '.py-week .pa-railwrap{}',
     '@media (max-width:720px){' +
       '.py-hero{flex-direction:column-reverse;align-items:stretch;min-height:0;padding:18px 16px 18px;gap:6px;' +
         'background-position:center 20%}' +
       '.py-scrim{background:linear-gradient(0deg,rgba(18,10,4,.94) 0%,rgba(18,10,4,.80) 58%,rgba(18,10,4,.25) 100%)}' +
       '.py-ring{width:104px;height:104px;align-self:flex-end;margin-bottom:-6px}' +
       '.py-ringface svg,.py-ringface img{width:36px;height:36px}.py-ringface{margin-bottom:22px}' +
-      '.py-ringtxt{bottom:20px;font-size:10px}.py-ringtxt b{font-size:17px}' +
+      '.py-ringtxt{bottom:20px;font-size:13px}.py-ringtxt b{font-size:17px}' +
       '.py-steptxt b{max-width:150px}' +
       '.py-go{width:100%;justify-content:center}' +
       '.py-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}' +
@@ -563,19 +541,19 @@
     '.pa-wrap.pl{max-width:720px;margin:0 auto}',
     /* the head sits on paper: under it is the painted bazaar, and a breadcrumb set
        straight on the bunting could not be read */
-    '.pl-head{display:flex;align-items:center;gap:10px 12px;margin:0 0 12px;flex-wrap:wrap;padding:8px 12px 10px;' +
-      'border-radius:18px;background:color-mix(in srgb,var(--card) 94%,transparent);box-shadow:0 1px 0 var(--line),0 6px 18px rgba(30,20,64,.06)}',
-    '.pl-x{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);' +
-      'background:var(--card);display:grid;place-items:center;cursor:pointer;color:var(--text2)}',
+    '.pl-head{display:flex;align-items:center;gap:10px 12px;margin:0 0 12px;flex-wrap:wrap;padding:0;' +
+      '}',
+    '.pl-x{flex:none;width:48px;height:48px;border-radius:50%;border:0;' +
+      'background:var(--card2);display:grid;place-items:center;cursor:pointer;color:var(--text2)}',
     '.pl-x:hover{border-color:var(--accent);color:var(--accent)}',
-    '.pl-where{font:800 10.5px/1.3 var(--body);letter-spacing:.13em;text-transform:uppercase;' +
+    '.pl-where{font:800 13px/1.3 var(--body);' +
       'color:var(--muted);flex:1;min-width:0}',
     '.pl-segs{display:flex;gap:4px;width:100%}',
-    '.pl-segs i{flex:1;height:6px;border-radius:6px;background:var(--line)}',
+    '.pl-segs i{flex:1;height:6px;border-radius:16px;background:var(--line)}',
     '.pl-segs i.done{background:var(--ja)}',
-    '.pl-segs i.on{background:linear-gradient(90deg,var(--ja),#FFD24D)}',
+    '.pl-segs i.on{background:var(--accent2)}',
     '.pl-card{background:var(--card);border-radius:22px;overflow:hidden;' +
-      'box-shadow:0 0 0 1px var(--line),0 14px 34px rgba(12,30,34,.10)}',
+      '}',
     '.pl-plate{height:clamp(190px,34vw,300px);background:var(--ground2) center/cover no-repeat}',
     '.pl-plate.tall{height:clamp(210px,40vw,340px)}',
     '.pl-plate.face{display:grid;place-items:center;' +
@@ -586,63 +564,64 @@
       'background:linear-gradient(130deg,color-mix(in srgb,var(--ja) 90%,#1a1030),color-mix(in srgb,var(--ja) 55%,#140c24))}',
     '.pl-body{padding:20px 22px 22px}',
     '.pl-body.center{text-align:center}',
-    '.pl-kind{margin:0 0 6px;font:800 10.5px/1.3 var(--body);letter-spacing:.13em;text-transform:uppercase;color:var(--ja)}',
-    '.pl-body h2{font:800 clamp(24px,4vw,32px)/1.12 var(--display,Georgia,serif);margin:0 0 10px;letter-spacing:-.015em}',
-    '.pl-body h3{font:800 clamp(22px,3.6vw,28px)/1.15 var(--display,Georgia,serif);margin:0 0 8px}',
-    '.pl-goal{margin:0 0 10px;font-size:15px;line-height:1.55;color:var(--text2)}',
+    '.pl-kind{margin:0 0 6px;font:800 13px/1.3 var(--body);color:var(--ja)}',
+    '.pl-body h2{font:800 clamp(24px,4vw,32px)/1.12 var(--display);margin:0 0 10px;letter-spacing:-.015em}',
+    '.pl-body h3{font:800 clamp(22px,3.6vw,28px)/1.15 var(--display);margin:0 0 8px}',
+    '.pl-goal{margin:0 0 10px;font-size:16.5px;line-height:1.5;color:var(--text2)}',
     '.pl-goal b{color:var(--text)}',
     '.pl-script{margin:0 0 6px;font-size:26px;line-height:1.75;color:var(--text);white-space:pre-line}',
     '.pl-extra{margin:0 0 10px;font-size:13px;font-style:italic;color:var(--muted);white-space:pre-line}',
-    '.pl-text{margin:0 0 6px;font-size:16px;line-height:1.6;color:var(--text2)}',
+    '.pl-text{margin:0 0 6px;font-size:18px;line-height:1.55;color:var(--text2)}',
     '.pl-text.muted{font-size:13.5px;color:var(--muted)}',
     '.pl-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}',
     '.pl-acts.center{justify-content:center}',
-    '.pl-hear,.pl-deep{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:10px 16px;' +
-      'border-radius:999px;font:800 13px/1 var(--body);cursor:pointer;border:0}',
-    '.pl-hear{background:var(--ja);color:#fff}',
-    '.pl-deep{background:var(--card);color:var(--text);box-shadow:0 0 0 1px var(--line2)}',
+    '.pl-hear,.pl-deep{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:10px 20px;' +
+      'border-radius:14px;font:800 16px/1 var(--body);cursor:pointer;border:0}',
+    '.pl-hear{background:var(--ja);color:var(--on-accent)}',
+    '.pl-deep{background:var(--card);color:var(--text);}',
     '.pl-deep:hover{box-shadow:0 0 0 1px var(--accent);color:var(--accent)}',
     /* the way on stays under the thumb: sticky, above the phone's tab bar */
     '.pl-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 0;' +
       'position:sticky;bottom:12px;z-index:5}',
-    '@media (max-width:700px){.pl-nav{bottom:calc(76px + env(safe-area-inset-bottom))}}',
+    '@media (max-width:700px){.pl-nav{bottom:calc(14px + env(safe-area-inset-bottom))}}',
     '.pl-card.ask .pl-plate{height:clamp(170px,26vw,240px)}',
     '.pl-plate.words:not(.tall){height:clamp(110px,20vw,160px)}',
-    '.pl-nav .btn.primary{min-width:160px;justify-content:center}',
+    '.pl-nav .btn{min-height:60px;font-size:19px}',
+    '.pl-nav .btn.primary{min-width:220px;justify-content:center}',
     '.pl-tick{width:76px;height:76px;margin:6px auto 12px;border-radius:50%;display:grid;place-items:center;' +
-      'font:800 38px/1 var(--display,Georgia,serif);color:#4A2E00;' +
+      'font:800 38px/1 var(--display);color:#4A2E00;' +
       'background:linear-gradient(160deg,#FFD24D,#E0922E);box-shadow:0 6px 18px rgba(200,121,27,.35)}',
     '.pl-card.done .pl-body{padding:28px 22px 26px}',
     /* the stop's goal, riding above its first card instead of costing a screen */
     '.pl-goalbar{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;padding:12px 16px;border-radius:16px;' +
       'background:color-mix(in srgb,var(--ja) 10%,var(--card));border:1px solid color-mix(in srgb,var(--ja) 28%,transparent)}',
-    '.pl-goalbar b{font:800 17px/1.25 var(--display,Georgia,serif)}',
+    '.pl-goalbar b{font:800 17px/1.25 var(--display)}',
     '.pl-goalbar span{font-size:13.5px;line-height:1.45;color:var(--text2)}',
     /* a practice question: the picture, a clue, three names */
     '.pl-clue{margin:0 0 4px;font-size:14px;color:var(--muted)}',
-    '.pl-note{margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--muted);font-style:italic}',
+    '.pl-note{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--muted);font-style:italic}',
     '.pl-opts{display:grid;gap:10px;margin-top:14px}',
-    '.pl-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:12px 16px;text-align:left;' +
-      'border-radius:16px;border:2px solid var(--line2);background:var(--card);color:var(--text);' +
-      'font:700 16px/1.3 var(--body);cursor:pointer;box-shadow:0 3px 0 var(--line2)}',
+    '.pl-opt{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 16px;text-align:left;' +
+      'border-radius:18px;border:2px solid transparent;background:var(--card2);color:var(--text);' +
+      'font:800 17px/1.3 var(--body);cursor:pointer}',
     '.pl-opt:hover,.pl-opt:focus-visible{border-color:var(--ja);outline:none}',
-    '.pl-opt:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line2)}',
+    '.pl-opt:active{transform:scale(.985)}',
     '.pl-opt kbd{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;' +
-      'font:800 12px/1 var(--body);color:var(--muted);border:1px solid var(--line2);background:var(--ground2)}',
-    '.pl-verdict{margin:0 0 4px;font:800 13px/1.3 var(--body);letter-spacing:.08em;text-transform:uppercase}',
+      'font:800 13px/1 var(--body);color:var(--muted);border:0;background:var(--ground2)}',
+    '.pl-verdict{margin:0 0 4px;font:800 13px/1.3 var(--body);}',
     '.pl-card.ask.right{box-shadow:0 0 0 3px #2F9E6E}',
     '.pl-card.ask.right .pl-verdict{color:#2F9E6E}',
     '.pl-card.ask.wrong{box-shadow:0 0 0 3px #D9822B}',
     '.pl-card.ask.wrong .pl-verdict{color:#B5651D}',
-    '@media (max-width:620px){.pl-body{padding:16px 15px 18px}.pl-text{font-size:15px}' +
+    '@media (max-width:620px){.pl-body{padding:16px 15px 18px}.pl-text{font-size:17px}' +
       '.pl-nav .btn.primary{flex:1}}',
 
     /* ---------- a lesson ---------- */
     '.pa-lesson{border-top:2px solid var(--text);padding:16px 0 0;margin-top:2px}',
-    '.pa-lesson h2{font:800 clamp(25px,3.8vw,36px)/1.08 var(--display,Georgia,serif);' +
+    '.pa-lesson h2{font:800 clamp(25px,3.8vw,36px)/1.08 var(--display);' +
       'margin:0 0 6px;letter-spacing:-.02em}',
     '.pa-lesson .pa-lead{margin-top:16px}',
-    '.pa-next{margin:22px 0 0;padding-top:14px;border-top:1px solid var(--line)}',
+    '.pa-next{margin:22px 0 0;padding-top:14px;}',
 
     /* ---------- a corpus chip ---------- */
     /* THE THING, NOT ITS ROW ID. A chip with an honest painting is `lit` and leads with
@@ -651,27 +630,29 @@
     '.pa-uses{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));' +
       'gap:10px;margin:14px 0 0}',
     '.pa-use{display:grid;grid-template-columns:1fr;gap:0;text-align:left;font:inherit;' +
-      'color:inherit;border:1px solid var(--line);background:var(--card);border-radius:4px;' +
+      'color:inherit;border:0;background:var(--card);border-radius:16px;' +
       'cursor:pointer;overflow:hidden;min-height:44px;padding:0}',
     '.pa-use:hover{border-color:var(--accent);box-shadow:0 2px 10px rgba(30,20,64,.10)}',
     '.pa-use:focus-visible{outline:2px solid var(--accent);outline-offset:1px}',
     '.pa-usefig{display:block;aspect-ratio:16/9;overflow:hidden;background:var(--ground2);' +
-      'border-bottom:1px solid var(--line)}',
+      '}',
     '.pa-usefig img{width:100%;height:100%;object-fit:cover;display:block}',
     '.pa-usefig.drawn{aspect-ratio:auto;display:flex;align-items:center;justify-content:center;' +
       'padding:10px 0;background:var(--accent-soft)}',
     '.pa-usetxt{display:block;padding:10px 12px 11px}',
-    '.pa-usekind{display:block;font:800 9.5px/1 var(--body);letter-spacing:.15em;' +
-      'text-transform:uppercase;color:var(--accent);margin:0 0 5px}',
-    '.pa-use b{display:block;font:800 14.5px/1.3 var(--display,Georgia,serif);margin:0 0 3px}',
-    '.pa-use i{display:block;font-style:normal;font-size:11.5px;line-height:1.45;color:var(--muted)}',
+    '.pa-usekind{display:block;font:800 13px/1 var(--body);' +
+      'color:var(--accent);margin:0 0 5px}',
+    '.pa-use b{display:block;font:800 14.5px/1.3 var(--display);margin:0 0 3px}',
+    '.pa-use i{display:block;font-style:normal;font-size:13px;line-height:1.45;color:var(--muted)}',
 
     '.pa-warn{border-left:4px solid #6f6880;background:#eceaf0;border-radius:0 6px 6px 0;' +
       'padding:12px 14px;margin:14px 0;font-size:13px;line-height:1.55;color:var(--text)}',
-    '.pa-warn b{display:block;margin-bottom:3px;font:800 12px/1.3 var(--body);' +
-      'letter-spacing:.05em;text-transform:uppercase}',
-    '.pa-colophon{margin:14px 0 0;font-size:12px;line-height:1.65;color:var(--muted);' +
+    '.pa-warn b{display:block;margin-bottom:3px;font:800 13px/1.3 var(--body);' +
+      '}',
+    '.pa-colophon{margin:14px 0 0;font-size:14px;line-height:1.65;color:var(--muted);' +
       'max-width:74ch;padding-left:0;list-style:none}',
+    '.pa-colophon summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer;color:var(--text2)}',
+    '.pa-colophon p{margin:0 0 8px}',
     'ul.pa-colophon li{margin-bottom:6px;padding-left:14px;position:relative}',
     'ul.pa-colophon li:before{content:"—";position:absolute;left:0;color:var(--line2)}',
     /* A LOCK IS NOT A FADE. Dimming the whole plate dims its text with it and lets the
@@ -688,13 +669,13 @@
     '.ky{margin:18px 0 8px}',
     '.kyhead{margin:0 0 12px}',
     '.kyhead .mono{display:block;margin:0 0 3px}',
-    '.kyhead h3{font:800 18px/1.2 var(--display,Georgia,serif);margin:0 0 5px}',
+    '.kyhead h3{font:800 18px/1.2 var(--display);margin:0 0 5px}',
     '.kyhead p{margin:0;font-size:13px;line-height:1.55;color:var(--text2);max-width:58ch}',
     '.kyclue{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 10px;' +
-      'font:800 15px/1.3 var(--display,Georgia,serif)}',
-    '.kyclue span{font:700 12px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;' +
+      'font:800 15px/1.3 var(--display)}',
+    '.kyclue span{font:700 13px/1 var(--body);' +
       'color:var(--muted)}',
-    '.kybox{min-height:74px;border:1.5px solid var(--line2);border-radius:6px;' +
+    '.kybox{min-height:74px;border:0;border-radius:16px;' +
       'background:var(--card2);padding:14px 16px;font-size:34px;line-height:1.5;' +
       'display:flex;align-items:center;flex-wrap:wrap;word-break:break-word}',
     '.kycaret{display:inline-block;width:2px;height:30px;background:var(--accent);' +
@@ -703,8 +684,8 @@
     '@media (prefers-reduced-motion:reduce){.kycaret{animation:none}}',
     '.kykeys{display:flex;flex-direction:column;gap:6px;margin:12px 0 0}',
     '.kyrow{display:flex;flex-wrap:wrap;gap:5px}',
-    '.kykey{min-width:40px;min-height:40px;padding:4px 8px;border:1px solid var(--line);' +
-      'border-radius:5px;background:var(--card);cursor:pointer;font-size:19px;line-height:1.35}',
+    '.kykey{min-width:40px;min-height:40px;padding:4px 8px;border:0;' +
+      'border-radius:16px;background:var(--card);cursor:pointer;font-size:19px;line-height:1.35}',
     '.kykey:hover{border-color:var(--accent);background:var(--accent-soft)}',
     '.kykey:focus-visible{outline:2px solid var(--accent);outline-offset:1px}',
     '.kykey:disabled{opacity:.45;cursor:not-allowed}',
@@ -716,18 +697,18 @@
     '.kysay{border-left:4px solid var(--accent2);background:var(--ground2);' +
       'border-radius:0 6px 6px 0;padding:12px 14px;margin:14px 0 0}',
     '.kysay.good{border-left-color:var(--accent)}',
-    '.kysay b{display:block;font:800 15px/1.25 var(--display,Georgia,serif);margin:0 0 4px}',
+    '.kysay b{display:block;font:800 15px/1.25 var(--display);margin:0 0 4px}',
     '.kysay p{margin:0;font-size:13px;line-height:1.55;color:var(--text2)}',
     /* THE HONEST LINE. Not a footnote — it is the answer to "how was this marked", and a
        child told "correct" about their own name deserves to be told by what. */
-    '.kysay .kyhow{margin:8px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted);' +
+    '.kysay .kyhow{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--muted);' +
       'font-style:italic}',
 
     /* pairing — two columns, prompts on the left, answers on the right */
     '.kymatch{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 0}',
     '.kycol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}',
     '.kyp,.kya{display:block;width:100%;text-align:left;font:inherit;color:inherit;' +
-      'border:1px solid var(--line);border-radius:5px;background:var(--card);' +
+      'border:0;border-radius:16px;background:var(--card);' +
       'padding:9px 11px;cursor:pointer;min-height:44px}',
     '.kyp:hover,.kya:hover{border-color:var(--accent)}',
     '.kyp:focus-visible,.kya:focus-visible{outline:2px solid var(--accent);outline-offset:1px}',
@@ -736,8 +717,8 @@
     '.kyp.on{border-color:var(--accent);background:var(--accent-soft);' +
       'box-shadow:0 0 0 2px var(--accent) inset}',
     '.kyp.set{border-color:var(--accent-soft)}',
-    '.kypq{display:block;font:800 15px/1.3 var(--display,Georgia,serif)}',
-    '.kypa{display:block;margin-top:3px;font-size:12px;color:var(--accent);font-weight:700}',
+    '.kypq{display:block;font:800 15px/1.3 var(--display)}',
+    '.kypa{display:block;margin-top:3px;font-size:13px;color:var(--accent);font-weight:700}',
     '.kypa.dim{color:var(--muted);font-weight:500}',
     '.kya{font-size:13.5px;line-height:1.35}',
     /* a used answer SAYS it is used rather than fading out — a faded button reads as a
@@ -745,14 +726,14 @@
     '.kya.used{background:var(--ground2);color:var(--muted);text-decoration:line-through;' +
       'text-decoration-color:var(--line2);cursor:default}',
     '@media (max-width:560px){.kymatch{grid-template-columns:1fr}' +
-      '.kycol.right{border-top:1px dashed var(--line2);padding-top:10px}}',
+      '.kycol.right{padding-top:10px}}',
 
     /* putting things in order */
     '.kyorder{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}',
-    '.kyorder li{display:flex;align-items:center;gap:11px;border:1px solid var(--line);' +
-      'border-radius:5px;background:var(--card);padding:9px 11px}',
+    '.kyorder li{display:flex;align-items:center;gap:11px;border:0;' +
+      'border-radius:16px;background:var(--card);padding:9px 11px}',
     '.kyno{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent-soft);' +
-      'color:var(--accent);font:800 12px/24px var(--body);text-align:center}',
+      'color:var(--accent);font:800 13px/24px var(--body);text-align:center}',
     '.kytxt{flex:1;min-width:0;font-size:13.5px;line-height:1.4}',
     '.kymv{flex:none;display:flex;gap:4px}',
     '.kymv .btn{min-width:38px;min-height:38px;padding:0}',
@@ -766,32 +747,32 @@
        It is one page, built to be printed or saved as a PDF, and it carries its own
        attribution because a sheet of paper has no tooltip. */
     '.pk-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 16px}',
-    '.pk{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:26px}',
-    '.pk h1{font:800 30px/1.08 var(--display,Georgia,serif);margin:0 0 6px;letter-spacing:-.015em}',
-    '.pk h2{font:800 17px/1.2 var(--display,Georgia,serif);margin:24px 0 8px;' +
+    '.pk{background:var(--card);border:0;border-radius:16px;padding:26px}',
+    '.pk h1{font:800 30px/1.08 var(--display);margin:0 0 6px;letter-spacing:-.015em}',
+    '.pk h2{font:800 17px/1.2 var(--display);margin:24px 0 8px;' +
       'border-bottom:2px solid var(--text);padding-bottom:6px}',
-    '.pk h3{font:800 14.5px/1.25 var(--display,Georgia,serif);margin:16px 0 4px}',
+    '.pk h3{font:800 14.5px/1.25 var(--display);margin:16px 0 4px}',
     '.pk p{margin:0 0 8px;font-size:13.5px;line-height:1.62}',
     '.pk .pk-lead{color:var(--muted)}',
-    '.pk-verse{border:1px solid var(--line);border-radius:3px;padding:16px;margin:0 0 12px;' +
+    '.pk-verse{border:0;border-radius:16px;padding:16px;margin:0 0 12px;' +
       'background:var(--ground2);break-inside:avoid}',
     '.pk-sa{font-size:19px;white-space:pre-line;margin:0 0 8px}',
     '.pk-tr{font-style:italic;color:var(--text2);white-space:pre-line;margin:0 0 8px;font-size:13px}',
-    '.pk-at{font-size:11.5px;color:var(--muted);margin:8px 0 0}',
+    '.pk-at{font-size:13px;color:var(--muted);margin:8px 0 0}',
     '.pk-mod{break-inside:avoid;margin:0 0 8px}',
     '.pk-q{border-left:3px solid var(--accent2);padding:6px 0 6px 12px;margin:8px 0}',
-    '.pk-q b{display:block;font:800 10.5px/1 var(--body);letter-spacing:.11em;' +
-      'text-transform:uppercase;color:var(--muted);margin-bottom:3px}',
-    '.pk-rule{border-bottom:1px solid var(--line);height:26px}',
-    '.pk-foot{margin-top:22px;font-size:11.5px;color:var(--muted);' +
-      'border-top:1px solid var(--line);padding-top:10px}',
+    '.pk-q b{display:block;font:800 13px/1 var(--body);' +
+      'color:var(--muted);margin-bottom:3px}',
+    '.pk-rule{height:26px}',
+    '.pk-foot{margin-top:22px;font-size:13px;color:var(--muted);' +
+      'padding-top:10px}',
 
     /* PRINTING. Everything that is screen furniture goes: the site bar, the bottom nav,
        the page artwork, the back link and the buttons that do nothing on paper. What is
        left is black on white with the parts kept whole across page breaks. */
     '@media print{' +
       'body{background:#fff !important}' +
-      '.topbar,.nav,.navtab,.wa-layer,.pk-tools,.backlink,#navmoresheet{display:none !important}' +
+      '.lk-rail,.lk-bar,.lk-acts,.demobar,.pk-tools,.backlink{display:none !important}' +
       '.pk{border:0;padding:0;background:#fff}' +
       '.pk h2{break-after:avoid}' +
       '.pk-verse,.pk-mod{break-inside:avoid}' +
@@ -922,56 +903,26 @@
   function hub() {
     styles();
     var t = library();
-    var plates = P.courses.map(function (c, i) {
-      var s = stats(c), lk = locked(c);
-      return '<button class="pa-card' + (lk ? ' pa-lock' : '') + '" data-pa="course" data-id="' +
+    /* COURSES AS TILES (docs/33): the painting, the name, what it is, and the cost in hours. The course the
+       child is in goes first and says how far; the rest keep their own order. */
+    var now = api.at ? api.at() : '';
+    var tile = function (c, i) {
+      var s = stats(c), lk = locked(c), here = now === c.id;
+      return '<button class="pa-card' + (lk ? ' pa-lock' : '') + (here ? ' here' : '') + '" data-pa="course" data-id="' +
         esc(c.id) + '" aria-label="' + esc(c.name) + ' — ' + c.hours + ' hours, ' +
-        c.modules.length + ' parts, ages ' + c.ages[0] + ' to ' + c.ages[1] + '">' +
+        c.modules.length + ' parts, ages ' + c.ages[0] + ' to ' + c.ages[1] + (lk ? ', a grown-up unlocks this' : '') + '">' +
         '<span class="pa-fig">' +
-          (c.cover ? '<img src="' + esc(c.cover) + '" alt="' + esc(c.coverAlt || '') +
-            '" loading="lazy" width="336" height="252">' : '') +
-          '<span class="pa-no">Course ' + (i + 1) + '</span>' +
+          (c.cover ? '<img src="' + esc(c.cover) + '" alt="' + esc(c.coverAlt || '') + '" loading="' + (i < 4 ? 'eager' : 'lazy') + '" decoding="async" width="336" height="189">' : '') +
+          (lk ? '<span class="pa-lk">' + api.icon('lock', 16) + '</span>' : '') +
         '</span>' +
-        '<span class="pa-body">' +
+        '<span class="pa-body"><b>' + esc(c.name) + '</b>' +
           '<span class="pa-sub">' + esc(c.sub) + '</span>' +
-          '<b>' + esc(c.name) + '</b>' +
-          '<span class="pa-t">' + esc(c.blurb) + '</span>' +
-          '<span class="pa-meta">' +
-            badge(c) +
-            '<span class="pa-pill">' + c.hours + ' hours</span>' +
-            '<span class="pa-pill">' + c.modules.length + ' parts</span>' +
-            '<span class="pa-pill">ages ' + c.ages[0] + '–' + c.ages[1] + '</span>' +
-            (lk ? '<span class="pa-pill lock">' + api.icon('lock', 13) +
-                  ' a grown-up unlocks this</span>' : '') +
-            (s.mastered ? '<span class="pa-pill on">' + s.mastered + ' of ' + s.objectives +
-                          ' learned</span>' : '') +
-          '</span>' +
-          /* a bar at nought is a line that says nothing; it appears when it has news */
           (s.pct ? '<span class="pa-bar"><i style="width:' + s.pct + '%"></i></span>' : '') +
+          '<span class="pa-meta">' + (lk ? 'A grown-up unlocks this · ' + c.hours + ' hours' : s.mastered ? s.mastered + ' of ' + s.objectives + ' learned' : 'Course ' + (P.courses.indexOf(c) + 1) + ' · ' + c.hours + ' hours · ages ' + c.ages[0] + '–' + c.ages[1]) + '</span>' +
         '</span></button>';
-    }).join('');
-    return '<div class="pa-wrap"><div class="pa-paper">' +
-      '<div class="pa-mast">' +
-        '<p class="pa-kick">Bizzing India · <span lang="hi">पाठशाला</span></p>' +
-        '<h2>Paathshala</h2>' +
-        '<p class="pa-lead">' + esc(P.intro) + '</p>' +
-        '<ul class="pa-tally">' +
-          '<li><b>' + P.courses.length + '</b>courses</li>' +
-          '<li><b>' + t.hours + '</b>hours</li>' +
-          '<li><b>' + t.mods + '</b>parts</li>' +
-          '<li><b>' + t.projects + '</b>things to make</li>' +
-          (t.mastered ? '<li><b>' + t.mastered + ' of ' + t.objectives + '</b>learned</li>' : '') +
-          (t.made ? '<li><b>' + t.made + '</b>made</li>' : '') +
-        '</ul>' +
-      '</div>' +
-      '<div class="pa-plates">' + plates + '</div>' +
-      /* for the grown-up, at the foot, where a grown-up looks — it used to stand between
-         a child and the courses, four lines high */
-      '<div class="pa-colophon"><p style="margin:0 0 7px">' + esc(P.parentNote) + '</p>' +
-      '<p style="margin:0">Every plate above is a painting or a photograph already in ' +
-      'this app, of something the course actually teaches. Nothing here was made to ' +
-      'decorate a page.</p></div>' +
-      '</div></div>';
+    };
+    return '<div class="pa-wrap"><div class="pa-plates">' + P.courses.map(tile).join('') + '</div>' +
+      '<details class="pa-colophon"><summary>For the grown-up: ' + P.courses.length + ' courses, ' + t.hours + ' hours</summary><p>' + esc(P.intro) + '</p><p>' + esc(P.parentNote) + '</p></details></div>';
   }
 
   /* ----------------------------------------------------------------- one course */
@@ -1378,7 +1329,7 @@
         c.needsReview.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</details>' : '';
 
     return '<div class="pa-wrap pa-atlas py-year" style="--ja:' + esc(c.colour || '#C9822B') + '">' +
-      '<button class="backlink" data-pa="hub">' + api.icon('back', 18) + ' Paathshala</button>' +
+      '<button class="backlink" data-pa="hub">' + api.icon('back', 18) + ' Courses</button>' +
       '<div class="pa-atitle">' +
         '<div><p class="pa-kick">Course ' + (i0 + 1) + ' of ' + P.courses.length + ' · ' + esc(c.sub) + '</p>' +
         '<h2>' + esc(c.name) + '</h2></div>' +
@@ -1422,7 +1373,7 @@
         c.needsReview.map(function (x) { return esc(x); }).join(' ') + '</div>' : '';
 
     return '<div class="pa-wrap pa-atlas" style="--ja:' + esc(c.colour || '#8E6AC8') + '">' +
-      '<button class="backlink" data-pa="hub">' + api.icon('back', 18) + ' Paathshala</button>' +
+      '<button class="backlink" data-pa="hub">' + api.icon('back', 18) + ' Courses</button>' +
 
       /* the title sits above the board, as Finance's does — the board is all map */
       '<div class="pa-atitle">' +

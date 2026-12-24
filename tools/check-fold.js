@@ -45,10 +45,10 @@ const VIEWS = [
   { tab: 'paath',   core: '.pa-card',        what: 'the first course plate' },
   { tab: 'stories', core: '.pickbar, .bigdoor', what: 'the first story door' },
   { tab: 'map',     core: '.mapsvg',         what: 'the map' },
-  { tab: 'bhasha',  core: '.tile[data-act="pack"]', what: 'the first language pack' },
-  { tab: 'neeti',   core: '.tile[data-act="go"], .tile[data-act="cards"]', what: 'the first value door' },
+  { tab: 'bhasha',  core: '[data-act="pack"]', what: 'the first language pack' },
+  { tab: 'neeti',   core: '.lk-row', what: 'the first value door' },
   { tab: 'khel',    core: '.ghero, .gcover', what: 'the first game' },
-  { tab: 'home',    core: '.card.ask, .greet, .card', what: 'the first card' },
+  { tab: 'home',    core: '[data-bz=next]', what: 'the one Continue' },
 ];
 
 const SIZES = [[1440, 900, 'desktop'], [390, 844, 'phone']];
@@ -65,18 +65,14 @@ async function boot(browser, port, w, h) {
 }
 
 async function measure(p, v) {
-  /* click the real tab — setting location.hash alone does not always route, and a check
-     that silently measured the previous view would be worse than no check */
-  const routed = await p.evaluate(tab => {
-    const t = document.querySelector(`[data-bz=tab][data-v="${tab}"]`);
-    if (!t) return false;
-    t.click(); return true;
-  }, v.tab);
-  if (!routed) return { missing: true, why: 'no tab in the bar for ' + v.tab };
-  await p.waitForTimeout(800);
+  /* the app's own router, and the hash is read back — a check that silently measured the
+     previous view would be worse than no check */
+  await p.evaluate(async v => { window.BI.go(v); await window.BI.ready(); }, v.tab);
+  await p.waitForTimeout(800);        /* Today is the root: going there is a step back, which lands a moment later */
+  if (!(await p.evaluate(v => ['#/' + v, v === 'khel' ? '#/play' : '#/' + v].includes(location.hash), v.tab))) return { missing: true, why: 'no route for ' + v.tab };
   return p.evaluate(sel => {
-    const bar = document.querySelector('[data-bz=header]');
-    const barH = bar ? Math.round(bar.getBoundingClientRect().height) : 0;
+    /* nothing sticks to the top any more (docs/33): the corner scrolls away with the page's name */
+    const barH = 0;
     const el = [...document.querySelectorAll(sel)]
       .find(e => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4; });
     if (!el) return { missing: true, barH };
@@ -84,7 +80,7 @@ async function measure(p, v) {
     /* distance from the bottom of the sticky bar to the top of the first core thing,
        at scroll position zero */
     return { barH, top: Math.round(r.top + window.scrollY - barH),
-             fold: window.innerHeight - barH };
+             fold: Math.round(window.innerHeight - (document.querySelector('[data-bz=tabbar]').getBoundingClientRect().height || 0)) };
   }, v.core);
 }
 

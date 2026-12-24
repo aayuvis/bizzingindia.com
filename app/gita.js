@@ -137,14 +137,16 @@
   }
   function draftBar() {
     if (reviewed()) return '';
-    if (ownerOpened()) return '<div class="gt-draft" role="note"><b>Not yet checked by a Sanskrit reader.</b> Every verse here is taken ' +
+    if (ownerOpened()) return '<details class="gt-draft" role="note"><summary><b>Not yet checked by a Sanskrit reader.</b> ' +
+      (H.tester() || (H.age() || 8) >= 10 ? 'What that means' : 'For ages 10 and up.') + '</summary><p>Every verse here is taken ' +
       'from published editions and two published translations, and nothing is written from memory — but nobody who reads Sanskrit ' +
-      'has checked it against a printed edition yet. The chanting is a computer voice. Ask a grown-up who knows it.</div>';
+      'has checked it against a printed edition yet. The chanting is a computer voice. Ask a grown-up who knows it.</p>' +
+      '<p>The Gita is set on a battlefield, and its questions are not seven-year-old questions: here it is for 10 and up.</p></details>';
     return '<div class="gt-draft" role="note"><b>Draft — tester mode only.</b> Nobody has signed this off yet ' +
       '(tools/gita-src/review.json). Children do not see it.</div>';
   }
   function youngNote() {
-    return H.tester() || (H.age() || 8) >= 10 ? '' :
+    return ownerOpened() || H.tester() || (H.age() || 8) >= 10 ? '' :
       '<div class="gt-draft" role="note">The Gita on this app is for 10 and up: it is set on a battlefield, and its ' +
       'questions are not seven-year-old questions.</div>';
   }

@@ -72,17 +72,24 @@ The short version:
   whose free way stays whole — bought at its printed price, switched in the game's own title card
   (owner, 4 Oct 2026; `check-standard modes`).
   `tools/check-rewards.js` holds all of it.
-- **Home is Bee's three rows, and Continue is one function** (docs/24, docs/29): `home()` from
-  `family/bizzing-shell.js` — greeting · ring · word of the hour / ONE Continue · the map / tip ·
-  quote — and a footer, nothing else. `nextStep()` decides the next thing for Continue *and* `#/continue`;
+- **THE LOOK** (docs/33, owner 24 Dec 2026, in the shape of the new Bizzing Bee and Bizzing Path): a
+  number or a name leads, huge and tight; one face (Hanken Grotesk, 400–900) beside the scripts' own;
+  sentence case; solid blocks, no hairlines, no shadows; one filled button on Today; say the cost up
+  front (minutes, hours, cards, coins) and never explain a screen; nothing a child reads under 13px, no
+  control under 44px; a page doing one thing (story, verse, lesson, drill, feed, game) has the whole
+  screen and only its own way back. Styles: `tokens.css`, `look.css`; chrome: `shell.js`; palettes:
+  `worlds.js`. `check-standard shell` measures it on every tab, two sizes, day and night.
+- **Today is one Continue and seven small things, and Continue is one function** (docs/33, docs/24):
+  the world's painting, ONE Continue, the day's cards, five minutes, the week with the rank, a word, three
+  numbers, a verse, a line of links — nothing else. `nextStep()` decides the next thing for Continue *and* `#/continue`;
   never add a second "next". `?demo` runs in `demo.js`'s in-memory sandbox and never touches
   the real household. `tools/check-home.js` holds all of it.
 - **A household, not a device** (docs/25): `Store.kidKey()` decides whose key a thing is — the
   first child keeps the old keys, later ones get `.<id>`. Switching child reloads the page.
   Only the seam files touch `localStorage`; engines use `window.IND_STORE`. The chrome is
-  Bee's, from `family/bizzing-shell.js` (never restyle its geometry; colours via `--bz-*` only):
-  six tabs Home · India · Paathshala · Bhasha · Play · My Feed (owner, 2 Oct 2026: My Feed last); everything else lives in ☰. `checkShell`
-  must return [] (check-standard `shell`). `bizzing.activity` gets
+  `shell.js` (docs/33): five tabs Today · India · Learn · Play · Me — a rail on a desk, a bar under the
+  thumb on a phone; Learn's rooms are Courses · Languages · Stories · Values; there is no ☰, everything
+  of the child's is a row on Me, and My Feed opens from Today. `bizzing.activity` gets
   active minutes and milestones, never from the demo. `tools/check-family.js` holds it.
 - **My Feed ends, and nothing in it is typed** (docs/30): `tools/build-feed.js` cuts 16,093 cards
   (doubled, owner 10 Oct 2026) from the corpus — several honest angles per object, each with a `src`
@@ -91,7 +98,7 @@ The short version:
   same words, no question whose words hold its answer, never a story's or night's last scene — on the
   Gurukul rank as the level (≥ 100 per rank, 340–3,781 today) plus 3,995
   with no level (a game card only for what Play shows). ONE
-  engine: the family's `family/bizzing-feed.js` (byte for byte, via `bridge.js`); `app/feed.js` only
+  engine: the family's `family/bizzing-feed.js` (byte for byte, via `bridge.js`), drawn as a deck, one card at a time; `app/feed.js` only
   adapts India's signals to it, and asks it again until no object has more than two cards a session. A card's facts are read from corpus paths, never typed, and its door opens on that very
   thing — `#/<view>/<arg>|<focus>` puts a card for it first — never a tool's front door. About twenty a session, mostly at the child's rank, then a finished card; lazy
   groups by level, only those the session needs. No likes, counts, streaks, autoplay or sound
@@ -248,11 +255,10 @@ claim about how it marked a thing matches what it actually did.
   `tools/check-gita.js` (`gate`).
 - **The family's shared code is copied, never edited** (docs/29): `app/family/` holds
   Bizzing_Schedule's `bizzing-wallet.js`, `bizzing-activity.js`, `bizzing-avatars.js` and `.css`,
-  `bizzing-shell.js` and `.css` (and `tools/lib/shell-check.mjs`)
-  byte for byte; `family/bridge.js` hands them to the classic scripts. Avatars are the family's
+  `bizzing-feed.js` and `.css` byte for byte (the shell is India's own, docs/33); `family/bridge.js` hands them to the classic scripts. Avatars are the family's
   96 = 12 × 8 at 2/3/2/1 (`avatar-catalogue.js`, validated in `check-standard`); worlds 1–2 are
   free and the rest open with the family plan or 240 coins. **The Collection is Bee's** (owner, 5 Oct
-  2026): one page, three tabs — Medals · Avatars · Worlds with their counts, opening on Medals (☰ Medals is
+  2026): one page, three tabs — Medals · Avatars · Worlds with their counts, opening on Medals (`#/medals` is
   its tab; the avatar menu's *Collections* line goes straight to it, *My progress* to `#/me` — 11 Oct 2026) —
   each pack naming its world, every card carrying exactly one thing to do (Wear · Wearing · its printed
   price · or the reason it is locked), and Print my cards for the child's own. **Mor, the peacock on the

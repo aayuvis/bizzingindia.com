@@ -513,11 +513,11 @@ check('tasks', 'every workshop task is one the app can actually run', async ({ C
 check('opens', 'the tab opens and every course is on it', async ({ p, C }) => {
   const r = await p.evaluate(() => ({
     cards: document.querySelectorAll('.pa-card').length,
-    heading: (document.querySelector('.pa-wrap h2') || {}).textContent || '',
+    heading: (document.querySelector('#main .lk-head') || {}).innerText || '',
   }));
   if (r.cards !== C.P.courses.length)
     throw new Error(`${C.P.courses.length} courses but ${r.cards} cards`);
-  if (!/Paathshala/.test(r.heading)) throw new Error('the hub has no heading');
+  if (!/Learn/.test(r.heading) || !/Paathshala/.test(r.heading)) throw new Error('the hub has no heading');
   /* and a course opens with its parts */
   const c = await p.evaluate(() => {
     document.querySelector('.pa-card[data-id="neeti-course"]').click();
@@ -628,7 +628,7 @@ check('pack', 'a course leaves the screen', async ({ p, C }) => {
   await p.waitForTimeout(300);
   const pr = await p.evaluate(() => {
     const gone = n => { const e = document.querySelector(n); return !e || getComputedStyle(e).display === 'none'; };
-    return { topbar: gone('[data-bz=header]') && gone('[data-bz=tabbar]'), tools: gone('.pk-tools'), art: gone('.wa-layer'),
+    return { topbar: gone('[data-bz=header]') && gone('[data-bz=tabbar]'), tools: gone('.pk-tools'), art: gone('.demobar') && gone('[data-bz=rail]'),
              pack: getComputedStyle(document.querySelector('.pk')).display !== 'none' };
   });
   await p.emulateMedia({ media: 'screen' });

@@ -26,10 +26,10 @@ UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrom
 API='https://fonts.googleapis.com/css2'
 
 # Latin for the UI, latin-ext for the odd diacritic in a transliteration, devanagari for Mukta.
-# Fraunces is two-axis (opsz, wght), so the tuple after @ must carry both axes in the order
-# they are named — `opsz,wght@9..144,600..900`, not a bare list of weights. Getting that wrong
-# returns a 400 page that looks like CSS to a script and silently produces zero fonts.
-UI='family=Fraunces:opsz,wght@9..144,600..900&family=Hanken+Grotesk:wght@400;500;600;700;800&family=Space+Mono:wght@400;700'
+# One UI face (docs/33): Hanken Grotesk, 400 to 900 — the family's. It is a variable font, so
+# every weight is the same file. A wrong axis list returns a 400 page that looks like CSS to a
+# script and silently produces zero fonts.
+UI='family=Hanken+Grotesk:wght@400;500;600;700;800;900'
 
 # THE INDIAN SCRIPTS. CLAUDE.md's rule is written about Devanagari, but the reason behind it
 # is not Devanagari-specific: a script set in a fallback face is a script set badly, and this
@@ -73,12 +73,12 @@ seen = {}
 KEEP = ('latin', 'latin-ext', 'devanagari', 'gurmukhi', 'tamil', 'gujarati',
         'bengali', 'telugu', 'kannada', 'malayalam', 'oriya', 'arabic')
 
-# And the Latin subset is kept ONLY for the three UI families. Every Indian-script family
+# And the Latin subset is kept ONLY for the UI family. Every Indian-script family
 # also ships Latin, which would be eight redundant copies of an alphabet Hanken Grotesk
 # already sets — 2.6MB instead of 900KB, all of it downloaded by a child on a phone. The
 # --deva stack falls through to the body family for Latin runs inside an Indian-script span,
 # so nothing loses a glyph.
-UI_FAMILIES = ('Fraunces', 'Hanken Grotesk', 'Space Mono')
+UI_FAMILIES = ('Hanken Grotesk',)
 
 kept, dropped = [], 0
 for b in re.split(r'(?=/\* [a-z-]+ \*/)', css):
@@ -120,7 +120,7 @@ header = (
     "   Fonts are served from the app itself so the PWA works offline and so Mukta is always\n"
     "   present for Devanagari (CLAUDE.md: set correctly or not at all). No child's device\n"
     "   contacts a font CDN.\n\n"
-    "   Fraunces, Hanken Grotesk, Space Mono and Mukta are all under the SIL Open Font\n"
+    "   Hanken Grotesk, Mukta and the Noto faces are all under the SIL Open Font\n"
     "   License 1.1, which permits redistribution like this. See app/font/OFL.txt. */\n\n"
 )
 open('app/fonts.css', 'w', encoding='utf-8').write(header + css)
@@ -130,9 +130,7 @@ PY
 cat > "$OUT/OFL.txt" <<'EOF'
 The typefaces in this directory are redistributed under the SIL Open Font License 1.1:
 
-  Fraunces        — Undercase Type / Flavia Zimbardi, Phaedra Charles
   Hanken Grotesk  — Alfredo Marco Pradil
-  Space Mono      — Colophon Foundry for Google Design
   Mukta           — Ek Type
 
 Full licence text: https://openfontlicense.org/open-font-license-official-text/

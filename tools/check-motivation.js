@@ -61,13 +61,13 @@ async function finishStory(p) {
 
 check('sfx', 'right and wrong sound different, and the one mute silences both', async ({ p }) => {
   await p.mouse.click(5, 5);                    /* a real tap arms audio, as a child's would */
-  await tap(p, '[data-bz=tab][data-v="bhasha"]'); await tap(p, '[data-act="pack"][data-id="hi"]'); await tap(p, '.bh-next');
+  await p.evaluate(() => { location.hash = '#/bhasha'; }); await p.waitForSelector('[data-act="pack"][data-id="hi"]', { timeout: 20000 }); await tap(p, '[data-act="pack"][data-id="hi"]'); await tap(p, '.bh-next');
   const ans = async right => {
     for (let k = 0; k < 8; k++) {
       const z = await p.evaluate(() => { const q = window.BI.quizState().q; return q ? { intro: q.type === 'introduce', i: q.answerIndex } : null; });
       if (z && z.intro) { await tap(p, '[data-act="gotit"]'); continue; }
-      if (z && typeof z.i === 'number') {
-        const n = await p.evaluate(() => document.querySelectorAll('[data-act="ans"]').length);
+      const n = await p.evaluate(() => document.querySelectorAll('[data-act="ans"]').length);
+      if (z && typeof z.i === 'number' && n > 1) {
         await tap(p, `[data-act="ans"][data-i="${right ? z.i : (z.i + 1) % n}"]`); return;
       }
       await p.waitForTimeout(200);
@@ -80,10 +80,10 @@ check('sfx', 'right and wrong sound different, and the one mute silences both', 
   await tap(p, '[data-act="qnext"]'); await clearPlayed(p); await ans(true);
   const r = await played(p);
   if (r.indexOf('right') < 0) throw new Error('a right answer made no sound: ' + JSON.stringify(r));
-  /* the one mute, in the child's menu */
-  /* the one mute is one tap from ☰ (standard v2 §11) */
-  await tap(p, '[data-bz=menu]'); await tap(p, '[data-bz=drawer] [data-bz-act=sound]');
-  await p.waitForTimeout(1200); await clearPlayed(p);
+  /* the one mute is on Me (docs/33): switch it there, come back to the same question */
+  await p.evaluate(() => window.BI.go('me')); await p.waitForTimeout(200); await tap(p, '#main [data-bz-act=sound]');
+  await p.goBack(); await p.waitForTimeout(1000);
+  await p.evaluate(() => { const b = document.querySelector('#main .bh-next'); if (b) b.click(); }); await p.waitForTimeout(400); await clearPlayed(p);
   await ans(false);
   const m = await played(p);
   if (m.length) throw new Error('the mute is on and these still played: ' + JSON.stringify(m));
@@ -157,9 +157,9 @@ check('games', 'every game: a title card with a folding how-to; the host sounds 
   if ((await played(p)).indexOf('finish') < 0) throw new Error('six of seven right first time, and the finish made no sound');
   if (!fin.again || fin.back !== 'play') throw new Error('the finish card needs Play again and Back to Play');
   await p.evaluate(() => document.querySelector('#gamehost .gf-finish [data-v="play"]').click()); await p.waitForTimeout(500);
-  const hub = await p.evaluate(() => ({ hash: location.hash, best: [...document.querySelectorAll('.gcover[data-id="gyanpati"] .mono')].map(e => e.textContent).join('') }));
+  const hub = await p.evaluate(() => ({ hash: location.hash, best: [...document.querySelectorAll('.gcover[data-id="gyanpati"] .gmin')].map(e => e.textContent).join('') }));
   if (hub.hash !== '#/play') throw new Error('Back to Play landed on ' + hub.hash);
-  if (!/your best/.test(hub.best)) throw new Error('the stall does not show the best just made');
+  if (!new RegExp('best ' + (answers - 1) + '$').test(hub.best)) throw new Error('the tile does not show the best just made');
 }, { reduced: true });
 
 /* ONE HUB (audit C5/H5/N3): the Play tab was a flat list at uneven heights and the painted Mela
@@ -170,7 +170,7 @@ check('hub', 'Play is the one painted hub: #/mela and #/khel are it, a game goes
     const m = document.getElementById('main');
     /* a row's boxes always stretch to one height; what the eye sees is the hole under a short
        blurb beside a long one — so measure the words, row by row */
-    const rows = [...m.querySelectorAll('.gshelf')].map(g => { const hs = {}; [...g.children].forEach(c => { const r = c.getBoundingClientRect(), t = c.querySelector('.gbody .tiny');
+    const rows = [...m.querySelectorAll('.gshelf')].map(g => { const hs = {}; [...g.children].forEach(c => { const r = c.getBoundingClientRect(), t = c.querySelector('.gbody .gsub');
       (hs[Math.round(r.top)] = hs[Math.round(r.top)] || []).push(t ? t.getBoundingClientRect().height : 0); }); return Object.values(hs); }).flat();
     return { hero: !!m.querySelector('.ghero'), stalls: m.querySelectorAll('.gcover[data-act="game"]').length,
              corners: ['gully', 'geet'].filter(v => m.querySelector('.gcover[data-v="' + v + '"]')).length,

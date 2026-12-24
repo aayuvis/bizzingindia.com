@@ -2,7 +2,7 @@
 /* Bizzing India — the family layer (FIX-INDIA O4, B7, O3, N4; family standard v2 §3, §5, §19).
    docs/25-family.md says why each one exists.
 
-     topbar     the chrome is the family shell's (Bee's geometry is measured by check-standard
+     topbar     the chrome is app/shell.js (docs/33; its look is measured by check-standard
                 `shell`): six tabs, ⬡ back to the Hive, nothing past 390px, ⬡ hidden in a drill
      household  two children: the second starts with nothing of the first's (stories, coins,
                 map, Sabhyata), switching back finds the first exactly as left, a second child
@@ -17,7 +17,7 @@
                 exactly the one thing it can do — Wear, Wearing, its printed price, or nothing
                 with the reason why; Wear by touch and by keys; ☰ Medals is the Medals tab;
                 Print my cards prints only what is the child's own; nothing sideways on a phone
-     dropins    the family's shared files in app/family/ (and tools/lib/shell-check.mjs) are
+     dropins    the family's shared files in app/family/ are
                 byte for byte the ones recorded in tools/lib/family-dropins.json — and, where
                 Bizzing_Schedule is checked out beside this repo, byte for byte its integration/
 
@@ -53,34 +53,33 @@ const check = (id, what, fn, o) => CHECKS.push(Object.assign({ id, what, fn }, o
 const tap = async (p, sel) => { await p.evaluate(s => { const e = document.querySelector(s); if (!e) throw new Error('no ' + s); e.click(); }, sel); await p.waitForTimeout(350); };
 const S = p => p.evaluate(() => window.BI.S);
 
-check('topbar', 'Bee\'s chrome from the family shell: 56px bar on a desk, 104px header on a phone, ⬡ back to the Hive, nothing wider than a phone; ⬡ hidden in a drill', async ({ p }) => {
-  /* the geometry itself is held to Bee's numbers by checkShell in check-standard `shell`;
-     this holds what is India's: the bar is the shell's, and the drill hides ⬡ */
+check('topbar', 'one shell, India\'s own (docs/33): five tabs, a rail on a desk and a bar under the thumb on a phone; the corner; the way back to the Hive on Me; nothing wider than a phone; a drill has the whole screen', async ({ p }) => {
   for (const vp of [DESK, PHONE]) {
-    await p.setViewportSize(vp); await p.waitForTimeout(300);
+    await p.setViewportSize(vp); await p.evaluate(() => window.BI.go('home')); await p.waitForTimeout(300);
     const m = await p.evaluate(() => {
-      const bar = document.querySelector('[data-bz=bar]');
-      const over = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth;
-      const hd = document.querySelector('[data-bz=header]');
-      return { h: bar ? bar.getBoundingClientRect().height : 0, hh: hd ? hd.getBoundingClientRect().height : 0, old: !!document.querySelector('.topbar, #drawer'),
-        href: (document.querySelector('[data-bz=hive]') || {}).href || '', tabs: document.querySelectorAll('[data-bz=tab]').length, over };
+      const box = s => { const e = document.querySelector(s), r = e && e.getBoundingClientRect(); return r && r.height ? r : null; };
+      return { rail: box('[data-bz=rail]'), bar: box('[data-bz=tabbar]'), corner: box('[data-bz=header]'), old: !!document.querySelector('.topbar, [data-bz=drawer], [data-bz=bar]'),
+        tabs: [...document.querySelectorAll('[data-bz=tab]')].filter(t => t.getBoundingClientRect().height).length,
+        parts: ['coins', 'search', 'kid'].filter(k => !box('[data-bz=' + k + ']')),
+        over: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth };
     });
-    /* Bee's numbers: a 56px bar on a desk; on a phone search drops under it and the header is 104 */
-    if (vp.width >= 900 && Math.abs(m.h - 56) > 1) throw new Error(`at ${vp.width}px the bar is ${m.h}px, not 56`);
-    if (vp.width < 900 && Math.abs(m.hh - 104) > 1) throw new Error(`at ${vp.width}px the header is ${m.hh}px, not Bee's 104`);
-    if (m.old) throw new Error('the old top bar or drawer is still on the page beside the shell');
-    if (m.tabs !== 6) throw new Error(m.tabs + ' tabs in the shell, not six');
-    if (!/Bizzing_Schedule/.test(m.href)) throw new Error('⬡ does not go back to the Hive: ' + m.href);
+    if (m.old) throw new Error('an older chrome is still on the page beside the shell');
+    if (m.tabs !== 5) throw new Error(m.tabs + ' tabs showing, not five');
+    if (vp.width >= 900 && (!m.rail || m.bar || Math.abs(m.rail.width - 240) > 1)) throw new Error('on a desk the tabs are not a 240px rail');
+    if (vp.width < 900 && (m.rail || !m.bar || Math.abs(m.bar.bottom - vp.height) > 1)) throw new Error('on a phone the tabs are not a bar at the foot');
+    if (!m.corner || m.parts.length) throw new Error('the corner is missing ' + m.parts.join(', '));
     if (vp.width < 400 && m.over > 0) throw new Error(`the page is ${m.over}px wider than the 390px phone`);
   }
-  /* a running drill hides ⬡ */
+  await p.evaluate(() => window.BI.go('me')); await p.waitForTimeout(300);
+  const hive = await p.evaluate(() => (document.querySelector('#main [data-bz=hive]') || {}).href || '');
+  if (!/Bizzing_Schedule/.test(hive)) throw new Error('Me has no way back to the Hive: ' + hive);
+  /* a running drill has the whole screen, and its own way back */
   await p.setViewportSize(DESK);
-  /* the language groups load on demand: wait for them rather than guessing a time */
-  await tap(p, '[data-bz=tab][data-v="bhasha"]'); await p.waitForSelector('[data-act="pack"][data-id="hi"]', { timeout: 20000 }).catch(() => {});
+  await p.evaluate(() => { location.hash = '#/bhasha'; }); await p.waitForSelector('[data-act="pack"][data-id="hi"]', { timeout: 20000 }).catch(() => {});
   await tap(p, '[data-act="pack"][data-id="hi"]'); await p.waitForSelector('.bh-next', { timeout: 20000 }).catch(() => {});
   await tap(p, '.bh-next'); await p.waitForTimeout(400);
-  const vis = await p.evaluate(() => getComputedStyle(document.querySelector('[data-bz=hive]')).visibility);
-  if (vis !== 'hidden') throw new Error('⬡ is still showing inside a running drill');
+  const d = await p.evaluate(() => ({ chrome: ['rail', 'tabbar', 'header'].filter(k => document.querySelector('[data-bz=' + k + ']').getBoundingClientRect().height), back: !!document.querySelector('#main .backlink') }));
+  if (d.chrome.length || !d.back) throw new Error('inside a running drill: ' + JSON.stringify(d));
 });
 
 check('household', 'two children never mix, switching back finds the first as left', async ({ p, base }) => {
@@ -287,7 +286,7 @@ check('collection', 'Bee\'s Collection: three tabs with counts, 12 packs × 8 na
   const own = (await look()).owned;
   await p.emulateMedia({ media: 'print' });
   const pr = await p.evaluate(() => ({ n: document.querySelectorAll('#main .avp').length,
-    chrome: [...document.querySelectorAll('[data-bz=header], [data-bz=tabbar], #main .backlink')].filter(e => e.offsetParent !== null).length }));
+    chrome: [...document.querySelectorAll('[data-bz=header], [data-bz=tabbar], [data-bz=rail], #main .backlink')].filter(e => e.offsetParent !== null).length }));
   await p.emulateMedia({ media: 'screen' });
   if (pr.n !== own) throw new Error(`Print my cards drew ${pr.n} cards for ${own} owned`);
   if (pr.chrome) throw new Error(pr.chrome + ' pieces of the app print on the cards');
@@ -357,7 +356,7 @@ const crypto = require('crypto');
 const DROPINS = require('./lib/family-dropins.json');
 check('dropins', 'the family\'s shared files are its own, byte for byte', async () => {
   const sha = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
-  const here = f => (f === 'shell-check.mjs' ? path.join(__dirname, 'lib', f) : path.join(APP, 'family', f));
+  const here = f => path.join(APP, 'family', f);
   const theirs = process.env.BIZZING_SCHEDULE || path.join(__dirname, '..', '..', 'Bizzing_Schedule');
   const bad = [];
   /* every family file in app/family/ is on the list: a new drop-in cannot arrive unrecorded */

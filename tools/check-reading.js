@@ -43,9 +43,9 @@ function serve() {
 /* what is on the first screen of a reading page */
 const MEASURE = () => {
   const vh = innerHeight, bar = document.querySelector('[data-bz=tabbar]');
-  const fold = bar && getComputedStyle(bar).position === 'fixed' && bar.getBoundingClientRect().top < vh ? bar.getBoundingClientRect().top : vh;
-  const hdr = document.querySelector('[data-bz=header]') || document.querySelector('.bz-hdr');
-  const top = hdr ? hdr.getBoundingClientRect().bottom : 0;
+  /* a reading page has the whole screen (docs/33): no bar, no corner */
+  const fold = bar && bar.getBoundingClientRect().height && bar.getBoundingClientRect().top < vh ? bar.getBoundingClientRect().top : vh;
+  const top = 0;
   const lines = [...document.querySelectorAll('#main .speech .sen, #main .speech .sdeva, #main .gt-sa')].filter(e => e.getBoundingClientRect().height);
   const lh = lines.length ? parseFloat(getComputedStyle(lines[0]).lineHeight) || 26 : 26;
   const wordsTop = lines.length ? Math.min(...lines.map(e => e.getBoundingClientRect().top)) : 1e9;
@@ -146,8 +146,8 @@ check('full', 'a painting opens full screen by click and by Enter; zooms; Esc, â
 check('swipe', 'a real touch swipe turns an epic\'s page both ways and a Gita verse; it cannot get past a story\'s question', async ({ p, ctx }) => {
   await p.setViewportSize({ width: 390, height: 760 });
   const cdp = await ctx.newCDPSession(p);
-  const swipe = async (dx) => {
-    const y = 380, x0 = dx < 0 ? 320 : 70;
+  const swipe = async (dx, on) => {
+    const y = on ? await p.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return Math.round(Math.min(innerHeight - 90, r.top + r.height / 2)); }, on) : 380, x0 = dx < 0 ? 320 : 70;
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] });
     for (let k = 1; k <= 6; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + dx * k / 6, y: y + k }] });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -156,7 +156,7 @@ check('swipe', 'a real touch swipe turns an epic\'s page both ways and a Gita ve
   await openEpisode(p);
   const card = () => p.evaluate(() => (document.querySelector('#main .deckn') || {}).textContent);
   const c0 = await card();
-  await swipe(-200);
+  await swipe(-200, '#main .gt-sa');
   const c1 = await card();
   if (c1 === c0) throw new Error('a left swipe did not turn the epic\'s page (' + c0 + ')');
   await swipe(200);

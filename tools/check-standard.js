@@ -10,11 +10,10 @@
      mela        Festival Frenzy is on the Play grid; Pallanguzhi and Gutte have their own covers
      scripts     every script chart is set in its own face — Urdu in Nastaliq — read from the
                  fonts Chrome actually used, never a fallback (standard §9)
-     drawer      ☰ opens and closes by keyboard, holds the family order, traps focus, Esc closes
+     drawer      Me holds what ☰ held: the child, three numbers, the switches and every door, by keys too
      tabs        six tabs from the family shell (My Feed last): a row on a desk, a bottom bar on a phone,
                  Home first and the map second, no More, the right tab lit (standard §4; C1)
-     shell       checkShell (tools/lib/shell-check.mjs) measures the chrome and Home against
-                 Bizzing Bee's numbers, desktop and phone, light and dark: it must be []
+     shell       THE LOOK (docs/33), measured on every tab at two sizes, day and night
      settings    Settings in the five sections, in order; age band and daily target behind the PIN
      emoji       zero emoji inside buttons, tabs, nav, h1–h3 and chips (standard §9)
      avatars     validate(catalogue) is [], 96 = 12 × 8 at 2/3/2/1; all 80 kept; real people
@@ -197,115 +196,113 @@ check('scripts', 'every script chart is set in its own face — Urdu in Nastaliq
   if (bad.length) throw new Error(bad.join(' · '));
 });
 
-/* ------------------------------------------------------------------ drawer (§3) */
-const DRAWER_ORDER = ['me', 'shop', 'collection', 'medals', 'feed', 'stories', 'neeti', 'epics', 'settings', 'grown', 'help', 'privacy', 'hive'];
-const drawerOpen = p => p.evaluate(() => { const d = document.querySelector('[data-bz=drawer]'); return !!d && !d.hidden; });
-const openMenu = async p => { if (!(await drawerOpen(p))) await tap(p, '[data-bz=menu]'); };
-check('drawer', '☰ (the family shell\'s) opens by keyboard, holds the family order with India\'s four, keeps focus, Esc, the scrim and a row close it', async ({ p }) => {
-  await p.focus('[data-bz=menu]'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
-  const r = await p.evaluate(() => {
-    const d = document.querySelector('[data-bz=drawer]');
-    if (!d || d.hidden) return null;
-    const rows = [...d.querySelectorAll('a[data-bz-dr]')].map(x => {
-      const k = x.getAttribute('data-bz-dr');
-      return k === 'app' ? (x.getAttribute('href') || '').replace('#/', '') : k === 'grownups' ? 'grown' : k;
-    });
-    const broken = [...d.querySelectorAll('a[data-bz-dr]')].filter(x => x.getAttribute('data-bz-dr') !== 'hive' && !/^#\//.test(x.getAttribute('href') || '')).map(x => x.getAttribute('href'));
-    return { rows, broken, inside: d.contains(document.activeElement), modal: d.getAttribute('aria-modal'),
-      expanded: document.querySelector('[data-bz=menu]').getAttribute('aria-expanded'), sound: !!d.querySelector('[data-bz-act=sound]') };
-  });
-  if (!r) throw new Error('Enter on ☰ did not open the drawer');
-  if (JSON.stringify(r.rows) !== JSON.stringify(DRAWER_ORDER)) throw new Error('the drawer order is ' + r.rows.join(' · '));
-  if (r.broken.length) throw new Error('a drawer row goes nowhere in the app: ' + r.broken.join(', '));
-  if (!r.inside) throw new Error('focus did not move into the drawer');
-  if (r.expanded !== 'true') throw new Error('☰ does not say it is open');
-  if (!r.sound) throw new Error('the one mute is not in ☰');
-  /* Tab from the last control comes back to the first */
-  for (let i = 0; i < 30; i++) await p.keyboard.press('Tab');
-  if (!(await p.evaluate(() => document.querySelector('[data-bz=drawer]').contains(document.activeElement))))
-    throw new Error('Tab walked out of the open drawer');
-  const hash0 = await p.evaluate(() => location.hash);
-  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
-  const after = await p.evaluate(() => ({ focus: document.activeElement && document.activeElement.getAttribute('data-bz') === 'menu', hash: location.hash }));
-  if (await drawerOpen(p)) throw new Error('Esc did not close the drawer');
-  if (!after.focus) throw new Error('focus did not return to ☰');
-  if (after.hash !== hash0) throw new Error('Esc on the drawer also left the screen: ' + hash0 + ' → ' + after.hash);
-  /* the scrim closes it too, and a row navigates */
-  await openMenu(p); await tap(p, '[data-bz=scrim]');
-  if (await drawerOpen(p)) throw new Error('the scrim did not close the drawer');
-  await openMenu(p); await tap(p, '[data-bz=drawer] [data-bz-dr="shop"]');
-  await p.waitForTimeout(300);
-  if (!(await p.evaluate(() => location.hash === '#/shop')) || await drawerOpen(p))
-    throw new Error('a drawer row did not open its screen and close the drawer');
-  /* the sound button in ☰ is the one mute */
-  const s0 = await p.evaluate(() => window.BI.soundOn ? window.BI.soundOn() : null);
-  await openMenu(p); await tap(p, '[data-bz=drawer] [data-bz-act=sound]');
-  const s1 = await p.evaluate(() => window.BI.soundOn ? window.BI.soundOn() : null);
-  if (s0 !== null && s0 === s1) throw new Error('the sound button in ☰ did nothing');
-  if (s0 !== null && s0 !== s1) await tap(p, '[data-bz=drawer] [data-bz-act=sound]');
-  await p.keyboard.press('Escape');
+/* ------------------------------------------------------------------ Me holds what ☰ held (docs/33) */
+const ME_ROWS = ['collection', 'shop', 'collection/worlds', 'tongue', 'settings', 'help', 'privacy', 'hive'];
+check('drawer', 'there is no ☰: Me holds the child, three numbers, night · sound · grown-ups, and a door to everything of theirs — every row opens its screen, by keys too', async ({ p }) => {
+  await go(p, 'me'); await p.waitForTimeout(200);
+  const r = await p.evaluate(() => ({ menu: document.querySelectorAll('[data-bz=menu], [data-bz=drawer]').length, name: (document.querySelector('#main .lk-who b') || {}).textContent,
+    stats: [...document.querySelectorAll('#main .lk-stat b')].map(b => b.textContent), rows: [...document.querySelectorAll('#main .mydoors .lk-row')].map(a => a.getAttribute('data-bz') === 'hive' ? 'hive' : (a.getAttribute('href') || '').replace('#/', '')),
+    quick: [...document.querySelectorAll('#main .lk-quick [data-bz-act]')].map(b => b.getAttribute('data-bz-act')), small: [...document.querySelectorAll('#main .lk-row, #main .lk-qb')].filter(e => e.getBoundingClientRect().height < 44).length }));
+  if (r.menu) throw new Error('there is still a ☰');
+  if (r.name !== (await p.evaluate(() => window.BI.S.name)) || r.stats.length !== 3 || r.stats.some(x => !/^\d+$/.test(x))) throw new Error('Me does not open with the child and three numbers: ' + JSON.stringify(r));
+  if (JSON.stringify(r.rows) !== JSON.stringify(ME_ROWS)) throw new Error('Me\'s doors are ' + r.rows.join(' · '));
+  if (JSON.stringify(r.quick) !== '["theme","sound","lock"]') throw new Error('Me\'s switches are ' + r.quick.join(' · '));
+  if (r.small) throw new Error(r.small + ' controls on Me are under 44px');
+  for (const row of ME_ROWS.filter(x => x !== 'hive')) {
+    await go(p, 'me'); await p.focus(`#main .mydoors a[href="#/${row}"]`); await p.keyboard.press('Enter'); await p.waitForTimeout(350);
+    const at = await p.evaluate(() => ({ hash: location.hash, back: !!document.querySelector('#main .backlink, #main [data-act="back"]') }));
+    if (at.hash.indexOf('#/' + row) !== 0 || !at.back) throw new Error('the ' + row + ' row opened ' + JSON.stringify(at));
+  }
+  /* the sound switch is the one mute; night is night; the lock is the PIN */
+  await go(p, 'me');
+  const s0 = await p.evaluate(() => window.BI.soundOn()); await tap(p, '#main [data-bz-act=sound]');
+  const s1 = await p.evaluate(() => [window.BI.soundOn(), document.querySelector('#main [data-bz-act=sound]').innerText.trim()]);
+  if (s0 === s1[0] || !/off/i.test(s1[1])) throw new Error('the sound switch on Me did nothing, or does not say so: ' + s1);
+  await tap(p, '#main [data-bz-act=sound]');
+  await tap(p, '#main [data-bz-act=lock]'); await p.waitForTimeout(200);
+  if (!(await p.evaluate(() => location.hash === '#/grown' && !!document.querySelector('.pinkey')))) throw new Error('the lock does not open on the PIN');
 });
 
-/* ------------------------------------------------------------------ tabs (§4) */
-check('tabs', 'six tabs from the family shell — Home, the map … Play, then My Feed last: a row on a desk, a bottom bar on a phone, no More', async ({ p }) => {
+/* ------------------------------------------------------------------ tabs (docs/33) */
+check('tabs', 'five tabs — Today · India · Learn · Play · Me: a rail on a desk, a bar under the thumb on a phone, no More; every screen lights the tab it lives under', async ({ p }) => {
   for (const vp of [DESK, PHONE]) {
     await p.setViewportSize(vp); await p.waitForTimeout(300);
     const r = await p.evaluate(() => {
       const desk = innerWidth >= 900;
-      const t = [...document.querySelectorAll(desk ? '[data-bz=tabs] a' : '[data-bz=tabbar] a')].filter(x => x.offsetParent || getComputedStyle(x).position === 'fixed' || x.getBoundingClientRect().height);
+      const t = [...document.querySelectorAll(desk ? '[data-bz=tabs] a' : '[data-bz=tabbar] a')].filter(x => x.getBoundingClientRect().height);
       const bar = document.querySelector('[data-bz=tabbar]').getBoundingClientRect();
       return { desk, ids: t.map(x => x.getAttribute('data-v')), labels: t.map(x => x.textContent.trim()),
         h: t.map(x => x.getBoundingClientRect().height), cur: t.filter(x => x.getAttribute('aria-current') === 'page').map(x => x.getAttribute('data-v')),
         barBottom: bar.bottom, barH: bar.height, vh: innerHeight, more: [...document.querySelectorAll('a, button')].some(x => /^\s*More\s*$/.test(x.textContent) && x.offsetParent) };
     });
-    if (JSON.stringify(r.ids) !== JSON.stringify(['home', 'map', 'paath', 'bhasha', 'khel', 'feed']))
-      throw new Error(`at ${vp.width}px the tabs are ${r.ids.join(' · ')}`);
-    if (JSON.stringify(r.labels) !== JSON.stringify(['Home', 'India', 'Paathshala', 'Bhasha', 'Play', 'My Feed']))
-      throw new Error(`at ${vp.width}px the tab names are ${r.labels.join(' · ')}`);
+    if (JSON.stringify(r.ids) !== JSON.stringify(['home', 'map', 'paath', 'khel', 'me'])) throw new Error(`at ${vp.width}px the tabs are ${r.ids.join(' · ')}`);
+    if (JSON.stringify(r.labels) !== JSON.stringify(['Today', 'India', 'Learn', 'Play', 'Me'])) throw new Error(`at ${vp.width}px the tab names are ${r.labels.join(' · ')}`);
     if (r.more) throw new Error('there is a More tab');
     if (r.h.some(h => h < 44)) throw new Error(`at ${vp.width}px a tab is under 44px tall`);
-    if (JSON.stringify(r.cur) !== '["home"]') throw new Error(`at ${vp.width}px the current tab on Home is ${JSON.stringify(r.cur)}`);
+    if (JSON.stringify(r.cur) !== '["home"]') throw new Error(`at ${vp.width}px the current tab on Today is ${JSON.stringify(r.cur)}`);
     if (!r.desk && (Math.abs(r.barBottom - r.vh) > 1 || r.barH < 60)) throw new Error('the phone tabs are not a bottom bar');
   }
-  /* a screen under a tab lights that tab */
   await p.setViewportSize(DESK);
-  for (const [v, a, tab] of [['stories', null, 'paath'], ['state', 'KL', 'map'], ['kosh', 'hi', 'bhasha'], ['mela', null, 'khel']]) {
+  for (const [v, a, tab] of [['stories', null, 'paath'], ['bhasha', null, 'paath'], ['neeti', null, 'paath'], ['state', 'KL', 'map'], ['kosh', 'hi', 'paath'], ['mela', null, 'khel'], ['collection', null, 'me'], ['settings', null, 'me'], ['aaj', null, 'home']]) {
     await go(p, v, a);
-    const cur = await p.evaluate(() => (document.querySelector('[data-bz=tabs] a[aria-current="page"]') || {}).getAttribute ? document.querySelector('[data-bz=tabs] a[aria-current="page"]').getAttribute('data-v') : '');
+    const cur = await p.evaluate(() => (document.querySelector('[data-bz=tabs] a[aria-current="page"]') || { getAttribute() { return ''; } }).getAttribute('data-v'));
     if (cur !== tab) throw new Error(`#/${v} lights ${cur || 'no tab'}, not ${tab}`);
+  }
+  /* Learn's four rooms are one tap apart, and the one you are in says so */
+  for (const [v, name] of [['paath', 'Courses'], ['bhasha', 'Languages'], ['stories', 'Stories'], ['neeti', 'Values']]) {
+    await go(p, v); await p.evaluate(() => window.BI.ready()); await p.waitForTimeout(150);
+    const rm = await p.evaluate(() => ({ all: [...document.querySelectorAll('#main [data-bz=subnav] a')].map(a => a.textContent), on: [...document.querySelectorAll('#main [data-bz=subnav] a[aria-current]')].map(a => a.textContent) }));
+    if (JSON.stringify(rm.all) !== '["Courses","Languages","Stories","Values"]' || JSON.stringify(rm.on) !== JSON.stringify([name])) throw new Error('#/' + v + '\'s rooms are ' + JSON.stringify(rm));
   }
   await go(p, 'home');
 });
 
-/* ------------------------------------------------------------------ shell (owner, 2 Oct 2026) */
-/* Home and the chrome measured against Bizzing Bee's own numbers (tools/lib/shell-check.mjs, a
-   byte-identical copy of Bizzing_Schedule's), with a child, desktop and phone, light and dark */
-check('shell', 'the top bar, tabs, ☰ and Home measure as Bizzing Bee\'s — desktop and phone, light and dark', async ({ browser, base }) => {
-  const { checkShell } = await import(require('url').pathToFileURL(path.join(__dirname, 'lib', 'shell-check.mjs')).href);
+/* ------------------------------------------------------------------ THE LOOK (docs/33, owner 24 Dec 2026) */
+/* Measured on the drawn page, in the shape of the new Bizzing Bee and Bizzing Path: one face, set in
+   sentence case; a tab's name is the biggest thing on its page; blocks are solid — no hairline boxes,
+   no shadows; nothing a child reads is under 13px; every control is at least 44px; one filled button on
+   Today; and a page that is doing one thing carries no chrome. Five tabs, two sizes, day and night. */
+check('shell', 'THE LOOK, measured: one face, sentence case, big page names, solid blocks, 13px and 44px floors, one filled button on Today, no chrome while doing one thing', async ({ browser, base }) => {
   const out = [];
-  for (const dark of [false, true]) for (const phone of [false, true]) {
-    const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 },
-      isMobile: phone, hasTouch: phone, deviceScaleFactor: phone ? 2 : 1, serviceWorkers: 'block' });
-    const q = await ctx.newPage();
+  await Promise.all([[false, false], [true, false], [false, true], [true, true]].map(async ([dark, phone]) => {
+    const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone, serviceWorkers: 'block' });
+    const q = await ctx.newPage(), tag = (phone ? 'phone' : 'desktop') + (dark ? ' night' : ' day');
     await q.goto(base, { waitUntil: 'networkidle' }); await skipOnboarding(q);
-    /* light with a new child's empty wallet, dark with a two-figure one: the coin chip must not move the search box */
-    if (dark) await q.evaluate(() => { for (let i = 0; i < 8; i++) window.IND_WALLET.earn('india', window.BI.S.name, 'stop'); });
-    await q.evaluate(() => window.BI.go('home'));
-    if (dark) await q.evaluate(() => document.querySelector('[data-bz=theme]').click());
-    await q.waitForTimeout(800);
-    const f = await checkShell(q, { phone });
-    const tag = (phone ? 'phone' : 'desktop') + (dark ? ' dark' : ' light');
-    console.log('      checkShell ' + tag + ': ' + JSON.stringify(f));
-    if (dark && !(await q.evaluate(() => document.documentElement.hasAttribute('data-bz-dark')))) f.push('dark mode does not set html[data-bz-dark]');
-    f.forEach(x => out.push(tag + ': ' + x));
+    if (dark) { await q.evaluate(() => window.BI.go('home')); await q.evaluate(() => document.querySelector('[data-bz=theme]').click()); }
+    await q.evaluate(() => window.IND_LOAD(window.IND_GROUPS()));
+    for (const [v, name] of [['home', 'Today'], ['map', 'India'], ['paath', 'Learn'], ['bhasha', 'Learn'], ['stories', 'Learn'], ['neeti', 'Learn'], ['khel', 'Play'], ['me', 'Me']]) {
+      await q.evaluate(async v => { window.BI.go(v); await window.BI.ready(); }, v); await q.waitForTimeout(350);
+      const f = await q.evaluate(([name, home]) => {
+        const f = [], vis = e => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden'; };
+        const h = document.querySelector('#main .lk-head h1'), hs = h && getComputedStyle(h);
+        if (!h || h.textContent !== name) f.push('the page is not named ' + name);
+        else if (parseFloat(hs.fontSize) < 40 || +hs.fontWeight < 800) f.push('its name is ' + hs.fontSize + ' ' + hs.fontWeight);
+        const all = [...document.querySelectorAll('#main *, [data-bz=header] *, [data-bz=rail] *, [data-bz=tabbar] *')].filter(e => !e.closest('svg') && vis(e));
+        const txt = all.filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()));
+        const small = txt.filter(e => parseFloat(getComputedStyle(e).fontSize) < 13); if (small.length) f.push(small.length + ' bits of text under 13px: ' + small[0].textContent.trim().slice(0, 30));
+        const caps = txt.filter(e => getComputedStyle(e).textTransform === 'uppercase'); if (caps.length) f.push('capitals: ' + caps[0].textContent.trim().slice(0, 30));
+        const face = txt.filter(e => !e.closest('[lang]:not(html)') && !/^"?Hanken Grotesk/.test(getComputedStyle(e).fontFamily) && !/deva|gurm/.test(e.className)); if (face.length) f.push('another face: ' + getComputedStyle(face[0]).fontFamily.slice(0, 30) + ' on ' + face[0].textContent.trim().slice(0, 20));
+        const ctl = all.filter(e => e.matches('button, a.btn, a.lk-tab, a.lk-room, a.lk-row, a.lk-block, a.lk-ib') && !e.closest('.mapwrap, .tline, .timestrip') && !e.matches('[data-tick]')).filter(e => e.getBoundingClientRect().height < 43.5); if (ctl.length) f.push(ctl.length + ' controls under 44px: ' + (ctl[0].className || ctl[0].tagName) + ' ' + Math.round(ctl[0].getBoundingClientRect().height));
+        const blk = all.filter(e => e.matches('.lk-block, .lk-now, .lk-row, .lk-stat, .gcover, .pa-card, .lk-lang, .card')); const lined = blk.filter(e => parseFloat(getComputedStyle(e).borderTopWidth) > 0); if (lined.length) f.push(lined.length + ' blocks drawn with a hairline: ' + lined[0].className);
+        const shad = blk.filter(e => getComputedStyle(e).boxShadow !== 'none'); if (shad.length) f.push(shad.length + ' blocks with a shadow: ' + shad[0].className);
+        if (home) { const b = [...document.querySelectorAll('#main .btn')].filter(e => vis(e) && !e.classList.contains('ghost')); if (b.length !== 1) f.push(b.length + ' filled buttons on Today'); }
+        return f;
+      }, [name, v === 'home']);
+      f.forEach(x => out.push(tag + ' ' + v + ': ' + x));
+    }
+    for (const [v, a] of [['story', null], ['feed', null], ['game', 'ludo'], ['gitav', '2.47']]) {
+      await q.evaluate(async ([v, a]) => { window.BI.go(v, v === 'story' ? window.BI.allStories()[0].id : a); await window.BI.ready(); }, [v, a]); await q.waitForTimeout(300);
+      const c = await q.evaluate(() => ({ on: ['rail', 'tabbar', 'header'].filter(k => document.querySelector('[data-bz=' + k + ']').getBoundingClientRect().height), way: !!document.querySelector('#main .backlink, #main .lk-x') }));
+      if (c.on.length || !c.way) out.push(tag + ' ' + v + ': chrome ' + c.on.join('+') + ', way back ' + c.way);
+    }
     await ctx.close();
-  }
-  if (out.length) throw new Error(out.join(' · '));
+  }));
+  if (out.length) throw new Error(out.length + ': ' + out.slice(0, 8).join(' · '));
 });
 
 /* ------------------------------------------------------------------ settings (§5; Q4) */
 check('settings', 'Settings in five sections in the family order; age band and daily target behind the PIN', async ({ p }) => {
-  await openMenu(p); await tap(p, '[data-bz=drawer] [data-bz-dr="settings"]');
+  await go(p, 'me'); await tap(p, '#main .mydoors a[href="#/settings"]');
   const r = await p.evaluate(() => ({ secs: [...document.querySelectorAll('#main .setcard')].map(s => s.getAttribute('data-sec')),
     heads: [...document.querySelectorAll('#main .setcard h2')].map(h => h.textContent.trim()),
     head: !!document.querySelector('#main .sethead [data-act="back"]') && !!document.querySelector('#main .sethead [aria-label="Close settings"]'),
@@ -354,7 +351,6 @@ check('emoji', 'zero emoji inside controls, tabs, nav, headings and chips', asyn
   for (const [v, a] of [['home'], ['map'], ['paath'], ['bhasha'], ['khel'], ['me'], ['shop'], ['collection'], ['settings'], ['medals'], ['search', 'goa'], ['worlds'],
                         ['kosh', 'hi'], ['kosh', 'ta'], ['pack', 'hi'], ['wordcard', 'hi:नमस्ते']]) {
     await go(p, v, a); await p.evaluate(() => window.BI.ready()); await p.waitForTimeout(200);
-    await openMenu(p);
     const hits = await p.evaluate(src => {
       const re = new RegExp(src, 'u'), out = [];
       document.querySelectorAll('button, [role=tab], nav, h1, h2, h3, .chip, .pill, .badge').forEach(e => {
@@ -364,7 +360,6 @@ check('emoji', 'zero emoji inside controls, tabs, nav, headings and chips', asyn
       });
       return out;
     }, EMOJI.source);
-    await p.keyboard.press('Escape');
     hits.forEach(h => bad.push('#/' + v + ': ' + h));
   }
   if (bad.length) throw new Error(bad.length + ' emoji in controls: ' + [...new Set(bad)].slice(0, 6).join(' · '));
@@ -563,11 +558,13 @@ check('modes', 'a bonus mode costs its printed price, is chosen in the game, and
 
 /* ------------------------------------------------------------------ search (C4) */
 check('search', 'one search finds a story, a state, an era, a word and a festival — and opens them', async ({ p }) => {
-  /* the bar's own search box: type, Enter, and the results screen opens on it */
-  await p.fill('[data-bz=search] input', 'Kerala'); await p.press('[data-bz=search] input', 'Enter');
+  /* the glass in the corner opens the search page with its box ready; a link carries its question */
+  await go(p, 'home'); await tap(p, '[data-bz=search]'); await p.evaluate(() => window.BI.ready()); await p.waitForTimeout(200);
+  if (!(await p.evaluate(() => /^#\/search/.test(location.hash) && document.activeElement && document.activeElement.id === 'sq'))) throw new Error('the glass did not open the search page, ready to type');
+  await go(p, 'search', 'Kerala');
   await p.evaluate(() => window.BI.ready()); await p.waitForTimeout(400);
   if (!(await p.evaluate(() => /^#\/search\/Kerala/.test(location.hash) && !!document.querySelector('#sres .sres[data-v="state"]'))))
-    throw new Error('the bar\'s search did not open the results for "Kerala": ' + (await p.evaluate(() => location.hash)));
+    throw new Error('the search link did not open the results for "Kerala": ' + (await p.evaluate(() => location.hash)));
   const probe = await p.evaluate(() => ({
     story: (window.IND_STORIES || [])[0], era: ((window.IND_ITIHAAS || {}).eras || [])[0],
     fest: ((window.IND_UTSAV || {}).festivals || [])[0], word: ((window.IND_PACKS.hi || {}).lexicon || [])[5] }));

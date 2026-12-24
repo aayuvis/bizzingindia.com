@@ -225,7 +225,7 @@ check('landed', 'it ends inside the app, not on another screen of setup', async 
   }));
   if (r.onb) throw new Error('still onboarding after Start');
   if (!r.bar) throw new Error('the app shell did not build');
-  if (!/Home/i.test(r.tab)) throw new Error(`landed on "${r.tab.trim()}" rather than Home`);
+  if (!/^Today$/.test(r.tab.trim())) throw new Error(`landed on "${r.tab.trim()}" rather than Today`);
 });
 
 check('touch', 'a phone can hit every answer, and nothing scrolls sideways', async ({ p }) => {

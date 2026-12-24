@@ -147,7 +147,7 @@ window.IND_GEO = {
     { id: 'meenakshi',name: 'Meenakshi Temple',     state: 'TN', when: '17th c.',     badge: 'aaj',     fact: 'Fourteen towers covered in thousands of painted figures.' },
     { id: 'ranakpur', name: 'Ranakpur Jain Temple', state: 'RJ', when: '15th c.',     badge: 'aaj',     fact: '1,444 marble pillars, and no two of them are carved the same.' },
     { id: 'khajuraho',name: 'Khajuraho',            state: 'MP', when: '950–1050',    badge: 'itihaas', fact: 'Temples covered in carvings of everyday life a thousand years ago.' },
-    { id: 'charminar',name: 'Charminar',            state: 'AP', when: '1591',        badge: 'itihaas', fact: 'Four minarets over a crossroads in the middle of Hyderabad.' },
+    { id: 'charminar',name: 'Charminar',            state: 'TG', when: '1591',        badge: 'itihaas', fact: 'Four minarets over a crossroads in the middle of Hyderabad.' },
     { id: 'gateway',  name: 'Gateway of India',     state: 'MH', when: '1924',        badge: 'itihaas', fact: 'The last British troops left India through this arch in 1948.' }
   ],
 

@@ -1,40 +1,37 @@
-/* Bizzing India — heritage game: CARROM (games spec §4.7, docs/32).
+/* Bizzing India — heritage game: CARROM (games spec §4.7, docs/32), played on the stage (docs/34).
 
-   India's living-room board game, the one that comes out when the cousins visit. You play the
-   white coins; Gattu plays black. The family rules, simplified honestly for a child.
+   India's living-room board game, the one that comes out when the cousins visit. You play the white
+   coins; Gattu plays black. The family rules, simplified honestly for a child.
 
-   "Not smooth, difficult UX-wise" (owner, 8 Oct 2026). The physics was good; the HANDLING was
-   not. This build is the handling:
+   THE STRIKER IS THE GAME, and it is moved the way a real one is, with one finger:
 
-     · FULL-SCREEN during a match: the stage takes the viewport with a small ✕ and the score;
-       on a 390 × 844 phone the board is ≥ 360 px (≥ 94% of the width), the striker's hit area
-       ≥ 44 px; landscape puts the board at full height with the controls beside it. ✕ or Esc
-       pauses back into the app's normal frame.
-     · ONE GESTURE, ONE JOB, in a real player's order:
-         Place  drag the striker (or anywhere behind your line) — it only slides, never fires
-         Aim    tap or drag anywhere ahead — the line runs to the first coin it meets, with a
-                ghost striker at contact and a short arrow for where that coin goes
-         Shoot  pull the POWER PAD under the board to the right, let go — fill + 0–100 number,
-                never under the finger
-         Cancel slide back into the pad's ✕ end, or lift outside the pad — zero power
-       Desktop: the mouse points to aim, the wheel fine-tunes, hold and release on the board to
-       shoot. Keys: ←/→ place, ↑/↓ aim 1° (Shift 0.25°), hold Space for power, Esc cancels.
-       ‹ › nudge 0.5°. The flick sling survives only as a setting, anchored on the striker, with
-       the same cancel.
-     · SMOOTH: fixed 120 Hz physics drawn with interpolation between steps; coins ease to rest
-       (exponential + linear friction); a pocket drop (off under reduced motion); no layout or
-       fit() during play; Gattu thinks under 0.8 s on the one RAF clock.
-     · A three-step first-shot coach (Place → Aim → Shoot), once, replayable from "?".
-     · Sounds through window.IND_SFX only (striker click, coin knock, wall thud, pocket drop).
-     · Gattu's wobble is deterministic (a seeded sequence) and widens after the child loses two
-       in a row, narrows after two wins. A Short match (first to five coins) is offered.
-     · Heritage play (docs/32): it reports no answers and pays nothing — "played for fun".
+     · slide it   sideways along your line. A slide is a slide: it can never fire.
+     · pull back  from the striker and let go. The line ahead of it is the aim, and the line itself
+                  fills with the power, so nothing that matters is ever under the finger. Slide back
+                  onto the striker, or press Esc, and there is no shot.
+     · point      tap (or drag) anywhere ahead to turn the line there first; a pull that is roughly
+                  straight then keeps that aim, and sliding keeps the line on the same spot.
+     On a desk the mouse points, and hold-and-release on the board shoots; the wheel turns half a
+     degree. Keys: ←/→ slide, ↑/↓ aim 1° (Shift 0.25°), hold Space for power, Esc lets go.
 
-   Physics: fixed 120 Hz steps inside RAF, circle-circle elastic collisions with positional
-   correction iterated 4× per step, wall restitution, a hard speed cap and a sleep threshold.
-   At the capped speed a body moves 1 board-unit per step — well under a coin radius — so
-   nothing can tunnel through a wall even at full power. Every timer is on the same RAF clock
-   with delta time, and the loop stops while the page is hidden. */
+   The line runs to the first coin it meets, with the striker's ghost there. For the first three
+   matches, and whenever Gattu plays gently, it also shows where that coin goes — and rings the pocket
+   when the way is clear. It is honest: the physics sends a coin along the line of centres.
+
+   The first shot ever is shown once, by a hand, on the striker itself. There is no rules page: a foul,
+   the queen and her cover are each said in one line when they happen, where they happen. A pocketed
+   coin drops, then rolls into the tray at its player's side; a foul takes one back out again.
+
+   Gattu's level (0–4) is how wide his aim wanders, from a seeded sequence, never a die: chosen on the
+   start page, or "at your pace" — two results running move it one notch. He thinks for under 0.8 s.
+
+   Heritage play (docs/32): it reports no answers and pays nothing — "played for fun".
+
+   Physics: fixed 120 Hz steps inside RAF, circle-circle elastic collisions with positional correction
+   iterated 4× per step, wall restitution, a hard speed cap and a sleep threshold. At the capped speed
+   a body moves 1 board-unit per step — well under a coin radius — so nothing can tunnel through a wall
+   even at full power. Every wait is on the same RAF clock with delta time; the loop stops while the
+   page is hidden, and rests when nothing is moving. */
 
 (function () {
   'use strict';
@@ -49,88 +46,39 @@
   /* ==================================================================
      STYLE — injected once, everything scoped under .car-
      ================================================================== */
-
   var CSS = [
-    'html.gm-fullscreen,html.gm-fullscreen body{overflow:hidden!important;overscroll-behavior:none}',
-    '.car-wrap{--car-bg1:#3a2410;--car-bg2:#170c04;--car-ink:#fff6e6;position:relative;display:flex;flex-direction:column;gap:8px;color:var(--text);font-family:var(--body,system-ui,sans-serif);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}',
-    'html[data-mode="night"] .car-wrap{--car-bg1:#1c1428;--car-bg2:#08050e}',
-    '.car-wrap.car-full{position:fixed;top:0;right:0;bottom:0;left:0;z-index:1200;gap:0;color:var(--car-ink);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);' +
-      'background:radial-gradient(60% 50% at 50% 45%,rgba(255,196,120,.14),transparent 70%),radial-gradient(rgba(255,226,180,.06) 1.2px,transparent 1.6px) 0 0/24px 24px,radial-gradient(120% 90% at 50% 30%,var(--car-bg1),var(--car-bg2))}',
-    '.car-top{display:none;align-items:center;gap:8px;padding:4px 8px;height:52px;box-sizing:border-box;flex:none}',
-    '.car-full .car-top{display:flex}',
-    '.car-ib{flex:none;min-width:44px;height:44px;border-radius:999px;border:1.5px solid rgba(255,236,200,.35);background:rgba(255,236,200,.1);color:var(--car-ink);font:800 17px/1 var(--body,system-ui);cursor:pointer;padding:0 10px}',
-    '.car-ib:focus-visible,.car-nudge:focus-visible,.car-pad:focus-visible{outline:3px solid #fff;outline-offset:2px}',
-    '.car-score{flex:1;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:nowrap;min-width:0;overflow:hidden}',
-    '.car-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,236,200,.1);border:1px solid rgba(255,236,200,.25);border-radius:999px;padding:5px 10px;font:700 13px var(--body);white-space:nowrap;color:var(--car-ink)}',
-    '.car-chip b{font-size:15px}',
-    '.car-dot{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.35);display:inline-block;flex:none}',
-    '.car-dot.w{background:radial-gradient(circle at 35% 30%,#fffbe9,#e3cd9d)}',
-    '.car-dot.b{background:radial-gradient(circle at 35% 30%,#7a634c,#20150c);border-color:rgba(255,255,255,.4)}',
-    '.car-dot.q{background:radial-gradient(circle at 35% 30%,#e05a44,#8e1f14)}',
-    '.car-main{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;min-height:0}',
-    '.car-full .car-main{justify-content:center;padding:4px 6px 8px}',
-    '.car-full.car-land .car-main{flex-direction:row;gap:20px}',
-    '.car-side{display:flex;flex-direction:column;gap:8px;align-items:stretch;width:100%}',
-    '.car-full .car-side{max-width:var(--car-bw,560px)}',
-    '.car-full.car-land .car-side{width:300px;flex:none}',
-    '.car-wrap:not(.car-full) .car-side{display:none}',
-    '.car-stage{position:relative;line-height:0;flex:none}',
-    '.car-canvas{display:block;border-radius:14px;box-shadow:0 2px 6px rgba(40,20,5,.25),0 18px 44px rgba(0,0,0,.45);touch-action:none;cursor:crosshair;outline:none}',
-    '.car-wrap:not(.car-full) .car-canvas{max-width:100%;height:auto!important}',
-    '.car-canvas:focus-visible{outline:2px solid var(--accent2,#e9a13b);outline-offset:3px}',
+    '.car-play{position:relative;z-index:0;flex:1 1 auto;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:12px;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}',
+    '.car-play.side{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;justify-content:center;align-content:center;gap:16px 24px}',
+    '.car-play.side .car-board{grid-row:1/3;grid-column:1}.car-play.side .car-p{grid-column:2}',
+    '.car-board{position:relative;flex:none;line-height:0}',
+    '.car-canvas{display:block;border-radius:5.4%;box-shadow:0 8px 0 #3A1808;touch-action:none;cursor:crosshair;outline:none}',
+    '.car-canvas:focus-visible{outline:3px solid #14161A;outline-offset:3px}',
     '.car-canvas.grab{cursor:grab}',
-    '.car-ctl{display:flex;align-items:stretch;gap:8px;width:100%}',
-    '.car-nudge{flex:none;width:48px;min-height:60px;border-radius:14px;border:1.5px solid rgba(255,236,200,.3);background:rgba(255,236,200,.08);color:var(--car-ink);font:800 26px/1 var(--body,system-ui);cursor:pointer;touch-action:manipulation}',
-    '.car-pad{position:relative;flex:1;min-width:0;height:60px;border-radius:16px;overflow:hidden;touch-action:none;cursor:ew-resize;' +
-      'background:linear-gradient(180deg,#2a1708,#3a2210);border:1.5px solid rgba(255,214,150,.35);box-shadow:inset 0 2px 8px rgba(0,0,0,.5)}',
-    '.car-padx{position:absolute;left:0;top:0;bottom:0;width:52px;display:grid;place-items:center;font:800 20px/1 var(--body,system-ui);color:#ffb4a4;background:rgba(217,79,61,.16);border-right:1px dashed rgba(255,180,160,.4);z-index:2}',
-    '.car-pad.at-x .car-padx{background:rgba(217,79,61,.6);color:#fff}',
-    '.car-padfill{position:absolute;left:52px;top:0;bottom:0;width:0;background:linear-gradient(90deg,#1fa971,#e9a13b 60%,#d94f3d);opacity:.9;transform-origin:left}',
-    '.car-padlbl{position:absolute;left:62px;right:12px;top:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:8px;font:700 14px/1.2 var(--body,system-ui);color:rgba(255,240,215,.85);pointer-events:none;text-align:center}',
-    '.car-pad.on .car-padlbl{opacity:0}',
-    '.car-padgrip{position:absolute;left:58px;top:12px;bottom:12px;width:10px;border-radius:5px;background:repeating-linear-gradient(180deg,rgba(255,236,200,.55) 0 2px,transparent 2px 6px)}',
-    '.car-pow{position:fixed;left:0;top:0;z-index:1210;pointer-events:none;min-width:58px;padding:7px 12px;border-radius:999px;background:#fff6e0;color:#2a1606;font:900 22px/1 var(--body,system-ui);text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.4);display:none}',
-    '.car-pow.on{display:block}',
-    '.car-pow.x{background:#d94f3d;color:#fff}',
-    '.car-feed{min-height:22px;margin:0;text-align:center;font-size:14px;font-weight:700;color:var(--muted);line-height:1.35}',
-    '.car-full .car-feed{color:var(--car-ink);text-shadow:0 1px 2px rgba(0,0,0,.6)}',
-    '.car-feed.tone-y{color:#7be0a9}',
-    '.car-feed.tone-h{color:#ffd27a}',
-    '.car-wrap:not(.car-full) .car-feed.tone-y{color:var(--good,#1fa971)}',
-    '.car-wrap:not(.car-full) .car-feed.tone-h{color:var(--accent2,#c07a12)}',
-    '.car-over{position:absolute;top:-4px;right:-4px;bottom:-4px;left:-4px;z-index:5;display:grid;place-items:center;background:rgba(26,14,5,.55);border-radius:16px;padding:12px;line-height:1.4;backdrop-filter:blur(2px)}',
-    '.car-full .car-over{top:0;right:0;bottom:0;left:0;border-radius:0}',
-    '.car-over[hidden]{display:none}',
-    '.car-panel{display:flex;flex-direction:column;background:var(--card,#fff);color:var(--text,#2a1a0c);border:0;border-radius:var(--radius-lg,16px);box-shadow:var(--shadow-lg,0 12px 40px rgba(0,0,0,.2));padding:16px 18px;max-width:430px;max-height:100%;text-align:left}',
-    '.car-panel h3{font:800 20px var(--display);margin:0 0 8px}',
-    '.car-panel p{margin:0 0 8px;font-size:14px;line-height:1.5}',
-    '.car-panel ul{margin:0 0 6px;padding-left:18px;font-size:13.5px;line-height:1.5;overflow:auto;min-height:0}',
-    '.car-panel li{margin:0 0 5px}',
-    '.car-panel label{display:flex;gap:10px;align-items:center;font:600 14px/1.4 var(--body,system-ui);min-height:44px;cursor:pointer}',
-    '.car-panel input[type=checkbox]{width:22px;height:22px}',
-    '.car-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px;flex:none}',
-    '.car-btn{cursor:pointer;min-height:44px;padding:10px 20px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);font:700 15px var(--body)}',
-    '.car-btn.ghost{background:transparent;color:var(--text);border-color:var(--line2,var(--line))}',
-    '.car-btn:hover{filter:brightness(1.06)}',
-    '.car-btn:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}',
-    /* the coach: three bubbles with arrows, over the board, never in the way of a tap */
-    '.car-coach{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:4}',
-    '.car-coach[hidden]{display:none}',
-    '.car-tip{position:absolute;max-width:270px;background:#fff6e0;color:#2a1606;border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45);font:700 14.5px/1.4 var(--body,system-ui);pointer-events:auto;transform:translate(-50%,-100%)}',
-    '.car-tip b{color:#9c2f1d}',
-    '.car-tip:after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#fff6e0}',
-    '.car-tip .car-tiprow{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}',
-    '.car-tip button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #c9a670;background:transparent;font:800 13px var(--body,system-ui);color:#2a1606;cursor:pointer}',
-    '@keyframes car-bob{0%,100%{margin-top:0}50%{margin-top:-6px}}',
-    '.car-tip{animation:car-bob 1.4s ease-in-out infinite}',
-    '@media(max-width:440px){.car-top{gap:6px;padding:4px 6px}.car-score{gap:4px}.car-chip{padding:4px 7px;gap:4px;font-size:13px}.car-chip b{font-size:13.5px}.car-qt{display:none}.car-padlbl{font-size:13px}}',
-    '@media(prefers-reduced-motion:reduce){.car-wrap *,.car-wrap *:before,.car-wrap *:after{animation:none!important;transition:none!important}}'
-  ].join('');
+    '.car-canvas.held{cursor:grabbing}',
 
-  var cssDone = false;
+    /* a player\'s side: the face, one line of words, and the tray their coins roll into */
+    '.car-p{position:relative;flex:none;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 14px;padding:8px 16px;border-radius:24px;background:var(--soft);color:var(--gi)}',
+    '.car-p.on{color:#14161A;box-shadow:0 5px 0 var(--edge)}.car-p.on[data-side="you"]{background:#48CE8B}.car-p.on[data-side="gattu"]{background:#9DB0FF}',
+    '.car-face{width:var(--fc);height:var(--fc);border-radius:50%;background:#FFFDF8;display:grid;place-items:center;overflow:hidden;font:900 calc(var(--fc)*.5)/1 var(--display);color:#14161A}',
+    '.car-face img{width:88%;height:88%;object-fit:contain;display:block}',
+    '.car-in{min-width:0;display:grid;gap:8px}',
+    '.car-say{margin:0;color:inherit;font:900 var(--fz)/1.1 var(--display);letter-spacing:-.02em;text-wrap:balance}.car-say.long{font-size:calc(var(--fz)*.8);line-height:1.15}',
+    '.car-key{margin:-2px 0 0;color:inherit;font:700 15px/1.3 var(--body)}.car-key:empty,.car-play.low .car-key{display:none}',
+    '.car-tray{display:flex;align-items:center;gap:calc(var(--s)*.18);margin:0;padding:0;list-style:none}',
+    '.car-slot{position:relative;width:var(--s);height:var(--s);border-radius:50%;background:rgba(20,22,26,.2);flex:none}',
+    '.car-slot.q{margin-left:calc(var(--s)*.22);background:none;box-shadow:inset 0 0 0 3px rgba(215,38,61,.75)}',
+    '.car-slot.q.wait{background:#FFFDF8;box-shadow:0 0 0 3px #D7263D}',
+    '.car-c{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;box-sizing:border-box}',
+    '.car-c.you{background:radial-gradient(circle,#D9912B 0 13%,#FFF3D6 15% 50%,#D9912B 52% 61%,#FFF3D6 63%);box-shadow:0 0 0 1.5px #14161A,0 3px 0 1.5px #14161A}',
+    '.car-c.gattu{background:radial-gradient(circle,#A79BB8 0 13%,#35303F 15% 50%,#8D829D 52% 61%,#35303F 63%);box-shadow:0 0 0 1.5px #14161A,0 3px 0 1.5px #14161A}',
+    '.car-c.queen{background:radial-gradient(circle,#FFE1D6 0 13%,#E4342D 15% 50%,#FFB3A3 52% 61%,#E4342D 63%);box-shadow:0 0 0 1.5px #14161A,0 3px 0 1.5px #14161A}',
+    '.car-fly{position:absolute;left:0;top:0;z-index:6;pointer-events:none;will-change:transform}',
+
+    '.car-pop{position:absolute;left:0;top:0;z-index:5;box-sizing:border-box;max-width:84%;padding:7px 14px 8px;border-radius:15px;background:#14161A;color:#FFFDF8;font:900 18px/1.15 var(--display);letter-spacing:-.01em;text-align:center;text-wrap:balance;pointer-events:none}',
+    '.car-hand{position:absolute;left:0;top:0;z-index:7;width:60px;height:60px;pointer-events:none}.car-hand svg{display:block;width:100%;height:100%}'
+  ].join('\n');
+
   function injectCSS() {
-    if (cssDone) return;
-    cssDone = true;
     if (D.getElementById('car-css')) return;
     var s = D.createElement('style');
     s.id = 'car-css';
@@ -141,77 +89,50 @@
   /* ==================================================================
      SMALL HELPERS
      ================================================================== */
-
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
-  function reducedMotion() {
-    try { return !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches); }
-    catch (e) { return false; }
-  }
-  function focusSoft(el) {
-    if (!el || !el.focus) return;
-    try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} }
-  }
-  function scope() {
-    var offs = [], dead = false;
-    return {
-      get dead() { return dead; },
-      on: function (target, type, fn, opts) {
-        if (!target || !target.addEventListener) return;
-        target.addEventListener(type, fn, opts || false);
-        offs.push(function () { target.removeEventListener(type, fn, opts || false); });
-      },
-      kill: function () {
-        if (dead) return;
-        dead = true;
-        for (var j = 0; j < offs.length; j++) { try { offs[j](); } catch (e) {} }
-        offs = [];
-      }
-    };
-  }
-  function detached(host) {
-    return !!(D.body && host && host.nodeType === 1 && !D.body.contains(host));
-  }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function reducedMotion() { try { return !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+  function focusSoft(el) { if (el && el.focus) { try { el.focus({ preventScroll: true }); } catch (e) {} } }
+  function artSrc(id) { try { return (W.IND_ART_SRC && W.IND_ART_SRC(id)) || ''; } catch (e) { return ''; } }
   /* deterministic sequences: the wood grain, and Gattu's wobble (nothing random anywhere) */
   function rng(seed) {
     var s = seed >>> 0;
-    return function () {
-      s = (s * 1103515245 + 12345) & 0x7fffffff;
-      return s / 0x7fffffff;
-    };
+    return function () { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
   }
-  function rrectPath(c, x, y, w, h, r) {
-    c.moveTo(x + r, y);
-    c.arcTo(x + w, y, x + w, y + h, r);
-    c.arcTo(x + w, y + h, x, y + h, r);
-    c.arcTo(x, y + h, x, y, r);
-    c.arcTo(x, y, x + w, y, r);
-    c.closePath();
-  }
-  function kidStore() {
-    var S = W.IND_STORE;
-    return {
-      get: function (k, d) { try { var v = S && S.kidGet ? S.kidGet(k) : null; return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-      set: function (k, v) { try { if (S && S.kidSet) S.kidSet(k, JSON.stringify(v)); } catch (e) {} }
-    };
-  }
+  function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function disc(c, x, y, r, fill) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = fill; c.fill(); }
+  function ring(c, x, y, r, w, col) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.lineWidth = w; c.strokeStyle = col; c.stroke(); }
+  var store = {
+    get: function (k, d) { try { var v = W.IND_STORE && W.IND_STORE.kidGet(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { if (W.IND_STORE) W.IND_STORE.kidSet(k, JSON.stringify(v)); } catch (e) {} }
+  };
   /* every sound through the family's one path; a kind it does not know falls back to one it does */
   function sfx(kind, fallback) {
-    var S = W.IND_SFX;
-    if (!S || !S.play) return;
+    var S = W.IND_SFX; if (!S || !S.play) return;
     var k = S.KINDS && S.KINDS.indexOf(kind) >= 0 ? kind : fallback;
     if (k) S.play(k);
   }
+  /* who is playing: this child, and for two players the next child of the house, or a friend */
+  function people() {
+    var out = [], S = {};
+    try { S = (W.BI && W.BI.S) || {}; (W.BI.Store.kids() || []).forEach(function (k) { if (k.name) out.push({ name: k.name, av: k.buddy, on: !!k.active }); }); } catch (e) {}
+    out.sort(function (a, b) { return (b.on ? 1 : 0) - (a.on ? 1 : 0); });
+    if (!out.length) out.push({ name: S.name || 'You', av: S.buddy });
+    out.push({ name: 'Friend', av: 'pt_rabbit' });
+    return out.slice(0, 2);
+  }
+  var HAND = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M25 6c3.4 0 6 2.6 6 6v17l15 3.4c4.6 1 7.6 5.2 7 9.8l-1.7 11c-.7 4.2-4.3 7.3-8.6 7.3H30.5c-3 0-5.8-1.5-7.4-4L11.4 38.3c-1.8-2.7-1-6.3 1.7-8 2.3-1.5 5.3-1.1 7.2.8L19 12c0-3.4 2.6-6 6-6z" fill="#FFFDF8" stroke="#14161A" stroke-width="4" stroke-linejoin="round"/></svg>';
 
   /* ==================================================================
      BOARD CONSTANTS — the playing field is 0..100 board units square.
      ================================================================== */
-
   var U = 100;                    /* field size in board units             */
-  var M = 8;                      /* drawn wooden frame, units each side   */
+  var M = 6;                      /* drawn wooden frame, units each side   */
   var VIEW = U + 2 * M;
-  var RC = 2.6, RS = 3.5;         /* coin and striker radii                */
-  var RP = 4.6;                   /* pocket radius (drawn and captured)    */
-  var PC = 4.6;                   /* pocket centre inset from each wall    */
+  var RC = 2.9, RS = 3.9;         /* coin and striker radii                */
+  var RP = 5.2;                   /* pocket radius (drawn and captured)    */
+  var PC = 5.2;                   /* pocket centre inset from each wall    */
   var POCKETS = [[PC, PC], [U - PC, PC], [PC, U - PC], [U - PC, U - PC]];
   var YOU_Y = 82, GATTU_Y = 18;   /* the two striker baselines             */
   var SXMIN = 22, SXMAX = 78;     /* striker travel along a baseline       */
@@ -223,132 +144,68 @@
   var COIN_E = 0.9;
   var SLEEP = 1.2;                /* below this speed a body goes to rest  */
   var DEG = Math.PI / 180;
-  /* layout of the full-screen stage, in CSS px — constants, so fit() never measures in play */
-  var TOPH = 52, CTLH = 68, FEEDH = 30, SIDEW = 300;
   var WOBBLE = [0.085, 0.066, 0.05, 0.038, 0.028];   /* Gattu's aim spread by level, radians */
-
-  var INK = '#9c2f1d';
-  var WOOD_HI = '#f2e0ba', WOOD_LO = '#e2c48d';
+  var TIERS = { naya: 0, saathi: 2, ustaad: 4 };
+  /* one finger, in CSS px: what counts as a slide, where a pull begins, how far a full one is */
+  var SLIDE = 8, PULL0 = 26, PULL = 132, KEEP = 6 * DEG;
 
   function captureDist(r) { return RP - r * 0.35; }
 
   /* A BOARD FROM THE SHOP (FIX-INDIA K4): only the wood changes. */
-  var SKINS = { 'board-rosewood': ['#c9955f', '#a8703f'], 'board-teak': ['#f7ead0', '#ecd6a9'] };
+  var SKINS = { 'board-rosewood': ['#D9A066', '#BE824A', '#4A1B0E'], 'board-teak': ['#FBF0D8', '#EFDCB2', '#8A5526'] };
 
   /* ==================================================================
      THE ENGINE
      ================================================================== */
-
   function carrom(host, opts, done) {
     injectCSS();
     opts = opts || {};
-    var sk = SKINS[opts.skin || ''] || ['#f2e0ba', '#e2c48d'];
-    WOOD_HI = sk[0]; WOOD_LO = sk[1];
-    var sc = scope();
-    var reduced = !!opts.reduced || reducedMotion();
-    var calmMode = !!opts.calm;
-    var finished = false, full = false;
-    var rafId = 0, lastT = 0, acc = 0, vclock = 0, waits = [];
-    var store = kidStore();
-    var mem = store.get('carrom.gattu', { lvl: 2, run: [] });
-    var slingOn = !!store.get('carrom.sling', false);
-    var coached = !!store.get('carrom.coached', false);
-    var matchNo = store.get('carrom.matches', 0) | 0;
-    var wob = rng(9001 + matchNo * 7919);
+    var ST = W.IND_STAGE.use(host, opts), set = opts.setup || {}, wood = SKINS[opts.skin || ''] || ['#F8E2B2', '#EBC98A', '#6E2F14'];
+    var RM = !!opts.reduced || !!opts.calm || reducedMotion(), calm = !!opts.calm;
+    var two = set.match === '2p', goal = set.match === 'full' || two ? 6 : 3;
+    var mem = store.get('carrom.gattu', { lvl: 2, run: [] }), paced = !(set.gattu in TIERS), lvl = paced ? clamp(mem.lvl | 0, 0, 4) : TIERS[set.gattu];
+    /* `pulled` is this gesture's own memory: a child who learnt the old power pad is shown it once too */
+    var matchNo = store.get('carrom.matches', 0) | 0, coached = !!store.get('carrom.pulled', false), slid = !!store.get('carrom.slid', false);
+    /* where the first coin goes: for the first three matches, and while Gattu is gentle */
+    var guide = matchNo < 3 || (!two && lvl <= 1);
+    var wob = rng(9001 + matchNo * 7919), who = people(), dead = false, offs = [];
+    var rafId = 0, lastT = 0, acc = 0, vclock = 0, waits = [], anims = [];
+    function on(t, e, f, o) { t.addEventListener(e, f, o || false); offs.push(function () { t.removeEventListener(e, f, o || false); }); }
 
-    /* ---------------------------------------------------------- markup */
-    host.innerHTML =
-      '<div class="car-wrap">' +
-        '<div class="car-top">' +
-          '<button type="button" class="car-ib" data-go="pause" aria-label="Pause and leave full screen">&#10005;</button>' +
-          '<div class="car-score">' +
-            '<span class="car-chip"><i class="car-dot w"></i><span data-nm="you">You</span> <b data-r="you">0</b></span>' +
-            '<span class="car-chip" aria-label="the queen"><i class="car-dot q"></i><span class="car-qt" data-r="queen">queen</span></span>' +
-            '<span class="car-chip"><i class="car-dot b"></i><span data-nm="gattu">Gattu</span> <b data-r="gattu">0</b></span>' +
-          '</div>' +
-          '<button type="button" class="car-ib" data-go="coach" aria-label="How to shoot">?</button>' +
-          '<button type="button" class="car-ib" data-go="settings" aria-label="Settings">&#9881;</button>' +
-        '</div>' +
-        '<div class="car-main">' +
-          '<div class="car-stage">' +
-            '<canvas class="car-canvas" tabindex="0" aria-label="Carrom board. Drag the striker or press Left and Right to place it; tap ahead, point with the mouse, or press Up and Down to aim; pull the power pad or hold Space to shoot; Escape cancels."></canvas>' +
-          '</div>' +
-          '<div class="car-side">' +
-            '<div class="car-ctl">' +
-              '<button type="button" class="car-nudge" data-nudge="-1" aria-label="Turn the aim left a little">&#8249;</button>' +
-              '<div class="car-pad" role="slider" tabindex="-1" aria-label="Power pad: pull to the right, let go to shoot; slide back to the cross to cancel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">' +
-                '<span class="car-padx" aria-hidden="true">&#10005;</span>' +
-                '<span class="car-padfill"></span>' +
-                '<span class="car-padgrip" aria-hidden="true"></span>' +
-                '<span class="car-padlbl">Pull &rarr; to shoot</span>' +
-              '</div>' +
-              '<button type="button" class="car-nudge" data-nudge="1" aria-label="Turn the aim right a little">&#8250;</button>' +
-            '</div>' +
-            '<p class="car-feed" role="status" aria-live="polite"></p>' +
-          '</div>' +
-          '<div class="car-coach" hidden></div>' +
-        '</div>' +
-        '<div class="car-pow" aria-hidden="true">0</div>' +
-        '<div class="car-over"></div>' +
-      '</div>';
-
-    var wrapEl = host.querySelector('.car-wrap');
-    var mainEl = host.querySelector('.car-main');
-    var canvas = host.querySelector('.car-canvas');
-    var over = host.querySelector('.car-over');
-    var feed = host.querySelector('.car-feed');
-    var pad = host.querySelector('.car-pad');
-    var padFill = host.querySelector('.car-padfill');
-    var powEl = host.querySelector('.car-pow');
-    var coachEl = host.querySelector('.car-coach');
-    var ctx = canvas.getContext('2d');
-    var dpr = 1, cssSize = 0;
-    var board = null;
-
-    var pal = (function () {
-      try {
-        var cs = W.getComputedStyle(host);
-        var v = function (n, f) { var x = (cs.getPropertyValue(n) || '').trim(); return x || f; };
-        return { acc: v('--accent', '#5b3fd6'), acc2: v('--accent2', '#e9a13b'),
-                 acc3: v('--accent3', '#d94f3d'), good: v('--good', '#1fa971') };
-      } catch (e) {
-        return { acc: '#5b3fd6', acc2: '#e9a13b', acc3: '#d94f3d', good: '#1fa971' };
-      }
-    })();
-
-    var lastSay = '';
-    function say(msg, tone) {
-      if (!feed) return;
-      msg = msg || '';
-      var cls = 'car-feed' + (tone ? ' tone-' + tone : '');
-      if (msg === lastSay && feed.className === cls) return;
-      lastSay = msg;
-      feed.textContent = msg;
-      feed.className = cls;
+    /* ---------------------------------------------------------- the page */
+    ST.title('Carrom', two ? 'Two players' : goal === 3 ? 'First to three' : 'All six');
+    function sideHTML(side) {
+      var f = side === 'gattu' && !two ? artSrc('gattu') : artSrc(who[side === 'you' ? 0 : 1].av), s = '', i;
+      for (i = 0; i < goal; i++) s += '<li class="car-slot"></li>';
+      return '<section class="car-p" data-side="' + side + '" aria-label="' + esc(nm(side)) + '"><span class="car-face">' + (f ? '<img src="' + esc(f) + '" alt="" draggable="false">' : esc(nm(side).charAt(0))) + '</span>' +
+        '<div class="car-in"><p class="car-say" role="status" aria-live="polite"></p><p class="car-key"></p><ul class="car-tray">' + s + '<li class="car-slot q"></li></ul></div></section>';
     }
-    /* one RAF clock for every wait: hidden tab, no time passes */
-    function wait(ms, fn) { waits.push({ at: vclock + ms, fn: fn }); }
+    host.innerHTML = '<div class="car-play' + (two ? ' two' : '') + '">' + sideHTML('gattu') +
+      '<div class="car-board"><canvas class="car-canvas" tabindex="0" role="application" aria-label="Carrom board. Slide the striker, pull it back and let go. Keys: left and right slide it, up and down aim, hold Space for power, Escape lets go."></canvas></div>' +
+      sideHTML('you') + '</div>';
+    var play = host.firstChild, boardEl = host.querySelector('.car-board'), canvas = host.querySelector('.car-canvas'), ctx = canvas.getContext('2d');
+    var P = { you: host.querySelector('.car-p[data-side="you"]'), gattu: host.querySelector('.car-p[data-side="gattu"]') };
+    var dpr = 1, size = 0, board = null, sprites = {};
 
     /* ------------------------------------------------------- game state
-       Exposed on the host as __carState so the checks read real positions; nothing in the app
-       reads it. */
+       Exposed on the host as __carState so the checks read real positions; nothing in the app reads it. */
     var st = {
-      bodies: [], phase: 'intro', turn: 'you', shooter: 'you',
-      sx: 50, aimA: -Math.PI / 2, charge: 0, charging: false, chargeBy: null,
+      bodies: [], phase: 'aim', turn: 'you', shooter: 'you',
+      sx: 50, aimA: -Math.PI / 2, set: null, target: null, charge: 0, charging: false, chargeBy: null,
       gSx: null, gT0: 0, gPlan: null,
       shotPocketed: [], queenBy: null, queenPending: false, queenCovered: null,
-      rollT: 0, winner: null, result: null, pops: [],
-      short: false, shots: 0, fired: 0, cancels: 0,
-      dbg: { hole: null, ghost: null, pow: null, fits: 0, work: [], slow: [] }
+      rollT: 0, winner: null, pops: [], shots: 0, fired: 0, cancels: 0, mine: 0,
+      lvl: lvl, goal: goal, guide: guide,
+      dbg: { hole: null, ghost: null, coin: null, pow: null, fits: 0, work: [], slow: [], demo: null },
+      /* a board point, in the page's own pixels */
+      at: function (x, y) { var r = canvas.getBoundingClientRect(), k = r.width / VIEW; return { x: r.left + (x + M) * k, y: r.top + (y + M) * k }; }
     };
     host.__carState = st;
 
-    var vs = 'gattu';
-    function human(side) { return side === 'you' || vs === '2p'; }
+    function human(side) { return side === 'you' || two; }
+    function other(side) { return side === 'you' ? 'gattu' : 'you'; }
     function baseY(side) { return side === 'you' ? YOU_Y : GATTU_Y; }
-    function nmS(side) {
-      return side === 'you' ? (vs === '2p' ? 'Player 1' : 'You') : (vs === '2p' ? 'Player 2' : 'Gattu');
-    }
+    function nm(side) { return side === 'gattu' && !two ? 'Gattu' : who[side === 'you' ? 0 : 1].name; }
     function colr(side) { return side === 'you' ? 'white' : 'black'; }
     /* "ahead" is up-board for white, down-board for black; the aim never points back */
     function clampAim(a, side) {
@@ -357,17 +214,74 @@
       return clamp(a, 0.12, Math.PI - 0.12);
     }
 
-    /* ----------------------------------------------------------- board */
+    /* ------------------------------------------------ one RAF clock for every wait and movement */
+    function wait(ms, fn) { waits.push({ at: vclock + ms, fn: fn }); kick(); }
+    function anim(ms, f, then) { if (!(ms > 0)) { f(1); if (then) then(); return; } anims.push({ t0: vclock, ms: ms, f: f, then: then }); kick(); }
+
+    /* ------------------------------------------------ words, and whose turn it is */
+    var said = { you: null, gattu: null };
+    function words(side, text, key) {
+      var e = P[side].querySelector('.car-say'), k = P[side].querySelector('.car-key');
+      k.textContent = key || '';
+      if (said[side] === text) return;
+      said[side] = text; e.textContent = text; e.classList.remove('long');
+      if (e.offsetHeight > parseFloat(getComputedStyle(e).fontSize) * 2.5) e.classList.add('long');
+    }
+    /* the one who is speaking has the solid block; the other side only says who they are */
+    function tell(side, text, key) {
+      words(side, text, key); words(other(side), nm(other(side)));
+      P[side].classList.add('on'); P[other(side)].classList.remove('on');
+    }
+    function face(mood) {
+      if (two) return;
+      var i = P.gattu.querySelector('.car-face img'), s = artSrc(mood ? 'gattu_' + mood : 'gattu') || artSrc('gattu');
+      if (i && i.getAttribute('src') !== s) i.setAttribute('src', s);
+    }
+    var popEl = null;
+    function pop(text, x, y, ms) {
+      noPop(); var e = popEl = D.createElement('div'); e.className = 'car-pop'; e.setAttribute('role', 'status'); e.textContent = text; e.style.lineHeight = ''; boardEl.appendChild(e);
+      var k = size / VIEW, w = e.offsetWidth, h = e.offsetHeight, up = y > 50 ? -h - 6 * k : 6 * k, px = clamp((x + M) * k - w / 2, 4, size - w - 4), py = clamp((y + M) * k + up, 4, size - h - 4), flip = two && st.shooter === 'gattu' && !play.classList.contains('side') ? ' rotate(180deg)' : '';
+      function rise(a) { e.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px) scale(' + (0.75 + 0.25 * a).toFixed(3) + ')' + flip; }
+      rise(0); anim(RM ? 0 : 160, rise);
+      if (ms) wait(ms, function () { if (popEl === e) noPop(); });
+    }
+    function noPop() { if (popEl) popEl.remove(); popEl = null; }
+
+    /* ------------------------------------------------ the trays: what is off the board, less what is still
+       on its way there — so a tray can never say more, or fewer, than the match does */
+    var flying = { you: 0, gattu: 0 }, qAt = null;
+    function trayOf(side) { return Math.max(0, scoreOf(side) - flying[side]); }
+    function paintTrays() {
+      ['you', 'gattu'].forEach(function (side) {
+        var s = P[side].querySelectorAll('.car-slot'), i;
+        for (i = 0; i < goal; i++) put(s[i], i < trayOf(side) ? side : '');
+        put(s[goal], qAt === side ? 'queen' : ''); s[goal].classList.toggle('wait', qAt === side && st.queenPending);
+      });
+      function put(el, kind) { var c = el.firstChild; if ((c ? c.getAttribute('data-c') : '') !== kind) el.innerHTML = kind ? '<i class="car-c ' + kind + '" data-c="' + kind + '"></i>' : ''; }
+    }
+    function slotOf(side, queen, n) { var s = P[side].querySelectorAll('.car-slot'); return s[queen ? goal : clamp(n, 0, goal - 1)]; }
+    /* a coin crosses from the board to a tray, or back, drawn as the same coin */
+    function fly(kind, from, to, ms, then) {
+      if (RM) { then(); return; }
+      var o = play.getBoundingClientRect(), e = D.createElement('i'), a = box(from), b = box(to);
+      e.className = 'car-c car-fly ' + kind; e.style.width = e.style.height = b.w + 'px'; play.appendChild(e);
+      function box(t) { if (t.w) return t; var r = t.getBoundingClientRect(); return { x: r.left + r.width / 2 - o.left, y: r.top + r.height / 2 - o.top, w: r.width }; }
+      function at(k) { var s = lerp(a.w / b.w, 1, k), u = k * k * (3 - 2 * k); e.style.transform = 'translate(' + (lerp(a.x, b.x, u) - b.w / 2).toFixed(1) + 'px,' + (lerp(a.y, b.y, u) - b.w / 2 - Math.sin(Math.PI * k) * 22).toFixed(1) + 'px) scale(' + s.toFixed(3) + ') rotate(' + (u * 360).toFixed(0) + 'deg)'; }
+      at(0); anim(ms, at, function () { e.remove(); then(); });
+    }
+    function onBoard(x, y, r) { var o = play.getBoundingClientRect(), p = st.at(x, y); return { x: p.x - o.left, y: p.y - o.top, w: 2 * r * size / VIEW }; }
+
+    /* ----------------------------------------------------------- the coins */
     function body(kind, owner, x, y) { return { kind: kind, owner: owner, x: x, y: y, px: x, py: y, vx: 0, vy: 0, r: RC, m: 1, dead: false }; }
     function buildCoins() {
       var bodies = [body('queen', null, 50, 50)], i, a;
       for (i = 0; i < 6; i++) {
         a = i * Math.PI / 3;
-        bodies.push(body('coin', (i % 2 === 0) ? 'you' : 'gattu', 50 + 5.45 * Math.cos(a), 50 + 5.45 * Math.sin(a)));
+        bodies.push(body('coin', (i % 2 === 0) ? 'you' : 'gattu', 50 + 6.08 * Math.cos(a), 50 + 6.08 * Math.sin(a)));
       }
       for (i = 0; i < 6; i++) {
         a = i * Math.PI / 3 + Math.PI / 6;
-        bodies.push(body('coin', (i % 2 === 0) ? 'gattu' : 'you', 50 + 10.9 * Math.cos(a), 50 + 10.9 * Math.sin(a)));
+        bodies.push(body('coin', (i % 2 === 0) ? 'gattu' : 'you', 50 + 12.2 * Math.cos(a), 50 + 12.2 * Math.sin(a)));
       }
       st.bodies = bodies;
     }
@@ -407,23 +321,34 @@
       var p = findFreeSpot();
       b.dead = false; b.x = b.px = p.x; b.y = b.py = p.y; b.vx = 0; b.vy = 0;
     }
-    function reviveOneCoin(owner) {
-      for (var i = 0; i < st.bodies.length; i++) {
-        var b = st.bodies[i];
-        if (b.kind === 'coin' && b.owner === owner && b.dead) { revive(b); return true; }
-      }
-      return false;
+    function deadCoin(owner) {
+      for (var i = 0; i < st.bodies.length; i++) { var b = st.bodies[i]; if (b.kind === 'coin' && b.owner === owner && b.dead) return b; }
+      return null;
+    }
+    /* a coin comes back to the middle, out of the tray it was in */
+    function comeBack(b, side) {
+      var q = b.kind === 'queen', el = slotOf(side, q, trayOf(side) - 1), kind = q ? 'queen' : side;
+      revive(b);
+      if (!RM) b.hide = true;
+      var a = el.getBoundingClientRect(), o = play.getBoundingClientRect(), from = { x: a.left + a.width / 2 - o.left, y: a.top + a.height / 2 - o.top, w: a.width };
+      if (q) qAt = null;
+      paintTrays();
+      fly(kind, from, onBoard(b.x, b.y, b.r), 460, function () { b.hide = false; sfx('knock', 'tap'); });
     }
 
     /* --------------------------------------------------------- physics */
     var knockAt = -1, thudAt = -1;
     function capture(b, pk) {
-      if (!reduced) {
-        st.pops.push({ x0: b.x, y0: b.y, px: pk[0], py: pk[1], kind: b.kind, owner: b.owner, r: b.r, t: vclock });
-      }
-      sfx('pocket', 'coin');
+      if (!RM) st.pops.push({ x0: b.x, y0: b.y, px: pk[0], py: pk[1], kind: b.kind, owner: b.owner, r: b.r, t: vclock });
+      sfx('pocket', b.kind === 'queen' ? 'medal' : 'sab-build');
       b.dead = true; b.vx = 0; b.vy = 0; b.x = b.px = -999; b.y = b.py = -999;
-      st.shotPocketed.push({ kind: b.kind, owner: b.owner });
+      st.shotPocketed.push({ kind: b.kind, owner: b.owner, pk: pk });
+      if (b.kind === 'striker') return;
+      /* it drops, then rolls to the side it counts for: a coin to its own colour, the queen to the shooter */
+      var side = b.kind === 'queen' ? st.shooter : b.owner, q = b.kind === 'queen';
+      var land = function () { if (q) qAt = b.dead ? side : null; else flying[side]--; paintTrays(); if (!RM) sfx('tap', 'tap'); };
+      if (!q) flying[side]++;
+      if (RM) land(); else wait(170, function () { fly(q ? 'queen' : side, onBoard(pk[0], pk[1], b.r * 0.6), slotOf(side, q, scoreOf(side) - 1), 420, land); });
     }
     function physStep(dt) {
       var bs = st.bodies, i, j, b, c;
@@ -497,7 +422,6 @@
     function settle() {
       for (var i = 0; i < st.bodies.length; i++) { var b = st.bodies[i]; b.px = b.x; b.py = b.y; }
     }
-
     /* ------------------------------------------------------------ turns */
     function fire(x, y, angle, speed, shooter) {
       speed = clamp(speed, 8, MAXV);
@@ -507,100 +431,93 @@
       st.shooter = shooter; st.shotPocketed = []; st.rollT = 0; knockAt = thudAt = -1;
       st.phase = 'rolling'; acc = 0;
       st.gSx = null; st.gPlan = null;
-      st.charge = 0; st.charging = false; st.chargeBy = null;
-      st.shots++; if (human(shooter)) st.fired++; else st.dbg.thinkMs = vclock - (st.dbg.think0 || vclock);
-      powerUI();
+      st.charge = 0; st.charging = false; st.chargeBy = null; st.set = null; st.target = null;
+      st.shots++; if (human(shooter)) { st.fired++; if (shooter === 'you') st.mine++; } else st.dbg.thinkMs = vclock - (st.dbg.think0 || vclock);
+      noPop(); demoOff(); face('');
+      if (human(shooter) && !coached) { coached = true; store.set('carrom.pulled', true); }
       sfx('click', 'tap');
-      if (!calmMode && human(shooter) && W.navigator && W.navigator.vibrate) { try { W.navigator.vibrate(10); } catch (e) {} }
-      if (coachStep === 3) coachDone();
+      buzz(10);
+      kick();
     }
     function playerFire() {
       if (st.phase !== 'aim' || !human(st.turn)) return;
-      say('');
       fire(st.sx, baseY(st.turn), st.aimA, MAXV * (0.16 + 0.84 * st.charge), st.turn);
     }
-    function cancelShot(why) {
+    function cancelShot() {
       if (!st.charging && !st.charge && !drag) return false;
-      st.charging = false; st.charge = 0; st.chargeBy = null; st.cancels++;
-      drag = null; padDrag = null;
-      pad.classList.remove('on', 'at-x');
-      powerUI();
-      say(why || 'Cancelled — no shot.', '');
+      if (st.charging || st.charge || (drag && drag.mode === 'pull')) st.cancels++;
+      st.charging = false; st.charge = 0; st.chargeBy = null; drag = null;
+      canvas.classList.remove('held');
+      kick();
       return true;
     }
     function scoreOf(side) { return (6 - aliveCount(side)); }
 
+    /* what the shot did, said in one line, and whose turn it is now. A foul, a coin for the other side and
+       anything about the queen is held long enough to read; a plain miss just passes the turn. */
     function resolveShot() {
-      for (var i = st.bodies.length - 1; i >= 0; i--) {
-        if (st.bodies[i].kind === 'striker') st.bodies.splice(i, 1);
-      }
+      for (var i = st.bodies.length - 1; i >= 0; i--) if (st.bodies[i].kind === 'striker') st.bodies.splice(i, 1);
       settle();
-      var s = st.shooter, o = s === 'you' ? 'gattu' : 'you';
-      var own = 0, opp = 0, queenIn = false, strikerIn = false;
-      for (i = 0; i < st.shotPocketed.length; i++) {
-        var p = st.shotPocketed[i];
+      var s = st.shooter, o = other(s), own = 0, opp = 0, queenAt = null, strikerIn = false, msg = '', hold = 0, back = null, next;
+      st.shotPocketed.forEach(function (p) {
         if (p.kind === 'striker') strikerIn = true;
-        else if (p.kind === 'queen') queenIn = true;
+        else if (p.kind === 'queen') queenAt = p.pk;
         else if (p.owner === s) own++;
         else opp++;
-      }
-      var who = nmS(s), msg = '', tone = '';
+      });
+      var qBack = function () { st.queenBy = null; st.queenPending = false; back = queenBody(); };
       if (strikerIn) {
-        if (queenIn) { revive(queenBody()); st.queenBy = null; st.queenPending = false; }
-        if (st.queenPending && st.queenBy === s) { revive(queenBody()); st.queenBy = null; st.queenPending = false; }
-        var gave = reviveOneCoin(s);
-        msg = (vs === '2p' ? who + ' sank the striker — foul! ' : s === 'you' ? 'Oops — the striker went in. ' : 'Gattu sank the striker! ') +
-              (gave ? 'One ' + colr(s) + ' comes back to the middle.' : 'Nothing to give back.');
-        tone = 'h';
-        st.turn = o;
+        if (queenAt || (st.queenPending && st.queenBy === s)) qBack();
+        var gave = deadCoin(s);
+        msg = 'The striker fell in' + (gave ? ', so one ' + colr(s) + ' comes back.' : '.');
+        hold = 1500; next = o; sfx('foul', 'sab-no');
+        wait(RM ? 0 : 380, function () { if (gave) comeBack(gave, s); if (back) comeBack(back, s); });
       } else {
-        if (queenIn) {
+        next = own > 0 ? s : o;
+        if (queenAt) {
           st.queenBy = s;
-          if (own > 0) { st.queenPending = false; st.queenCovered = s; msg = who + ' pocketed the queen AND covered her — three points!'; tone = human(s) ? 'y' : 'h'; }
-          else { st.queenPending = true; msg = who + ' pocketed the queen! Cover her: a ' + colr(s) + ' must drop on the very next shot.'; tone = 'h'; }
-        } else if (st.queenPending && st.queenBy === s) {
-          if (own > 0) { st.queenPending = false; st.queenCovered = s; msg = 'Covered! The queen stays with ' + (vs === '2p' ? who : (s === 'you' ? 'you' : 'Gattu')) + ' — three points.'; tone = human(s) ? 'y' : 'h'; }
-          else { revive(queenBody()); st.queenBy = null; st.queenPending = false; msg = 'No cover, so the queen climbs back out to the middle.'; tone = 'h'; }
-        }
-        if (!msg) {
-          if (own > 0) {
-            msg = vs === '2p' ? 'Shabaash! ' + who + ' sank ' + own + ' ' + colr(s) + (own > 1 ? 's' : '') + ' — shoot again.'
-              : s === 'you' ? 'Shabaash! ' + own + ' white' + (own > 1 ? 's' : '') + ' in — shoot again.'
-              : 'Gattu sank ' + own + ' black' + (own > 1 ? 's' : '') + ' — he shoots again.';
-            tone = human(s) ? 'y' : '';
-          } else if (opp > 0) {
-            msg = vs === '2p' ? 'A ' + colr(o) + ' went in — that one counts for ' + nmS(o) + '. Their turn.'
-              : s === 'you' ? 'A black went in — that one counts for Gattu. His turn.'
-              : 'Gattu knocked a white in — it counts for you! Your turn.';
-            tone = s === 'you' ? 'h' : 'y';
-          } else {
-            msg = vs === '2p' ? 'Nothing dropped — ' + nmS(o) + '’s turn.'
-              : s === 'you' ? 'Nothing dropped — Gattu’s turn.' : 'Gattu missed — your turn.';
+          if (own > 0) { st.queenPending = false; st.queenCovered = s; msg = 'The queen, and covered!'; }
+          else {
+            /* she must be covered by the very next shot, so the same player shoots again */
+            st.queenPending = true; next = s; msg = human(s) ? 'The queen! Now cover her.' : 'I got the queen!';
+            pop('Sink a ' + colr(s) + ' now to keep her', queenAt[0], queenAt[1]);
           }
-        } else if (own > 0) {
-          msg += human(s) ? ' Shoot again.' : ' He shoots again.';
+          hold = human(s) ? 0 : 900;
+        } else if (st.queenPending && st.queenBy === s) {
+          if (own > 0) { st.queenPending = false; st.queenCovered = s; msg = human(s) ? 'Covered! She is yours. Shoot again.' : 'Covered! She is mine.'; }
+          else { qBack(); msg = 'No ' + colr(s) + ' went in, so the queen goes back.'; hold = 1500; wait(RM ? 0 : 380, function () { comeBack(back, s); }); }
         }
-        st.turn = own > 0 ? s : o;
+        if (!msg && own > 0) msg = human(s) ? (own > 1 ? 'Two in one! Shoot again.' : 'In! Shoot again.') : own > 1 ? 'Two in one!' : 'Got one! Again.';
+        if (!msg && opp > 0) { msg = 'A ' + colr(o) + ' went in. That counts for ' + (o === 'you' && !two ? 'you!' : nm(o) + '.'); hold = 1300; }
+        if (own > 2) msg = own + ' in one! ' + (human(s) ? 'Shoot again.' : '');
+        paintTrays();
       }
-      refreshHud();
-      var goal = st.short ? 5 : 6;
-      if (scoreOf(s) >= goal) return endMatch(s, msg);
-      if (scoreOf(o) >= goal) return endMatch(o, msg);
-      if (vs === '2p' && st.turn !== s) {
-        msg += ' Hand the board — ' + nmS(st.turn) + ' (' + colr(st.turn) + ') shoots from the ' + (st.turn === 'you' ? 'bottom' : 'top') + '.';
-      }
-      say(msg, tone);
-      if (human(st.turn)) {
-        st.phase = 'aim';
-        st.sx = 50;
-        st.aimA = st.turn === 'you' ? -Math.PI / 2 : Math.PI / 2;
-        st.charge = 0; st.charging = false;
-      } else {
-        gattuTurn();
-      }
+      if (!human(s) && own) face('happy');
+      var w = scoreOf(s) >= goal ? s : scoreOf(o) >= goal ? o : null;
+      if (w === s) msg = 'The last one is in!';
+      if (msg) tell(s, msg);
+      st.phase = 'show';
+      if (w) { wait(RM ? 100 : 620, function () { endMatch(w); }); return; }
+      if (hold) wait(hold, function () { turnTo(next, false); }); else turnTo(next, !!msg && next === s);
+    }
+    function turnTo(side, keep) {
+      if (st.phase === 'over') return;
+      st.turn = side;
+      if (!human(side)) { gattuTurn(keep); return; }
+      st.phase = 'aim'; st.sx = 50; st.set = null; st.target = null;
+      st.aimA = side === 'you' ? -Math.PI / 2 : Math.PI / 2;
+      st.charge = 0; st.charging = false;
+      if (!keep) invite(side);
+      if (!coached) demo();
+      kick();
+    }
+    function invite(side) {
+      var fine = false; try { fine = W.matchMedia('(pointer:fine)').matches; } catch (e) {}
+      tell(side, !coached ? 'Pull back and let go' : two ? nm(side) + ', your shot' : !slid && st.fired > 0 ? 'Slide it sideways first' : 'Your shot',
+        two && coached && !slid ? 'Slide it sideways first' : fine && play.classList.contains('side') && st.fired < 2 ? 'Or ← → slide, ↑ ↓ aim, hold Space' : '');
     }
 
-    /* --------------------------------------------------------- Gattu AI
+    /* --------------------------------------------------------- Gattu
        His easiest honest shot (a coin with a clear-ish line to a pocket), aimed with a wobble from
        a seeded sequence — the same match plays the same way — whose width is his level. */
     function segDist(px, py, ax, ay, bx, by) {
@@ -652,7 +569,7 @@
           }
         }
       }
-      var w = WOBBLE[clamp(mem.lvl | 0, 0, WOBBLE.length - 1)];
+      var w = WOBBLE[lvl];
       if (best) {
         best.a += wobble(w);
         best.v = clamp(best.v + wobble(12), 40, 110);
@@ -672,394 +589,178 @@
     }
     /* he decides at once (cheap, and nothing is laid out), thinks visibly for under 0.8 s, slides,
        and shoots — all on the RAF clock */
-    function gattuTurn() {
+    function gattuTurn(keep) {
       st.phase = 'think';
       st.dbg.think0 = vclock;
       var plan = planGattu();
-      say('Gattu is thinking…');
+      if (!keep) tell('gattu', 'Hmm…');
+      face('think');
       /* both beats are set from the moment he starts, so a slow frame can late one, not both */
-      var slide = reduced ? 200 : 320, shoot = reduced ? 400 : 700;
-      wait(slide, function () {
+      wait(RM ? 200 : 300, function () {
         if (st.phase !== 'think') return;
         st.gPlan = plan; st.gSx = plan.sx; st.gT0 = vclock;
       });
-      wait(shoot, function () {
+      wait(RM ? 400 : 720, function () {
         if (st.phase !== 'think') return;
-        say('');
         fire(plan.sx, GATTU_Y, plan.a, plan.v, 'gattu');
       });
     }
 
-    /* ------------------------------------------------------- match flow */
-    function refreshHud() {
-      var y = host.querySelector('[data-r="you"]'), g = host.querySelector('[data-r="gattu"]');
-      var ny = host.querySelector('[data-nm="you"]'), ng = host.querySelector('[data-nm="gattu"]');
-      var goal = st.short ? 5 : 6;
-      if (ny) ny.textContent = vs === '2p' ? 'P1' : 'You';
-      if (ng) ng.textContent = vs === '2p' ? 'P2' : 'Gattu';
-      if (y) y.textContent = scoreOf('you') + '/' + goal;
-      if (g) g.textContent = scoreOf('gattu') + '/' + goal;
-      var q = host.querySelector('[data-r="queen"]');
-      if (q) {
-        q.textContent = st.queenCovered ? ('with ' + (vs === '2p' ? (st.queenCovered === 'you' ? 'P1' : 'P2') : st.queenCovered === 'you' ? 'you' : 'Gattu'))
-          : st.queenPending ? 'cover her!' : 'queen';
-      }
-    }
-    function goFull(on) {
-      full = !!on;
-      wrapEl.classList.toggle('car-full', full);
-      try { D.documentElement.classList.toggle('gm-fullscreen', full); } catch (e) {}
-      fit();
-    }
-    function startMatch(mode) {
-      if (mode === '2p') vs = '2p'; else vs = 'gattu';
-      st.short = mode === 'short';
-      buildCoins();
-      st.queenBy = null; st.queenPending = false; st.queenCovered = null;
-      st.winner = null; st.result = null;
-      st.turn = 'you'; st.shooter = 'you';
-      st.sx = 50; st.aimA = -Math.PI / 2; st.charge = 0; st.charging = false;
-      st.gSx = null; st.gPlan = null; st.shotPocketed = []; st.pops = [];
-      st.phase = 'aim';
-      over.hidden = true;
-      goFull(true);
-      refreshHud();
-      say(vs === '2p' ? 'Player 1 shoots first — white, from the bottom.'
-        : st.short ? 'Short match: first to five coins. You are white.' : 'Your shot — you are white.');
-      focusSoft(canvas);
-      if (!coached) coachStart();
-    }
-    function endMatch(winner, lastMsg) {
-      st.winner = winner;
-      st.phase = 'over';
-      coachHide();
-      var score = scoreOf('you') + (st.queenCovered === 'you' ? 3 : 0);
-      st.result = { win: winner === 'you', score: score };
-      if (vs === 'gattu') {
+    /* ------------------------------------------------------- the end */
+    function endMatch(winner) {
+      if (st.phase === 'over') return;
+      st.winner = winner; st.phase = 'over'; st.turn = winner;
+      var next = '';
+      if (!two) {
         /* two results in a row move his wobble one notch, then the count starts again */
-        var r = winner === 'you' ? 'win' : 'loss';
-        var run = (mem.run || []).concat([r]).slice(-2), lvl = mem.lvl | 0;
-        if (run.length === 2 && run[0] === run[1]) { lvl = clamp(lvl + (r === 'win' ? 1 : -1), 0, WOBBLE.length - 1); run = []; }
-        mem = { lvl: lvl, run: run };
-        store.set('carrom.gattu', mem);
+        if (paced) {
+          var r = winner === 'you' ? 'win' : 'loss', run = (mem.run || []).concat([r]).slice(-2), l = mem.lvl | 0;
+          if (run.length === 2 && run[0] === run[1]) { l = clamp(l + (r === 'win' ? 1 : -1), 0, WOBBLE.length - 1); run = []; }
+          if (l !== (mem.lvl | 0)) next = l > (mem.lvl | 0) ? 'Steadier' : 'Gentler';
+          mem = { lvl: l, run: run };
+          store.set('carrom.gattu', mem);
+        }
+        face(winner === 'you' ? 'wow' : 'happy');
       }
-      matchNo++; store.set('carrom.matches', matchNo);
-      say(lastMsg || '');
-      over.innerHTML =
-        '<div class="car-panel" role="dialog" aria-label="Game over">' +
-          '<h3>' + (vs === '2p' ? nmS(winner) + ' got there first — shabaash!'
-              : winner === 'you' ? 'Shabaash — the whites are home!' : 'Gattu got there first') + '</h3>' +
-          '<p>' + (vs === '2p' ? 'A proper living-room match' + (st.queenCovered ? ' — and the queen was covered.' : '.')
-              : winner === 'you' ? (st.short ? 'Five whites pocketed' : 'Every white pocketed') + (st.queenCovered === 'you' ? ', and the queen covered too.' : '.')
-              : 'He got there first this time — another game?') + '</p>' +
-          '<p><b>' + score + '</b> point' + (score === 1 ? '' : 's') + ' — a coin is 1, the covered queen is 3.</p>' +
-          '<div class="car-row">' +
-            '<button type="button" class="car-btn" data-go="again">Play again</button>' +
-            '<button type="button" class="car-btn ghost" data-go="out">Finish</button>' +
-          '</div>' +
-        '</div>';
-      over.hidden = false;
-      wait(60, function () { focusSoft(over.querySelector('[data-go="again"]')); });
+      store.set('carrom.matches', matchNo + 1);
+      noPop();
+      tell(winner, winner === 'gattu' && !two ? 'Mine are all in!' : two ? nm(winner) + ' did it!' : 'You did it!');
+      /* the winner's coins hop in their tray, one after another */
+      var s = P[winner].querySelectorAll('.car-slot .car-c');
+      for (var i = 0; i < s.length; i++) (function (e, i) { wait(90 * i, function () { anim(RM ? 0 : 320, function (k) { e.style.transform = 'translateY(' + (-14 * Math.sin(Math.PI * k)).toFixed(1) + 'px)'; }); }); })(s[i], i);
+      if (!RM) sfx('home', 'win');
+      wait(RM ? 400 : 1500, function () { finish(winner, next); });
     }
-    var lastMode = 'gattu';
-    function bail() {
-      if (finished) return;
-      finished = true;
-      var r = st.result || { win: false, score: scoreOf('you') };
-      try { D.documentElement.classList.remove('gm-fullscreen'); } catch (e) {}
-      sc.kill();
-      W.cancelAnimationFrame(rafId);
-      if (typeof done === 'function') done({ win: !!r.win, score: r.score, asked: 0, firstTryRight: 0,
-        level: opts.level || 1, levelNext: opts.level || 1 });
-    }
-    function showIntro() {
-      over.innerHTML =
-        '<div class="car-panel" role="dialog" aria-label="Carrom">' +
-          '<h3>Carrom</h3>' +
-          '<p>India’s living-room game. The family rules, made simple:</p>' +
-          '<ul>' +
-            '<li>You are <b>white</b>, Gattu is black. Pocket one of yours and you shoot again.</li>' +
-            '<li>Cover the red <b>queen</b>: drop a white on the same or the very next shot, or she climbs back out.</li>' +
-            '<li>Striker in a pocket is a foul — one of your coins comes back.</li>' +
-          '</ul>' +
-          '<div class="car-row"><button type="button" class="car-btn" data-go="start">Play Gattu</button>' +
-          '<button type="button" class="car-btn ghost" data-go="short">Short match — first to five</button>' +
-          '<button type="button" class="car-btn ghost" data-go="start2">2 players</button></div>' +
-        '</div>';
-      over.hidden = false;
-      wait(60, function () { focusSoft(over.querySelector('[data-go="start"]')); });
-    }
-    function pause() {
-      cancelShot('');
-      coachHide();
-      st.paused = true;
-      goFull(false);
-      over.innerHTML = '<div class="car-panel" role="dialog" aria-label="Paused"><h3>Paused</h3>' +
-        '<p>The board waits exactly as you left it.</p>' +
-        '<div class="car-row"><button type="button" class="car-btn" data-go="resume">Resume</button>' +
-        '<button type="button" class="car-btn ghost" data-go="out">Finish</button></div></div>';
-      over.hidden = false;
-      focusSoft(over.querySelector('[data-go="resume"]'));   /* now: the paused clock runs no waits */
-    }
-    function settings() {
-      cancelShot('');
-      over.innerHTML = '<div class="car-panel" role="dialog" aria-label="Settings"><h3>Settings</h3>' +
-        '<label><input type="checkbox" data-set="sling"' + (slingOn ? ' checked' : '') + '> Flick sling: pull back from the striker to shoot (slide back onto it to cancel)</label>' +
-        '<div class="car-row"><button type="button" class="car-btn" data-go="closeset">Done</button></div></div>';
-      over.hidden = false;
-      wait(60, function () { focusSoft(over.querySelector('[data-set]')); });
+    function finish(winner, next) {
+      var a = Math.min(goal, scoreOf('you')), b = Math.min(goal, scoreOf('gattu')), q = st.queenCovered, facts = [
+        { n: a, t: two ? nm('you') + '’s white' + (a === 1 ? '' : 's') : a === 1 ? 'white in' : 'whites in' },
+        { n: b, t: nm('gattu') + '’s black' + (b === 1 ? '' : 's') }];
+      if (q) facts.push({ n: 'Queen', t: q === 'you' && !two ? 'kept by you' : 'kept by ' + nm(q) });
+      facts.push(two ? { n: st.shots, t: 'shots' } : { n: st.mine, t: st.mine === 1 ? 'shot' : 'shots' });
+      if (next) facts.push({ n: next, t: 'is how Gattu aims next' });
+      kill();
+      if (typeof done === 'function') done({ win: two || winner === 'you', asked: 0, firstTryRight: 0, facts: facts,
+        head: (winner === 'you' && !two ? 'You' : nm(winner)) + ' got there first' + (two || winner === 'you' ? '!' : '') });
     }
 
     /* ==================================================================
        RENDERING
        ================================================================== */
-
-    /* The board's size comes from the viewport and constants, not from measuring the page —
-       and only on start, on a pause or resume, and on resize. Never during play. */
-    function fit() {
-      var vw = W.innerWidth || 390, vh = W.innerHeight || 700, size;
-      if (full) {
-        var land = vw > vh * 1.08;
-        wrapEl.classList.toggle('car-land', land);
-        if (land) size = Math.min(vh - TOPH - 20, vw - SIDEW - 44);
-        else size = Math.min(vw - 12, vh - TOPH - CTLH - FEEDH - 28, 900);
-      } else {
-        wrapEl.classList.remove('car-land');
-        size = Math.min(host.clientWidth || 360, 560);
-      }
-      size = Math.floor(Math.max(200, size));
-      wrapEl.style.setProperty('--car-bw', size + 'px');
-      var d = W.devicePixelRatio || 1;
-      if (size === cssSize && d === dpr && board) return;
-      cssSize = size; dpr = d;
-      canvas.style.width = size + 'px';
-      canvas.style.height = size + 'px';
-      canvas.width = Math.round(size * dpr);
-      canvas.height = Math.round(size * dpr);
-      buildBoardLayer();
+    /* The stage says how much room there is; it asks again on resize and never during play. */
+    function layout(r) {
+      if (ST.busy()) return;
+      var w = r.w + (r.w < 620 ? 16 : 0), h = r.h - 10, side = w > h * 1.12, pw, ph, s;
+      if (side) { s = Math.min(h, w - 320); pw = Math.min(400, w - s - 24); ph = (s - 16) / 2; }
+      else { s = Math.min(w, h - 2 * 86 - 24); pw = Math.min(w, s + 40); ph = Math.min(150, (h - s - 24) / 2); }
+      s = Math.floor(Math.max(180, s));
+      play.classList.toggle('side', side); play.classList.toggle('low', !side && ph <= 118);
+      var fc = side ? Math.min(104, ph * 0.4) : Math.min(pw > 600 ? 100 : 72, ph - 26), fz = side ? (ph > 200 ? 32 : 22) : pw > 600 && ph > 118 ? 34 : ph > 118 ? 25 : 19;
+      var room = pw - fc - 46, n = goal + 1, slot = Math.floor(Math.min((side && ph > 200) || (pw > 600 && ph > 118) ? 46 : 34, ph * 0.33, room / (n + n * 0.18 + 0.22)));
+      play.style.setProperty('--fc', Math.round(fc) + 'px'); play.style.setProperty('--fz', fz + 'px'); play.style.setProperty('--s', slot + 'px');
+      ['you', 'gattu'].forEach(function (k) { P[k].style.width = Math.floor(pw) + 'px'; P[k].style.height = Math.floor(ph) + 'px'; });
+      if (two) P.gattu.style.transform = side ? '' : 'rotate(180deg)';          /* they sit across the board */
+      var d = Math.min(3, W.devicePixelRatio || 1);
+      if (s === size && d === dpr && board) return;
+      size = s; dpr = d;
+      canvas.style.width = canvas.style.height = s + 'px';
+      canvas.width = canvas.height = Math.round(s * dpr);
+      buildBoard(); buildSprites();
       st.dbg.fits++;
+      kick();
     }
+    function units(c) { var k = canvas.width / VIEW; c.setTransform(k, 0, 0, k, k * M, k * M); }
 
-    function unitsTransform(c) {
-      var scale = (canvas.width / dpr) / VIEW;
-      c.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * scale * M, dpr * scale * M);
-    }
-
-    function buildBoardLayer() {
+    function buildBoard() {
       board = D.createElement('canvas');
       board.width = canvas.width; board.height = canvas.height;
-      var c = board.getContext('2d');
-      unitsTransform(c);
-      var r = rng(20260816), i;
+      var c = board.getContext('2d'), r = rng(20260816), i, k, g, RED = '#B3261E', INK = '#2A1206';
+      units(c);
 
-      /* ---- the frame: dark sheesham, mitred, with grain and a bevel ---- */
-      var fg = c.createLinearGradient(-M, -M, U + M, U + M);
-      fg.addColorStop(0, '#7c4c22');
-      fg.addColorStop(0.35, '#5e3315');
-      fg.addColorStop(0.65, '#6d3f1c');
-      fg.addColorStop(1, '#512b10');
-      c.beginPath(); rrectPath(c, -M, -M, VIEW, VIEW, 4);
-      c.fillStyle = fg; c.fill();
+      /* ---- the frame: dark, polished, with the light along its top edge ---- */
+      rrect(c, -M, -M, VIEW, VIEW, 6); c.fillStyle = wood[2]; c.fill();
+      c.save(); c.clip();
+      for (i = 0; i < 40; i++) {
+        var y = -M + r() * M * 0.9 + (r() < 0.5 ? U + M : 0), x = -M + r() * M * 0.9 + (r() < 0.5 ? U + M : 0);
+        c.strokeStyle = i % 3 ? 'rgba(20,6,0,' + (0.1 + r() * 0.12).toFixed(3) + ')' : 'rgba(255,190,130,' + (0.05 + r() * 0.08).toFixed(3) + ')';
+        c.lineWidth = 0.25 + r() * 0.5;
+        c.beginPath(); if (i % 2) { c.moveTo(-M, y); c.bezierCurveTo(20, y + r() - 0.5, 70, y + r() - 0.5, U + M, y); } else { c.moveTo(x, -M); c.bezierCurveTo(x + r() - 0.5, 20, x + r() - 0.5, 70, x, U + M); }
+        c.stroke();
+      }
+      c.restore();
+      rrect(c, -M + 0.7, -M + 0.7, VIEW - 1.4, VIEW - 1.4, 5.4); c.lineWidth = 0.7; g = c.createLinearGradient(0, -M, 0, U + M);
+      g.addColorStop(0, 'rgba(255,214,164,.6)'); g.addColorStop(0.25, 'rgba(255,214,164,.12)'); g.addColorStop(1, 'rgba(0,0,0,.3)'); c.strokeStyle = g; c.stroke();
+      rrect(c, -1.5, -1.5, U + 3, U + 3, 2); c.fillStyle = '#2E0F04'; c.fill();
 
-      /* frame grain: long streaks running with each rail, clipped to the ring */
+      /* ---- the field: pale ply, a little grain, a long soft sheen ---- */
       c.save();
-      c.beginPath(); rrectPath(c, -M, -M, VIEW, VIEW, 4);
-      c.rect(0, 0, U, U);
-      c.clip('evenodd');
-      for (i = 0; i < 26; i++) {
-        var gy = -M + r() * (2 * M) + (r() < 0.5 ? 0 : U);      /* top / bottom rails */
-        c.beginPath();
-        c.moveTo(-M, gy);
-        c.bezierCurveTo(20, gy + (r() - 0.5) * 1.6, 70, gy + (r() - 0.5) * 1.6, U + M, gy);
-        c.strokeStyle = r() < 0.5 ? 'rgba(30,14,4,' + (0.05 + r() * 0.09) + ')'
-                                  : 'rgba(214,150,86,' + (0.04 + r() * 0.07) + ')';
-        c.lineWidth = 0.25 + r() * 0.55;
-        c.stroke();
-        var gx = -M + r() * (2 * M) + (r() < 0.5 ? 0 : U);      /* left / right rails */
-        c.beginPath();
-        c.moveTo(gx, -M);
-        c.bezierCurveTo(gx + (r() - 0.5) * 1.6, 20, gx + (r() - 0.5) * 1.6, 70, gx, U + M);
-        c.strokeStyle = r() < 0.5 ? 'rgba(30,14,4,' + (0.05 + r() * 0.09) + ')'
-                                  : 'rgba(214,150,86,' + (0.04 + r() * 0.07) + ')';
-        c.lineWidth = 0.25 + r() * 0.55;
-        c.stroke();
+      rrect(c, 0, 0, U, U, 1); c.clip();
+      g = c.createLinearGradient(0, 0, U, U); g.addColorStop(0, wood[0]); g.addColorStop(1, wood[1]); c.fillStyle = g; c.fillRect(0, 0, U, U);
+      for (i = 0; i < 34; i++) {
+        x = r() * U; c.beginPath(); c.moveTo(x, -2); c.bezierCurveTo(x + (r() - 0.5) * 5, 30, x + (r() - 0.5) * 5, 70, x + (r() - 0.5) * 3, U + 2);
+        c.strokeStyle = 'rgba(140,82,24,' + (0.05 + r() * 0.07).toFixed(3) + ')'; c.lineWidth = 0.25 + r() * 0.6; c.stroke();
       }
-      /* mitre seams at the corners */
-      c.strokeStyle = 'rgba(25,11,3,.35)'; c.lineWidth = 0.35;
-      c.beginPath(); c.moveTo(-M + 1, -M + 1); c.lineTo(-0.4, -0.4); c.stroke();
-      c.beginPath(); c.moveTo(U + M - 1, -M + 1); c.lineTo(U + 0.4, -0.4); c.stroke();
-      c.beginPath(); c.moveTo(-M + 1, U + M - 1); c.lineTo(-0.4, U + 0.4); c.stroke();
-      c.beginPath(); c.moveTo(U + M - 1, U + M - 1); c.lineTo(U + 0.4, U + 0.4); c.stroke();
+      c.save(); c.rotate(-0.42); c.fillStyle = 'rgba(255,255,255,.16)'; c.fillRect(-40, 34, 170, 15); c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(-40, 53, 170, 5); c.restore();
+      /* the frame stands above the field, so it throws a shadow on it */
+      g = c.createLinearGradient(0, 0, 0, 3.4); g.addColorStop(0, 'rgba(50,20,0,.42)'); g.addColorStop(1, 'rgba(50,20,0,0)'); c.fillStyle = g; c.fillRect(0, 0, U, 4);
+      g = c.createLinearGradient(0, 0, 2.4, 0); g.addColorStop(0, 'rgba(50,20,0,.28)'); g.addColorStop(1, 'rgba(50,20,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 3, U);
       c.restore();
 
-      /* outer edge light, inner bevel down into the field */
-      c.beginPath(); rrectPath(c, -M + 0.5, -M + 0.5, VIEW - 1, VIEW - 1, 3.6);
-      c.strokeStyle = 'rgba(255,205,140,.16)'; c.lineWidth = 0.7; c.stroke();
-      c.strokeStyle = 'rgba(255,215,160,.22)'; c.lineWidth = 0.5;
-      c.strokeRect(-1.9, -1.9, U + 3.8, U + 3.8);
-      c.strokeStyle = 'rgba(15,6,1,.55)'; c.lineWidth = 0.9;
-      c.strokeRect(-0.55, -0.55, U + 1.1, U + 1.1);
-
-      /* ---- the playing field: pale maple ply with soft grain ---- */
-      var pg = c.createLinearGradient(0, 0, U, U);
-      pg.addColorStop(0, WOOD_HI);
-      pg.addColorStop(0.55, '#ecd4a6');
-      pg.addColorStop(1, WOOD_LO);
-      c.fillStyle = pg; c.fillRect(0, 0, U, U);
-      c.save();
-      c.beginPath(); c.rect(0, 0, U, U); c.clip();
-      for (i = 0; i < 30; i++) {
-        var x = r() * U;
-        c.beginPath();
-        c.moveTo(x, -2);
-        c.bezierCurveTo(x + (r() - 0.5) * 4, 30, x + (r() - 0.5) * 4, 70, x + (r() - 0.5) * 3, U + 2);
-        c.strokeStyle = 'rgba(160,112,52,' + (0.035 + r() * 0.05) + ')';
-        c.lineWidth = 0.22 + r() * 0.5;
-        c.stroke();
+      /* ---- the lines: a pair on each side with a red dot at each end; an arrow at each pocket ---- */
+      for (k = 0; k < 4; k++) {
+        c.save(); c.translate(50, 50); c.rotate(k * Math.PI / 2); c.translate(-50, -50);
+        c.strokeStyle = INK; c.lineCap = 'round';
+        c.lineWidth = 0.4; c.beginPath(); c.moveTo(SXMIN, YOU_Y - 2.3); c.lineTo(SXMAX, YOU_Y - 2.3); c.stroke();
+        c.lineWidth = 0.9; c.beginPath(); c.moveTo(SXMIN, YOU_Y + 2.3); c.lineTo(SXMAX, YOU_Y + 2.3); c.stroke();
+        [SXMIN, SXMAX].forEach(function (ex) { disc(c, ex, YOU_Y, 2.35, RED); ring(c, ex, YOU_Y, 2.35, 0.45, INK); });
+        c.strokeStyle = INK; c.lineWidth = 0.45; c.beginPath(); c.moveTo(27, 27); c.lineTo(14.2, 14.2); c.moveTo(14.2, 14.2); c.lineTo(17.6, 14.9); c.moveTo(14.2, 14.2); c.lineTo(14.9, 17.6); c.stroke();
+        c.beginPath(); c.arc(29.2, 29.2, 3.2, Math.PI * 0.75 + 0.7, Math.PI * 0.75 + TAU - 0.7 + Math.PI); c.stroke();
+        c.restore();
       }
-      /* faint sheen falling from the top-left, then a vignette into the frame */
-      var sheen = c.createLinearGradient(0, 0, U * 0.7, U);
-      sheen.addColorStop(0, 'rgba(255,248,225,.30)');
-      sheen.addColorStop(0.45, 'rgba(255,248,225,0)');
-      c.fillStyle = sheen; c.fillRect(0, 0, U, U);
-      var vg = c.createRadialGradient(50, 50, 34, 50, 50, 76);
-      vg.addColorStop(0, 'rgba(96,56,16,0)');
-      vg.addColorStop(1, 'rgba(96,56,16,.16)');
-      c.fillStyle = vg; c.fillRect(0, 0, U, U);
+      /* ---- the middle: two rings and an eight-petal flower ---- */
+      ring(c, 50, 50, 16.4, 0.9, INK); ring(c, 50, 50, 15.1, 0.35, INK);
+      c.save(); c.translate(50, 50);
+      for (i = 0; i < 16; i++) { c.save(); c.rotate(i * Math.PI / 8); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(6.4, i % 2 ? 2 : 2.9, i % 2 ? 11.6 : 14.2, 0); c.quadraticCurveTo(6.4, i % 2 ? -2 : -2.9, 0, 0); c.fillStyle = i % 2 ? INK : RED; c.globalAlpha = i % 2 ? 0.55 : 0.9; c.fill(); c.restore(); }
       c.restore();
+      disc(c, 50, 50, 3.6, wood[0]); ring(c, 50, 50, 3.6, 0.5, INK);
 
-      /* ---- inlays: baselines with end circles, on all four sides ---- */
-      var side, k;
-      for (side = 0; side < 4; side++) {
-        c.save();
-        c.translate(50, 50); c.rotate(side * Math.PI / 2); c.translate(-50, -50);
-        var y1 = YOU_Y, y2 = YOU_Y + 3.2, ym = YOU_Y + 1.6;
-        c.strokeStyle = 'rgba(156,47,29,.85)'; c.lineWidth = 0.55;
-        c.beginPath(); c.moveTo(SXMIN, y1); c.lineTo(SXMAX, y1); c.stroke();
-        c.lineWidth = 0.8;
-        c.beginPath(); c.moveTo(SXMIN, y2); c.lineTo(SXMAX, y2); c.stroke();
-        for (k = 0; k < 2; k++) {
-          var ex = k === 0 ? SXMIN : SXMAX;
-          c.beginPath(); c.arc(ex, ym, 1.6, 0, TAU);
-          c.fillStyle = 'rgba(184,53,44,.9)'; c.fill();
-          c.strokeStyle = 'rgba(110,30,18,.9)'; c.lineWidth = 0.35; c.stroke();
-          c.beginPath(); c.arc(ex, ym, 0.55, 0, TAU);
-          c.fillStyle = 'rgba(250,235,205,.9)'; c.fill();
-        }
+      /* ---- the pockets: real holes. The wall shows on the far side, then it is dark ---- */
+      POCKETS.forEach(function (p) {
+        disc(c, p[0], p[1], RP + 0.95, '#C58A45'); ring(c, p[0], p[1], RP + 0.95, 0.35, INK);
+        c.save(); c.beginPath(); c.arc(p[0], p[1], RP, 0, TAU); c.clip();
+        c.fillStyle = '#6B3A18'; c.fillRect(p[0] - RP, p[1] - RP, 2 * RP, 2 * RP);
+        disc(c, p[0], p[1] + 1.7, RP + 0.1, '#1A0A03'); disc(c, p[0], p[1] + 3, RP - 0.5, '#080301');
         c.restore();
-      }
-
-      /* ---- centre circle and rosette ---- */
-      c.strokeStyle = 'rgba(156,47,29,.75)'; c.lineWidth = 0.7;
-      c.beginPath(); c.arc(50, 50, 12.5, 0, TAU); c.stroke();
-      c.lineWidth = 0.3;
-      c.beginPath(); c.arc(50, 50, 11.7, 0, TAU); c.stroke();
-      for (i = 0; i < 8; i++) {                       /* small dots on the ring */
-        var da = i * Math.PI / 4 + Math.PI / 8;
-        c.beginPath(); c.arc(50 + 12.5 * Math.cos(da), 50 + 12.5 * Math.sin(da), 0.5, 0, TAU);
-        c.fillStyle = 'rgba(156,47,29,.7)'; c.fill();
-      }
-      c.beginPath(); c.arc(50, 50, 5.6, 0, TAU);
-      c.fillStyle = 'rgba(184,53,44,.10)'; c.fill();
-      c.strokeStyle = 'rgba(156,47,29,.7)'; c.lineWidth = 0.45; c.stroke();
-      c.save();                                        /* eight-petal rosette */
-      c.translate(50, 50);
-      c.fillStyle = 'rgba(156,47,29,.55)';
-      for (i = 0; i < 8; i++) {
-        c.save(); c.rotate(i * Math.PI / 4);
-        c.beginPath();
-        c.moveTo(1.05, 0);
-        c.quadraticCurveTo(2.9, 1.65, 4.9, 0);
-        c.quadraticCurveTo(2.9, -1.65, 1.05, 0);
-        c.closePath(); c.fill();
-        c.restore();
-      }
-      c.beginPath(); c.arc(0, 0, 1.02, 0, TAU); c.fillStyle = INK; c.fill();
-      c.restore();
-
-      /* ---- corner arrow decals, pointing at their pockets ---- */
-      for (side = 0; side < 4; side++) {
-        c.save();
-        c.translate(50, 50); c.rotate(side * Math.PI / 2); c.translate(-50, -50);
-        c.strokeStyle = 'rgba(156,47,29,.5)'; c.lineWidth = 0.55; c.lineCap = 'round';
-        c.beginPath(); c.moveTo(26.2, 26.2); c.lineTo(16.2, 16.2); c.stroke();
-        c.beginPath();                                  /* arrowhead at the pocket end */
-        c.moveTo(15.4, 15.4);
-        c.lineTo(18.6, 16.1); c.moveTo(15.4, 15.4); c.lineTo(16.1, 18.6);
-        c.stroke();
-        c.beginPath(); c.arc(28.0, 28.0, 1.5, 0, TAU);  /* the little tail circle */
-        c.stroke();
-        c.beginPath(); c.arc(28.0, 28.0, 0.42, 0, TAU); /* with its centre dot */
-        c.fillStyle = 'rgba(156,47,29,.5)'; c.fill();
-        c.restore();
-      }
-
-      /* ---- pocket wells, last so they sit over the inlays ---- */
-      for (i = 0; i < POCKETS.length; i++) {
-        var px = POCKETS[i][0], py = POCKETS[i][1];
-        c.beginPath(); c.arc(px, py, RP + 1.0, 0, TAU);  /* turned inlay ring */
-        c.strokeStyle = 'rgba(110,60,25,.5)'; c.lineWidth = 0.45; c.stroke();
-        var wellg = c.createRadialGradient(px, py, RP * 0.15, px, py, RP);
-        wellg.addColorStop(0, '#0c0603');
-        wellg.addColorStop(0.72, '#20120a');
-        wellg.addColorStop(1, '#3d2513');
-        c.beginPath(); c.arc(px, py, RP, 0, TAU);
-        c.fillStyle = wellg; c.fill();
-        /* rim light on the side facing the middle of the board */
-        var toC = Math.atan2(50 - py, 50 - px);
-        c.beginPath(); c.arc(px, py, RP - 0.25, toC - 1.0, toC + 1.0);
-        c.strokeStyle = 'rgba(240,205,150,.28)'; c.lineWidth = 0.45; c.stroke();
-      }
+      });
     }
 
-    /* ------------------------------------------------- piece painters */
-    function bodyShadow(x, y, rr) {
-      var sx2 = x + rr * 0.14, sy2 = y + rr * 0.3;
-      var g = ctx.createRadialGradient(sx2, sy2, rr * 0.3, sx2, sy2, rr * 1.3);
-      g.addColorStop(0, 'rgba(40,20,5,.30)');
-      g.addColorStop(1, 'rgba(40,20,5,0)');
-      ctx.beginPath(); ctx.arc(sx2, sy2, rr * 1.3, 0, TAU);
-      ctx.fillStyle = g; ctx.fill();
+    /* each piece is drawn once, at this size, and stamped after that */
+    var LOOK = {
+      you: ['#FFF3D6', '#B98C4A', '#D9912B'], gattu: ['#35303F', '#0F0C15', '#8D829D'],
+      queen: ['#E4342D', '#8A120E', '#FFB3A3'], striker: ['#FFFDF8', '#93A0C8', '#3E74F0']
+    };
+    function buildSprites() {
+      var k = canvas.width / VIEW;
+      sprites = {};
+      Object.keys(LOOK).forEach(function (kind) {
+        var c0 = D.createElement('canvas'), c, L = LOOK[kind], r = kind === 'striker' ? RS : RC, w = r * 3.4;
+        c0.width = c0.height = Math.ceil(w * k); c = c0.getContext('2d'); c.setTransform(k, 0, 0, k, k * w / 2, k * w / 2);
+        /* the shadow on the wood */
+        var g = c.createRadialGradient(r * 0.16, r * 0.48, r * 0.55, r * 0.16, r * 0.48, r * 1.22); g.addColorStop(0, 'rgba(50,20,0,.5)'); g.addColorStop(1, 'rgba(50,20,0,0)'); disc(c, r * 0.16, r * 0.48, r * 1.22, g);
+        /* its thickness, then its face, then the turned rings */
+        disc(c, 0, r * 0.2, r, '#14161A'); disc(c, 0, r * 0.16, r * 0.93, L[1]); disc(c, 0, 0, r, '#14161A'); disc(c, 0, 0, r * 0.9, L[0]);
+        ring(c, 0, 0, r * 0.6, r * 0.13, L[2]); disc(c, 0, 0, r * 0.2, L[2]);
+        if (kind === 'striker') { ring(c, 0, 0, r * 0.4, r * 0.05, L[2]); for (var i = 0; i < 8; i++) disc(c, Math.cos(i * TAU / 8) * r * 0.75, Math.sin(i * TAU / 8) * r * 0.75, r * 0.055, L[2]); }
+        c.beginPath(); c.arc(0, 0, r * 0.76, -2.7, -1.5); c.lineWidth = r * 0.1; c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,' + (kind === 'gattu' ? 0.34 : 0.85) + ')'; c.stroke();
+        c0.w = w; sprites[kind] = c0;
+      });
     }
-
-    function coinPalette(kind, owner) {
-      if (kind === 'queen') return { hi: '#ea6a50', mid: '#c33a27', lo: '#7e1a10', rim: '#57110a', gr: 'rgba(255,225,205,.35)' };
-      if (owner === 'you') return { hi: '#fffbe9', mid: '#f2e2bb', lo: '#d9bd85', rim: '#a8813f', gr: 'rgba(150,110,50,.45)' };
-      return { hi: '#5c4936', mid: '#37281a', lo: '#1a0f07', rim: '#0b0603', gr: 'rgba(255,235,205,.14)' };
-    }
-
-    function drawCoinAt(x, y, rr, kind, owner, alpha) {
-      var p = coinPalette(kind, owner);
+    function stamp(kind, x, y, scale, alpha) {
+      var s = sprites[kind], w = s.w * (scale || 1);
       if (alpha != null) ctx.globalAlpha = alpha;
-      var g = ctx.createRadialGradient(x - rr * 0.35, y - rr * 0.42, rr * 0.12, x, y, rr * 1.05);
-      g.addColorStop(0, p.hi); g.addColorStop(0.55, p.mid); g.addColorStop(1, p.lo);
-      ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU);
-      ctx.fillStyle = g; ctx.fill();
-      ctx.lineWidth = rr * 0.14; ctx.strokeStyle = p.rim; ctx.stroke();
-      ctx.beginPath(); ctx.arc(x, y, rr * 0.6, 0, TAU);   /* turned groove */
-      ctx.lineWidth = rr * 0.09; ctx.strokeStyle = p.gr; ctx.stroke();
-      ctx.beginPath(); ctx.arc(x - rr * 0.3, y - rr * 0.38, rr * 0.42, -2.6, -1.1);
-      ctx.lineWidth = rr * 0.1; ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.stroke();
+      ctx.drawImage(s, x - w / 2, y - w / 2, w, w);
       if (alpha != null) ctx.globalAlpha = 1;
     }
-
-    function drawStrikerAt(x, y, alpha) {
-      if (alpha != null) ctx.globalAlpha = alpha;
-      var g = ctx.createRadialGradient(x - RS * 0.35, y - RS * 0.42, RS * 0.12, x, y, RS * 1.05);
-      g.addColorStop(0, '#fffef6'); g.addColorStop(0.5, '#f5e8c6'); g.addColorStop(1, '#dcc290');
-      ctx.beginPath(); ctx.arc(x, y, RS, 0, TAU);
-      ctx.fillStyle = g; ctx.fill();
-      ctx.lineWidth = 0.42; ctx.strokeStyle = '#a8813f'; ctx.stroke();
-      ctx.beginPath(); ctx.arc(x, y, RS * 0.76, 0, TAU);   /* the ring that says "striker" */
-      ctx.lineWidth = 0.5; ctx.strokeStyle = pal.acc; ctx.stroke();
-      ctx.beginPath(); ctx.arc(x, y, RS * 0.48, 0, TAU);
-      ctx.lineWidth = 0.26; ctx.strokeStyle = 'rgba(91,63,214,.4)'; ctx.stroke();
-      ctx.beginPath(); ctx.arc(x, y, RS * 0.16, 0, TAU);
-      ctx.fillStyle = pal.acc; ctx.fill();
-      ctx.beginPath(); ctx.arc(x - RS * 0.3, y - RS * 0.38, RS * 0.5, -2.6, -1.15);
-      ctx.lineWidth = 0.3; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.stroke();
-      if (alpha != null) ctx.globalAlpha = 1;
-    }
+    function kindOf(b) { return b.kind === 'coin' ? b.owner : b.kind; }
 
     function rayLimit(x, y, dx, dy, max) {
       var t = max;
@@ -1089,527 +790,300 @@
       var cx = best.b.x - gx, cy = best.b.y - gy, cl = Math.sqrt(cx * cx + cy * cy) || 1;
       return { t: best.t, b: best.b, gx: gx, gy: gy, ax: cx / cl, ay: cy / cl };
     }
-    function easeOutCubic(t) { var u = 1 - t; return 1 - u * u * u; }
-    function upp() { return VIEW / (cssSize || 1); }   /* board units per CSS px */
+    /* is the way clear for this coin, from where it is to a pocket it is heading for? */
+    function dropsIn(b, ax, ay) {
+      for (var j = 0; j < POCKETS.length; j++) {
+        var dx = POCKETS[j][0] - b.x, dy = POCKETS[j][1] - b.y, t = dx * ax + dy * ay;
+        if (t <= 0 || Math.abs(dx * ay - dy * ax) > captureDist(b.r) * 0.8) continue;
+        for (var i = 0; i < st.bodies.length; i++) {
+          var o = st.bodies[i]; if (o === b || o.dead || o.kind === 'striker') continue;
+          if (segDist(o.x, o.y, b.x, b.y, POCKETS[j][0], POCKETS[j][1]) < o.r + b.r - 0.1) return null;
+        }
+        return j;
+      }
+      return null;
+    }
+    function upp() { return VIEW / (size || 1); }   /* board units per CSS px */
 
     function draw(alpha) {
-      var i, b;
+      var i, b, x, y;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (board) ctx.drawImage(board, 0, 0);
-      unitsTransform(ctx);
+      ctx.drawImage(board, 0, 0);
+      units(ctx);
 
-      if (st.pops.length) {
-        var keep = [];
-        for (i = 0; i < st.pops.length; i++) {
-          var pop = st.pops[i], age = (vclock - pop.t) / 380;
-          if (age < 1) {
-            var e = age * age;
-            var px2 = pop.x0 + (pop.px - pop.x0) * Math.min(1, e * 1.6);
-            var py2 = pop.y0 + (pop.py - pop.y0) * Math.min(1, e * 1.6);
-            var rr2 = pop.r * (1 - 0.75 * e);
-            if (pop.kind === 'striker') drawStrikerAt(px2, py2, 1 - e);
-            else drawCoinAt(px2, py2, rr2, pop.kind, pop.owner, 1 - e);
-            keep.push(pop);
-          }
-        }
-        st.pops = keep;
-      }
-
+      st.pops = st.pops.filter(function (p) {
+        var k = (vclock - p.t) / 300; if (k >= 1) return false;
+        /* over the lip, then down: it shrinks into the dark */
+        var e = Math.min(1, k * 1.9), d = Math.max(0, (k - 0.35) / 0.65);
+        ctx.save(); ctx.beginPath(); ctx.arc(p.px, p.py, k > 0.4 ? RP : 40, 0, TAU); ctx.clip();
+        stamp(p.kind === 'coin' ? p.owner : p.kind, lerp(p.x0, p.px, e), lerp(p.y0, p.py, e) + d * 1.6, 1 - 0.45 * d, 1 - d * d);
+        ctx.restore(); return true;
+      });
       for (i = 0; i < st.bodies.length; i++) {
         b = st.bodies[i];
-        if (b.dead) continue;
-        var x = b.px + (b.x - b.px) * alpha, y = b.py + (b.y - b.py) * alpha;
-        bodyShadow(x, y, b.r);
-        if (b.kind === 'striker') drawStrikerAt(x, y);
-        else drawCoinAt(x, y, b.r, b.kind, b.owner);
+        if (b.dead || b.hide) continue;
+        stamp(kindOf(b), b.px + (b.x - b.px) * alpha, b.py + (b.y - b.py) * alpha);
       }
-
       if (st.phase === 'think' && st.gPlan) {
-        var gt = reduced ? 1 : Math.min(1, (vclock - st.gT0) / 320);
-        var gx = 50 + (st.gPlan.sx - 50) * easeOutCubic(gt);
-        bodyShadow(gx, GATTU_Y, RS);
-        drawStrikerAt(gx, GATTU_Y);
-        if (gt >= 1) {
-          var gl = rayLimit(st.gPlan.sx, GATTU_Y, Math.cos(st.gPlan.a), Math.sin(st.gPlan.a), 20);
-          ctx.save();
-          ctx.setLineDash([1.6, 2.6]);
-          ctx.strokeStyle = 'rgba(64,30,12,.45)'; ctx.lineWidth = 0.6;
-          ctx.beginPath();
-          ctx.moveTo(st.gPlan.sx + Math.cos(st.gPlan.a) * (RS + 0.8), GATTU_Y + Math.sin(st.gPlan.a) * (RS + 0.8));
-          ctx.lineTo(st.gPlan.sx + Math.cos(st.gPlan.a) * gl, GATTU_Y + Math.sin(st.gPlan.a) * gl);
-          ctx.stroke();
-          ctx.restore();
-        }
-      }
+        var t = RM ? 1 : Math.min(1, (vclock - st.gT0) / 260), u = 1 - Math.pow(1 - t, 3);
+        x = lerp(50, st.gPlan.sx, u); stamp('striker', x, GATTU_Y);
+        if (t >= 1) { var c = firstContact(x, GATTU_Y, st.gPlan.a); dots(x + Math.cos(st.gPlan.a) * (RS + 1.6), GATTU_Y + Math.sin(st.gPlan.a) * (RS + 1.6), c.gx, c.gy, 0.45); }
+      } else if (st.phase === 'think') stamp('striker', 50, GATTU_Y);
 
-      st.dbg.hole = null; st.dbg.ghost = null;
-      if (st.phase === 'aim' && human(st.turn)) {
-        var by = baseY(st.turn);
-        bodyShadow(st.sx, by, RS);
-        drawStrikerAt(st.sx, by);
-        var ca = Math.cos(st.aimA), sa = Math.sin(st.aimA);
-        var fc = firstContact(st.sx, by, st.aimA);
-        ctx.save();
-        /* the finger never covers the line: a hole is cut round an aiming touch */
-        if (drag && drag.mode === 'aim' && drag.touch && drag.bx != null) {
-          var hr = 30 * upp();
-          st.dbg.hole = { x: drag.bx, y: drag.by, r: hr, px: 30 };
-          ctx.beginPath();
-          ctx.rect(-M, -M, VIEW, VIEW);
-          ctx.arc(drag.bx, drag.by, hr, 0, TAU, true);
-          ctx.clip('evenodd');
-        }
-        var x0 = st.sx + ca * (RS + 0.9), y0 = by + sa * (RS + 0.9);
-        ctx.setLineDash([1.8, 2.2]);
-        if (!reduced) ctx.lineDashOffset = -(vclock / 90) % 4;
-        ctx.strokeStyle = 'rgba(64,30,12,.7)'; ctx.lineWidth = 0.75; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(fc.gx, fc.gy); ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.strokeStyle = pal.acc; ctx.globalAlpha = 0.85; ctx.lineWidth = 0.55;
-        ctx.beginPath(); ctx.arc(fc.gx, fc.gy, RS, 0, TAU); ctx.stroke();
-        ctx.globalAlpha = 0.18; ctx.fillStyle = pal.acc; ctx.fill();
-        ctx.globalAlpha = 1;
-        st.dbg.ghost = { x: fc.gx, y: fc.gy, hit: !!fc.b };
-        if (fc.b) {
-          /* where that coin will go: a short arrow from its centre */
-          var ax0 = fc.b.x + fc.ax * (fc.b.r + 0.6), ay0 = fc.b.y + fc.ay * (fc.b.r + 0.6);
-          var ax1 = fc.b.x + fc.ax * (fc.b.r + 8), ay1 = fc.b.y + fc.ay * (fc.b.r + 8);
-          ctx.strokeStyle = '#1f7a4f'; ctx.lineWidth = 0.75;
-          ctx.beginPath(); ctx.moveTo(ax0, ay0); ctx.lineTo(ax1, ay1); ctx.stroke();
-          var an = Math.atan2(fc.ay, fc.ax);
-          ctx.beginPath();
-          ctx.moveTo(ax1, ay1);
-          ctx.lineTo(ax1 - Math.cos(an - 0.5) * 1.8, ay1 - Math.sin(an - 0.5) * 1.8);
-          ctx.moveTo(ax1, ay1);
-          ctx.lineTo(ax1 - Math.cos(an + 0.5) * 1.8, ay1 - Math.sin(an + 0.5) * 1.8);
-          ctx.stroke();
-        }
+      st.dbg.hole = st.dbg.ghost = st.dbg.coin = st.dbg.pow = null;
+      if (st.phase === 'aim' && human(st.turn)) drawAim();
+    }
+    function dots(x0, y0, x1, y1, a) {
+      var dx = x1 - x0, dy = y1 - y0, L = Math.sqrt(dx * dx + dy * dy), n = Math.floor(L / 2.9), i;
+      ctx.globalAlpha = a || 1;
+      for (i = 0; i <= n; i++) disc(ctx, x0 + dx * i * 2.9 / (L || 1), y0 + dy * i * 2.9 / (L || 1), 0.62, '#14161A');
+      ctx.globalAlpha = 1;
+    }
+    function thick(x0, y0, x1, y1, w, col) { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke(); }
+    function drawAim() {
+      var by = baseY(st.turn), ca = Math.cos(st.aimA), sa = Math.sin(st.aimA), fc = firstContact(st.sx, by, st.aimA), pw = st.dbg.demo != null ? st.dbg.demo : st.charge, held = drag && drag.mode === 'pull', idle = !drag && !st.charging;
+      /* a pad to put a finger on */
+      disc(ctx, st.sx, by, Math.max(RS + 1.4, 25 * upp()), held && drag.cancel ? 'rgba(255,253,248,.85)' : 'rgba(255,253,248,.5)');
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      /* the finger never covers the line: a hole is cut round an aiming touch */
+      if (drag && drag.mode === 'aim' && drag.touch) {
+        var hr = 30 * upp();
+        st.dbg.hole = { x: drag.bx, y: drag.by, r: hr, px: 30 };
+        ctx.beginPath(); ctx.rect(-M, -M, VIEW, VIEW); ctx.arc(drag.bx, drag.by, hr, 0, TAU, true); ctx.clip('evenodd');
+      }
+      var x0 = st.sx + ca * (RS + 1.4), y0 = by + sa * (RS + 1.4), x1 = fc.gx - ca * (RS + 0.6), y1 = fc.gy - sa * (RS + 0.6), L = Math.max(0, (x1 - x0) * ca + (y1 - y0) * sa);
+      if (L > 0) dots(x0 + ca * 1.2, y0 + sa * 1.2, x1, y1);
+      /* the striker's ghost, where it meets the first coin */
+      disc(ctx, fc.gx, fc.gy, RS * 0.92, 'rgba(62,116,240,.38)'); ring(ctx, fc.gx, fc.gy, RS * 0.92, 0.55, '#14161A');
+      st.dbg.ghost = { x: fc.gx, y: fc.gy, hit: !!fc.b };
+      if (fc.b && guide) {
+        /* where that coin goes, and the pocket when the way is clear */
+        var j = dropsIn(fc.b, fc.ax, fc.ay), len = 15, ex, ey, a = Math.atan2(fc.ay, fc.ax), g = '#0B7A3B';
+        if (j != null) { len = Math.sqrt(Math.pow(POCKETS[j][0] - fc.b.x, 2) + Math.pow(POCKETS[j][1] - fc.b.y, 2)) - RP * 0.5; ring(ctx, POCKETS[j][0], POCKETS[j][1], RP + 1, 1.5, '#48CE8B'); }
+        ex = fc.b.x + fc.ax * len; ey = fc.b.y + fc.ay * len;
+        thick(fc.b.x + fc.ax * (RC + 1), fc.b.y + fc.ay * (RC + 1), ex, ey, 1.9, '#FFFDF8'); thick(ex, ey, ex - Math.cos(a - 0.55) * 3, ey - Math.sin(a - 0.55) * 3, 1.9, '#FFFDF8'); thick(ex, ey, ex - Math.cos(a + 0.55) * 3, ey - Math.sin(a + 0.55) * 3, 1.9, '#FFFDF8');
+        thick(fc.b.x + fc.ax * (RC + 1), fc.b.y + fc.ay * (RC + 1), ex, ey, 1, g); thick(ex, ey, ex - Math.cos(a - 0.55) * 3, ey - Math.sin(a - 0.55) * 3, 1, g); thick(ex, ey, ex - Math.cos(a + 0.55) * 3, ey - Math.sin(a + 0.55) * 3, 1, g);
+        st.dbg.coin = { x: ex, y: ey, pocket: j };
+      }
+      /* the power, on the line itself: it fills from the striker to the coin */
+      if (pw > 0 && L > 0) {
+        var px = x0 + ca * L * pw, py = y0 + sa * L * pw, w = 2.2 + 1.6 * pw;
+        thick(x0, y0, px, py, w + 1.3, '#14161A'); thick(x0, y0, px, py, w, pw > 0.72 ? '#FF4B3E' : pw > 0.38 ? '#FF9F2E' : '#FFC233');
+        st.dbg.pow = { x0: x0, y0: y0, x1: px, y1: py };
+      }
+      ctx.restore();
+      /* the striker: the two ways it slides, and how far it is drawn back */
+      var k = held || pw ? 1 : 0;
+      if (pw > 0) { ctx.save(); ctx.lineCap = 'round'; for (var i = 1; i <= 3; i++) if (pw > i * 0.3 - 0.25) { var d = RS + 1.2 + i * 2.3 * (0.5 + 0.5 * pw); ctx.beginPath(); ctx.arc(st.sx, by, d, st.aimA + Math.PI - 0.55, st.aimA + Math.PI + 0.55); ctx.lineWidth = 0.9; ctx.strokeStyle = '#14161A'; ctx.stroke(); } ctx.restore(); }
+      if (!k && idle) {
+        ctx.save(); ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = 1.1; ctx.strokeStyle = '#14161A';
+        var ex2 = Math.max(RS + 1.4, 25 * upp()) + 2;
+        if (st.sx > SXMIN + 0.5) { ctx.beginPath(); ctx.moveTo(st.sx - ex2 + 1.4, by - 1.8); ctx.lineTo(st.sx - ex2, by); ctx.lineTo(st.sx - ex2 + 1.4, by + 1.8); ctx.stroke(); }
+        if (st.sx < SXMAX - 0.5) { ctx.beginPath(); ctx.moveTo(st.sx + ex2 - 1.4, by - 1.8); ctx.lineTo(st.sx + ex2, by); ctx.lineTo(st.sx + ex2 - 1.4, by + 1.8); ctx.stroke(); }
         ctx.restore();
-        /* slide chevrons while the striker is idle: "this moves sideways" */
-        if (!st.charge && !drag) {
-          var wb = reduced ? 0 : Math.sin(vclock / 320) * 0.5;
-          ctx.save();
-          ctx.strokeStyle = pal.acc; ctx.globalAlpha = 0.6;
-          ctx.lineWidth = 0.75; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-          var cxL = st.sx - RS - 2.6 - wb, cxR = st.sx + RS + 2.6 + wb;
-          if (st.sx > SXMIN + 0.5) { ctx.beginPath(); ctx.moveTo(cxL + 1.1, by - 1.6); ctx.lineTo(cxL - 0.5, by); ctx.lineTo(cxL + 1.1, by + 1.6); ctx.stroke(); }
-          if (st.sx < SXMAX - 0.5) { ctx.beginPath(); ctx.moveTo(cxR - 1.1, by - 1.6); ctx.lineTo(cxR + 0.5, by); ctx.lineTo(cxR - 1.1, by + 1.6); ctx.stroke(); }
-          ctx.restore();
-        }
-        /* the sling (a setting): its pull, drawn back from the striker */
-        if (drag && drag.mode === 'sling') {
-          ctx.save();
-          ctx.strokeStyle = drag.cancel ? 'rgba(217,79,61,.9)' : 'rgba(40,20,8,.45)';
-          ctx.lineWidth = 0.6; ctx.setLineDash([1, 1.4]);
-          ctx.beginPath(); ctx.moveTo(st.sx, by); ctx.lineTo(drag.bx, drag.by); ctx.stroke();
-          ctx.restore();
-        }
       }
+      /* drawn back a little with the pull, as a finger would draw it */
+      stamp('striker', st.sx - ca * pw * 2.2, by - sa * pw * 2.2);
     }
 
-    /* the pad's fill and the number, written only when they change; the number floats above
-       the finger, never under it (CR5) */
-    var powShown = -1, powPos = null;
-    function powerUI() {
-      var v = Math.round(st.charge * 100), on = st.charging || st.charge > 0 || !!padDrag;
-      if (v !== powShown) {
-        powShown = v;
-        padFill.style.width = 'calc((100% - 52px) * ' + st.charge.toFixed(3) + ')';
-        pad.setAttribute('aria-valuenow', String(v));
-        powEl.textContent = padDrag && padDrag.x ? '✕' : String(v);
+    /* ------------------------------------------------ the first shot ever, shown on the striker */
+    var demoEl = null, demoN = 0;
+    function demo() {
+      if (coached || demoEl || dead) return;
+      demoEl = D.createElement('div'); demoEl.className = 'car-hand'; demoEl.innerHTML = HAND; play.appendChild(demoEl);
+      var self = demoEl, back = Math.min(74, size * 0.17);
+      function at(k, o) {
+        var p = onBoard(st.sx, baseY(st.turn), 0), dir = st.turn === 'you' ? 1 : -1;
+        self.style.transform = 'translate(' + (p.x - 24).toFixed(1) + 'px,' + (p.y - 8 + dir * back * k).toFixed(1) + 'px)' + (dir < 0 ? ' rotate(180deg)' : ''); self.style.opacity = o;
+        st.dbg.demo = o > 0 ? k * 0.8 : 0;
       }
-      powEl.classList.toggle('x', !!(padDrag && padDrag.x));
-      powEl.classList.toggle('on', on);
-      pad.classList.toggle('on', on);
-      if (on && powPos) {
-        powEl.style.transform = 'translate(' + Math.round(powPos.x - 29) + 'px,' + Math.round(powPos.y) + 'px)';
-        st.dbg.pow = { x: powPos.x, y: powPos.y + 18 };
-      } else st.dbg.pow = null;
+      if (RM) { at(1, 1); return; }                    /* still: the hand already drawn back, the line filled */
+      (function once() {
+        if (demoEl !== self) return;
+        demoN++;
+        anim(1500, function (k) { if (demoEl !== self) return; var e = clamp((k - 0.22) / 0.5, 0, 1); e = e * e * (3 - 2 * e); at(k > 0.86 ? 0 : e, k < 0.14 ? k / 0.14 : k > 0.86 ? 0 : 1); }, function () { if (demoEl === self) wait(demoN % 2 ? 420 : 5000, function () { if (demoN < 8) once(); }); });
+      })();
     }
+    function demoOff() { if (demoEl) demoEl.remove(); demoEl = null; st.dbg.demo = null; }
 
-    /* ---------------------------------------------------------- the loop */
+    /* ---------------------------------------------------------- the loop: it rests when nothing moves */
+    function busy() { return waits.length || anims.length || st.charging || st.pops.length || st.phase === 'rolling' || st.phase === 'think'; }
     function loop(ts) {
       rafId = 0;
-      if (sc.dead) return;
-      var w0 = W.performance.now(), ph0 = st.phase;
-      if (detached(host)) { teardown(); return; }
-      var dt = lastT ? Math.min(0.1, (ts - lastT) / 1000) : 1 / 60;
+      if (dead) return;
+      if (!host.isConnected) { kill(); return; }
+      var w0 = W.performance.now(), ph0 = st.phase, dt = lastT ? Math.min(0.1, (ts - lastT) / 1000) : 1 / 60;
       lastT = ts;
-      /* paused: the board waits exactly as it was — no time passes, nothing moves */
-      if (st.paused) { draw(1); rafId = W.requestAnimationFrame(loop); return; }
       vclock += dt * 1000;
-      for (var i = 0; i < waits.length;) {
-        if (waits[i].at <= vclock) { var w = waits.splice(i, 1)[0]; w.fn(); } else i++;
-      }
-      if (st.charging && st.phase === 'aim' && human(st.turn)) {
-        var c0 = st.charge;
-        st.charge = Math.min(1, st.charge + dt * 0.8);
-        tick(c0, st.charge);
-        powerUI();
-      }
+      anims.slice().forEach(function (a) { if (dead || a.over) return; var k = Math.min(1, (vclock - a.t0) / a.ms); a.f(k); if (k >= 1) { a.over = true; anims.splice(anims.indexOf(a), 1); if (a.then) a.then(); } });
+      for (var i = 0; i < waits.length;) { if (waits[i].at <= vclock) { var w = waits.splice(i, 1)[0]; w.fn(); if (dead) return; } else i++; }
+      if (st.charging && st.phase === 'aim' && human(st.turn)) { var c0 = st.charge; st.charge = Math.min(1, st.charge + dt * 0.8); tick(c0, st.charge); }
       if (st.phase === 'rolling') {
         acc += dt;
         var guard = 0;
         while (acc >= DT && guard < 12) { physStep(DT); acc -= DT; st.rollT += DT; guard++; }
         if (guard >= 12) acc = 0;
-        if (st.rollT > 9) { for (var k = 0; k < st.bodies.length; k++) { st.bodies[k].vx = 0; st.bodies[k].vy = 0; } }
+        if (st.rollT > 9) for (var k = 0; k < st.bodies.length; k++) { st.bodies[k].vx = 0; st.bodies[k].vy = 0; }
         if (!anyMoving()) { acc = 0; resolveShot(); }
       }
+      if (dead) return;
       draw(st.phase === 'rolling' ? clamp(acc / DT, 0, 1) : 1);
       /* what this frame cost the engine — read by tools/check-carrom.js (CR4), never shown */
-      if (st.phase !== 'intro') {
-        var wk = W.performance.now() - w0;
-        st.dbg.work.push(wk); if (st.dbg.work.length > 4000) st.dbg.work.shift();
-        if (wk > 12) st.dbg.slow.push([Math.round(wk), ph0 + '>' + st.phase]);
-      }
-      if (!sc.dead && D.visibilityState !== 'hidden') rafId = W.requestAnimationFrame(loop);
+      var wk = W.performance.now() - w0;
+      st.dbg.work.push(wk); if (st.dbg.work.length > 4000) st.dbg.work.shift();
+      if (wk > 12) st.dbg.slow.push([Math.round(wk), ph0 + '>' + st.phase]);
+      if (busy()) kick(); else lastT = 0;
     }
-    function kick() { if (!rafId && !sc.dead) { lastT = 0; rafId = W.requestAnimationFrame(loop); } }
-    sc.on(D, 'visibilitychange', function () {
-      if (D.visibilityState === 'hidden') { if (rafId) W.cancelAnimationFrame(rafId); rafId = 0; lastT = 0; }
-      else kick();
-    });
+    function kick() { if (!rafId && !dead && !D.hidden && board) rafId = W.requestAnimationFrame(loop); }
+    on(D, 'visibilitychange', function () { if (D.hidden) { if (rafId) W.cancelAnimationFrame(rafId); rafId = 0; lastT = 0; cancelShot(); } else kick(); });
+    function buzz(ms) { if (calm || !W.navigator || !W.navigator.vibrate) return; try { W.navigator.vibrate(ms); } catch (e) {} }
     /* a light haptic tick each quarter of power, where the device allows it */
-    function tick(a, b2) {
-      if (calmMode || !W.navigator || !W.navigator.vibrate) return;
-      if (Math.floor(a * 4) !== Math.floor(b2 * 4)) { try { W.navigator.vibrate(6); } catch (e) {} }
-    }
+    function tick(a, b2) { if (Math.floor(a * 4) !== Math.floor(b2 * 4)) buzz(6); }
 
     /* ==================================================================
        INPUT — one gesture, one job
        ================================================================== */
-    function toBoard(e) {
-      var r2 = cRect || canvas.getBoundingClientRect();
-      return { x: (e.clientX - r2.left) / r2.width * VIEW - M, y: (e.clientY - r2.top) / r2.height * VIEW - M };
-    }
-    var cRect = null;     /* measured once per gesture, at pointerdown */
-    var drag = null, padDrag = null;
-    function aimable() { return st.phase === 'aim' && human(st.turn) && over.hidden; }
+    var cRect = null, drag = null;     /* the board's place, measured once per gesture */
+    function toBoard(e) { return { x: (e.clientX - cRect.left) / cRect.width * VIEW - M, y: (e.clientY - cRect.top) / cRect.height * VIEW - M }; }
+    function aimable() { return !dead && st.phase === 'aim' && human(st.turn) && !ST.busy(); }
     function onStriker(p) {
-      var dx = p.x - st.sx, dy = p.y - baseY(st.turn), hit = Math.max(RS * 1.5, 24 * upp());
+      var dx = p.x - st.sx, dy = p.y - baseY(st.turn), hit = Math.max(RS * 1.5, 30 * upp());
       return dx * dx + dy * dy <= hit * hit;
     }
-    function behindLine(p) {
-      var by = baseY(st.turn);
-      return st.turn === 'you' ? p.y > by - RS * 0.6 : p.y < by + RS * 0.6;
-    }
-    function aimAt(p) {
+    function behindLine(p) { var by = baseY(st.turn); return st.turn === 'you' ? p.y > by - RS * 0.6 : p.y < by + RS * 0.6; }
+    function aimAt(p, keep) {
       var by = baseY(st.turn), dx = p.x - st.sx, dy = p.y - by;
       if (dx * dx + dy * dy < 4) return;
       st.aimA = clampAim(Math.atan2(dy, dx), st.turn);
-      coachSaw('aim');
+      if (keep) { st.target = { x: p.x, y: p.y }; st.set = st.aimA; }
+      kick();
     }
     function place(x) {
       var nx = clamp(x, SXMIN, SXMAX);
-      if (Math.abs(nx - st.sx) > 0.01) { st.sx = nx; coachSaw('place'); }
+      if (Math.abs(nx - st.sx) > 0.01) {
+        st.sx = nx; if (st.target) aimAt(st.target, true);              /* the line stays on the spot you chose */
+        if (!slid) { slid = true; store.set('carrom.slid', true); }
+        kick();
+      }
     }
+    function turnAim(d) { st.aimA = clampAim(st.aimA + d * DEG, st.turn); st.set = st.aimA; st.target = null; demoOff(); kick(); }
 
-    sc.on(canvas, 'pointerdown', function (e) {
+    on(canvas, 'pointerdown', function (e) {
       focusSoft(canvas);
-      if (!aimable()) return;
-      cRect = canvas.getBoundingClientRect();
-      var p = toBoard(e), touch = e.pointerType !== 'mouse';
+      if (!aimable() || drag) return;
+      cRect = canvas.getBoundingClientRect(); demoOff();
+      var p = toBoard(e), touch = e.pointerType !== 'mouse', hit = onStriker(p);
       e.preventDefault();
       try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-      if (onStriker(p) || behindLine(p)) {
-        /* PLACE: the striker slides with the finger and can never fire — unless the sling is
-           switched on in settings and the pull comes back off the striker itself */
-        drag = { mode: 'place', id: e.pointerId, dx: onStriker(p) ? st.sx - p.x : 0, sling: slingOn && onStriker(p), touch: touch };
-        if (!drag.dx) place(p.x);
-        return;
-      }
-      if (!touch) {
+      if (hit) drag = { mode: 'hold', id: e.pointerId, x: e.clientX, y: e.clientY, dx: st.sx - p.x };
+      else if (behindLine(p)) { drag = { mode: 'place', id: e.pointerId, dx: 0 }; place(p.x); }
+      else if (!touch) {
         /* desktop: the mouse already points; hold and release here to shoot */
-        aimAt(p);
-        drag = { mode: 'mouse', id: e.pointerId };
+        aimAt(p); drag = { mode: 'mouse', id: e.pointerId };
         st.charging = true; st.chargeBy = 'mouse'; st.charge = 0;
-        powPos = { x: e.clientX, y: e.clientY - 66 };
-        powerUI();
-        return;
-      }
-      drag = { mode: 'aim', id: e.pointerId, touch: true, bx: p.x, by: p.y };
-      aimAt(p);
+      } else { drag = { mode: 'aim', id: e.pointerId, touch: true, bx: p.x, by: p.y }; aimAt(p, true); }
+      canvas.classList.toggle('held', hit);
+      kick();
     });
-    sc.on(canvas, 'pointermove', function (e) {
+    on(canvas, 'pointermove', function (e) {
       if (!drag) {
         /* point-to-aim: a mouse hovering ahead of the striker turns the aim to it */
         if (e.pointerType === 'mouse' && aimable() && !st.charging) {
-          var r2 = canvas.getBoundingClientRect();
-          cRect = r2;
-          var q = toBoard(e);
-          canvas.classList.toggle('grab', onStriker(q) || behindLine(q));
-          if (!onStriker(q) && !behindLine(q)) aimAt(q);
+          cRect = canvas.getBoundingClientRect();
+          var q = toBoard(e), near = onStriker(q) || behindLine(q);
+          canvas.classList.toggle('grab', near);
+          if (!near) { demoOff(); aimAt(q); }
         }
         return;
       }
       if (e.pointerId !== drag.id || st.phase !== 'aim') return;
-      var p = toBoard(e);
-      if (drag.mode === 'place') {
-        var by = baseY(st.turn);
-        var back = st.turn === 'you' ? p.y - by : by - p.y;
-        if (drag.sling && back > RS * 2.6) { drag = { mode: 'sling', id: drag.id, bx: p.x, by: p.y, cancel: false }; }
-        else { place(p.x + drag.dx); return; }
+      var p = toBoard(e), dir = st.turn === 'you' ? 1 : -1;
+      if (drag.mode === 'hold') {
+        /* the first clear movement decides what this gesture is, and it stays that */
+        var dx = Math.abs(e.clientX - drag.x), back = (e.clientY - drag.y) * dir;
+        if (dx > SLIDE && dx >= back) drag.mode = 'place';
+        else if (back > PULL0 - 4) { drag.mode = 'pull'; drag.far = Math.max(46, Math.min(PULL, (dir > 0 ? W.innerHeight - st.at(0, YOU_Y).y : st.at(0, GATTU_Y).y) - PULL0 - 12)); }
       }
-      if (drag.mode === 'aim') { drag.bx = p.x; drag.by = p.y; aimAt(p); return; }
-      if (drag.mode === 'sling') {
-        var by2 = baseY(st.turn), dx = st.sx - p.x, dy = by2 - p.y, len = Math.sqrt(dx * dx + dy * dy);
-        drag.bx = p.x; drag.by = p.y;
-        drag.cancel = len < RS * 1.4;
-        if (len > 1.2) st.aimA = clampAim(Math.atan2(dy, dx), st.turn);
-        var c0 = st.charge;
-        st.charge = drag.cancel ? 0 : clamp((len - 3) / 26, 0, 1);
-        tick(c0, st.charge);
-        powPos = { x: e.clientX, y: e.clientY - 80 };
-        powerUI();
-      }
-    });
-    function canvasUp(e) {
-      if (!drag || e.pointerId !== drag.id) return;
-      var was = drag; drag = null;
-      var r2 = cRect || canvas.getBoundingClientRect();
-      var inside = e.clientX >= r2.left && e.clientX <= r2.right && e.clientY >= r2.top && e.clientY <= r2.bottom;
-      if (was.mode === 'mouse') {
-        if (e.type === 'pointerup' && inside && st.charge > 0.03) playerFire();
-        else cancelShot();
-      } else if (was.mode === 'sling') {
-        if (e.type === 'pointerup' && inside && !was.cancel && st.charge > 0.05) playerFire();
-        else cancelShot();
-      }
-      powPos = null; powerUI();
-    }
-    sc.on(canvas, 'pointerup', canvasUp);
-    sc.on(canvas, 'pointercancel', canvasUp);
-    sc.on(canvas, 'pointerleave', function (e) { if (e.pointerType === 'mouse' && !drag) canvas.classList.remove('grab'); });
-    sc.on(canvas, 'wheel', function (e) {
-      if (!aimable()) return;
-      e.preventDefault();
-      st.aimA = clampAim(st.aimA + (e.deltaY > 0 ? 0.5 : -0.5) * DEG, st.turn);
-    }, { passive: false });
-
-    /* THE POWER PAD: pull right from wherever you touch, let go to shoot; slide back into the ✕
-       end, or lift outside the pad, and nothing happens */
-    var padRect = null;
-    sc.on(pad, 'pointerdown', function (e) {
-      if (!aimable()) return;
-      e.preventDefault();
-      padRect = pad.getBoundingClientRect();
-      if (e.clientX < padRect.left + 52) return;
-      try { pad.setPointerCapture(e.pointerId); } catch (err) {}
-      padDrag = { id: e.pointerId, x0: e.clientX, x: false };
-      st.charge = 0; st.charging = false; st.chargeBy = 'pad';
-      powPos = { x: e.clientX, y: padRect.top - 52 };
-      powerUI();
-      coachSaw('pad');
-    });
-    sc.on(pad, 'pointermove', function (e) {
-      if (!padDrag || e.pointerId !== padDrag.id) return;
-      var atX = e.clientX < padRect.left + 52;
-      padDrag.x = atX;
-      pad.classList.toggle('at-x', atX);
-      var c0 = st.charge;
-      st.charge = atX ? 0 : clamp((e.clientX - padDrag.x0) / Math.max(120, (padRect.width - 52) * 0.75), 0, 1);
-      tick(c0, st.charge);
-      powPos = { x: clamp(e.clientX, padRect.left + 40, padRect.right - 30), y: padRect.top - 52 };
-      powerUI();
-    });
-    function padUp(e) {
-      if (!padDrag || e.pointerId !== padDrag.id) return;
-      var was = padDrag; padDrag = null;
-      pad.classList.remove('at-x');
-      var r = padRect, slack = 24;
-      var inside = e.clientX >= r.left + 52 && e.clientX <= r.right + slack && e.clientY >= r.top - slack && e.clientY <= r.bottom + slack;
-      if (e.type === 'pointerup' && inside && !was.x && st.charge > 0.04) playerFire();
-      else if (st.charge > 0 || was.x || !inside) cancelShot();
-      powPos = null; powerUI();
-    }
-    sc.on(pad, 'pointerup', padUp);
-    sc.on(pad, 'pointercancel', padUp);
-
-    /* ‹ › nudge the aim half a degree */
-    sc.on(host, 'click', function (e) {
-      var n = e.target.closest ? e.target.closest('[data-nudge]') : null;
-      if (n && aimable()) { st.aimA = clampAim(st.aimA + (+n.getAttribute('data-nudge')) * 0.5 * DEG, st.turn); coachSaw('aim'); return; }
-      var t = e.target.closest ? e.target.closest('[data-go]') : null;
-      if (!t) return;
-      var what = t.getAttribute('data-go');
-      if (what === 'start') { lastMode = 'gattu'; startMatch('gattu'); }
-      else if (what === 'short') { lastMode = 'short'; startMatch('short'); }
-      else if (what === 'start2') { lastMode = '2p'; startMatch('2p'); }
-      else if (what === 'again') startMatch(lastMode);
-      else if (what === 'out') bail();
-      else if (what === 'pause') pause();
-      else if (what === 'resume') { st.paused = false; over.hidden = true; goFull(true); focusSoft(canvas); }
-      else if (what === 'coach') { cancelShot(''); coachStart(); }
-      else if (what === 'settings') settings();
-      else if (what === 'closeset') { over.hidden = true; focusSoft(canvas); }
-    });
-    sc.on(host, 'change', function (e) {
-      if (e.target && e.target.getAttribute && e.target.getAttribute('data-set') === 'sling') {
-        slingOn = !!e.target.checked; store.set('carrom.sling', slingOn);
-      }
-    });
-
-    /* KEYS, document-level so they work with no click first */
-    sc.on(D, 'keydown', function (e) {
-      if (sc.dead) return;
-      if (detached(host)) { teardown(); return; }
-      var tag = (e.target && e.target.tagName || '').toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-      if (e.key === 'Escape') {
-        if (st.charging || st.charge || drag || padDrag) { e.preventDefault(); cancelShot(); return; }
-        if (full && over.hidden && st.phase !== 'over') { e.preventDefault(); pause(); }
-        return;
-      }
-      if (!aimable()) return;
-      var fine = e.shiftKey;
-      if (e.key === 'ArrowLeft') { e.preventDefault(); place(st.sx - (fine ? 0.25 : 1)); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); place(st.sx + (fine ? 0.25 : 1)); }
-      else if (e.key === 'ArrowUp' || e.key === 'a' || e.key === 'A') { e.preventDefault(); st.aimA = clampAim(st.aimA - (fine ? 0.25 : 1) * DEG, st.turn); coachSaw('aim'); }
-      else if (e.key === 'ArrowDown' || e.key === 'd' || e.key === 'D') { e.preventDefault(); st.aimA = clampAim(st.aimA + (fine ? 0.25 : 1) * DEG, st.turn); coachSaw('aim'); }
-      else if (e.key === ' ' || e.code === 'Space') {
-        e.preventDefault();
-        if (!e.repeat && !st.charging) {
-          st.charging = true; st.chargeBy = 'key'; st.charge = 0;
-          var pr = pad.getBoundingClientRect();
-          powPos = { x: pr.left + pr.width / 2, y: pr.top - 52 };
-          coachSaw('pad');
+      if (drag.mode === 'place') place(p.x + drag.dx);
+      else if (drag.mode === 'aim') { drag.bx = p.x; drag.by = p.y; aimAt(p, true); }
+      else if (drag.mode === 'pull') {
+        var c = st.at(st.sx, baseY(st.turn)), vx = c.x - e.clientX, vy = c.y - e.clientY, len = Math.sqrt(vx * vx + vy * vy), c0 = st.charge;
+        drag.cancel = -vy * dir < PULL0 * 0.7;                       /* back on the striker: no shot */
+        if (!drag.cancel) {
+          var a = clampAim(Math.atan2(vy, vx), st.turn), d = st.set == null ? 0 : a - st.set;
+          /* an aim chosen by a tap is kept by a pull that is roughly straight */
+          st.aimA = st.set == null ? a : Math.abs(d) <= KEEP ? st.set : clampAim(a - (d > 0 ? KEEP : -KEEP), st.turn);
         }
+        st.charge = drag.cancel ? 0 : clamp((len - PULL0) / drag.far, 0.02, 1);
+        tick(c0, st.charge);
       }
+      kick();
     });
-    sc.on(D, 'keyup', function (e) {
-      if (sc.dead) return;
-      if ((e.key === ' ' || e.code === 'Space') && st.charging && st.chargeBy === 'key') {
-        e.preventDefault();
-        st.charging = false;
-        if (st.charge > 0.03) playerFire(); else cancelShot();
-        powPos = null; powerUI();
-      }
-    });
-    var rsT = 0;
-    sc.on(W, 'resize', function () { clearTimeout(rsT); rsT = setTimeout(fit, 100); });
+    function up(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var was = drag, r = cRect, ok = e.type === 'pointerup';
+      canvas.classList.remove('held');
+      if (was.mode === 'mouse') { if (ok && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom && st.charge > 0.03) { drag = null; playerFire(); } else cancelShot(); }
+      else if (was.mode === 'pull') { if (ok && !was.cancel && st.charge > 0) { drag = null; playerFire(); } else cancelShot(); }
+      drag = null; kick();
+    }
+    on(canvas, 'pointerup', up);
+    on(canvas, 'pointercancel', up);
+    on(canvas, 'wheel', function (e) { if (!aimable()) return; e.preventDefault(); turnAim(e.deltaY > 0 ? 0.5 : -0.5); }, { passive: false });
 
-    /* ==================================================================
-       THE COACH — Place → Aim → Shoot, once, replayable from "?"
-       ================================================================== */
-    var coachStep = 0, coachMark = null;
-    function coachStart() {
-      if (st.phase !== 'aim' || !human(st.turn)) { coachStep = 0; return; }
-      coachStep = 1; coachMark = { sx: st.sx, a: st.aimA };
-      coachShow();
-    }
-    function coachShow() {
-      if (!coachStep) { coachEl.hidden = true; return; }
-      var cr = { left: canvas.offsetLeft, top: canvas.offsetTop, w: cssSize };
-      var s = cssSize / VIEW, x, y, html;
-      var byPx = (baseY(st.turn) + M) * s + cr.top, sxPx = (st.sx + M) * s + cr.left;
-      if (coachStep === 1) {
-        x = sxPx; y = byPx - 22;
-        html = '<b>1 · Place.</b> Drag the striker along your line (or ← →). It only slides — it never shoots.';
-      } else if (coachStep === 2) {
-        x = cr.left + cr.w / 2; y = cr.top + cr.w * 0.36;
-        html = '<b>2 · Aim.</b> Tap where you want it to go' + (W.matchMedia && W.matchMedia('(pointer:fine)').matches ? ', or just point with the mouse' : '') + '. The line stops at the first coin it meets.';
-      } else {
-        var pr = pad.offsetParent === mainEl ? pad : null;
-        var side = host.querySelector('.car-side');
-        x = side.offsetLeft + side.offsetWidth / 2; y = side.offsetTop - 8;
-        html = '<b>3 · Shoot.</b> Pull the pad to the right and let go (or hold Space). Slide back to ✕ to cancel.';
-      }
-      coachEl.innerHTML = '<div class="car-tip" role="note" style="left:' + Math.round(x) + 'px;top:' + Math.round(y) + 'px">' + html +
-        '<div class="car-tiprow"><button type="button" data-coach="skip">Skip</button>' +
-        (coachStep < 3 ? '<button type="button" data-coach="next">Next</button>' : '') + '</div></div>';
-      coachEl.hidden = false;
-      var tip = coachEl.firstChild, tw = tip.offsetWidth, mw = mainEl.clientWidth;
-      if (x - tw / 2 < 6) tip.style.left = (tw / 2 + 6) + 'px';
-      if (x + tw / 2 > mw - 6) tip.style.left = (mw - tw / 2 - 6) + 'px';
-    }
-    function coachSaw(what) {
-      if (!coachStep) return;
-      if (coachStep === 1 && what === 'place' && Math.abs(st.sx - coachMark.sx) > 3) { coachStep = 2; coachMark.a = st.aimA; wait(250, coachShow); }
-      else if (coachStep === 2 && what === 'aim' && Math.abs(st.aimA - coachMark.a) > 2 * DEG) { coachStep = 3; wait(450, coachShow); }
-      else if (coachStep < 3 && what === 'pad') { coachStep = 3; coachShow(); }
-    }
-    function coachHide() { coachEl.hidden = true; coachEl.innerHTML = ''; }
-    function coachDone() {
-      coachStep = 0; coachHide();
-      if (!coached) { coached = true; store.set('carrom.coached', true); }
-    }
-    sc.on(coachEl, 'click', function (e) {
-      var t = e.target.closest ? e.target.closest('[data-coach]') : null;
-      if (!t) return;
-      if (t.getAttribute('data-coach') === 'skip') coachDone();
-      else { coachStep++; coachMark = { sx: st.sx, a: st.aimA }; coachShow(); }
+    /* KEYS, on the document so they work with no click first; captured, so Esc on a held shot only lets go of it */
+    on(D, 'keydown', function (e) {
+      if (dead || e.metaKey || e.ctrlKey || e.altKey) return;
+      var k = e.key, tag = (e.target && e.target.tagName) || '';
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
+      if (k === 'Escape') { if (cancelShot()) { e.preventDefault(); e.stopPropagation(); } return; }
+      if (!aimable() || (/^(BUTTON|A)$/.test(tag) && (k === ' ' || k === 'Enter'))) return;
+      var fine = e.shiftKey;
+      if (k === 'ArrowLeft' || k === 'ArrowRight') { demoOff(); place(st.sx + (k === 'ArrowLeft' ? -1 : 1) * (fine ? 0.25 : 1)); }
+      else if (k === 'ArrowUp' || k === 'a' || k === 'A') turnAim(fine ? -0.25 : -1);
+      else if (k === 'ArrowDown' || k === 'd' || k === 'D') turnAim(fine ? 0.25 : 1);
+      else if (k === ' ' || e.code === 'Space') { if (!e.repeat && !st.charging && !drag) { demoOff(); st.charging = true; st.chargeBy = 'key'; st.charge = 0; kick(); } }
+      else return;
+      e.preventDefault();
+    }, true);
+    on(D, 'keyup', function (e) {
+      if (dead || !(e.key === ' ' || e.code === 'Space') || !st.charging || st.chargeBy !== 'key') return;
+      e.preventDefault(); st.charging = false;
+      if (st.charge > 0.03) playerFire(); else cancelShot();
     });
 
-    /* ------------------------------------------------------------- boot */
-    buildCoins();
-    refreshHud();
-    fit();
-    showIntro();
-    kick();
-
-    function teardown() {
-      if (teardown.done) return;
-      teardown.done = true;
-      finished = true;
-      try { D.documentElement.classList.remove('gm-fullscreen'); } catch (e) {}
-      clearTimeout(rsT);
-      sc.kill();
+    function kill() {
+      if (dead) return;
+      dead = true;
+      while (offs.length) offs.pop()();
       if (rafId) W.cancelAnimationFrame(rafId);
-      rafId = 0;
+      rafId = 0; waits = []; anims = [];
       try { delete host.__carState; } catch (e) { host.__carState = null; }
     }
-    teardown.destroy = teardown;
-    return teardown;
+
+    /* ------------------------------------------------------------- the first shot is waiting */
+    buildCoins(); paintTrays(); ST.onRoom(layout); turnTo('you'); focusSoft(canvas);
+    kill.destroy = kill;
+    return kill;
   }
-
-  /* ==================================================================
-     COVER SCENE — 48×48, stroke #fff, self-animating: the striker slides
-     along its baseline, then a coin drops into the corner pocket.
-     ================================================================== */
-
-  var SCENE =
-    '<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-      '<style>' +
-        '@keyframes car-slide{0%,12%{transform:translate(0,0)}42%,62%{transform:translate(14px,0)}100%{transform:translate(0,0)}}' +
-        '@keyframes car-drop{0%,52%{transform:translate(0,0) scale(1);opacity:1}' +
-          '78%{transform:translate(-8px,-8px) scale(1);opacity:1}' +
-          '90%,100%{transform:translate(-8px,-8px) scale(.1);opacity:0}}' +
-      '</style>' +
-      '<rect x="5" y="5" width="38" height="38" rx="4" stroke="#fff" stroke-width="2"/>' +
-      '<circle cx="10.5" cy="10.5" r="2.6" stroke="#fff" stroke-width="1.6"/>' +
-      '<circle cx="37.5" cy="10.5" r="2.6" stroke="#fff" stroke-width="1.6"/>' +
-      '<circle cx="10.5" cy="37.5" r="2.6" stroke="#fff" stroke-width="1.6"/>' +
-      '<circle cx="37.5" cy="37.5" r="2.6" stroke="#fff" stroke-width="1.6"/>' +
-      '<circle cx="24" cy="24" r="4.5" stroke="#fff" stroke-width="1.4" opacity=".55"/>' +
-      '<path d="M15 33.5h18" stroke="#fff" stroke-width="1.4" opacity=".7"/>' +
-      '<g style="animation:car-drop 3s ease-in infinite">' +
-        '<circle cx="19" cy="19" r="2.4" stroke="#fff" stroke-width="1.8"/>' +
-      '</g>' +
-      '<g style="animation:car-slide 3s ease-in-out infinite">' +
-        '<circle cx="17" cy="29.5" r="3.2" stroke="#fff" stroke-width="2"/>' +
-      '</g>' +
-    '</svg>';
 
   /* ==================================================================
      REGISTRY — games.js owns the array and loads first; guard anyway so
      this file also stands alone.
      ================================================================== */
-
   if (!W.IND_GAMES) W.IND_GAMES = [];
   W.IND_GAMES.push({
-    id: 'carrom',
-    name: 'Carrom',
-    sub: 'place, aim and pocket the coins',
-    icon: 'game',
-    minutes: 5,
-    tag: 'Flick',
-    c: '#7a4a21',
-    c2: '#c99b62',
-    scene: SCENE,
-    teaches: false,
-    review: false,
-    blurb: 'India\u2019s living-room board. Place the striker, aim, pull the power pad \u2014 pocket your whites and cover the red queen. Gattu plays black.',
+    id: 'carrom', name: 'Carrom', sub: 'slide, pull back and pocket the coins', icon: 'game', minutes: 5, tag: 'Flick',
+    c: '#7a4a21', c2: '#c99b62', teaches: false, review: false,
+    how: 'Pull the striker back, let go, and sink your whites first.',
+    blurb: 'India’s living-room board. Slide the striker, pull it back and let go — pocket your whites and cover the red queen. Gattu plays black.',
+    setup: function () {
+      function now(q, d) { try { var g = W.BI.S.gset; return (g && g.carrom && g.carrom[q]) || d; } catch (e) { return d; } }
+      var levels = [{ id: 'pace', label: 'At your pace' }, { id: 'naya', label: 'Naya', sub: 'gentle' }, { id: 'saathi', label: 'Saathi', sub: 'steady' }, { id: 'ustaad', label: 'Ustaad', sub: 'sharp' }], none = [], q = { id: 'gattu', ask: 'Gattu plays' };
+      Object.defineProperty(q, 'def', { get: function () { return now('gattu', 'pace'); } });
+      Object.defineProperty(q, 'options', { get: function () { return now('match', 'short') === '2p' ? none : levels; } });
+      return [{ id: 'match', ask: 'Which match', def: 'short', options: [{ id: 'short', label: 'First to 3' }, { id: 'full', label: 'All six' }, { id: '2p', label: 'Two of us' }] }, q];
+    },
     engine: carrom
   });
 })();

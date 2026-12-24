@@ -162,56 +162,10 @@
 
   K.have = function (id) { return !!K.src(id, 0); };
 
-  /* Ground tiles and road networks are procedural, and addressed differently:
-   * a tile by one of its three jitters, a network piece by which neighbours
-   * it connects to. Turning the board turns the connections with it — the
-   * mask's four bits rotate exactly as the cells do. */
-  K.srcTile = function (id, v) { return 'art/kit/' + id + '/v' + (v % 3) + '.svg'; };
-
-  /* The ground is not tiles. It is one painted field per terrain, and each
-   * cell shows the part of that field it happens to sit over — so two cells
-   * of the same terrain are continuous, and no amount of staring finds a
-   * repeat. Procedural tiles were the single worst thing on the first board. */
+  /* which crops have a painted field — the shelf shows it, so a child sees what is being sown */
   K.hasField = function (id) {
     return !!(W.IND_KIT_GROUND && W.IND_KIT_GROUND.indexOf(id) >= 0);
   };
-
-  /* How much of the field one cell shows. Ground wants a WIDE sample so its
-   * repeat hides; a crop wants a TIGHT one so its rows actually read as rows.
-   * At 0.5 a 64px cell showed an eighth of the painting — one plant, filling
-   * the diamond, and a sown field looked like a green lozenge. */
-  K.FIELD_S = { cr: 0.28, gnd: 0.5, wa: 0.42 };
-
-  K.fieldCell = function (id, x, y, s, z, sown) {
-    var fs = K.FIELD_S[String(id).split('-')[0]] || 0.5;
-    var F = (W.IND_KIT_GROUND_SIZE || 1024) * s * fs,
-        w = K.W * 2 * s * K.BLEED, h = K.H * 2 * s * K.BLEED,
-        l = x - w / 2, t = y - h;
-    function m(v) { v = v % F; return v < 0 ? v + F : v; }
-    return '<i class="kit-f' + (sown ? ' sown' : '') + '" style="left:' + l.toFixed(1) +
-      'px;top:' + t.toFixed(1) +
-      'px;width:' + w.toFixed(1) + 'px;height:' + h.toFixed(1) +
-      /* A sown plot gets a bund painted INTO its background. box-shadow was
-         the obvious way and it does not work: clip-path clips the shadow with
-         the box, so the ring simply never appeared. */
-      'px;background-image:' + (sown
-        ? 'radial-gradient(ellipse 62% 62% at 50% 50%,rgba(0,0,0,0) 52%,rgba(74,48,22,.55) 100%),'
-        : '') + 'url(art/kit/_ground/' + id + '.jpg);background-size:' +
-      (sown ? '100% 100%,' : '') + F.toFixed(1) + 'px ' + F.toFixed(1) +
-      'px;background-position:' + (sown ? '0 0,' : '') +
-      (-m(l)).toFixed(1) + 'px ' + (-m(t)).toFixed(1) + 'px;z-index:' + z + '"></i>';
-  };
-  K.srcNet = function (id, m) { return 'art/kit/' + id + '/m' + (m & 15) + '.svg'; };
-
-  K.rotMask = function (m, r) {
-    r = ((r % 4) + 4) % 4;
-    var out = 0, i;
-    for (i = 0; i < 4; i++) if (m & (1 << i)) out |= 1 << ((i + r) % 4);
-    return out;
-  };
-
-  /* a stable jitter, so a field looks scattered but never reshuffles */
-  K.jit = function (x, y) { return (x * 73856093 ^ y * 19349663) >>> 0; };
 
   /* ------------------------------------------------------------- board --- */
 
@@ -357,15 +311,265 @@
     return 'land';
   };
 
-  /* A whole city: the ground sheet, then the road network, then everything
-   * that stands on them. Three layers, one painter's order, one anchor rule. */
+  /* ------------------------------------------------------------ the land --- */
+
+  /* THE GROUND IS ONE DRAWING (docs/18). It was a sheet of 468 clipped squares of a photograph,
+   * with a zigzag of little shore tiles round the water and road tiles whose ends never quite met,
+   * floating on nothing: past the last cell there was no land. Now the same grid is read once and
+   * drawn as shapes, in grid space, under one isometric matrix, so everything lies flat on the
+   * ground by construction:
+   *
+   *   - every kind of ground is one region, its edge the line through the middle of the cells'
+   *     edges (a staircase of cells becomes the straight bank it was standing in for), rounded;
+   *   - the river and the fields run on past the board, so the city stands IN a country and there
+   *     is no edge of the world to scroll into;
+   *   - a road is one line with round corners along the cells the plate traced;
+   *   - water sits below its bank; fields have rows; sown plots have a bund round them.
+   *
+   * Nothing here changes what a cell IS — K.terrain, K.reach and K.cellAtPx read the same grid —
+   * so what may be built where is exactly as it was. */
+  K.GROUND = {
+    'gnd-salt': '#E6D6B4', 'gnd-scrub': '#C9C184', 'gnd-plain': '#C6CE83', 'gnd-grass': '#A3C267',
+    'gnd-sand-river': '#E3CB93', 'gnd-mud': '#C39B6C', 'gnd-rock': '#C2B59C', 'gnd-court': '#DCC8A2',
+    'wa-river': '#57A6C4', 'wa-canal': '#57A6C4', 'wa-moat': '#57A6C4', 'wa-sea': '#4796BD'
+  };
+  /* a crop: the soil between, the row, and what stands on it */
+  K.CROP = {
+    'cr-wheat': ['#E2B24A', '#C58F2C', '#F6D67A'], 'cr-barley': ['#D9C173', '#B79D49', '#F1E2A6'],
+    'cr-millet': ['#C9A05A', '#9C7434', '#E8CB8C'], 'cr-cotton': ['#86A95A', '#5E8138', '#FFFDF8'],
+    'cr-sugarcane': ['#79A74E', '#507C2E', '#A8CF77'], 'cr-sesame': ['#9DB566', '#738C3F', '#F1EBD0'],
+    'cr-gram': ['#8FAE54', '#68863A', '#CBDD86'], 'cr-paddy-green': ['#8DC158', '#62993A', '#C1E48C'],
+    'cr-paddy-wet': ['#8CC0B4', '#5E9A5A', '#C1E48C'], 'cr-mustard': ['#A9B84C', '#7E9336', '#FFDD3C'],
+    'cr-furrow': ['#B17C4E', '#8F6038', '#CB9A6A']
+  };
+  K.LAND_PAD = [1100, 720];      /* how far the land runs on past the board, in board pixels */
+
+  function rnd(x, y, n) { var h = (x * 374761393 + y * 668265263 + (n || 0) * 974711) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+
+  /* the outline of a set of cells as closed loops: through the middle of each edge, so a
+     staircase reads as the slope it stands for, then rounded */
+  /* corners cut by at most `r`, so a long straight stays straight and only its turn is round */
+  function round(pts, r, closed) {
+    var n = pts.length, d = '', i;
+    function on(a, b) { var l = Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1])) || 1, t = Math.min(r, l / 2) / l; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+    function f(p) { return p[0].toFixed(2) + ' ' + p[1].toFixed(2); }
+    if (!closed) {
+      d = 'M' + f(pts[0]);
+      for (i = 1; i < n - 1; i++) d += 'L' + f(on(pts[i], pts[i - 1])) + 'Q' + f(pts[i]) + ' ' + f(on(pts[i], pts[i + 1]));
+      return d + 'L' + f(pts[n - 1]);
+    }
+    for (i = 0; i < n; i++) d += (i ? 'L' : 'M') + f(on(pts[i], pts[(i + n - 1) % n])) + 'Q' + f(pts[i]) + ' ' + f(on(pts[i], pts[(i + 1) % n]));
+    return d + 'Z';
+  }
+  /* points that say nothing (on the straight between their neighbours) go */
+  function straight(pts, closed) {
+    return pts.filter(function (p, i) {
+      if (!closed && (i === 0 || i === pts.length - 1)) return true;
+      var a = pts[(i + pts.length - 1) % pts.length], b = pts[(i + 1) % pts.length];
+      return Math.abs((p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0])) > 1e-6;
+    });
+  }
+  /* a stable jitter, so what is scattered never reshuffles (the outskirts stand by it) */
+  K.jit = function (x, y) { return (x * 73856093 ^ y * 19349663) >>> 0; };
+  K.outline = function (has, x0, y0, x1, y1, turn, wob, r) {
+    var next = {}, k, x, y, d = '';
+    function put(ax, ay, bx, by) { var q = ax + ',' + ay; (next[q] = next[q] || []).push([bx, by]); }
+    for (y = y0; y < y1; y++) for (x = x0; x < x1; x++) {
+      if (!has(x, y)) continue;
+      if (!has(x, y - 1)) put(x, y, x + 1, y);
+      if (!has(x + 1, y)) put(x + 1, y, x + 1, y + 1);
+      if (!has(x, y + 1)) put(x + 1, y + 1, x, y + 1);
+      if (!has(x - 1, y)) put(x, y + 1, x, y);
+    }
+    for (k in next) {
+      while (next[k] && next[k].length) {
+        var loop = [], cur = k.split(',').map(Number), start = k, guard = 0;
+        do {
+          var list = next[cur[0] + ',' + cur[1]];
+          if (!list || !list.length) break;
+          var pick = 0;
+          if (list.length > 1 && loop.length) {      /* two corners touching: keep to one shape */
+            var pv = loop[loop.length - 1], dx = cur[0] - pv[0], dy = cur[1] - pv[1];
+            list.forEach(function (n, i) { if ((n[0] - cur[0]) === -dy && (n[1] - cur[1]) === dx) pick = i; });
+          }
+          var nx = list.splice(pick, 1)[0];
+          loop.push(cur); cur = nx;
+        } while ((cur[0] + ',' + cur[1]) !== start && ++guard < 4000);
+        if (loop.length < 3) continue;
+        /* the middles of the unit edges, straight runs dropped */
+        var mid = loop.map(function (p, i) { var q = loop[(i + 1) % loop.length]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; });
+        var keep = straight(mid, true);
+        if (keep.length < 3) keep = mid;
+        if (wob) keep = keep.map(function (p) { return [p[0] + (rnd(p[0] * 2 | 0, p[1] * 2 | 0, 1) - .5) * wob, p[1] + (rnd(p[0] * 2 | 0, p[1] * 2 | 0, 2) - .5) * wob]; });
+        d += round(keep.map(function (p) { return turn(p[0], p[1]); }), r || 1.2, true);
+      }
+    }
+    return d;
+  };
+
+  /* the road cells as lines: every run between two junctions is one rounded line */
+  K.roadLines = function (C, turn) {
+    var on = {}, used = {}, d = '';
+    C.net.forEach(function (n) { on[n[0] + ',' + n[1]] = 1; });
+    function nb(p) {
+      return [[1, 0], [0, 1], [-1, 0], [0, -1]].map(function (v) { return [p[0] + v[0], p[1] + v[1]]; })
+        .filter(function (q) { return on[q[0] + ',' + q[1]]; });
+    }
+    function edge(a, b) { return a[0] + a[1] * 100 < b[0] + b[1] * 100 ? a + '|' + b : b + '|' + a; }
+    function run(a, b) {
+      var line = [a, b]; used[edge(a, b)] = 1;
+      for (;;) {
+        var c = line[line.length - 1], n = nb(c);
+        if (n.length !== 2) break;
+        var q = n.filter(function (z) { return !used[edge(c, z)]; })[0];
+        if (!q) break;
+        used[edge(c, q)] = 1; line.push(q);
+      }
+      return line;
+    }
+    var lines = [];
+    C.net.forEach(function (n) { var p = [n[0], n[1]], m = nb(p); if (m.length === 2) return; m.forEach(function (q) { if (!used[edge(p, q)]) lines.push(run(p, q)); }); });
+    C.net.forEach(function (n) { var p = [n[0], n[1]]; nb(p).forEach(function (q) { if (!used[edge(p, q)]) lines.push(run(p, q)); }); });
+    lines.forEach(function (l) {
+      /* through the middles of the steps: a staircase of cells is the slanting street it traced */
+      var c = l.map(function (p) { return [p[0] + .5, p[1] + .5]; }), pts = [c[0]];
+      for (var i = 0; i < c.length - 1; i++) pts.push([(c[i][0] + c[i + 1][0]) / 2, (c[i][1] + c[i + 1][1]) / 2]);
+      pts.push(c[c.length - 1]);
+      d += round(straight(pts, false).map(function (p) { return turn(p[0], p[1]); }), .8, false);
+    });
+    /* four street cells in a square are a square, not a ring round a hole */
+    var sq = '';
+    C.net.forEach(function (n) {
+      if (!on[(n[0] + 1) + ',' + n[1]] || !on[n[0] + ',' + (n[1] + 1)] || !on[(n[0] + 1) + ',' + (n[1] + 1)]) return;
+      var a = turn(n[0] + .5, n[1] + .5), b = turn(n[0] + 1.5, n[1] + 1.5);
+      sq += 'M' + a[0] + ' ' + a[1] + 'H' + b[0] + 'V' + b[1] + 'H' + a[0] + 'Z';
+    });
+    return { d: d, sq: sq, lines: lines };
+  };
+
+  K.ROAD = { 'rd-brick': ['#A85F3D', '#D08A5E', '#B87147'], 'rd-mud': ['#9C7448', '#CBA06C', '#B58A58'], 'rd-stone': ['#8E8370', '#CDC3AE', '#AFA48D'] };
+
+  K.land = function (cid, o) {
+    var C = (W.IND_KIT_CITIES || {})[cid], gw = C.gw, gh = C.gh, rot = o.rot, s = o.scale || 1, E = 15;
+    var key = [cid, rot, s].join('|'), base = K._land && K._land[key];
+    function turn(x, y) { return rot === 1 ? [gh - y, x] : rot === 2 ? [gw - x, gh - y] : rot === 3 ? [y, gw - x] : [x, y]; }
+    var PX = K.LAND_PAD[0], PY = K.LAND_PAD[1], w = (gw + gh) * K.W, h = (gw + gh) * K.H + o.oy,
+        mat = 'matrix(' + K.W + ' ' + K.H + ' ' + (-K.W) + ' ' + K.H + ' ' + o.ox + ' ' + o.oy + ')';
+    if (!base) {
+      var kind = function (x, y) { return C.legend[C.ground[Math.max(0, Math.min(gh - 1, y))].charAt(Math.max(0, Math.min(gw - 1, x)))]; };
+      var count = {}, x, y, k;
+      for (y = 0; y < gh; y++) for (x = 0; x < gw; x++) { k = kind(x, y); count[k] = (count[k] || 0) + 1; }
+      var land = Object.keys(count).filter(function (q) { return q.indexOf('gnd-') === 0; }).sort(function (a, b) { return count[b] - count[a]; });
+      var ground = land[0] || 'gnd-plain', out = [], defs = '';
+      var roads = K.roadLines(C, turn), rc = K.ROAD[C.road] || K.ROAD['rd-mud'];
+      /* a river runs on past the board for ever; a field or a scrub patch peters out */
+      var off = function (a, b) { return Math.max(-a, a - gw + 1, -b, b - gh + 1, 0); };
+      var region = function (id, wob) { return K.outline(function (a, b) { var f = off(a, b); return f < 4 && kind(a, b) === id && (!f || rnd(a >> 1, b >> 1, 3) > f * .22); }, -E, -E, gw + E, gh + E, turn, wob, 1.1); };
+      out.push('<rect x="' + (-PX) + '" y="' + (-PY) + '" width="' + (w + PX * 2) + '" height="' + (h + PY * 2) + '" fill="' + K.GROUND[ground] + '"/>');
+      out.push('<g transform="' + mat + '">');
+      Object.keys(count).forEach(function (id) {
+        if (id === ground || id.indexOf('wa-') === 0) return;
+        if (id.indexOf('cr-') === 0) {
+          var c = K.CROP[id] || K.CROP['cr-furrow'], pid = 'kf-' + id;
+          defs += K.cropPattern(pid, c, rot);
+          out.push('<path d="' + region(id, .5) + '" fill="' + c[1] + '" transform="translate(.06 .06)"/><path d="' + region(id, .5) + '" fill="url(#' + pid + ')"/>');
+        } else out.push('<path d="' + region(id, .7) + '" fill="' + (K.GROUND[id] || '#C6CE83') + '"/>');
+      });
+      /* the water: its bank, then the water a step below it */
+      var wet = K.outline(function (a, b) { return a >= -E && b >= -E && a < gw + E && b < gh + E && kind(a, b).indexOf('wa-') === 0; }, -E, -E, gw + E, gh + E, turn, 0, 1.8);
+      if (wet) {
+        var wc = K.GROUND[Object.keys(count).filter(function (q) { return q.indexOf('wa-') === 0; })[0]] || '#57A6C4';
+        defs += '<clipPath id="kwet"><path d="' + wet + '"/></clipPath>';
+        out.push('<path d="' + wet + '" fill="none" stroke="#D9BE86" stroke-width=".8" stroke-linejoin="round"/>');
+        out.push('<path d="' + wet + '" fill="#9A7B4A"/><g clip-path="url(#kwet)"><path d="' + wet + '" transform="translate(.24 .24)" fill="' + wc + '"/>' +
+          '<path d="' + wet + '" transform="translate(.24 .24)" fill="none" stroke="#8FCBDD" stroke-width=".55" stroke-linejoin="round"/></g>');
+        var rip = '';
+        for (y = -E; y < gh + E; y++) for (x = -E; x < gw + E; x++) {
+          if (rnd(x, y, 5) > .24 || [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(function (v) { return kind(x + v[0], y + v[1]).indexOf('wa-') !== 0; })) continue;
+          var t = turn(x + rnd(x, y, 6), y + rnd(x, y, 7)), l = .16 + rnd(x, y, 8) * .2;
+          rip += 'M' + (t[0] - l).toFixed(2) + ' ' + (t[1] + l).toFixed(2) + 'L' + (t[0] + l).toFixed(2) + ' ' + (t[1] - l).toFixed(2);
+        }
+        if (rip) out.push('<path d="' + rip + '" fill="none" stroke="#BFE4EE" stroke-width=".07" stroke-linecap="round"/>');
+      }
+      /* the streets, and the bridge they become over water */
+      out.push('<path d="' + roads.sq + '" fill="' + rc[1] + '" stroke="' + rc[0] + '" stroke-width=".66" stroke-linejoin="round"/>' +
+        '<path d="' + roads.d + '" fill="none" stroke="' + rc[0] + '" stroke-width=".66" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="' + roads.sq + '" fill="' + rc[1] + '" stroke="' + rc[1] + '" stroke-width=".52" stroke-linejoin="round"/>' +
+        '<path d="' + roads.d + '" fill="none" stroke="' + rc[1] + '" stroke-width=".52" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="' + roads.d + '" fill="none" stroke="' + rc[2] + '" stroke-width=".5" stroke-dasharray=".05 .3"/>' +
+        (wet ? '<g clip-path="url(#kwet)"><path d="' + roads.d + '" fill="none" stroke="#5E4327" stroke-width=".74" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<path d="' + roads.d + '" fill="none" stroke="#C39A66" stroke-width=".58" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<path d="' + roads.d + '" fill="none" stroke="#9A7344" stroke-width=".58" stroke-dasharray=".04 .2"/></g>' : ''));
+      out.push('</g>');
+      /* what grows by itself: tufts and stones on open ground, in board pixels so they stand up */
+      var tuft = '', stone = '', road = {};
+      C.net.forEach(function (n) { road[n[0] + ',' + n[1]] = 1; });
+      for (y = -E; y < gh + E; y++) for (x = -E; x < gw + E; x++) {
+        var g = kind(x, y); if (g.indexOf('gnd-') || road[x + ',' + y]) continue;
+        var r = rnd(x, y, 9); if (r > .2) continue;
+        var u = turn(x + .15 + rnd(x, y, 10) * .7, y + .15 + rnd(x, y, 11) * .7), px = (u[0] - u[1]) * K.W + o.ox, py = (u[0] + u[1]) * K.H + o.oy;
+        if (r < .13) tuft += 'M' + px.toFixed(1) + ' ' + py.toFixed(1) + 'l-4 -6M' + px.toFixed(1) + ' ' + py.toFixed(1) + 'l0 -8M' + px.toFixed(1) + ' ' + py.toFixed(1) + 'l4 -6';
+        else stone += '<ellipse cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" rx="' + (3 + r * 12).toFixed(1) + '" ry="' + (1.8 + r * 7).toFixed(1) + '"/>';
+      }
+      out.push('<path d="' + tuft + '" fill="none" stroke="#7E9A48" stroke-width="2.2" stroke-linecap="round"/><g fill="#B5A27A">' + stone + '</g>');
+      base = { defs: defs, body: out.join('') };
+      (K._land = K._land || {})[key] = base;
+    }
+    /* what the child has sown, plot by plot, and the land not reached yet, a little paler */
+    var plots = '', pd = '';
+    var seen = {};
+    Object.keys(o.tiles || {}).forEach(function (q) {
+      var id = o.tiles[q], c = K.CROP[id]; if (!c) return;
+      var xy = q.split(',').map(Number), t0 = turn(xy[0], xy[1]), t1 = turn(xy[0] + 1, xy[1] + 1), X = Math.min(t0[0], t1[0]), Y = Math.min(t0[1], t1[1]);
+      if (!seen[id]) { seen[id] = 1; pd += K.cropPattern('ks-' + id, c, 0); }
+      plots += '<rect x="' + (X + .04) + '" y="' + (Y + .04) + '" width=".96" height=".96" rx=".16" fill="#7C5732"/>' +
+        '<rect x="' + (X + .02) + '" y="' + (Y + .02) + '" width=".9" height=".9" rx=".16" fill="#A97C4C"/>' +
+        '<rect x="' + (X + .1) + '" y="' + (Y + .1) + '" width=".74" height=".74" rx=".1" fill="url(#ks-' + id + ')"/>';
+    });
+    var far = '';
+    var inR = o.inReach || (o.reach != null && C.centre ? function (x, y) { return K.reach(cid, x, y) <= o.reach; } : null);
+    if (inR) {
+      var ring = K.outline(function (a, b) { return a >= 0 && b >= 0 && a < gw && b < gh && inR(a, b); }, 0, 0, gw, gh, turn, 0, .9);
+      far = '<path fill-rule="evenodd" d="M' + (-60) + ' ' + (-60) + 'H' + (gw + gh + 60) + 'V' + (gw + gh + 60) + 'H-60Z' + ring + '" fill="#F4EEDD" opacity=".25"/>';
+    }
+    return '<svg class="kit-land" data-key="land" aria-hidden="true" width="' + (w + PX * 2) * s + '" height="' + (h + PY * 2) * s + '" viewBox="' + (-PX) + ' ' + (-PY) + ' ' + (w + PX * 2) + ' ' + (h + PY * 2) +
+      '" style="left:' + (-PX * s) + 'px;top:' + (-PY * s) + 'px"><defs>' + base.defs + '</defs><g data-once="' + key + '">' + base.body + '</g><defs data-key="pd">' + pd + '</defs><g data-key="far" transform="' + mat + '">' + far + plots + '</g></svg>';
+  };
+  /* trees past the last cell, in groves, never in the water; the same ones every visit */
+  K.groves = function (cid) {
+    var C = (W.IND_KIT_CITIES || {})[cid]; if (!C) return [];
+    if (C._groves) return C._groves;
+    var kinds = [], out = [], E = 11;
+    (C.wild || []).forEach(function (w) { var d = K.def(w.p); if (kinds.indexOf(w.p) < 0 && d && d.d[0] === 1) kinds.push(w.p); });
+    if (!kinds.length) return (C._groves = out);
+    function wet(x, y) { return (C.legend[C.ground[Math.max(0, Math.min(C.gh - 1, y))].charAt(Math.max(0, Math.min(C.gw - 1, x)))] || '').indexOf('wa-') === 0; }
+    for (var y = -E; y < C.gh + E; y++) for (var x = -E; x < C.gw + E; x++) {
+      if (x > -2 && y > -2 && x < C.gw + 1 && y < C.gh + 1) continue;
+      if (rnd(Math.floor(x / 4), Math.floor(y / 4), 21) < .74 || rnd(x, y, 22) < .52) continue;
+      if (wet(x, y) || wet(x + 2, y) || wet(x - 2, y) || wet(x, y + 2) || wet(x, y - 2)) continue;
+      out.push({ p: kinds[Math.floor(rnd(x, y, 23) * kinds.length)], x: x, y: y, f: Math.floor(rnd(x, y, 24) * 4) });
+    }
+    return (C._groves = out.slice(0, 90));
+  };
+  /* rows of a crop, lying on the ground: soil, the row, and heads along it */
+  K.cropPattern = function (id, c, rot) {
+    var out = '';
+    for (var i = 0; i < 4; i++) {
+      out += '<rect x="0" y="' + (i * .25 + .13) + '" width="1" height=".1" fill="' + c[1] + '"/>';
+      for (var j = 0; j < 4; j++) out += '<circle cx="' + (j * .25 + (i % 2 ? .06 : .18)) + '" cy="' + (i * .25 + .12) + '" r=".052" fill="' + c[2] + '"/>';
+    }
+    return '<pattern id="' + id + '" width="1" height="1" patternUnits="userSpaceOnUse"' + (rot % 2 ? ' patternTransform="rotate(90)"' : '') + '><rect width="1" height="1" fill="' + c[0] + '"/>' + out + '</pattern>';
+  };
+
+
+  /* A whole city: the land, then everything that stands on it, one painter's order, one anchor rule. */
   K.city = function (cid, opts) {
     opts = opts || {};
     var C = (W.IND_KIT_CITIES || {})[cid];
     if (!C) return { html: '<p class="kit-none">no grid for ' + cid + '</p>', w: 0, h: 0 };
     var rot = ((opts.rot || 0) % 4 + 4) % 4, s = opts.scale || 1,
         gw = C.gw, gh = C.gh, pad = opts.pad == null ? 0 : opts.pad,
-        road = C.road, out = [], x, y;
+        out = [];
 
     /* extent: the whole board's diamond, not just what happens to stand on it */
     var W2 = (rot % 2 ? gh : gw), H2 = (rot % 2 ? gw : gh);
@@ -377,52 +581,9 @@
       return { x: (a.x + ox) * s, y: (a.y + oy) * s };
     }
 
-    /* --- the ground sheet --------------------------------------------- */
-    for (y = 0; y < gh; y++) {
-      for (x = 0; x < gw; x++) {
-        var pid = C.legend[C.ground[y].charAt(x)];
-        if (opts.tiles && opts.tiles[x + ',' + y]) pid = opts.tiles[x + ',' + y];
-        if (!pid) continue;
-        var c = K.turn(x, y, 1, 1, rot, gw, gh), p = at(c.x, c.y, 1, 1);
-        var sown = !!(opts.tiles && opts.tiles[x + ',' + y]);
-        if (K.hasField(pid)) {
-          out.push(K.fieldCell(pid, p.x, p.y, s, c.x + c.y, sown));
-        } else {
-          out.push('<img class="kit-g" alt="" src="' + K.srcTile(pid, K.jit(x, y) % 3) +
-            '" style="left:' + p.x.toFixed(1) + 'px;top:' + p.y.toFixed(1) +
-            'px;width:' + (64 * s * K.BLEED).toFixed(2) + 'px;z-index:' + (c.x + c.y) + '">');
-        }
-      }
-    }
-    /* --- the road network, one layer above the sheet ------------------- */
-    (C.shore || []).forEach(function (n) {
-      var c = K.turn(n[0], n[1], 1, 1, rot, gw, gh), p = at(c.x, c.y, 1, 1);
-      out.push('<img class="kit-g" alt="" src="art/kit/_shore/m' +
-        K.rotMask(n[2], rot) + '.svg" style="left:' + p.x.toFixed(1) + 'px;top:' +
-        p.y.toFixed(1) + 'px;width:' + (64 * s * K.BLEED).toFixed(2) +
-        'px;z-index:' + (c.x + c.y + 1) + '">');
-    });
-    C.net.forEach(function (n) {
-      var c = K.turn(n[0], n[1], 1, 1, rot, gw, gh), p = at(c.x, c.y, 1, 1);
-      out.push('<img class="kit-g" alt="" src="' + K.srcNet(road, K.rotMask(n[2], rot)) +
-        '" style="left:' + p.x.toFixed(1) + 'px;top:' + p.y.toFixed(1) +
-        'px;width:' + (64 * s * K.BLEED).toFixed(2) + 'px;z-index:' + (c.x + c.y + 2) + '">');
-    });
-    /* --- the reach ring: land the city may build on, and land it may not.
-       Outside it the ground is dimmed, so how far the city has grown is a
-       thing you SEE rather than a number in a menu. --- */
-    if (opts.reach != null && C.centre) {
-      for (y = 0; y < gh; y++) {
-        for (x = 0; x < gw; x++) {
-          if (K.reach(cid, x, y) <= opts.reach) continue;
-          var cw = K.turn(x, y, 1, 1, rot, gw, gh), pw = at(cw.x, cw.y, 1, 1);
-          out.push('<i class="kit-far" style="left:' + (pw.x - K.W * s).toFixed(1) +
-            'px;top:' + (pw.y - K.H * 2 * s).toFixed(1) + 'px;width:' +
-            (K.W * 2 * s * K.BLEED).toFixed(1) + 'px;height:' +
-            (K.H * 2 * s * K.BLEED).toFixed(1) + 'px;z-index:' + (cw.x + cw.y + 3) + '"></i>');
-        }
-      }
-    }
+    /* --- the ground: ONE drawing, not five hundred tiles --------------- */
+    out.push(K.land(cid, { rot: rot, scale: s, ox: ox, oy: oy, tiles: opts.tiles, inReach: opts.inReach,
+                           reach: opts.reach }));
 
     /* --- everything that stands up ------------------------------------- */
     var items = [];
@@ -440,6 +601,12 @@
       var L = def.d[0] || 1, B = def.d[1] || 1, H = def.d[2] || 0;
       var c = K.turn(it.x, it.y, L, B, rot, gw, gh);
       items.push({ it: it, def: def, c: c, H: H, z: K.depth(c, H) });
+    });
+    /* and the country beyond the board: groves of the same trees the city's own plate has */
+    K.groves(cid).forEach(function (it) {
+      var def = K.def(it.p); if (!def) return;
+      var c = K.turn(it.x, it.y, 1, 1, rot, gw, gh);
+      items.push({ it: it, def: def, c: c, H: def.d[2] || 0, z: K.depth(c, 0) });
     });
     /* the ghost the child is holding, drawn on the board it will land on */
     if (opts.ghost && opts.ghost.p) {
@@ -460,7 +627,10 @@
           zi = 1000 + Math.round(o.z * 4);
       var nudge = K.artNudge(o.c.L, o.c.B) * s;
       var sh = K.shadowFor(p.x + nudge, p.y, w);
-      out.push('<div class="kit-shadow" style="left:' + sh.x.toFixed(1) + 'px;top:' +
+      /* `data-key` names a piece by what it is and where it stands, so a repaint (sabhyata's
+         patch) keeps the very same picture on screen instead of drawing the city again */
+      var key = (o.it.ghost ? 'g' : o.def.id + '@' + o.it.x + ',' + o.it.y);
+      out.push('<div class="kit-shadow" data-key="s' + key + '" style="left:' + sh.x.toFixed(1) + 'px;top:' +
         sh.y.toFixed(1) + 'px;width:' + sh.w.toFixed(1) +
         'px;height:' + sh.h.toFixed(1) + 'px;z-index:' + (zi - 1) + '"></div>');
       if (!src) return;
@@ -468,7 +638,7 @@
          cities) — a repaint mid-settle carries on instead of starting again */
       out.push('<img class="kit-p' + (o.it.ghost ? ' kit-ghost' + (o.it.ok ? ' ok' : ' no') : '') +
         (o.it.anim != null ? ' kit-new' : '') +
-        '" alt="" src="' + src + '" data-kit="' + o.def.id +
+        '" alt="" data-key="p' + key + '" src="' + src + '" data-kit="' + o.def.id +
         '" title="' + o.def.name + '" style="left:' + (p.x + nudge).toFixed(1) + 'px;top:' +
         p.y.toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;z-index:' + zi +
         (o.it.anim != null ? ';animation-delay:-' + o.it.anim + 'ms' : '') + '">');
@@ -487,12 +657,7 @@
     '  border-radius:50%;background:rgba(36,26,20,.17);pointer-events:none}',
     '.kit-miss{position:absolute;transform:translate(-50%,-100%);',
     '  border:1px dashed rgba(207,74,52,.7);background:rgba(207,74,52,.08)}',
-    '.kit-g{position:absolute;transform:translate(-50%,-100%);pointer-events:none}',
-    '.kit-f{position:absolute;display:block;pointer-events:none;',
-    '  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}',
-    '.kit-f.sown{filter:saturate(1.06) brightness(.97)}',
-    '.kit-far{position:absolute;display:block;pointer-events:none;background:rgba(22,14,30,.42);',
-    '  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}',
+    '.kit-land{position:absolute;display:block;pointer-events:none;z-index:0}',
     '.kit-ghost{opacity:.72;filter:drop-shadow(0 0 6px rgba(233,161,59,.9))}',
     '.kit-ghost.no{filter:grayscale(1) drop-shadow(0 0 6px rgba(207,74,52,.95));opacity:.5}'
   ].join('\n');
@@ -588,8 +753,10 @@
         c = K.turn(at[0], at[1], 1, 1, rot || 0, C.gw, C.gh),
         a = K.anchor(c.x, c.y, 1, 1),
         ox = ((rot || 0) % 2 ? C.gw : C.gh) * K.W;
-    box.scrollLeft = Math.max(0, (a.x + ox) * k - box.clientWidth / 2);
-    box.scrollTop = Math.max(0, (a.y + hr * K.RISE) * k - box.clientHeight / 2);
+    /* the board may stand inside land that runs on past it: count from where it stands */
+    var bd = inr.parentNode, bx = bd && bd !== box ? bd.offsetLeft : 0, by = bd && bd !== box ? bd.offsetTop : 0;
+    box.scrollLeft = Math.max(0, bx + (a.x + ox) * k - box.clientWidth / 2);
+    box.scrollTop = Math.max(0, by + (a.y + hr * K.RISE) * k - box.clientHeight / 2);
   };
 
   /* the city repaint replaces the scene, which resets its scroll to zero, so the

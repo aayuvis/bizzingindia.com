@@ -163,7 +163,7 @@ a.lk-block, button.lk-block { width: 100%; border: 0; font: inherit; text-align:
 .ghero .gh-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; animation: none; }
 .ghero::after { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: linear-gradient(0deg, rgba(18, 10, 24, .86) 0%, rgba(18, 10, 24, .5) 38%, rgba(18, 10, 24, 0) 72%); }
 .ghero .gh-walk { position: absolute; z-index: 1; right: 22px; bottom: 18px; height: 46%; width: auto; animation: none; }
-.ghero .gh-body { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 22px; max-width: 72%; }
+.ghero .gh-body { position: relative; z-index: 2; background: none; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 22px; max-width: 72%; }
 .ghero .gh-body b { font: 900 38px/1 var(--display); letter-spacing: -.03em; }
 .ghero .gh-blurb { font-size: 17px; line-height: 1.35; color: #fff; } .ghero .btn { margin-top: 8px; }
 .gshelf > :last-child:nth-child(odd) { grid-column: 1 / -1; } .gshelf > :last-child:nth-child(odd) .gart { aspect-ratio: 16 / 8; }

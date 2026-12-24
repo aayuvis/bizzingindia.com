@@ -367,6 +367,7 @@
     '.sab-unchecked{display:block;margin:0 0 12px;font-style:normal;font-weight:700;font-size:14px;line-height:1.4;color:var(--muted)}',
     /* a fact: its first line, and the rest of it behind "Know more" */
     '.sab-cfactbox,.sab-cfact{margin:0 0 12px;padding:16px 18px;border-radius:20px;background:var(--card2);color:var(--text)}',
+    '.sab-card .row+.sab-cfactbox{margin-top:16px}',
     '.sab-cfactbox p,.sab-cfact,.sab-cfact p{margin:0;font-size:16px;line-height:1.45;color:var(--text)}',
     '.sab-cfact{line-height:1.45}',
     '.sab-cfactbox details,.sab-cfact details{margin-top:4px}',
@@ -656,7 +657,7 @@
     '.sab-glow{z-index:950}',
     '.sab-glowc{fill:#8BE04E;opacity:.42}',
     '.sab-glowbest{fill:#FFC233;opacity:.95}',
-    '.sab-bestpin{position:absolute;z-index:4;transform:translate(-50%,-100%);display:grid;place-items:center;min-width:44px;height:44px;padding:0 12px;border-radius:22px;background:#FFC233;color:#14161A;font-weight:900;font-size:16px;line-height:1;white-space:nowrap;border:0;cursor:pointer}',
+    '.sab-bestpin{position:absolute;z-index:4;transform:translate(-50%,-100%);display:flex;align-items:center;justify-content:center;gap:4px;min-width:44px;height:44px;padding:0 14px;border-radius:22px;background:#FFC233;color:#14161A;font-weight:900;font-size:16px;line-height:1;white-space:nowrap;border:0;cursor:pointer}',
     /* a site: what could stand here now, standing there faintly, with its price */
     '.sab-siteghost{position:absolute;transform:translate(-50%,-100%);opacity:.5;pointer-events:none}',
     '.sab-sitebtn{position:absolute;z-index:3;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;min-height:54px;padding:4px 16px 4px 5px;border:0;border-radius:27px;background:#FFFDF8;color:#14161A;font-weight:900;font-size:17px;line-height:1;white-space:nowrap;cursor:pointer;border-bottom:5px solid rgba(20,22,26,.35)}',
@@ -963,6 +964,7 @@
     '.gm .sab-tile{flex-basis:132px;min-height:170px}',
     '.gm .sab-holdbar{left:0;right:0;bottom:0;flex-wrap:wrap;gap:10px;padding:14px 14px calc(12px + var(--safe));border-radius:28px 28px 0 0;border-bottom:0}',
     '.gm .sab-holdbar>img{width:56px;height:56px}',
+    '.gm .sab-holdbar .sab-hbtn{flex:1 1 auto;padding:0 8px;white-space:nowrap}',
     '.gm .sab-holdbar .hb{flex:1 1 calc(100% - 70px)}',
     '.gm .sab-hbtn{flex:1 1 0;padding:0 8px}',
     '.gm .sab-hbtn.best{flex:1.4 1 0}',
@@ -4764,7 +4766,7 @@
         '<div class="sab-nameplate"><b>' + esc(nameOf(s)) + (G.capital === id ? ' \u2605' : '') + '</b><span>Level ' + q.lv + ' \u00b7 ' + popOf(id) + ' people</span></div>' +
         cityBell(id) + '<span class="gap"></span>' +
         '<div class="sab-res sab-cityres">' + ['anna', 'kala', 'katha'].map(function (k) {
-          var d = Math.round(net[k] * 10) / 10;
+          var d = aYear(net[k]);
           return '<button class="sab-chip" data-key="c' + k + '" data-sab-act="resmean" data-k="' + k + '" aria-label="' + RES_NAME[k] + ': ' + Math.floor(G.res[k]) + '. What it is for">' + ICON[k] + Math.floor(G.res[k]) +
             '<small' + (d < 0 ? ' class="neg"' : '') + '>' + (d >= 0 ? '+' : '') + d + '</small></button>';
         }).join('') + '</div>' +
@@ -5990,6 +5992,8 @@
     /* ---- patch painters ---- */
     var RES_NAME = { anna: 'Grain', kala: 'Craft', katha: 'Stories' };
     /* what one turn is worth to the whole realm: what every place makes, less what its people eat */
+    /* a year's coins are said whole; only less than one keeps its tenth, so nothing says +0 */
+    function aYear(n) { return Math.abs(n) >= 1 ? Math.round(n) : Math.round(n * 10) / 10; }
     function netOf() {
       var net = { anna: 0, kala: 0, katha: 0 };
       SITES.forEach(function (x) {
@@ -6004,7 +6008,7 @@
     function turnWill() {
       var net = netOf();
       return ['anna', 'kala', 'katha'].map(function (k) {
-        var d = Math.round(net[k] * 10) / 10;
+        var d = aYear(net[k]);
         return d ? '<span>' + (d > 0 ? '+' : '') + d + ICON[k] + '</span>' : '';
       }).join('') || '<span>one more year</span>';
     }
@@ -6171,7 +6175,7 @@
       var four = !campOff('goods');
       D.getElementById('sab-res').classList.toggle('four', four);
       patch(D.getElementById('sab-res'), ['anna', 'kala', 'katha'].map(function (k) {
-        var d = Math.round(net[k] * 10) / 10, now = Math.floor(G.res[k]), moved = dl ? dl[k] : 0;
+        var d = aYear(net[k]), now = Math.floor(G.res[k]), moved = dl ? dl[k] : 0;
         var full = k === 'anna' && now >= storeCap();
         return '<button class="sab-chip' + (moved ? ' sab-moved' : '') + (full ? ' full' : '') + '" data-key="' + k + '" data-sab-act="resmean" data-k="' + k + '" aria-label="' + RES_NAME[k] + ': ' + now +
           ', ' + (d >= 0 ? '+' : '') + d + ' a turn. What it is for">' + ICON[k] + now +
@@ -7215,7 +7219,7 @@
       }
       /* the held piece's threads follow it (C8); with empty hands they go */
       if (open && hold && hold.cell && kitOn(city)) showThreads(city, { p: hold.p, x: hold.cell.x, y: hold.cell.y, f: hold.f || 0 }, 0);
-      else if (!threadTimed) showThreads(null);
+      else if (!threadTimed || !city || overlay || G.callAt || G.callsOpen || G.kitOpen) showThreads(null);   /* the why goes as soon as something else is opened */
       if (!open && cityOpened) {
         cityOpened = false;
         /* walking out shows you the map — deliberately. The page collapses to the
@@ -9098,7 +9102,7 @@
         }
         /* what one of the three things is for, and where this year's comes from */
         if (a === 'resmean') {
-          var rk = actEl.getAttribute('data-k'), rn = netOf()[rk], rd = Math.round(rn * 10) / 10;
+          var rk = actEl.getAttribute('data-k'), rn = netOf()[rk], rd = aYear(rn);
           showOverlay('<div class="sab-resface">' + ICON[rk] + '</div><h3>' + RES_NAME[rk] + '</h3>' +
             '<p class="sab-say">' + { anna: 'Feeds your people. Every one of them eats, every year.', kala: 'Builds: homes, workshops, wells and roads.', katha: 'Lights lamps, learns Vidya and turns the age.' }[rk] + '</p>' +
             '<div class="sab-ledger"><div><span>You have</span><b>' + Math.floor(G.res[rk]) + '</b></div><div><span>Next year</span><b>' + (rd > 0 ? '+' : '') + rd + '</b></div>' +

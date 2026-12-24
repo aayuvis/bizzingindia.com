@@ -20,7 +20,8 @@
    - Pictures are never numbered before the answer (that would hand over the order).
    - A wrong picture is another tale's real picture; a wrong lesson is another tale's true lesson.
    - Harm is drawn no further than the words go. Nobody here is a sacred figure.
-   - The box is in the manner of the kaavad, the painted story-box of Rajasthan, and says so.
+   - The box is in the manner of the kaavad, the painted story-box of Rajasthan, and says so
+     (sahapedia.org/evolving-storyline-rajasthans-kaavad, read 24 Dec 2026).
    - The flags await the named reviewer: review: true, opened by the owner before that review.
 
    Contract: docs/32. One answer() per item at its first attempt; the host counts, sounds and pays.
@@ -640,7 +641,7 @@
       var it = now.item;
       if (it.retry) { ST.mood(right ? 'cheer' : 'oops'); return; }
       asked++; if (right) ftr++;
-      try { report({ id: it.id, right: !!right, firstTry: true, skill: SKILL[it.kind], objective: null, label: it.story.title, door: '#/story/' + it.story.id, set: it.story.id }); } catch (e) {}
+      try { report({ id: it.id, right: !!right, firstTry: true, skill: SKILL[it.kind], objective: null, label: it.story.title, door: '#/story/' + it.story.id, set: it.kind === 'order' ? it.story.id : false });   /* the long count is tales PUT BACK TOGETHER: levels 1 and 2 */ } catch (e) {}
       /* a missed one comes back once, before the last */
       if (!right && items.filter(function (x) { return x.retry; }).length < 3) {
         var r = {}, p; for (p in it) r[p] = it[p];

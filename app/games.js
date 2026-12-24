@@ -1789,7 +1789,7 @@
     panchang:     ['Turn the year and set each festival in its month.',
                    'When festivals fall, and how one season has many names.'],
     kaalnadi:     ['Set history in order along the River of Time — tap or drag a card onto its stretch of river; on a keyboard, arrows and Enter.',
-                   'Chronology and evidence — what came first, and how we know.'],
+                   'Chronology — which came first, from the first cities to the Moon.'],
     akshar:       ['Hear it, then tap or drag the right block onto the slate.',
                    'Reading your family’s script: letters, vowel signs, words, look-alikes and joined letters.'],
     katha:        ['Put a tale back in order, say what happens next, and find its lesson — tap two panels to swap; on a keyboard, Space, arrows and Enter.',

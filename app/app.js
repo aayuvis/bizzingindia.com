@@ -546,7 +546,8 @@
       return '<img src="art/av/' + ((size || 76) <= 96 ? 'sm/' : '') + id + '.webp" width="' + (size || 76) + '" height="' + (size || 76) +
         '" alt=""' + (eager ? '' : ' loading="lazy"') + ' decoding="async">';
     var have = window.IND_ART_IMG && window.IND_ART_IMG.indexOf(id) >= 0;
-    if (have) return '<img src="art/' + id + '.png" width="' + (size || 76) + '" height="' + (size || 76) +
+    /* the two mascots are cut out clean at 512 (24 Dec 2026): no halo, so they stand on any colour */
+    if (have) return '<img src="art/' + id + (/^(gattu|mithu)/.test(id) ? '.webp' : '.png') + '" width="' + (size || 76) + '" height="' + (size || 76) +
       '" alt="" loading="lazy">';
     return window.IND_AVATAR ? window.IND_AVATAR(id, size || 76) : '';
   }
@@ -8965,7 +8966,7 @@
      engine owns its board and miss card, and reports through opts.answer and done() — nothing is
      read off the page. */
   function metIn(g) {
-    var set = g.set, n = Object.keys((S.met || {})[g.id] || {}).length, of = set && (typeof set.of === 'function' ? set.of() : set.of) || 0;
+    var set = g.set, n = set && set.count ? set.count() : Object.keys((S.met || {})[g.id] || {}).length, of = set && (typeof set.of === 'function' ? set.of() : set.of) || 0;
     return set && teachesGame(g) ? { n: of ? Math.min(n, of) : n, of: of, noun: set.noun || 'things found' } : null;
   }
   function metOf(g) { var m = metIn(g); return m && m.n ? m.n + (m.of ? ' of ' + m.of : ' ' + m.noun) : ''; }
@@ -10286,7 +10287,7 @@
        stays in the shell — capped, and never negative. */
     window.IND_ART_SRC = function (id) {
       if (window.IND_AV_WEBP && window.IND_AV_WEBP.indexOf(id) >= 0) return 'art/av/' + id + '.webp';
-      return (window.IND_ART_IMG && window.IND_ART_IMG.indexOf(id) >= 0) ? 'art/' + id + '.png' : '';
+      return (window.IND_ART_IMG && window.IND_ART_IMG.indexOf(id) >= 0) ? 'art/' + id + (/^(gattu|mithu)/.test(id) ? '.webp' : '.png') : '';
     };
     window.IND_BUDDY_TIER = function (id) {
       /* archived avatars keep their shelf: a sacred figure never becomes a

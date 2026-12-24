@@ -26,7 +26,7 @@
      nowhere else. No deity and nobody real is ever a game's character. */
   var LOOKS = {
     gyanpati:    ['#FFC233', '#FFD466', '#5A420A', '#6E510F', 'art/av/pt_lion.webp'],
-    shabd:       ['#FF8FB1', '#FFABC5', '#64263F', '#7A3050', 'art/mithu.png'],
+    shabd:       ['#FF8FB1', '#FFABC5', '#64263F', '#7A3050', 'art/mithu.webp'],
     naksha:      ['#4FC3F7', '#7AD3FA', '#123F5C', '#184F73', 'art/av/pt_crow.webp'],
     panchang:    ['#FF9F5A', '#FFB57F', '#66351A', '#7E4322', 'art/av/royal_elephant.webp'],
     kaalnadi:    ['#4FD1B0', '#77DEC4', '#0F4A3C', '#155C4B', 'art/av/pt_tortoise.webp'],
@@ -35,16 +35,16 @@
     rangoli:     ['#E59BFF', '#EDB6FF', '#4E2166', '#612C7E', 'art/av/mor.webp'],
     ludo:        ['#8FA8FF', '#A9BDFF', '#26336F', '#304085', 'art/av/pt_monkey.webp'],
     carrom:      ['#EDB56B', '#F3C78C', '#543613', '#694519', 'art/av/pt_rabbit.webp'],
-    pallanguzhi: ['#5FD0E0', '#86DDE9', '#0F4650', '#155864', 'art/av/pt_bull.webp'],
-    saga:        ['#FF8A66', '#FFA587', '#6A2C1B', '#823824', 'art/gattu.png'],
-    sabhyata:    ['#D8C08A', '#E4D1A6', '#43371A', '#554722', 'art/mithu.png'],
+    pallanguzhi: ['#5FD0E0', '#86DDE9', '#0F4650', '#155864', 'art/gattu.webp'],
+    saga:        ['#FF8A66', '#FFA587', '#6A2C1B', '#823824', 'art/gattu.webp'],
+    sabhyata:    ['#D8C08A', '#E4D1A6', '#43371A', '#554722', 'art/mithu.webp'],
     gully:       ['#8BD17C', '#A6DD9A', '#24481C', '#2E5A24', 'art/av/pt_monkey.webp'],
-    geet:        ['#FFB3D1', '#FFC6DD', '#5E2440', '#743050', 'art/mithu.png'],
-    any:         ['#FFC233', '#FFD466', '#5A420A', '#6E510F', 'art/gattu.png']
+    geet:        ['#FFB3D1', '#FFC6DD', '#5E2440', '#743050', 'art/mithu.webp'],
+    any:         ['#FFC233', '#FFD466', '#5A420A', '#6E510F', 'art/gattu.webp']
   };
   var ALIAS = { saapsidi: 'ludo', pachisi: 'ludo', triviamaster: 'gyanpati', statehunt: 'naksha', festival: 'panchang', jataka: 'katha' };
   /* only the two mascots were painted with moods; every other character moves instead */
-  var FACES = { 'art/gattu.png': { cheer: 'art/gattu_happy.png', oops: 'art/gattu_think.png', think: 'art/gattu_think.png', wow: 'art/gattu_wow.png' },
+  var FACES = { 'art/gattu.webp': { cheer: 'art/gattu_happy.webp', oops: 'art/gattu_think.webp', think: 'art/gattu_think.webp', wow: 'art/gattu_wow.webp' },
                 'art/av/mor.webp': { cheer: 'art/peacock-cheer.webp', oops: 'art/peacock-oops.webp', think: 'art/peacock-think.webp', wow: 'art/peacock-wave.webp' } };
   function key(id) { id = ALIAS[id] || id; return LOOKS[id] ? id : 'any'; }
   function who(id, mood) { var c = LOOKS[key(id)][4]; return (FACES[c] && FACES[c][mood]) || c; }
@@ -82,9 +82,9 @@
     'html[data-stage] .lk-main{max-width:none;padding:0;margin:0}',
     'html[data-stage] .wrap{max-width:none;padding:0;margin:0}',
     '.gx{position:relative;display:flex;flex-direction:column;min-height:100vh;min-height:calc(100dvh - var(--gx-ban,0px));color:var(--gi);font-family:var(--body);overflow:hidden;overflow:clip;isolation:isolate;',
-    '  background:var(--comb) 50% 0,radial-gradient(circle at 50% 44%,var(--g2) 0 min(46vw,40vh),transparent calc(min(46vw,40vh) + 1px)),var(--g);transition:background-color .2s}',
+    '  background:var(--comb) 50% 0,radial-gradient(circle at 50% 50%,var(--g2) 0 min(46vw,38vh),transparent calc(min(46vw,38vh) + 1px)),var(--g);transition:background-color .2s}',
     /* the top row: the way out · what this is and how far along · right first time · sound */
-    '.gx-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:10px 14px 8px;min-height:66px;box-sizing:border-box;background:linear-gradient(var(--g) 82%,transparent)}',
+    '.gx-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:10px 14px 8px;min-height:66px;box-sizing:border-box;background:linear-gradient(var(--g) 70%,transparent)}',
     '.gx.is-play .gx-top{background:var(--g)}',
     '.gx-top .gf-back,.gx-ib{flex:none;display:flex;align-items:center;justify-content:center;width:48px;height:48px;min-height:48px;margin:0;padding:0;border:0;border-radius:50%;background:var(--soft);color:var(--gi);cursor:pointer;font-size:0;gap:0;box-shadow:none}',
     '.gx-top .gf-back svg,.gx-ib svg{width:22px;height:22px}',
@@ -138,17 +138,18 @@
     '@media (min-width:900px){.gx-card{border-radius:30px;margin-bottom:20px}.gx-sheet.ask{align-items:center}}',
     '.gx-card h2{margin:0 0 14px;font:900 28px/1.05 var(--display);letter-spacing:-.035em;color:var(--text)}',
     '.gx-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gx-opts.one{grid-template-columns:minmax(0,1fr)}',
+    '@media (max-height:520px){.gx-card{max-height:94vh;padding-top:16px}.gx-card h2{margin-bottom:10px;font-size:22px}.gx-opts{grid-template-columns:repeat(3,minmax(0,1fr))}.gx-opt{min-height:56px;font-size:17px}}',
     '.gx-opt{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:64px;padding:10px 14px;border:0;border-radius:18px;background:var(--card2);color:var(--text);font:800 19px/1.25 var(--body);text-align:left;cursor:pointer}',
     '.gx-opt small{font:600 14px/1.25 var(--body);color:var(--muted)}.gx-opt[aria-pressed="true"]{background:var(--gi);color:var(--block)}.gx-opt[aria-pressed="true"] small{color:inherit;opacity:.85}',
     /* THE START PAGE */
-    '.gm-start{flex:1 1 auto;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;text-align:left}',
+    '.gm-start{flex:1 1 auto;display:flex;flex-direction:column;align-items:stretch;justify-items:stretch;gap:0;padding:0;text-align:left}',
     '.gm-start .gx-hero{flex:1 1 0;min-height:96px;max-height:340px;display:flex;align-items:flex-end;justify-content:center;margin:0 0 6px}.gm-start .gx-hero .gx-pal{height:100%;max-height:300px;min-height:96px}',
     '.gm-start .gx-pal{height:min(30vh,280px)}',
     '.gm-start .gm-name{margin:0;font:900 clamp(46px,14vw,92px)/.92 var(--display);letter-spacing:-.055em;color:var(--gi);text-wrap:balance}.gm-start .gm-name.long{font-size:clamp(36px,10.6vw,72px);letter-spacing:-.05em}',
     '.gm-start .gf-how{margin:10px 0 0;font:600 17px/1.35 var(--body);color:var(--gi);max-width:44ch}',
     '.gx-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;min-height:54px;margin-top:10px;padding:8px 16px;border:0;border-radius:18px;background:var(--soft);color:var(--gi);font:700 16px/1.25 var(--body);text-align:left;cursor:pointer}',
     '.gx-row b{margin-left:auto;font:900 19px/1.15 var(--display);letter-spacing:-.02em}.gx-row svg{flex:none;width:20px;height:20px}',
-    '.gx-seg{display:flex;gap:8px;margin-top:10px}.gx-seg button{flex:1;min-height:52px;padding:6px 8px;border:0;border-radius:18px;background:var(--soft);color:var(--gi);font:800 16px/1.15 var(--body);cursor:pointer}.gx-seg button small{display:block;font:600 13px/1.2 var(--body);opacity:.85}',
+    '.gx-seg{display:flex;gap:8px;margin-top:10px}.gx-seg button{flex:1;min-height:52px;padding:6px 8px;border:0;border-radius:18px;background:var(--soft);color:var(--gi);font:800 16px/1.15 var(--body);cursor:pointer}.gx-seg button small{display:block;font:600 13px/1.2 var(--body)}',
     '.gx-seg button[aria-pressed="true"]{background:var(--block);color:var(--text);box-shadow:0 4px 0 var(--edge)}',
     '.gx-meter{margin-top:12px}.gx-meter p{display:flex;align-items:baseline;gap:7px;margin:0 0 6px;font:600 15px/1.2 var(--body);color:var(--gi)}.gx-meter b{font:900 24px/1 var(--display);letter-spacing:-.03em}',
     '.gx-meter i{display:block;height:10px;border-radius:6px;background:var(--soft);overflow:hidden}.gx-meter i u{display:block;height:100%;min-width:0;border-radius:6px;background:var(--gi);transition:width .6s cubic-bezier(.2,.8,.2,1)}',
@@ -161,7 +162,7 @@
     '.gx .gf-unchecked{margin:12px 0 0;padding:0;border-radius:0;background:none;color:var(--gi);font:500 14px/1.4 var(--body)}.gx .gf-unchecked summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;font-weight:700;text-decoration:underline;text-underline-offset:3px}.gx .gf-unchecked b{color:inherit}.gx .gf-unchecked p{margin:0 0 8px}',
     '.gx .gf-ways{margin:10px 0 0;gap:8px}.gx .gf-ways .pill{min-height:44px;border:0;background:var(--soft);color:var(--gi);font-weight:700}.gx .gf-ways .pill.on{background:var(--block);color:var(--text)}',
     '@media (min-width:900px){.gm-start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);column-gap:56px;align-content:center;align-items:center;max-width:1040px;margin:0 auto;width:100%}',
-    '  .gm-start .gx-hero{grid-row:1/3;max-height:none;height:min(62vh,520px);align-items:center}.gm-start .gx-hero .gx-pal{max-height:min(58vh,480px)}.gm-start .gx-foot{position:static;margin:18px 0 0;padding:0;background:none;align-items:flex-start}.gx .gm-keys{display:block}}',
+    '  .gm-start .gx-hero{grid-row:1/3;max-height:none;height:min(62vh,520px);align-items:center}.gm-start .gx-hero .gx-pal{max-height:min(58vh,480px)}.gm-start .gx-foot{position:static;align-self:start;margin:22px 0 0;padding:0;background:none;align-items:stretch}.gx .gm-start .gm-go{width:100%}.gx .gm-keys{display:block}}',
     /* THE END PAGE: the number is the page */
     '.gx .gf-finish{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;gap:0;padding:0;text-align:center}',
     '.gx-end-main{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;padding:6px 0 12px}',

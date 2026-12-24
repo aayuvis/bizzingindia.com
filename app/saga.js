@@ -324,14 +324,14 @@
     lift = null;
     var nx = nextChapter(), done = cs.filter(function (c) { return restored(c.n); }).length;
     host.innerHTML = '<div class="sg-map" data-done="' + done + '"><h1 class="sg-sr">Gattu aur Vismriti: ' + esc(a ? a.title : 'the saga') + '</h1><div class="sg-lay"></div><div class="sg-pins"></div>' +
-      '<div class="sg-gattu" aria-hidden="true"><img class="sg-mi" src="art/mithu.png" alt=""><img class="sg-ga" src="art/gattu.png" alt=""></div>' + note() + foot() + '</div>';
+      '<div class="sg-gattu" aria-hidden="true"><img class="sg-mi" src="art/mithu.webp" alt=""><img class="sg-ga" src="art/gattu.webp" alt=""></div>' + note() + foot() + '</div>';
     var map = host.firstChild, lay = map.querySelector('.sg-lay'), pinBox = map.querySelector('.sg-pins'), who = map.querySelector('.sg-gattu'), g = null, path = null, L = [], pos = 0;
     ST.title(a ? a.title : 'The saga');
     ST.progress(done, cs.length, done + ' of ' + cs.length + ' places remembered');
 
     function foot() {
       if (nx) return '<div class="sg-foot"><a class="btn big sg-go" href="#/saga/' + nx.n + '"><span>' + (rec().thin[nx.n] ? 'One more telling: ' : 'Next: ') + esc(labelOf(nx).replace(/^The/, 'the')) + '</span>' + W.IND_STAGE.icon.more + '</a></div>';
-      return '<div class="sg-foot' + (up && !still ? ' late' : '') + '"><div class="sg-whole"><img src="art/gattu_happy.png" alt=""><b>Amwa remembers.</b><p>' + esc(a && a.recovers || '') + '</p></div></div>';
+      return '<div class="sg-foot' + (up && !still ? ' late' : '') + '"><div class="sg-whole"><img src="art/gattu_happy.webp" alt=""><b>Amwa remembers.</b><p>' + esc(a && a.recovers || '') + '</p></div></div>';
     }
     function lit(n) { return restored(n) && n !== up; }
     function rOf(n) { return Math.max(112, 250 * g.s); }
@@ -490,7 +490,7 @@
   }
 
   /* ---------------- the words under it */
-  var FACE = { gattu: { scene: 'art/gattu.png', after: 'art/gattu_happy.png', lose: 'art/gattu_think.png', ready: 'art/gattu.png', home: 'art/gattu_happy.png' }, mithu: 'art/mithu.png' };
+  var FACE = { gattu: { scene: 'art/gattu.webp', after: 'art/gattu_happy.webp', lose: 'art/gattu_think.webp', ready: 'art/gattu.webp', home: 'art/gattu_happy.webp' }, mithu: 'art/mithu.webp' };
   function face(who, mood) { return '<img class="sg-face" src="' + (who === 'mithu' ? FACE.mithu : FACE.gattu[mood] || FACE.gattu.scene) + '" alt="" draggable="false">'; }
   function lvlName() { var g = gameById('saga'), l = g && g.levels; return rec().lvl + (l ? ' · ' + l[rec().lvl - 1] : ''); }
   function talk(c) {

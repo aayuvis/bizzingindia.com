@@ -46,7 +46,7 @@
     'harappa.3': ['The cities slowly empty', 'the rivers may have shifted, the rains grown thin', 'ct/x-mohenjo', 'Mohenjo-daro'],
     'harappa.4': ['Digging up a lost city', 'one of the great surprises of archaeology', 'ct/rakhigarhi', 'a dig at Rakhigarhi'],
     'vedic.2': ['Learning to work iron', 'their plain grey pottery still turns up in digs', 'sab/vidya-iron', 'an iron-worker’s fire'],
-    'vedic.3': ['The Upanishads are composed', 'long conversations full of questions', 'draw/gurukul', 'a teacher in the forest'],
+    'vedic.3': ['The Upanishads', 'long conversations full of questions', 'draw/gurukul', 'a teacher in the forest'],
     'vedic.4': ['UNESCO lists Vedic chanting', 'the sound itself, still being handed on', 'draw/chant', 'children learning by ear'],
     'buddha-age.0': ['Sixteen big states', 'some ruled by kings, some by assemblies', 'sab/vaishali', 'the assembly at Vaishali'],
     'buddha-age.3': ['India’s first coins', 'silver pieces punched with tiny marks', 'draw/coins', 'punch-marked silver'],
@@ -68,11 +68,11 @@
     'chola.0': ['The Cholas begin their climb', 'Vijayalaya takes Thanjavur', 'bh/kaveri-delta-tn', 'the Kaveri delta'],
     'chola.1': ['A village draws names from a pot', 'the rules for choosing their committees', 'sab/vidya-panchayat', 'a village meeting'],
     'chola.2': ['The great temple at Thanjavur', 'its tower among the tallest things ever raised in India till then', 'ct/thanjavur', 'the temple at Thanjavur'],
-    'chola.3': ['Ships cross the Bay of Bengal', 'the boldest overseas strike of any Indian kingdom', 'sab/vidya-monsoon', 'a ship under sail'],
+    'chola.3': ['Ships across the Bay of Bengal', 'the boldest overseas strike of any Indian kingdom', 'sab/vidya-monsoon', 'a ship under sail'],
     'chola.4': ['Rajendra builds a new capital', 'the town of the Chola who took the Ganga', 'sab/vidya-temple', 'a temple going up'],
     'chola.5': ['Casting the great bronzes', 'a wax model, a clay mould, molten metal', 'draw/bronze', 'a bronze workshop'],
     'temple-builders.0': ['Xuanzang studies at Nalanda', 'its towers and its thousands of students', 'sab/nalanda', 'Nalanda'],
-    'temple-builders.1': ['The Kailasa temple is cut from rock', 'it was carved down, starting from the top of the cliff', 'draw/kailasa', 'a temple cut into a cliff'],
+    'temple-builders.1': ['Kailasa is cut from rock', 'it was carved down, starting from the top of the cliff', 'draw/kailasa', 'a temple cut into a cliff'],
     'temple-builders.2': ['Pala kings found Vikramashila', 'students come from Tibet, China and Southeast Asia', 'ct/nalanda', 'Nalanda, which they also kept'],
     'temple-builders.3': ['The Khajuraho temples', 'gods, dancers, musicians and everyday life', 'draw/khajuraho', 'a temple with many towers'],
     'temple-builders.4': ['Atisha crosses to Tibet', 'he is remembered to this day', 'bh/nathu-la-sk', 'a mountain pass'],
@@ -81,7 +81,7 @@
     'sultanate-mughal.1': ['Razia Sultan rules Delhi', 'centuries before most of the world would try it', 'story/it-razia-sultan', 'Razia at court'],
     'sultanate-mughal.2': ['Babur begins the Mughal line', 'writes honestly about all of it in his diary', 'sab/vidya-chahbagh', 'a garden in four parts'],
     'sultanate-mughal.3': ['Akbar hosts his debates', 'asked scholars of every faith to argue in front of him', 'story/ab-shorter-line', 'Akbar’s court'],
-    'sultanate-mughal.4': ['Raising the Taj Mahal', 'white marble that changes colour with the light', 'ct/agra', 'the Taj Mahal'],
+    'sultanate-mughal.4': ['Craftsmen raise the Taj Mahal', 'white marble that changes colour with the light', 'ct/agra', 'the Taj Mahal'],
     'marathas-sikhs.0': ['Guru Nanak begins the line of Gurus', 'a kitchen where everyone eats together', 'story/sk-langar-akbar', 'a langar'],
     'marathas-sikhs.1': ['Lachit turns back a fleet', 'On the Brahmaputra at Saraighat', 'draw/saraighat', 'boats on the Brahmaputra'],
     'marathas-sikhs.2': ['Shivaji is crowned', 'built a state from mountains the empires could not hold', 'draw/raigad', 'a hill fort'],
@@ -184,6 +184,7 @@
     '.kn-disc span{font:800 13px/1.08 var(--body);text-align:center;border-radius:9px;padding:3px 7px;background:var(--block);color:var(--text)}.kn-disc[aria-current="true"] i{border-color:var(--gi)}.kn-disc[aria-current="true"] span{background:var(--gi);color:var(--g)}',
     '.kn-read{z-index:5;display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:4px 12px;padding:10px 14px 10px 10px;overflow:hidden;align-items:center}.kn-read .kn-pic{height:72px}.kn-read>div{min-width:0}.kn-read p,.kn-read small{grid-column:1/-1;padding:0 0 0 4px}',
     '.kn-read.side{grid-template-columns:min(38%,330px) minmax(0,1fr);gap:4px 20px}.kn-read.side .kn-pic{grid-row:1/4;height:100%}.kn-read.side>div{align-self:end}.kn-read.side p,.kn-read.side small{grid-column:2;padding:0}.kn-read.side p{align-self:start}',
+    '.kn-read.bare{grid-template-columns:minmax(0,1fr)!important}.kn-read.bare .kn-pic{display:none}.kn-read.bare p,.kn-read.bare small{grid-column:1}',
     '.kn-read b{display:block;font:900 clamp(20px,2.2vw,28px)/1.06 var(--display);letter-spacing:-.025em}.kn-read em{display:block;margin-top:2px;font:800 15px/1.2 var(--body);font-style:normal;color:#0B6B53}[data-mode="night"] .kn-read em{color:#77DEC4}.kn-read p{margin:0;font:500 17px/1.32 var(--body);color:var(--text);align-self:start}.kn-read small{font:500 13px/1.25 var(--body);color:var(--muted);align-self:end}',
     '.kn-arg{left:0;right:0;z-index:3;margin:0;font:600 14px/1.3 var(--body);color:var(--gi);text-align:center;text-wrap:balance}.kn-arg b{font-weight:900}',
     '.kn-wait{position:static;margin:auto;max-width:560px;padding:26px;text-align:center}.kn-wait h3{margin:0 0 8px;font:900 28px/1.05 var(--display);letter-spacing:-.03em}.kn-wait p{margin:0 0 18px;font:500 17px/1.4 var(--body)}.kn.sit{display:flex}',
@@ -328,6 +329,7 @@
     items = build(level);
     if (!items.length) return sorry('Not enough moments for this level yet', 'The history pages have not loaded, or this chapter has too few dated moments.');
     var total = items.length, seen = [];
+    KN.items = items;
 
     /* ------------------------------------------------------------- the round
        What a child has not met yet comes up more often; what was missed last time comes first;
@@ -376,7 +378,9 @@
         return o && { kind: 'order', focus: f, order: o, cards: mixed(o), key: f, id: 'kn2:' + f.id + '|' + ids(o, f) };
       });
       if (L === 3) {
-        var marks = spread(5);
+        /* the stones already in the water leave room for what was missed last time */
+        var owed = again.map(function (a) { return a.focus; }), marks = spread(5);
+        for (i = 0; i < 60 && marks && !owed.every(function (c) { return fits(c, marks); }); i++) marks = spread(5) || marks;
         if (marks) for (i = 0; i < 8; i++) {
           /* the first one lands in the widest stretch of water */
           var tries = [], a = again.shift();
@@ -518,11 +522,15 @@
     }
     function size(e, x, y, w, h) {
       var c = e.__c, dated = e.classList.contains('dated'), wide = w / h > (h > 230 ? 2.1 : 1.55), wee = Math.min(w, h) < 122;
-      var pw = wide ? Math.min(w * .47, (h - 10) * 1.5) : 0, tw = wide ? w - pw - 10 - (wee ? 15 : 20) : w - 10 - (wee ? 10 : 16);
+      var pad = wee ? 16 : 23, pw = wide ? Math.min(w * .47, (h - 10) * 1.5) : 0, tw;
+      /* the picture gives way before a long word is cut */
+      if (wide) while (pw > 40 && lines(c.title, 14, w - pw - 10 - pad) > 9) pw -= 4;
+      tw = wide ? w - pw - 10 - pad : w - 10 - (wee ? 10 : 18);
       var fd = Math.max(13, Math.min(22, Math.round((wide ? h * .11 : w * .056))));
       var dl = dated ? lines(c.when, fd, tw) * fd * 1.16 + 2 : 0;
       var max = Math.min(52, wide ? h * .26 : w * .1 + 4), fs = Math.max(13, max), ln;
       for (; fs > 13; fs -= .5) { ln = lines(c.title, fs, tw); if (ln < (fs > 17 ? 4 : 99) && ln * fs * 1.1 + dl <= (wide ? h - 14 : h * (dated ? .5 : .42))) break; }
+      fs = Math.max(13, fs);
       e.classList.toggle('wide', wide); e.classList.toggle('wee', wee);
       e.style.setProperty('--fs', fs + 'px'); e.style.setProperty('--fd', fd + 'px'); e.style.setProperty('--pw', Math.round(pw) + 'px');
       e.style.setProperty('--x', Math.round(x) + 'px'); e.style.setProperty('--y', Math.round(y) + 'px');
@@ -701,6 +709,10 @@
         else { box(e, i ? Math.min(w - 74, s.sx + s.r / 2 + 14) : Math.max(0, s.sx - s.r / 2 - 88), s.sy - 9, 74, 18); e.style.color = '#14161A'; e.style.display = s.w < 190 ? 'none' : ''; } });
     }
     function laySettled(w, h, tall, cs) {
+      /* where the card has taken the room, the ones either side of it are what matters */
+      var fit = Math.max(3, Math.floor(tall ? (h - 6) / 62 : w / 116)), k0;
+      if (cs.length > fit) { k0 = Math.max(0, Math.min(cs.length - fit, cs.indexOf(now.item.key) - Math.floor(fit / 2))); cs = cs.slice(k0, k0 + fit); }
+      cs.forEach(function (c) { if (!el(c)) put(c, { dated: 1, off: 1, ok: c === now.item.key }); }); only(cs);
       var sp = spots(cs.length, 0, 4, w, h - 10, tall);
       cs.forEach(function (c, i) { size(el(c), sp[i].x, sp[i].y, sp[i].w, sp[i].h); });
       alongRiver(sp, tall, w, h);
@@ -925,14 +937,23 @@
       palTo(i);
     }
     /* the whole sentence, always: the words give way before the box does */
-    function fitRead() { var p = now.read.querySelector('p'), z = now.read.classList.contains('side') ? 23 : 18; if (!p) return; for (; z >= 14; z -= .5) { p.style.fontSize = z + 'px'; if (now.read.scrollHeight <= now.read.clientHeight + 1) break; } }
+    /* the words as large as the card will take; where it is a low one, the picture gives them room first */
+    function fitRead() {
+      var R = now.read, p = R.querySelector('p'), side = R.classList.contains('side'), z; if (!p) return;
+      R.style.gridTemplateColumns = ''; R.classList.remove('bare');
+      function full() { return R.scrollHeight > R.clientHeight + 1; }
+      for (z = side ? 23 : 18; z >= 15; z -= .5) { p.style.fontSize = z + 'px'; if (!full()) return; }
+      if (side) R.style.gridTemplateColumns = '20% minmax(0,1fr)';
+      for (z = 17; z >= 13; z -= .5) { p.style.fontSize = z + 'px'; if (!full()) return; }
+      R.classList.add('bare');
+    }
     function palTo(i) { var p = now.pts && now.pts[Math.max(0, i)]; if (p) { var z = Math.min(84, now.d * .74); palAt(Math.min(room.w - z * .4, p[0] + now.d * .62), p[1] - now.d * .2, z); } }
     function layWalk() {
       var w = room.w, h = room.h, n = now.walk.length, q = root.querySelector('.kn-q'), foot = 66, tall = w < 700, top;
       q.style.display = ''; q.style.textAlign = tall ? 'left' : 'center'; q.style.paddingRight = ''; top = q.offsetHeight + 10;
       var low = h < 460, ox = low ? Math.min(290, w * .36) : 0, W1 = w - ox; tall = tall || low;
       now.read.classList.toggle('side', !tall);
-      var ah = now.arg ? (tall && !low ? 40 : 24) : 0, rh = low ? h - top - foot - 4 : tall ? Math.max(176, Math.min(230, h * .26)) : Math.max(150, Math.min(240, h * .27)), L = low ? h - top - ah : h - top - foot - rh - ah - 18;
+      var ah = now.arg ? (tall && !low ? 40 : 24) : 0, rh = low ? h - top - foot - 4 : tall ? Math.max(204, Math.min(230, h * .26)) : Math.max(150, Math.min(240, h * .27)), L = low ? h - top - ah : h - top - foot - rh - ah - 18;
       var cols = low || w > h ? Math.ceil(n / 2) : tall ? (n > 6 ? 4 : 3) : Math.max(3, Math.ceil(n / 3)); if (n <= cols) cols = n;
       var rows = Math.ceil(n / cols), dy = L / rows, step = W1 / cols; if (rows < 2) dy = Math.min(dy, 260);
       now.d = Math.max(44, Math.min(150, step - 18, dy - 44)); now.pts = [];

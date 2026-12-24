@@ -3437,6 +3437,11 @@ const lookSurvey = (p, scope, opts) => p.evaluate(({ scope, opts }) => {
       }
     }
   }));
+  /* what is scrolled out of its own box is not on the screen: marked, so the contrast reading leaves it out */
+  document.querySelectorAll('[data-out]').forEach(e => e.removeAttribute('data-out'));
+  roots.forEach(root => root.querySelectorAll('*').forEach(el => { if (el.closest('svg')) return; const r = el.getBoundingClientRect(); if (!r.height) return;
+    for (let x = el.parentElement; x && x !== document.body; x = x.parentElement) { const o = getComputedStyle(x); if (/auto|scroll|hidden/.test(o.overflowX + o.overflowY)) { const b = x.getBoundingClientRect();
+      if (r.top > b.bottom - 6 || r.bottom < b.top + 6 || r.left > b.right - 6 || r.right < b.left + 6 || (el.children.length === 0 && (r.bottom > b.bottom + 1 || r.top < b.top - 1))) { el.setAttribute('data-out', ''); return; } } } }));
   const wide = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth;
   if (wide > 1) bad.push('the page is ' + wide + 'px wider than the screen');
   /* one filled button: the dark one by day, the gold one by night */
@@ -3455,7 +3460,7 @@ async function lookEach(browser, port, fn) {
       const s = await lookSurvey(p, scope, opts); s.bad.slice(0, 4).forEach(b => F(what + ' — ' + b));
       /* a drawn sign stands beside a number, never behind it: put away while the ground under the
          letters is read, or the coin next to a price is taken for the paper it is printed on */
-      const sg = LOOK_AA[name] && await p.addStyleTag({ content: '#sabwrap .si,.sab-floats .si{visibility:hidden!important}#sabwrap details:not([open])>*:not(summary){display:none!important}' });
+      const sg = LOOK_AA[name] && await p.addStyleTag({ content: '#sabwrap .si,.sab-floats .si{visibility:hidden!important}#sabwrap details:not([open])>*:not(summary){display:none!important}[data-out]{visibility:hidden!important}' });
       if (LOOK_AA[name]) (await measureView(p, scope.split(',').map(x => x.trim() + ' *').join(','))).fails.slice(0, 4).forEach(f => F(`${what} — "${f.t}" reads at ${f.ratio}:1 (needs ${f.need})`));
       if (sg) await sg.evaluate(e => e.remove());
       return s;
@@ -3578,7 +3583,7 @@ check('look-lamp', 'a lit lamp is a moment: the flame, the tally, thirteen lamps
     await followMithu(p, 420);
     if (!await p.evaluate(() => { const g = window.__SABG(); return !!(g.camp && g.camp.done); })) throw new Error('following Mithu never lit the first lamp, so this proves nothing');
     /* the app's own coin note comes and goes over the foot of any screen: it is judged by the app */
-    await p.waitForFunction(() => ![...document.querySelectorAll('.toast,#toast')].some(t => t.getBoundingClientRect().height && +getComputedStyle(t).opacity > .05), null, { timeout: 9000 }).catch(() => {});
+    await p.waitForTimeout(300); await p.waitForFunction(() => !document.querySelector('.toast'), null, { timeout: 15000 });
     const s = await judge('the lamp', '#sab-ovhost .sab-over');
     const l = await p.evaluate(() => { const v = document.querySelector('#sab-ovhost'), pic = [...v.querySelectorAll('img')].some(i => i.naturalWidth && i.getBoundingClientRect().width >= 90 && !/mithu/.test(i.getAttribute('src')));
       return { lit: !!v.querySelector('.sab-over.lit'), text: v.innerText, lamps: v.querySelectorAll('.sab-lamps i').length, on: [...v.querySelectorAll('.sab-lamps i')].filter(i => i.querySelector('[fill="#FF8A3D"]')).length, way: (b => { const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })(v.querySelector('.sab-btn.go')), pic, flame: !!v.querySelector('.sab-flame, .sab-over.lit svg') }; });

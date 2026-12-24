@@ -359,7 +359,7 @@
     '.sab-card .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}',
     '.sab-card .row .sab-btn{flex:1 1 180px}',
     '.sab-card .row .sab-btn.go{flex:2 1 220px}',
-    '.sab-cardart{display:block;width:calc(100% + 56px);max-width:none;margin:-28px -28px 20px;height:230px;object-fit:cover;border-radius:30px 30px 0 0}',
+    '.sab-cardart{display:block;width:calc(100% + 56px);max-width:none;margin:-28px -28px 20px;height:min(230px,22vh);object-fit:cover;border-radius:30px 30px 0 0}',
     '.sab-badgel{display:inline-block;margin:0 0 12px;padding:7px 13px 7px 8px;border-radius:14px;background:var(--card2);color:var(--text);font-weight:800;font-size:14px;line-height:1.25}',
     '.sab-cbadge2{display:inline-block;margin:0 0 8px;font-weight:800;font-size:14px;line-height:1.3;color:var(--muted)}',
     '.sab-cbadge2 .si,.sab-badgel .si{width:22px;height:22px}',
@@ -4169,7 +4169,7 @@
         showOverlay(mascot('mithu', 'happy', 80) + '<div class="mono">The age’s goal · met</div>' +
           '<h3>' + esc(d.title) + ' — the realm is ready</h3>' +
           '<p>Your cities are joined and stocked before the trouble came. +40 📜 — and the age can turn now: ' +
-          'press <b>New era</b> when you are ready.</p>' +
+          'press <b>Turn the age</b> when you are ready.</p>' +
           '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Shabash!</button></div>');
         return;
       }
@@ -5460,9 +5460,9 @@
         return '<b>' + esc(m3.name) + '</b> could raise its monument — enter the city. Stone remembers.';
       var un = TECHS.filter(function (t) { return t.era <= G.era && !G.tech[t.id] && canPay(costOf(t.cost, 'tech')); })[0];
       if (un) return 'The age has learning to buy — open <b>Vidya</b> (' + esc(un.name) + ' is affordable).';
-      if (canAdvance()) return 'The age is complete — press <b>New era</b>.';
+      if (canAdvance()) return 'The age is complete — press <b>Turn the age</b>.';
       if (G.era < ERAS.length - 1)
-        return (ERAS[G.era].katha - Math.floor(G.res.katha)) + ' more \ud83d\udcdc to the new era — quest scrolls are the fastest way.';
+        return (ERAS[G.era].katha - Math.floor(G.res.katha)) + ' more \ud83d\udcdc to the next age — quest scrolls are the fastest way.';
       return 'Every lamp of this age burns. Grow the cities tall.';
     }
 

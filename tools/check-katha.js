@@ -3,7 +3,8 @@
 
      flags      C3 every tale dealt — and every tale a distractor is taken from — carries
                 katha_chain: true in data-katha-chain.js, and every flag names a real story
-     badge      C2 no Itihaas (and no Aaj) story is ever dealt; nothing sacred is in a cast
+     badge      C2 no Itihaas (and no Aaj) story is ever dealt; nothing sacred is in a cast;
+                every answer, right or wrong, carries the badge
      random     C1 a random orderer scores under 15% at L2: exactly (every chain is 4+ long),
                 and in played rounds of random swaps
      morals     C4 every moral distractor is another flagged tale's own moral, word for word,
@@ -30,6 +31,7 @@
      gate       review: true, opened by the owner (9 Oct 2026): every child plays, the page says so;
                 take `open` away and the reviewer's wait returns
      shots      desktop and phone, day and night (KC_SHOTS)
+   KC_ALL=1 and KC_AT=360x640 make `fits` look at every tale, and at one screen only (KC_L=3: one level).
 
    Each was watched to fail by breaking the thing it holds (see the commit).
    Run:  node tools/check-katha.js [--only <id>]
@@ -156,7 +158,7 @@ check('flags', 'C3: every tale dealt, and every distractor\'s tale, is flagged k
   }
 });
 
-check('badge', 'C2: no Itihaas or Aaj story is dealt; nothing sacred in a cast', async ({ p }) => {
+check('badge', 'C2: no Itihaas or Aaj story is dealt; nothing sacred in a cast; every answer is badged Katha', async ({ p }) => {
   const r = await p.evaluate(() => {
     const e = window.IND_GAMES.find(x => x.id === 'katha').engine, T = e.tales();
     const sacred = new Set(); window.IND_AVATAR_PACKS.forEach(pk => { if (pk.shelf === 'sacred') (pk.ids || []).concat(pk.arch || []).forEach(i => sacred.add(i)); });
@@ -171,6 +173,12 @@ check('badge', 'C2: no Itihaas or Aaj story is dealt; nothing sacred in a cast',
   if (r.bad.length) throw new Error('non-Katha tales dealt: ' + r.bad.join(', '));
   if (r.sac.length) throw new Error('a sacred figure is in a dealt cast: ' + r.sac.join(', '));
   if (r.held) throw new Error('an Itihaas story flagged by mistake was dealt');
+  /* and every answer says which kind of thing this is, right or wrong */
+  for (let L = 1; L <= 5; L++) for (const right of [true, false]) {
+    await mount(p, { level: L, calm: true }); await answer(p, right); await waitPhase(p, ['right', 'miss'], 1500); await p.waitForTimeout(60);
+    const t = await p.evaluate(() => (document.querySelector('.gx-sheet .gm-src') || {}).textContent || '');
+    if (!/^Katha · a story as it is told/.test(t)) throw new Error('L' + L + (right ? ' right' : ' miss') + ': the badge is not on the answer: ' + t);
+  }
 });
 
 check('random', 'C1: a random orderer scores under 15% at L2', async ({ p }) => {
@@ -454,15 +462,21 @@ check('fits', 'five screens (a phone on its side among them), every level: nothi
     return out.map(x => tag + ': ' + x);
   }, tag);
   let bad = [], n = 0;
-  for (const [w, h] of [[360, 640], [390, 844], [820, 1180], [1280, 800], [844, 390]]) {
+  fs.rmSync(path.join(SHOTS, 'fits.txt'), { force: true });
+  for (const [w, h] of [[360, 640], [390, 844], [820, 1180], [1280, 800], [844, 390]].filter(v => !process.env.KC_AT || process.env.KC_AT === v.join('x'))) {
     await p.setViewportSize({ width: w, height: h });
     for (let L = 1; L <= 5; L++) {
+      if (process.env.KC_L && +process.env.KC_L !== L) continue;
       await p.evaluate(() => window.BI.go('play')); await p.evaluate(() => window.BI.go('game', 'katha')); await p.waitForSelector('[data-gmh="start"]');
       await p.evaluate(L => { document.querySelector(`.gm-lvl[data-l="${L}"]`).click(); document.querySelector('[data-gmh="start"]').click(); }, L);
       await p.waitForSelector('.kc');
-      /* the first three and the last two, which are the grand ones: the middle of a round is more of the same */
-      await p.evaluate(() => { const I = document.getElementById('gamehost').__kcState.items; I.splice(3, I.length - 5); });
-      for (let i = 0; i < 14; i++) {
+      /* the first three and the last two, which are the grand ones: the middle of a round is more of the same.
+         KC_ALL=1 puts every tale there is through every level instead (half an hour) */
+      await p.evaluate(({ all, L }) => {
+        const I = document.getElementById('gamehost').__kcState.items, e = window.IND_GAMES.find(x => x.id === 'katha').engine;
+        if (all) I.splice(1, I.length, ...e.tales().flatMap(s => e.build(L, '8-10', [s.id]))); else I.splice(3, I.length - 5);
+      }, { all: !!process.env.KC_ALL, L });
+      for (let i = 0; i < 99; i++) {
         if (await p.evaluate(() => !document.querySelector('.kc') || document.getElementById('gamehost').__kcState.phase === 'done')) break;
         for (let t = 0; t < 80 && await phase(p) !== 'ask'; t++) await p.waitForTimeout(50);
         await p.waitForTimeout(400); bad = bad.concat(await look(`${w}×${h} L${L} ask ${i + 1}`)); n++;

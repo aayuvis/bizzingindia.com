@@ -717,7 +717,7 @@
     var Wl = window.IND_WALLET;
     var n = Wl ? Wl.earn('india', S.name, ev) : 0;
     /* on a game's stage nothing floats over the board: its end page says what was paid */
-    if (n && !document.documentElement.hasAttribute('data-stage')) toast('+' + n + (n === 1 ? ' coin' : ' coins') + (why ? ' · ' + why : ''));
+    if (n && !document.documentElement.hasAttribute('data-stage') && !document.getElementById('sabwrap')) toast('+' + n + (n === 1 ? ' coin' : ' coins') + (why ? ' · ' + why : ''));
     paintCoins();
     return n;
   }

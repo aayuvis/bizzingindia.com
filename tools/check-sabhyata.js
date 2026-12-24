@@ -2008,16 +2008,16 @@ check('phone-thumb', 'a thumb\'s tremor is a tap, and a chosen town is never hid
     const id = await p.evaluate(() => {
       const G = window.__SABG();
       ['lothal', 'rakhigarhi', 'kalibangan'].forEach(k => { G.sites[k].found = true; G.sites[k].zzz = false; });
-      window.__SABDO.act('dholavira', 'close'); window.__SABDO.zoom(1); window.__SABDO.paint();
+      window.__SABDO.act('dholavira', 'close'); window.__SABDO.zoom(0); window.__SABDO.paint();
       return 'lothal';
     });
     await p.waitForTimeout(300);
     const was = await townAt(p, id);
-    await p.evaluate(({ dy }) => {
-      const st = document.querySelector('#sab-stage svg'), x = 330, y = 260;
-      const at = (t, y2) => (document.elementFromPoint(x, y2) || st).dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y2 }));
-      at('pointerdown', y); for (let i = 1; i <= 10; i++) at('pointermove', y + dy * i / 10); at('pointerup', y + dy);
-    }, { dy: 604 - was.y });
+    await p.evaluate(({ dx, dy }) => {
+      const st = document.querySelector('#sab-stage svg'), x = 200, y = 260;
+      const at = (t, k) => st.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: x + dx * k, clientY: y + dy * k }));
+      at('pointerdown', 0); for (let i = 1; i <= 10; i++) at('pointermove', i / 10); at('pointerup', 1);
+    }, { dx: 195 - was.x, dy: 584 - was.y });
     await p.waitForTimeout(250);
     const t0 = await townAt(p, id);
     await p.touchscreen.tap(t0.x, t0.y);
@@ -3407,6 +3407,8 @@ const lookSeed = p => p.evaluate(() => {
 /* what a child can see and press inside `scope`: every word at 13px or more, every control 44 by 44
    and really under the finger at its middle, nothing running off the window, no name cut short */
 const lookSurvey = (p, scope, opts) => p.evaluate(({ scope, opts }) => {
+  /* a card halfway through arriving is not the card: whatever ends is taken to its end first */
+  document.getAnimations().forEach(a => { const t = a.effect && a.effect.getTiming(); if (t && t.iterations !== Infinity) try { a.finish(); } catch (e) {} });
   const bad = [], seen = el => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
     if (!r.width || !r.height || cs.visibility === 'hidden' || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return null;
     for (let x = el; x && x.nodeType === 1; x = x.parentElement) if (parseFloat(getComputedStyle(x).opacity) < .05) return null; return r; };
@@ -3518,7 +3520,7 @@ check('look-city', 'the city is the window and larger than it; what can be built
     await lookSeed(p); await p.evaluate(() => window.__SABDO.act('dholavira', 'city')); await p.waitForTimeout(1300);
     await judge('the city', '.sab-ctop, .sab-kitbar, .sab-npgoal, .sab-cbar, .sab-kitpins', { pan: '.sab-scafbtn' });
     const c = await p.evaluate(() => {
-      const v = document.getElementById('sab-view'), r = v.getBoundingClientRect(), l = v.scrollLeft, t = v.scrollTop; v.scrollLeft = l + 90; v.scrollTop = t + 60;
+      const v = document.getElementById('sab-view'), r = v.getBoundingClientRect(), l = v.scrollLeft, t = v.scrollTop; v.scrollLeft = l + 130; v.scrollTop = t + 60;
       const moved = Math.abs(v.scrollLeft - l) + Math.abs(v.scrollTop - t); v.scrollLeft = l; v.scrollTop = t;
       const land = document.querySelector('.kit-land'), lr = land && land.getBoundingClientRect(), dk = document.querySelector('.sab-dusk');
       return { share: r.width * r.height / innerWidth / innerHeight, wide: v.scrollWidth / v.clientWidth, tall: v.scrollHeight / v.clientHeight, moved,
@@ -3527,8 +3529,8 @@ check('look-city', 'the city is the window and larger than it; what can be built
         folk: document.querySelectorAll('.sab-walk').length, going: [...document.querySelectorAll('.sab-walk')].filter(w => w.getAnimations().some(a => a.playState === 'running')).length,
         dusk: !!dk && getComputedStyle(dk).display !== 'none', lit: [...document.querySelectorAll('.sab-lampg')].filter(x => getComputedStyle(x).display !== 'none').length }; });
     if (c.share < .8) F(`the city is ${Math.round(c.share * 100)}% of the window`);
-    if (c.wide < 1.2 || c.tall < 1.2) F(`the city is ${c.wide.toFixed(2)} by ${c.tall.toFixed(2)} windows — nothing to walk out into`);
-    if (c.moved < 100) F('the city does not pan');
+    if (c.wide * c.tall < 1.8) F(`the city is ${c.wide.toFixed(2)} by ${c.tall.toFixed(2)} windows — nothing to walk out into`);
+    if (c.moved < 100) F('a finger 130px long moves the city ' + Math.round(c.moved) + 'px');
     if (!c.covers) F('bare page shows round the land');
     if (c.sites < (name === 'desk' ? 3 : 1) || c.sites !== c.ghosts) F(c.sites + ' places to build stand on the city, ' + c.ghosts + ' of them drawn');
     if (c.folk < 6 || c.going < c.folk) F(c.going + ' of ' + c.folk + ' people are on their way');
@@ -3575,12 +3577,13 @@ check('look-lamp', 'a lit lamp is a moment: the flame, the tally, thirteen lamps
     await judge('the chapter\'s first card', '#sab-ovhost .sab-over');
     await followMithu(p, 420);
     if (!await p.evaluate(() => { const g = window.__SABG(); return !!(g.camp && g.camp.done); })) throw new Error('following Mithu never lit the first lamp, so this proves nothing');
-    await p.waitForTimeout(700);
+    /* the app's own coin note comes and goes over the foot of any screen: it is judged by the app */
+    await p.waitForFunction(() => ![...document.querySelectorAll('.toast,#toast')].some(t => t.getBoundingClientRect().height && +getComputedStyle(t).opacity > .05), null, { timeout: 9000 }).catch(() => {});
     const s = await judge('the lamp', '#sab-ovhost .sab-over');
     const l = await p.evaluate(() => { const v = document.querySelector('#sab-ovhost'), pic = [...v.querySelectorAll('img')].some(i => i.naturalWidth && i.getBoundingClientRect().width >= 90 && !/mithu/.test(i.getAttribute('src')));
-      return { lit: !!v.querySelector('.sab-over.lit'), text: v.innerText, lamps: v.querySelectorAll('.sab-lamps i').length, on: v.querySelectorAll('.sab-lamps i.on, .sab-lamps i.lit').length, pic, flame: !!v.querySelector('.sab-flame, .sab-over.lit svg') }; });
+      return { lit: !!v.querySelector('.sab-over.lit'), text: v.innerText, lamps: v.querySelectorAll('.sab-lamps i').length, on: [...v.querySelectorAll('.sab-lamps i')].filter(i => i.querySelector('[fill="#FF8A3D"]')).length, way: (b => { const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })(v.querySelector('.sab-btn.go')), pic, flame: !!v.querySelector('.sab-flame, .sab-over.lit svg') }; });
     if (!l.lit || !l.flame) F('no flame is lit'); if (!/lamp is lit/i.test(l.text)) F('it does not say the lamp is lit'); if (!/1 of 13/.test(l.text)) F('it does not say how many lamps burn');
-    if (l.lamps !== 13 || l.on !== 1) F(`${l.on} of ${l.lamps} lamps drawn lit`); if (!l.pic) F('the keepsake has no picture');
+    if (l.lamps !== 13 || l.on !== 1) F(`${l.on} of ${l.lamps} lamps drawn lit`); if (!l.pic) F('the keepsake has no picture'); if (!l.way) F('the way on is under the fold');
     if (s.filled.length !== 1) F(s.filled.length + ' filled buttons: ' + s.filled.join(' · '));
   });
 });

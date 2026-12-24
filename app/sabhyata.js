@@ -482,7 +482,7 @@
     '.sab-over.lit .sab-lamps i.new{animation:sabbump .5s ease-out .5s}',
     '.sab-tally{font-weight:800;font-size:18px !important;margin:0 0 16px !important}',
     '.sab-souv{display:flex;gap:16px;align-items:flex-start;width:100%;margin:0 0 12px;padding:18px 20px;border-radius:26px;border-bottom:6px solid var(--edge);background:var(--block);color:var(--text);text-align:left}',
-    '.sab-souvart{flex:none;width:92px;height:92px;border-radius:20px;overflow:hidden;background:var(--card2);display:grid;place-items:center}',
+    '.sab-souvart{flex:none;width:128px;height:128px;border-radius:20px;overflow:hidden;background:var(--card2);display:grid;place-items:center}',
     '.sab-souvart img{width:100%;height:100%;object-fit:cover}',
     '.sab-souv b{display:block;font-weight:900;font-size:22px;line-height:1.1;letter-spacing:-.02em;margin:3px 0 6px}',
     '.sab-souv p,.sab-over.lit .sab-souv p{margin:0;font-size:16px;line-height:1.4;color:var(--text2)}',
@@ -779,6 +779,7 @@
     '.painted .sab-view{overflow:auto}',
     '.painted .sab-cam{position:relative;width:max-content;min-width:100%;min-height:100%;overflow:hidden;transform:none !important}',
     '.painted .sab-plate{position:relative;aspect-ratio:3/2;height:max(calc(100vh - var(--bar)),66.67vw);height:max(calc(100dvh - var(--bar)),66.67vw);margin:0 auto}',
+    '.gm .painted .sab-plate{height:max(calc(100vh - var(--bar) + 130px),calc(66.67vw + 90px));height:max(calc(100dvh - var(--bar) + 130px),calc(66.67vw + 90px))}',   /* taller than the window, so its lowest plots can be pulled out from under the buttons */
     '.painted .sab-plate>.sab-hero{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}',
     '.painted .sab-hero.dim{filter:saturate(.45) brightness(1.02)}',
     '[data-mode="night"] .painted .sab-hero{filter:brightness(.62) saturate(.9)}',
@@ -927,7 +928,7 @@
     '.gm .sab-over.lit .sab-card{margin:0 auto;padding:20px 14px calc(20px + var(--safe));border-radius:0}',
     '.gm .sab-flame{width:150px;height:150px}',
     '.gm .sab-over.lit .sab-lamps i{width:22px;height:22px}',
-    '.gm .sab-souvart{width:72px;height:72px}',
+    '.gm .sab-souvart{width:96px;height:96px}',
     '.gm .sab-ctop .sab-nameplate{flex:1 1 0}',
     '.gm .sab-ctop .sab-nameplate b{font-size:26px}',
     '.gm .sab-ctop .sab-nameplate span{font-size:13px}',
@@ -973,9 +974,10 @@
     '.gm .sab-panelart.crop img{max-height:none}',
     '.gm .vidya .chead{min-height:72px}',
     '.gm .vidya .chead .sab-gap{display:block}',
+    '@media (max-height:700px) and (max-width:599px){.gm .sab-over.lit .sab-card{padding-top:14px}.gm .sab-over.lit .sab-flame{width:92px}.gm .sab-over.lit .sab-tally{font-size:15px;margin-bottom:8px}.gm .sab-over.lit .sab-lamps{margin:0 0 10px}.gm .sab-over.lit .sab-souv{gap:12px;padding:12px 14px}.gm .sab-over.lit .sab-souv p{font-size:15px;line-height:1.32}.gm .sab-over.lit .row{margin-top:8px}}',
     '@media (max-width:374px){.gm .sab-chip small{display:none}.gm .sab-cityturn em{display:none}.gm .sab-grow small{display:none}.gm .sab-ot h1{font-size:58px}}',
     '@media (min-width:600px){.gm .sab-zoom{position:fixed;right:16px;bottom:calc(var(--dock) + 14px)}.gm .sab-goal{flex-wrap:wrap}.gm .sab-coach,.gm .sab-npgoal{right:auto;width:min(520px,calc(100% - 20px))}.gm .sab-over{align-items:center;padding:24px}.gm .sab-card{margin:auto;border-radius:30px;padding:28px}.gm .sab-cardart,.gm .sab-panelart{width:calc(100% + 56px);margin:-28px -28px 20px;height:230px}.gm #sab-turn{width:300px}.gm.novidya #sab-turn{width:300px}.gm .sab-cbar{left:auto}.gm .sab-dhandle{flex:none;min-width:104px}.gm .sab-grow{flex:none;min-width:190px}.gm .sab-cityturn{flex:none;min-width:230px}.gm .sab-calllist{left:10px;right:auto;bottom:auto;top:calc(var(--bar) + 10px);width:400px;border-radius:28px}.gm .sab-grow b .lng,.gm .sab-grow small .lng{display:inline}.gm .sab-over.open .sab-card{grid-template-rows:minmax(280px,42vh) auto}.gm .sab-ot h1{font-size:104px}.gm .sab-lampmap{grid-template-columns:1fr 1.2fr}.gm .sab-lamps i{width:32px;height:32px}}',
-    '@media (max-height:520px){.sab-wrap.gm{--bar:62px;--dock:calc(72px + var(--safe))}.gm .sab-bar,.gm .sab-ctop{flex-wrap:nowrap;align-content:center;padding:7px 10px}.gm .sab-bar .sab-res,.gm .sab-ctop .sab-cityres{order:0;flex:0 0 auto;display:flex}.gm .sab-chip small{display:none}.gm .sab-coach{right:auto;width:360px;bottom:calc(10px + var(--safe))}.gm .sab-npgoal{right:auto;width:330px;bottom:calc(10px + var(--safe));min-height:62px}.gm .sab-goal{display:none}.gm #sab-turn{width:210px;min-height:62px}.gm.novidya #sab-turn{width:210px}.gm .sab-tabs{left:auto;right:228px}.gm .sab-tab{min-height:62px}.gm .sab-npgoal .face{width:40px;height:40px}.gm .sab-npgoal i{white-space:nowrap}.gm .sab-advisebtn{min-height:62px}.gm .sab-zoom{position:fixed;right:10px;bottom:auto;top:calc(var(--bar) + 10px)}.gm .sab-cbar{left:auto;width:auto}.gm .sab-dhandle,.gm .sab-grow,.gm .sab-cityturn .sab-act{min-height:62px}.gm .sab-cityturn{min-width:150px}.gm .sab-over{padding:14px}.gm .sab-card.pic{display:flex;max-width:780px;padding:0;overflow:hidden}.gm .sab-card.pic .sab-cbody{flex:1;min-width:0;overflow:auto;scrollbar-width:none;padding:22px}.gm .sab-card.pic .sab-cardart,.gm .sab-card.pic .sab-panelart{flex:0 0 36%;width:36%;height:auto;min-height:0;margin:0;border-radius:0}.gm .sab-over.open .sab-card{grid-template-columns:.8fr 1fr;grid-template-rows:auto}.gm .sab-ot h1{font-size:60px}.gm .sab-drawer .sab-tile{min-height:140px}.gm .sab-tile .art{height:56px}.gm .sab-tile .art img{max-height:56px}.gm .sab-tray{right:232px;padding:10px 12px calc(10px + var(--safe));border-radius:0 28px 0 0}.gm .sab-now{position:fixed;right:10px;bottom:calc(82px + var(--safe))}.gm .sab-tray .sab-who{display:flex;align-items:center;gap:12px;min-height:46px;padding-right:52px}.gm .sab-tray .sab-who b{font-size:24px}.gm .sab-tray .sab-who span{margin:0;font-size:14px;white-space:nowrap}.gm .sab-tray .sab-enter{order:0;flex:2 1 220px;min-height:64px;padding:6px 12px 6px 6px;font-size:18px}.gm .sab-tray .sab-act{min-height:64px;padding:6px 4px;flex:1 1 74px}.gm .sab-tray .sab-act .sab-tico{display:none}.gm .sab-tray .sab-act.sq{top:6px;right:8px;flex:none}.gm.picked #sab-turn{display:block}.gm .iskit .sab-cam{padding:90px 150px 110px}.gm .sab-calllist{left:10px;right:auto;bottom:auto;top:calc(var(--bar) + 8px);width:380px;max-height:calc(100% - var(--bar) - 16px);border-radius:28px}}',
+    '@media (max-height:520px){.sab-wrap.gm{--bar:62px;--dock:calc(72px + var(--safe))}.gm .sab-bar,.gm .sab-ctop{flex-wrap:nowrap;align-content:center;padding:7px 10px}.gm .sab-bar .sab-res,.gm .sab-ctop .sab-cityres{order:0;flex:0 0 auto;display:flex}.gm .sab-chip small{display:none}.gm .sab-coach{right:auto;width:360px;bottom:calc(10px + var(--safe))}.gm .sab-npgoal{right:auto;width:330px;bottom:calc(10px + var(--safe));min-height:62px}.gm .sab-goal{display:none}.gm #sab-turn{width:210px;min-height:62px}.gm.novidya #sab-turn{width:210px}.gm .sab-tabs{left:auto;right:228px}.gm .sab-tab{min-height:62px}.gm .sab-npgoal .face{width:40px;height:40px}.gm .sab-npgoal i{white-space:nowrap}.gm .sab-advisebtn{min-height:62px}.gm .sab-zoom{position:fixed;right:10px;bottom:auto;top:calc(var(--bar) + 10px)}.gm .sab-cbar{left:auto;width:auto}.gm .sab-dhandle,.gm .sab-grow,.gm .sab-cityturn .sab-act{min-height:62px}.gm .sab-cityturn{min-width:150px}.gm .sab-over{padding:14px}.gm .sab-card.pic{display:flex;max-width:780px;padding:0;overflow:hidden}.gm .sab-card.pic .sab-cbody{flex:1;min-width:0;overflow:auto;scrollbar-width:none;padding:22px}.gm .sab-card.pic .sab-cardart,.gm .sab-card.pic .sab-panelart{flex:0 0 36%;width:36%;height:auto;min-height:0;margin:0;border-radius:0}.gm .sab-over.lit .sab-card{display:grid;grid-template-columns:minmax(250px,.8fr) 1fr;grid-template-rows:auto auto auto auto;gap:0 26px;align-content:center;align-items:center;max-width:820px}.gm .sab-over.lit .sab-card>*{grid-column:1;margin-bottom:6px}.gm .sab-over.lit .sab-flame{width:120px;margin:0 auto 6px}.gm .sab-over.lit h3{font-size:40px}.gm .sab-over.lit .sab-card>.sab-souv{grid-column:2;grid-row:1/span 2;margin:0}.gm .sab-over.lit .sab-card>.row{grid-column:2;grid-row:3;margin:10px 0 0}.gm .sab-over.lit .sab-card>.sab-coinline{grid-column:2;grid-row:4;margin:8px 0 0}.gm .sab-over.lit .sab-card>.sab-know{grid-column:2;margin:0}.gm .sab-over.open .sab-card{grid-template-columns:.8fr 1fr;grid-template-rows:auto}.gm .sab-ot h1{font-size:60px}.gm .sab-drawer .sab-tile{min-height:140px}.gm .sab-tile .art{height:56px}.gm .sab-tile .art img{max-height:56px}.gm .sab-tray{right:232px;padding:10px 12px calc(10px + var(--safe));border-radius:0 28px 0 0}.gm .sab-now{position:fixed;right:10px;bottom:calc(82px + var(--safe))}.gm .sab-tray .sab-who{display:flex;align-items:center;gap:12px;min-height:46px;padding-right:52px}.gm .sab-tray .sab-who b{font-size:24px}.gm .sab-tray .sab-who span{margin:0;font-size:14px;white-space:nowrap}.gm .sab-tray .sab-enter{order:0;flex:2 1 220px;min-height:64px;padding:6px 12px 6px 6px;font-size:18px}.gm .sab-tray .sab-act{min-height:64px;padding:6px 4px;flex:1 1 74px}.gm .sab-tray .sab-act .sab-tico{display:none}.gm .sab-tray .sab-act.sq{top:6px;right:8px;flex:none}.gm.picked #sab-turn{display:block}.gm .iskit .sab-cam{padding:90px 150px 110px}.gm .sab-calllist{left:10px;right:auto;bottom:auto;top:calc(var(--bar) + 8px);width:380px;max-height:calc(100% - var(--bar) - 16px);border-radius:28px}}',
     '@media (max-width:1180px){.sab-wrap:not(.gm) .sab-tab span{display:none}.sab-wrap:not(.gm) .sab-tab{padding:0 12px}.sab-wrap:not(.gm) .sab-chip small{display:none}}',
     '@media (max-width:1080px){.sab-wrap:not(.gm) .sab-realm{display:none}.sab-wrap:not(.gm) .sab-grow .gl{min-width:120px}}',
     /* still: every end state, and nothing on its way there */
@@ -3048,7 +3050,7 @@
          joins — and the keepsake from the place. What the age leaves behind is one tap further. */
       showOverlay(flameSVG() +
         '<h3>The lamp is lit</h3>' +
-        '<p class="sab-tally"><b>' + esc(ch.title) + '</b> · lamp ' + ch.n + ' of ' + CAMP.chapters.length + (good ? ' · ☆ in good time' : '') +
+        '<p class="sab-tally"><b>' + esc(ch.title) + '</b> · lamp ' + ch.n + ' of ' + CAMP.chapters.length + (good ? ' · <span style="white-space:nowrap">☆ in good time</span>' : '') +
           '<br>' + right + ' of ' + rset.length + ' riddles right first time · ' + (G.t + 1) + ' turns</p>' +
         lampRow(ch.n) +
         (sv ? '<div class="sab-souv"><div class="sab-souvart" aria-hidden="true"><img src="' + (artOf(sv.site) || '') + '" alt=""></div><div>' +
@@ -5638,6 +5640,8 @@
         var re = box('.sab-realm'), co = box('.sab-coach'), tn = box('#sab-turn');
         if (re || co) I.l = Math.max(re ? re.right : 0, co ? co.right : 0) - sr.left + 14;
         if (tn) I.r = sr.right - tn.left + 14;
+        /* what is happening is told down the right side: its column is kept clear whether or not it is up now */
+        I.r = Math.max(I.r, Math.min(300, sr.width * .2) + 16 + 12);
         return I;
       }
       ['#sab-turn', '#sab-tabs', '.sab-coach', '#sab-sheet'].forEach(function (q) {
@@ -5741,13 +5745,16 @@
       var b = revealedBox();
       zoomTo((b.x1 - b.x0) > 520 ? 1 : 2);
     }
-    var rsTm = null;
+    var rsTm = null, rsW = W.innerWidth;
     function onResize() {
       clearTimeout(rsTm);
       rsTm = setTimeout(function () {
         if (dead) return;
         var was = gw, wasM = gm; gwSet();
-        if (was !== gw || wasM !== gm) zoomTo(zlevel); else { vzClamp(); vzApply(); }
+        /* a new width is a new screen, and the map is fitted to it; a phone's address bar sliding
+           away only changes the height, and the map must not move for that */
+        var wide = Math.abs(W.innerWidth - rsW) > 2; rsW = W.innerWidth;
+        if (was !== gw || wasM !== gm || (gw && wide && zlevel)) zoomTo(zlevel); else { vzClamp(); vzApply(); }
       }, 200);
     }
     W.addEventListener('resize', onResize);
@@ -7236,6 +7243,11 @@
       if (!v || !pl) return;
       v.scrollLeft = pl.offsetLeft + pl.offsetWidth * p[0] / 100 - v.clientWidth / 2;
       v.scrollTop = pl.offsetHeight * p[1] / 100 - v.clientHeight * .45;
+      /* and every place to build is up out of the buttons, as far as the painting allows */
+      var bar = D.querySelector('.sab-cbar'), goal = D.querySelector('.sab-npgoal'), vt = v.getBoundingClientRect().top, lo = 0, hi = 1e9;
+      [].forEach.call(pl.querySelectorAll('.sab-plot'), function (x) { var r = x.getBoundingClientRect(); lo = Math.max(lo, r.bottom); hi = Math.min(hi, r.top); });
+      var clear = Math.min(bar ? bar.getBoundingClientRect().top : 1e9, gm && goal ? goal.getBoundingClientRect().top : 1e9) - 10;
+      if (lo > clear && hi < 1e9) v.scrollTop += Math.min(lo - clear, Math.max(0, hi - vt - 8));
     }
     function camFollow() {
       var v = kitView(), pl = city && !kitOn(city) && D.querySelector('#sab-view .sab-plate'); if (!v || !pl) return;

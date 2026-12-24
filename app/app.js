@@ -29,7 +29,8 @@
     saveHouse: function (h) { try { localStorage.setItem(this.HOUSE, JSON.stringify(h)); } catch (e) {} },
     kidKey: function (base, id) { id = id || this.house().active; return id === 'k1' ? base : base + '.' + id; },
     /* every key a child owns, so removing a child removes all of them */
-    KID_KEYS: ['bi_v1', 'india.sabhyata.v2', 'india.rangoli.lvl', 'india.gyanpati.v1', 'india.ludo.v1'],
+    KID_KEYS: ['bi_v1', 'india.sabhyata.v2', 'india.rangoli.lvl', 'india.gyanpati.v1', 'india.ludo.v1',
+      'carrom.gattu', 'carrom.matches', 'carrom.pulled', 'carrom.slid', 'pz.gattu', 'pz.open', 'pz.coached'],
     kids: function () {
       var h = this.house(), self = this;
       return h.order.map(function (id) {
@@ -6317,7 +6318,7 @@
     gyanpati:    { sub: 'the quiz ladder, easy to hard' },
     shabd:       { sub: 'words in your family’s language' },
     ludo:        { sub: 'race four tokens home' },
-    carrom:      { sub: 'flick, aim and pocket' },
+    carrom:      { sub: 'slide, pull back and pocket' },
     pallanguzhi: { sub: 'sow the shells, count ahead' }
   };
   /* ONE IN, ONE OUT (games spec §3.1): at most 13 cards, in these groups. A slot [new, old] shows

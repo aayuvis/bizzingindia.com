@@ -2982,7 +2982,7 @@
         }).join('') + '</div>', 'ask');
     }
     /* Mithu himself, as the app draws him everywhere */
-    function mithuFace(px) { return '<div class="sab-mface" style="width:' + px + 'px"><img src="art/mithu.png" alt=""></div>'; }
+    function mithuFace(px) { return '<div class="sab-mface" style="width:' + px + 'px"><img src="art/mithu.webp" alt=""></div>'; }
     function campAnswer(rid, pick) {
       var r = riddleById(rid); if (!r || G.camp.asked[rid]) return;
       var right = pick === r.a, rec = lampsRec();
@@ -3287,7 +3287,7 @@
       showOverlay('<div class="sab-otop">' +
           '<button class="sab-ib" data-act="go" data-v="play" aria-label="Leave Sabhyata for Play">' + ic('close', 22) + '</button>' +
           '<button class="sab-ib gx-snd" data-bz-act="sound" aria-label="' + (snd ? 'Turn sound off' : 'Turn sound on') + '">' + (si ? si[snd ? 'on' : 'off'] : ic(snd ? 'sound' : 'mute', 22)) + '</button></div>' +
-        '<div class="sab-opic"><img class="pic" src="' + (artOf(goes) || artOf(FIRST) || '') + '" alt=""><img class="mithu" src="art/mithu.png" alt=""></div>' +
+        '<div class="sab-opic"><img class="pic" src="' + (artOf(goes) || artOf(FIRST) || '') + '" alt=""><img class="mithu" src="art/mithu.webp" alt=""></div>' +
         '<div class="sab-ot"><h1>Sabhyata</h1>' +
         '<p class="one">India sleeps under a grey mist that makes the land forget. Wake it, lamp by lamp. Nothing is ever conquered here — only reached.</p>' +
         '<div class="sab-modes">' + cont + camp + '</div>' +
@@ -6140,7 +6140,7 @@
       var av = D.getElementById('sab-advise');
       if (av) {
         var ad = advise();
-        patch(av, '<img class="face" src="art/mithu.png" alt=""><span class="tx"><b class="sab-doit">' + esc(ad.label) + '</b>' + esc(ad.why) + '</span><span class="ar">' + ic('next', 24) + '</span>');
+        patch(av, '<img class="face" src="art/mithu.webp" alt=""><span class="tx"><b class="sab-doit">' + esc(ad.label) + '</b>' + esc(ad.why) + '</span><span class="ar">' + ic('next', 24) + '</span>');
         av.setAttribute('data-go', ad.go || '');
         av.setAttribute('aria-label', 'Mithu: ' + ad.why + ' Press to ' + ad.label.toLowerCase() + '.');
       }
@@ -6993,7 +6993,7 @@
           '<span class="z">' + Math.round((G.kitZ || 1) * 100) + '%</span></div>' : '';
       var gp = goalParts(), ad = advise();
       /* MITHU COMES IN TOO: his one next step, and the tap that does it */
-      var mithuBtn = '<button class="sab-npgoal" data-sab-act="advise" aria-label="Mithu: ' + esc(ad.why) + '"><img class="face" src="art/mithu.png" alt="">' +
+      var mithuBtn = '<button class="sab-npgoal" data-sab-act="advise" aria-label="Mithu: ' + esc(ad.why) + '"><img class="face" src="art/mithu.webp" alt="">' +
           '<span class="tx"><b>' + esc(ad.label) + '</b><i>🪔 ' + gp.lamps + (gp.katha ? ' · 📜 ' + gp.katha : '') + (gp.roads ? ' · 🛤 ' + gp.roads : '') +
           (G.goal && !G.goal.met && !G.camp ? ' · ⏳ ' + Math.max(0, G.goal.due - G.t) + ' turns' : '') + '</i></span>' + ic('next', 24) + '</button>';
       /* hearth smoke and a cart on the street — the town breathes */

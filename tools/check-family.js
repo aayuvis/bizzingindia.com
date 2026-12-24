@@ -17,6 +17,7 @@
                 exactly the one thing it can do — Wear, Wearing, its printed price, or nothing
                 with the reason why; Wear by touch and by keys; ☰ Medals is the Medals tab;
                 Print my cards prints only what is the child's own; nothing sideways on a phone
+     keys       every key an engine keeps for a child is on the Store's list (backup, removal)
      dropins    the family's shared files in app/family/ are
                 byte for byte the ones recorded in tools/lib/family-dropins.json — and, where
                 Bizzing_Schedule is checked out beside this repo, byte for byte its integration/
@@ -354,6 +355,21 @@ check('seam', 'storage goes through the Store seam; v1 walks up; a newer profile
 /* ------------------------------------------------------------------ dropins (family standard §1, §6a) */
 const crypto = require('crypto');
 const DROPINS = require('./lib/family-dropins.json');
+check('keys', 'every key a game keeps for a child is on the Store\'s list, so a backup carries it and removing the child removes it', async () => {
+  const src = fs.readFileSync(path.join(APP, 'app.js'), 'utf8'), list = (src.match(/KID_KEYS: \[([^\]]+)\]/) || [])[1];
+  if (!list) throw new Error('KID_KEYS is not in app.js');
+  const known = new Set([...list.matchAll(/'([^']+)'/g)].map(m => m[1])), found = new Map();
+  for (const f of fs.readdirSync(APP).filter(f => /^(games.*|saga|sabhyata|stage)\.js$/.test(f))) {
+    const t = fs.readFileSync(path.join(APP, f), 'utf8');
+    if (!/kidSet/.test(t)) continue;
+    /* a key is written either as a literal in the engine's little store, or as the file's one *KEY constant */
+    for (const m of t.matchAll(/\b(?:store|st|mem)\.set\('([^']+)'|kidSet\('([^']+)'|\b\w*KEY = '([^']+)'/g)) found.set(m[1] || m[2] || m[3], f);
+  }
+  if (found.size < 8) throw new Error('only ' + found.size + ' keys found in the engines: the reader no longer sees them');
+  const lost = [...found].filter(([k]) => !known.has(k)).map(([k, f]) => k + ' (' + f + ')');
+  if (lost.length) throw new Error('kept for a child but not on the list: ' + lost.join(', '));
+});
+
 check('dropins', 'the family\'s shared files are its own, byte for byte', async () => {
   const sha = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
   const here = f => path.join(APP, 'family', f);

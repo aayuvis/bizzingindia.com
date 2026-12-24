@@ -370,7 +370,7 @@ check('again', 'up to three this child missed last time come first, and only thi
   if ((await p.evaluate(() => document.querySelector('.nk-q').textContent)) !== 'Teesta') throw new Error('the river missed last time did not come first');
 });
 
-check('reports', 'every report has a label, a door and a set among 36', async ({ p }) => {
+check('reports', 'every report has a label, a door and a set among 36 — and a river, whose names were on the map, finds nothing new (`set: false`)', async ({ p }) => {
   const sets = await p.evaluate(() => Object.keys(window.IND_GEO.states).filter(c => c !== 'DN'));
   if (sets.length !== 36) throw new Error('the places in the long count are ' + sets.length + ', not 36');
   for (const level of [1, 2, 3, 4, 5]) {
@@ -378,7 +378,7 @@ check('reports', 'every report has a label, a door and a set among 36', async ({
     for (let i = 0; i < 2; i++) { for (const c of await p.evaluate(() => window.__want())) await tapCode(p, c); await aage(p); }
     for (const a of (await rec(p)).answers) {
       if (!a.right) throw new Error(`L${level}: ${a.id} tapped right was reported wrong`);
-      if (!a.label || !/^#\/state\/[A-Z]{2}$/.test(a.door || '') || !sets.includes(a.set)) throw new Error(`L${level}: ${JSON.stringify(a)}`);
+      if (!a.label || !/^#\/state\/[A-Z]{2}$/.test(a.door || '') || (level === 5 ? a.set !== false : !sets.includes(a.set))) throw new Error(`L${level}: ${JSON.stringify(a)}`);
     }
   }
   await mount(p, { level: 3, scope: { mode: 'clue', set: ['DN'] } });

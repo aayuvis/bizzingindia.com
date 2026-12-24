@@ -47,7 +47,7 @@ const STAGE = `<!doctype html><html><head><meta charset="utf-8"><meta name="view
   var KV = {};
   window.IND_STORE = { kidGet: function (k) { return k in KV ? KV[k] : null; }, kidSet: function (k, v) { KV[k] = String(v); } };
   window.BI = { Store: { kids: function () { return [{ id: 'k1', name: 'Asha', buddy: 'pt_rabbit', active: true }, { id: 'k2', name: 'Ravi', buddy: 'pt_monkey', active: false }]; } }, S: { name: 'Asha', buddy: 'pt_rabbit' } };
-  window.IND_ART_SRC = function (id) { return id === 'gattu' ? 'art/gattu.png' : /^pt_|^mor$/.test(id) ? 'art/av/' + id + '.webp' : ''; };
+  window.IND_ART_SRC = function (id) { return id === 'gattu' ? 'art/gattu.webp' : /^pt_|^mor$/.test(id) ? 'art/av/' + id + '.webp' : ''; };
   window.IND_BUDDY_TIER = function (id) { return /^pt_/.test(id) ? 'tales' : 'people'; };
   window.__said = [];
   try { window.speechSynthesis.speak = function (u) { window.__said.push(u.text); }; } catch (e) {}

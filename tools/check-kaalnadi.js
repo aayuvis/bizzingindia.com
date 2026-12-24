@@ -160,11 +160,14 @@ check('titles', 'every dealt moment: a picture that exists, a title in the data\
     const g = window.IND_GAMES.find(x => x.id === 'kaalnadi'), S = g.engine.cardSet(), E = {}, bad = [], urls = [];
     window.IND_ITIHAAS.eras.forEach(e => { E[e.id] = e; });
     const flat = s => String(s).toLowerCase().replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
+    /* the narrowest card there is: a landmark beside the river on a 360px phone (105px of words, at 13px) */
+    const cx = document.createElement('canvas').getContext('2d'); cx.font = '900 13px "Hanken Grotesk"';
+    const rows = t => { let n = 1, at = 0; t.split(' ').forEach(w => { const x = cx.measureText(w).width; if (at && at + 3.5 + x > 105) { n++; at = x; } else at += (at ? 3.5 : 0) + x; }); return n; };
     const LITTLE = /^(the|a|an|of|at|on|in|is|its|it|by|to|from|and|for)$/;
     S.cards.forEach(c => {
       if (!c.pic) return;
       const era = flat(JSON.stringify(E[c.era])), pic = g.engine.picURL(c), stems = era.replace(/[^a-zà-ÿā-ž']+/g, ' ').split(' ');
-      if (!c.title || c.title.length > 38) bad.push(c.id + ' title: ' + c.title);
+      if (!c.title || rows(c.title) > 3) bad.push(c.id + ' its title is ' + rows(c.title || '') + ' lines on a small card: ' + c.title);
       if (/\d|\b(bce|ce|century|centuries|years?)\b/i.test(c.title)) bad.push(c.id + ' its title gives the date away: ' + c.title);
       flat(c.title).replace(/[^a-zà-ÿā-ž' ]+/g, ' ').split(' ').forEach(w => {
         w = w.replace(/'s$|'$/, ''); if (!w || LITTLE.test(w)) return;
@@ -430,6 +433,7 @@ check('fits', 'five screens (a phone on its side among them), every level: nothi
     return out.map(x => tag + ': ' + x);
   }, tag);
   let bad = [], n = 0;
+  fs.rmSync(path.join(SHOTS, 'fits.txt'), { force: true });
   for (const [w, h] of [[360, 640], [390, 844], [820, 1180], [1280, 800], [844, 390]]) {
     await p.setViewportSize({ width: w, height: h });
     for (let L = 1; L <= 5; L++) {

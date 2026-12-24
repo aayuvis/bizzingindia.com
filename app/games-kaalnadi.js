@@ -82,7 +82,7 @@
     'sultanate-mughal.2': ['Babur begins the Mughal line', 'writes honestly about all of it in his diary', 'sab/vidya-chahbagh', 'a garden in four parts'],
     'sultanate-mughal.3': ['Akbar hosts his debates', 'asked scholars of every faith to argue in front of him', 'story/ab-shorter-line', 'Akbar’s court'],
     'sultanate-mughal.4': ['Craftsmen raise the Taj Mahal', 'white marble that changes colour with the light', 'ct/agra', 'the Taj Mahal'],
-    'marathas-sikhs.0': ['Guru Nanak begins the line of Gurus', 'a kitchen where everyone eats together', 'story/sk-langar-akbar', 'a langar'],
+    'marathas-sikhs.0': ['The line of Gurus begins', 'a kitchen where everyone eats together', 'story/sk-langar-akbar', 'a langar'],
     'marathas-sikhs.1': ['Lachit turns back a fleet', 'On the Brahmaputra at Saraighat', 'draw/saraighat', 'boats on the Brahmaputra'],
     'marathas-sikhs.2': ['Shivaji is crowned', 'built a state from mountains the empires could not hold', 'draw/raigad', 'a hill fort'],
     'marathas-sikhs.3': ['The Khalsa is founded', 'Guru Gobind Singh founds the Khalsa at Anandpur', 'draw/khanda', 'the Khanda'],
@@ -169,10 +169,10 @@
     /* stepping stones, and the places a moment can go */
     '.kn-stone{display:grid;place-items:center;border:0;padding:0;border-radius:50%;background:var(--kst);box-shadow:0 5px 0 var(--kste);color:#14161A;font:900 22px/1 var(--display);z-index:2;transition:transform .15s,background-color .15s}',
     'button.kn-stone{cursor:pointer;z-index:6}button.kn-stone:after{content:"";width:34%;height:34%;border-radius:50%;background:#14161A;opacity:.9}',
-    'button.kn-stone:hover,.kn-stone.hot{background:var(--k1);transform:scale(1.14)}',
+    '@media (hover:hover){button.kn-stone:hover{background:var(--k1);transform:scale(1.14)}}.kn-stone.hot{background:var(--k1);transform:scale(1.14)}',
     '.kn-stone.set{background:var(--k1)}',
     '.kn-zone{display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:26px;background:var(--soft);color:var(--gi);font:900 var(--zf,30px)/1 var(--display);letter-spacing:-.03em;cursor:pointer;z-index:2;transition:background-color .15s,color .15s}',
-    '.kn-zone svg{width:1em;height:1em;flex:none}.kn-zone:hover,.kn-zone.hot{background:var(--k1);color:#14161A}',
+    '.kn-zone svg{width:1em;height:1em;flex:none}@media (hover:hover){.kn-zone:hover{background:var(--k1);color:#14161A}}.kn-zone.hot{background:var(--k1);color:#14161A}',
     '.kn-slot{border-radius:22px;background:var(--soft);z-index:1}.kn-slot.hot{background:var(--k1)}',
     '.kn-end{z-index:2;font:800 14px/1.05 var(--body);color:var(--gi);text-align:center;pointer-events:none}',
     '.kn-pal{z-index:7;left:0;top:0;pointer-events:none;transform:translate(var(--x),var(--y));transition:transform .5s cubic-bezier(.3,.8,.3,1)}.kn-pal .gx-pal{display:block;height:100%}',
@@ -393,7 +393,8 @@
           used[f.id] = 1;
           out.push({ kind: 'place', focus: f, key: f, marks: marks.slice(), order: inTime(marks.concat([f])), id: 'kn3:' + f.id });
           marks = inTime(marks.concat([f]));
-          if (i !== 6 && marks.length > 5) { var drop = shuffle(marks.filter(function (m) { return m !== f; }))[0]; marks = marks.filter(function (m) { return m !== drop; }); }
+          /* the last one has six moments standing, where there is room for six pictures */
+          if ((i !== 6 || ST.room().h < 600) && marks.length > 5) { var drop = shuffle(marks.filter(function (m) { return m !== f; }))[0]; marks = marks.filter(function (m) { return m !== drop; }); }
         }
       }
       if (L === 4) {
@@ -583,7 +584,7 @@
       KN.phase = 'ask'; KN.item = it; KN.retry = !!it.retry;
       ST.progress(k, total); ST.mood('');
       dropAll('.kn-stone,.kn-zone,.kn-slot,.kn-foot,.kn-end,.kn-hand');
-      var extra = it.retry ? 'One more go at this one' : '';
+      var extra = it.retry && !(it.kind === 'place' && room.h < 600) ? 'One more go at this one' : '';   /* on a small phone the river needs the line */
       if (it.kind === 'first') {
         only(it.cards); it.cards.forEach(function (c, i) { pickable(put(c), i, c); });
         ask(it.cards.length > 2 ? 'Three now. Which came first?' : 'Which came first?', extra);
@@ -741,7 +742,7 @@
     function layPlace(w, h, top, tall, it) {
       var n = it.marks.length, A = h - top - 8, posts = [], c = el(it.focus), i, P, r;
       if (tall) {
-        var hh = Math.min(200, Math.max(92, A * .19)), L = A - hh - 14, cx = w / 2, rw = Math.min(110, Math.max(58, w * .17)); r = Math.min(70, Math.max(46, w * .13)); P = (L - r - 4) / n;
+        var hh = Math.min(200, Math.max(h < 600 ? 84 : 92, A * .19)), L = A - hh - 14, cx = w / 2, rw = Math.min(110, Math.max(58, w * .17)); r = Math.min(70, Math.max(46, w * .13)); P = (L - r - 4) / n;
         var lw = Math.min(w / 2 - rw / 2 - 12, 300), y0 = top + 2 + r / 2;
         it.marks.forEach(function (m, i) {
           var y = y0 + (i + .5) * P, ch = Math.min(2 * P - 12, (2.5 * P + r / 2 - 12) / 1.5, lw * 1.1), ty = Math.max(top, Math.min(top + L - ch, y - ch / 2)), left = i % 2 === 0;

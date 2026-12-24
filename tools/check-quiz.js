@@ -754,6 +754,32 @@ check('phone', 'at 390×844 the start button is on the first screen, above the t
   }
 }, { vp: PHONE });
 
+check('perch', 'Mithu — the drawing itself, not his picture\'s square — sits in his place and never on the words beside him', async ({ p }) => {
+  await p.evaluate(() => window.BI.go('game', 'shabd'));
+  await p.waitForSelector('[data-gmh="start"]', { timeout: 20000 }); await p.waitForTimeout(300); await p.click('[data-gmh="start"]');
+  const see = () => p.evaluate(async () => {
+    const im = document.querySelector('.sw-mithu img'); await im.decode();
+    const c = document.createElement('canvas'), n = 128; c.width = c.height = n; const g = c.getContext('2d'); g.drawImage(im, 0, 0, n, n);
+    const d = g.getImageData(0, 0, n, n).data; let x0 = n, y0 = n, x1 = 0, y1 = 0;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (d[(y * n + x) * 4 + 3] > 60) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
+    const r = im.getBoundingClientRect(), k = [r.width / n, r.height / n], b = { l: r.left + x0 * k[0], t: r.top + y0 * k[1], r: r.left + x1 * k[0], b: r.top + y1 * k[1] };
+    const q = document.querySelector('.sw-perch').getBoundingClientRect(), out = [];
+    if (Math.abs((b.l + b.r) / 2 - (q.left + q.right) / 2) > 8 || b.t < q.top - 8 || b.b > q.bottom + 8) out.push('he is drawn at ' + [b.l, b.t, b.r, b.b].map(Math.round) + ' for a place at ' + [q.left, q.top, q.right, q.bottom].map(Math.round));
+    const w = document.querySelector('.sw-home p');
+    if (w) { const g = document.createRange(); g.selectNodeContents(w); for (const z of g.getClientRects()) if (z.left < b.r - 2 && z.right > b.l + 2 && z.top < b.b - 2 && z.bottom > b.t + 2) { out.push('he covers "' + w.textContent + '"'); break; } }
+    return { out, home: !!w };
+  });
+  let home = false; const bad = new Set();
+  for (let i = 0; i < 60 && !home; i++) {
+    await p.waitForFunction(() => { const s = document.getElementById('gamehost').__shState; return s && (s.phase !== 'ask' || document.querySelector('.sw-perch')); }, null, { timeout: 8000 });
+    if (await p.evaluate(() => document.getElementById('gamehost').__shState.phase === 'ask')) { await p.waitForTimeout(120); const r = await see(); r.out.forEach(x => bad.add(x)); home = r.home; }
+    await p.evaluate(() => { const a = document.querySelector('.gm-aage'); if (a) return a.click(); const o = document.querySelector('#gamehost .sw-opt:not([disabled])'); if (o && !document.querySelector('.sw-home')) o.click(); });
+    await p.waitForTimeout(160);
+  }
+  if (!home) throw new Error('the matching round was never reached');
+  if (bad.size) throw new Error([...bad].slice(0, 3).join(' · '));
+}, { vp: PHONE });
+
 (async () => {
   const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
   const { chromium } = require('playwright');

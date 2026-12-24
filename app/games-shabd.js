@@ -44,7 +44,7 @@
 
     /* MITHU: he waits on his perch, and goes to the right card himself */
     '.sw-perch{width:76px;height:138px}.sw-wrap.wide .sw-perch{width:132px;height:238px}.sw-wrap.side .sw-perch{width:62px;height:112px}',
-    '.sw-mithu{position:absolute;left:0;top:0;z-index:6;pointer-events:none;transform-origin:0 0;transition:transform .44s cubic-bezier(.3,.8,.35,1)}.sw-mithu span{display:block;height:100%}.sw-mithu img{height:100%;width:auto;display:block}',
+    '.sw-mithu{position:absolute;left:0;top:0;z-index:6;pointer-events:none;transform-origin:0 0;transition:transform .44s cubic-bezier(.3,.8,.35,1)}.sw-mithu span{display:block;height:100%}.sw-mithu img{height:114.286%;width:auto;max-width:none;display:block;margin:-16.13% 0 0 -52.82%}',   /* the picture is a 512 square with Mithu in the 248×448 of it from 131,40: the margins put him, not the square, in his box */
     '.sw-mithu span.hop{animation:sw-hop .46s cubic-bezier(.3,.6,.4,1)}@keyframes sw-hop{0%,100%{transform:none}45%{transform:translateY(-34%) rotate(-6deg)}}',
     '.sw-mithu span.say{animation:sw-say .34s ease-in-out 3}@keyframes sw-say{0%,100%{transform:none}50%{transform:rotate(3deg) translateY(-3%)}}',
 

@@ -346,7 +346,7 @@ check('report', 'each item goes to the host with the tale\'s name, its page and 
   for (let L = 1; L <= 5; L++) {
     await mount(p, { level: L }); await playOut(p, n => n % 2 === 0); await waitPhase(p, ['done'], 2500);
     for (const x of await p.evaluate(() => window.__ans)) { const sid = String(x.door).slice(8);   /* only a tale put back in order (L1, L2) joins "tales put back together" */
-      if (!tales[sid] || x.set !== (L < 3 ? sid : false) || x.label !== tales[sid] || x.door !== '#/story/' + sid || !x.skill || !x.id.startsWith('kc' + L + ':' + sid)) throw new Error('L' + L + ': ' + JSON.stringify(x));
+      if (!tales[sid] || x.set !== (L < 3 ? sid : false) || x.label !== tales[sid] || x.door !== '#/story/' + sid || !x.skill || !x.id.startsWith('kc' + L + ':' + sid)) throw new Error('L' + L + ': ' + JSON.stringify(x)); }
   }
   await p.evaluate(h => { location.hash = h; }, '#/story/' + Object.keys(tales)[0]); await p.waitForTimeout(400);
   if (!(await p.evaluate(t => document.body.innerText.includes(t), Object.values(tales)[0]))) throw new Error('the door does not open the tale');

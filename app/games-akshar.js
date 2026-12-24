@@ -547,7 +547,7 @@
         tilesEl.style.gridTemplateColumns = 'repeat(' + g.c + ',minmax(0,1fr))'; tilesEl.style.gridTemplateRows = 'repeat(' + g.r + ',minmax(0,1fr))';
         tilesEl.lastElementChild.style.gridColumn = g.empty ? 'span ' + (g.empty + 1) : '';
       }
-      var sr = bare ? { width: Wd, height: H } : slate.getBoundingClientRect(), ms = Math.round(Math.max(58, Math.min(sr.height * (full ? 0.24 : 0.4), sr.width * (wide && !full && /^(odd|hear|pair)$/.test(kind) ? 0.44 : 0.27), 190)));
+      var sr = bare ? { width: Wd, height: H } : slate.getBoundingClientRect(), ms = Math.round(Math.max(58, Math.min(sr.height * (full ? 0.24 : 0.4), sr.width * (wide && !full && /^(odd|hear|pair)$/.test(kind) ? 0.44 : !wide && !full && kind === 'matra' ? 0.2 : 0.27), 190)));
       root.style.setProperty('--ms', ms + 'px'); root.style.setProperty('--mr', Math.round(ms * 0.82) + 'px');
       root.style.setProperty('--hs', Math.round(Math.max(76, Math.min(sr.height * 0.42, sr.width * 0.28, 170))) + 'px'); root.style.setProperty('--bs', Math.round(Math.min(sr.height * 0.3, sr.width * 0.16)) + 'px');
       root.style.setProperty('--ps', Math.round(Math.max(60, Math.min(sr.height * (full ? 0.24 : 0.3), sr.width * (full ? 0.34 : 0.3), 200))) + 'px');

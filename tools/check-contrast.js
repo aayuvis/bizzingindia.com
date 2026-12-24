@@ -55,6 +55,9 @@ const { measureView } = require('./lib/contrast');
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(base, { waitUntil: 'networkidle' });
   await skipOnboarding(p);
+  /* the feed shows one card at a time (docs/33): lay today's cards one under another, so every one is
+     measured on the ground it is drawn on, not on whatever is beside the deck */
+  await p.addStyleTag({ content: '.fd-list { display: block !important; overflow: visible !important; height: auto !important; } .fd-list > .fd-card { height: auto !important; margin-bottom: 12px !important; }' });
   /* every world opened for the audit — tester mode is a device setting and rewrites nothing */
   const worlds = await p.evaluate(() => ((window.IND_WORLDS && window.IND_WORLDS.list) || []).map(w => w.id));
   let fails = 0, artBad = 0, checked = 0;

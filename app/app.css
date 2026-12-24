@@ -335,6 +335,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tsab:hover em { background: rgba(255,255,255,.3); }
 .tsab:focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
 @supports (height: 100dvh) { .mapwrap { max-width: calc((100dvh - 224px) * 0.909); } }
+@media (min-width: 900px) { .mapwrap { max-width: calc((100vh - 274px) * 0.909); } }
 @media (max-width: 720px) { .mapwrap { max-width: calc((100dvh - 224px) * 0.909); } }
 .mapwrap { min-width: 0; }
 /* the map view gives its card less padding than the rest -- the map is the content */

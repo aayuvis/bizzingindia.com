@@ -46,7 +46,7 @@ async function main() {
 
     const m = await page.evaluate(() => {
       const svg = document.querySelector('.mapsvg');
-      const nav = document.querySelector('.tabbar, .bottomnav, nav.tabs, footer nav');
+      const nav = [document.querySelector('[data-bz=tabbar]')].filter(n => n && n.getBoundingClientRect().height)[0];
       const r = svg.getBoundingClientRect();
       const navTop = nav ? nav.getBoundingClientRect().top : window.innerHeight;
       const caps = [...document.querySelectorAll('.mapsvg .cap')];

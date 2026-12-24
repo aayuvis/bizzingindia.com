@@ -1598,10 +1598,27 @@
       if (ce) return ce;
       /* the things waiting in a city you are not standing in (you can see the bell in this one) —
          in a chapter, the goal's own parts say these, by name */
-      var L = decisionList().filter(function (x) { return !(city && x.id === city) && !(G.warn && x.id === G.warn.id); });
+      /* IN THE CITY YOU ARE IN, HE DOES THE THING (24 Dec 2026). With something waiting in two cities he
+         used to send the child from one to the other and back for ever (found by following him through the
+         long game: turn 36, Sanchi and Ajanta), because he only ever named the city they were NOT in. And
+         each thing is pointed at once a year (`mSaw`, set when his tap is pressed): a scroll left open is
+         the child's to answer, and Mithu goes on. */
+      var here = city && !G.camp && awake(city) && !isHer(city) && !(G.warn && G.warn.id === city) ? cityJobsWaiting(city) : [];
+      for (var hi = 0; hi < here.length; hi++) {
+        var hj = here[hi], hk = { Panchayat: 'quarrel', Quest: 'quest', Teacher: 'guru', 'Great one': 'hero' }[hj.name];
+        if (mSaw[city + ':' + hj.name] === G.t) continue;
+        if (hj.act === 'mon') return A(nameOf(byId[city]) + ' is ready for its great work (' + costStr(costOf(T.monCost[byId[city].era], 'monument')) + ') — lay the foundation.',
+          'mon', city, { saw: city + ':' + hj.name, label: 'Begin the monument', short: 'the monument at ' + nameOf(byId[city]) });
+        if (hj.name === 'Teacher') return A('The teacher in ' + nameOf(byId[city]) + ' has a question for you.', 'quiz', city,
+          { saw: city + ':' + hj.name, label: 'Ask the teacher', short: 'the teacher’s question' });
+        if (hk && !(openCall && openCall.id === city && openCall.k === hk && G.callAt)) return A(
+          hk === 'quest' ? 'Somebody in ' + nameOf(byId[city]) + ' is asking you something.' : hk === 'hero' ? 'A great one has come to ' + nameOf(byId[city]) + '.' : 'A quarrel is waiting for you in ' + nameOf(byId[city]) + '.',
+          'call', city, { saw: city + ':' + hj.name, k: hk, label: hk === 'quest' ? 'Hear them' : hk === 'hero' ? 'Meet them' : 'Sit the panchayat', short: hj.name.toLowerCase() + ' in ' + nameOf(byId[city]) });
+      }
+      var L = decisionList().filter(function (x) { return !(city && x.id === city) && !(G.warn && x.id === G.warn.id) && mSaw[x.id + ':go'] !== G.t; });
       if (L.length && !G.camp) return A(nameOf(byId[L[0].id]) + ' wants you — ' + L[0].why + '.',
         sysOn('city') && awake(L[0].id) && !isHer(L[0].id) ? 'city' : 'select', L[0].id,
-        { label: 'Go there', short: nameOf(byId[L[0].id]) + ' — ' + L[0].why });
+        { saw: L[0].id + ':go', label: 'Go there', short: nameOf(byId[L[0].id]) + ' — ' + L[0].why });
       /* 3 — the next lamp: hold what is fading, wake what is reached, reach what is found, find */
       var fading = SITES.filter(function (x) {
         return onMap(x) && awake(x.id) && !isHer(x.id) && G.sites[x.id].fade >= 0 && !connected(x.id);
@@ -1649,22 +1666,23 @@
       /* 3½ — THE AGE'S GOAL, part by part, before the clock runs out (owner, 9 Oct 2026) */
       if (G.goal && !G.goal.met && !G.camp) {
         var gd = ageGoalDef(G.goal.era), gneed = gd ? goalNeed(gd) : {}, ghave = goalHave(), left = G.goal.due - G.t;
-        if (gneed.water && ghave.water < gneed.water && sysOn('buildings')) {
+        if (gneed.water && ghave.water < gneed.water && sysOn('buildings') && mSaw['goal:water'] !== G.t) {
           var wc = city && kitOn(city) && !isHer(city) ? byId[city] : SITES.filter(function (x) { return onMap(x) && awake(x.id) && !isHer(x.id) && kitOn(x.id); })[0];
           if (wc) {
             if (city === wc.id) return A('The age’s goal needs water (' + ghave.water + ' of ' + gneed.water + ') — open the Water shelf and dig a well.', 'shelf', wc.id,
-              { label: 'Open Water', short: 'a well in ' + nameOf(wc) + ' · ' + left + ' turns', tab: 'water' });
+              { saw: 'goal:water', label: 'Open Water', short: 'a well in ' + nameOf(wc) + ' · ' + left + ' turns', tab: 'water' });
             return A(gd.title + ' comes in ' + left + ' turns — the realm needs ' + gneed.water + ' wells or tanks. Dig one in ' + nameOf(wc) + '.', 'city', wc.id,
               { label: 'Go in', short: 'a well in ' + nameOf(wc) + ' · ' + left + ' turns' });
           }
         }
         /* the goal asks for more grain than the stores can hold: the lid has to rise first */
-        if (gneed.grain && gneed.grain > storeCap() && sysOn('buildings')) {
-          if (sysOn('vidya') && !G.tech.plough) return A('The stores hold ' + storeCap() + ' 🌾 and ' + gd.title.toLowerCase() + ' needs ' + gneed.grain +
-            ' — learn the Plough in Vidya, and a granary can be built.', 'vidya', null, { label: 'Open Vidya', short: 'a granary · ' + left + ' turns' });
+        if (gneed.grain && gneed.grain > storeCap() && sysOn('buildings') && mSaw['goal:grain'] !== G.t) {
+          if (sysOn('vidya') && !G.tech.plough && !G.proj && TECH_BY.plough && techOpenFor(TECH_BY.plough)) return A('The stores hold ' + storeCap() + ' 🌾 and ' + gd.title.toLowerCase() + ' needs ' + gneed.grain +
+            ' — learn the Plough (' + costStr(techCost(TECH_BY.plough)) + '), and a granary can be built.', canPay(techCost(TECH_BY.plough)) ? 'learn' : 'turn', null,
+            { t: 'plough', label: canPay(techCost(TECH_BY.plough)) ? 'Begin the Plough' : 'Agla Saal', short: 'a granary · ' + left + ' turns' });
           var gcity = SITES.filter(function (x) { return onMap(x) && awake(x.id) && !isHer(x.id) && kitOn(x.id) && !G.sites[x.id].bld.granary; })[0];
           if (gcity) return A('The stores hold ' + storeCap() + ' 🌾 and the goal needs ' + gneed.grain + ' — build a granary or store in ' + nameOf(gcity) + '.',
-            city === gcity.id ? 'shelf' : 'city', gcity.id, { label: city === gcity.id ? 'Open Workshops' : 'Go in', short: 'a granary · ' + left + ' turns', tab: 'work' });
+            city === gcity.id ? 'shelf' : 'city', gcity.id, { saw: city === gcity.id ? 'goal:grain' : '', label: city === gcity.id ? 'Open Workshops' : 'Go in', short: 'a granary · ' + left + ' turns', tab: 'work' });
         }
         if (gneed.guard && ghave.guard < gneed.guard && sysOn('jobs')) {
           var gc0 = SITES.filter(function (x) { return onMap(x) && awake(x.id) && !isHer(x.id) && jobOpen(x.id, 'rakshak'); })[0];
@@ -1683,15 +1701,19 @@
         return inEra(x) && awake(x.id) && !isHer(x.id) && q.lv < T.maxLevel && canPay(growCostOf(x.id));
       })[0];
       var villager = SITES.filter(function (x) {
-        return onMap(x) && awake(x.id) && !isHer(x.id) && villageRoom(x.id) > 0 && canPay(costOf(VILLAGE_COST, 'building'));
+        return onMap(x) && awake(x.id) && !isHer(x.id) && villageRoom(x.id) > 0 && !mSaw['novillage:' + x.id] && canPay(costOf(VILLAGE_COST, 'building'));
       })[0];
       if (villager && sysOn('buildings')) return A(nameOf(villager) + ' has grown enough to found a village on open land nearby (' +
         costStr(costOf(VILLAGE_COST, 'building')) + ').', 'village', villager.id, { label: 'Found a village', short: 'a village for ' + nameOf(villager) });
+      if (growable && sysOn('grow') && city === growable.id) return A(nameOf(growable) + ' is ready for level ' + (G.sites[growable.id].lv + 1) + ' (' +
+        costStr(growCostOf(growable.id)) + ').', 'grow', growable.id, { label: 'Grow it', short: 'grow ' + nameOf(growable) });
       if (growable && sysOn('grow') && sysOn('city')) return A(nameOf(growable) + ' can grow to level ' + (G.sites[growable.id].lv + 1) +
         ' — step inside and grow it.', 'city', growable.id, { label: 'Go in', short: 'grow ' + nameOf(growable) });
       var open = TECHS.filter(function (t) { return techOpenFor(t) && !G.tech[t.id] && canPay(techCost(t)); })[0];
-      if (open && !G.proj && sysOn('vidya')) return A('The school could begin ' + open.name + '.', 'vidya', null,
-        { label: 'Open Vidya', short: open.name });
+      /* the school's doors are the child's to choose from; asked again with them open, he begins one */
+      if (open && !G.proj && sysOn('vidya')) return techOpen
+        ? A('Begin ' + open.name + ' (' + costStr(techCost(open)) + ').', 'learn', null, { t: open.id, label: 'Begin ' + open.name, short: open.name })
+        : A('The school could begin ' + open.name + '.', 'vidya', null, { label: 'Open Vidya', short: open.name });
       var ask = Object.keys(G.req || {})[0];
       if (ask && canSupply(G.req[ask].want) && sysOn('sea')) return A('Somebody overseas is waiting on a road you already have.', 'world', null,
         { label: 'The sea roads', short: 'a ship is waiting' });
@@ -1901,10 +1923,19 @@
     }
     /* HIS TAP IS THE STEP. Whatever he just said, pressing him does it — or, when the step is
        a decision only the child can make inside a city, takes them through the door. */
+    /* NEVER A DEAD TAP, whatever he advises: if his step left the whole game exactly as it was, the
+       year itself goes by — so following him always moves the story on */
     function doAdvice() {
+      var look = function () { return [JSON.stringify(G), city, sel, techOpen, !!overlay, openCall && openCall.id + openCall.k, quiz && quiz.at].join('|'); };
+      var was = look(), ad = adviceStep();
+      if (!dead && ad.act !== 'turn' && ad.act !== 'advance' && look() === was) stepTurn();
+      return ad;
+    }
+    function adviceStep() {
       var ad = advise();
       var at = ad.go && byId[ad.go] ? byId[ad.go] : null;
       if (at) fxAt(at.x, at.y, 'grow');
+      if (ad.saw) mSaw[ad.saw] = G.t;
       /* a step that happens out on the map is shown on the map: step out of the city first */
       if (city && /^(road|explore|wake|select|village)$/.test(ad.act)) {
         city = null; riddleWrong = false; riddleMiss = null; quiz = null; hold = null; paintCity();
@@ -1921,8 +1952,9 @@
           say('A rakshak takes the gate at ' + nameOf(at) + ' — drums and a torch, ready.', 'sab-good');
           return ad;
         }
+        case 'call': showCall(ad.go, ad.k); paintCity(); return ad;
         case 'shelf': G.kitOpen = true; G.kitTab = ad.tab || null; paintCity(); return ad;
-        case 'village': { var vr = foundVillage(ad.go); if (vr) say('A village waits — ' + vr + '.', ''); return ad; }
+        case 'village': { var vr = foundVillage(ad.go); if (vr) { mSaw['novillage:' + ad.go] = 1; say('A village waits — ' + vr + '.', ''); } return ad; }
         case 'advance': advance(); return ad;
         case 'help': helpEvent(); paintAll(); return ad;
         case 'city': sel = ad.go; targeting = false; act('city'); return ad;
@@ -2400,7 +2432,7 @@
       if (G.quests[id]) out.push({ act: 'cjump', t: 'sab-sec-quest', icon: 'scroll', name: 'Quest' });
       var q = G.sites[id];
       if (q && !q.zzz) {
-        if (q.lv >= 3 && !q.mon && monAllowed(id) && canPay(costOf(T.monCost[byId[id].era], 'monument')))
+        if (q.lv >= 3 && !q.mon && !q.monB && worksRunning() < worksCap() && monAllowed(id) && canPay(costOf(T.monCost[byId[id].era], 'monument')))
           out.push({ act: 'mon', t: 'sab-sec-works', icon: 'temple', name: 'Monument' });
         if (q.bld.gurukul && (G.quizAt[id] || -999) + quizCdNow() - G.t <= 0)
           out.push({ act: 'quizstart', t: 'sab-sec-guru', icon: 'book', name: 'Teacher' });
@@ -4854,6 +4886,7 @@
       return callAbout(id);
     }
     var openCall = null;   /* the call on screen, so acting on it redraws it */
+    var mSaw = {};         /* what Mithu has already pointed at, and in which year: once each, never a loop */
     /* WHAT WENT WRONG, WHERE IT WENT WRONG.
        A row that does nothing is the worst thing this list can do, and the way
        it happens is a handler throwing halfway: the panel stays open, the card

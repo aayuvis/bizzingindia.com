@@ -2179,6 +2179,30 @@ check('mithu', 'S2: a new child following only Mithu wakes a city within 10 turn
   } finally { await ctx.close(); }
 });
 
+/* the check above follows him for ten turns; this one follows him to the end. On 24 Dec 2026 he was
+   found sending the child from Sanchi to Ajanta and back for ever on turn 36, and, past that, beginning
+   a monument already rising, opening the same shelf, founding a village where there was no land. */
+check('mithu-long', 'a child following only Mithu through the long game is never sent round in circles, and reaches the thirteenth age and an ending', async ({ browser, port }) => {
+  const { ctx, p, errs } = await bootBare(browser, port);
+  try {
+    await p.click('#sab-ovhost [data-m="long"]'); await p.waitForTimeout(400);
+    let t = -1, still = 0, tail = [], end = null;
+    for (let k = 0; k < 120 && !end; k++) {
+      const r = await followMithu(p, 25);
+      const g = await p.evaluate(() => { const G = window.__SABG(); return { t: G.t, era: G.era, won: !!G.won }; });
+      tail = tail.concat(r.out).slice(-6);
+      if (g.won) { end = g; break; }
+      still = g.t === t ? still + 1 : 0; t = g.t;
+      if (still >= 2) throw new Error(`turn ${g.t + 1}, age ${g.era + 1}: more than fifty taps on Mithu and the year never moves — ${tail.join(' ')}`);
+      if (g.t > 400) throw new Error(`turn ${g.t + 1} and only age ${g.era + 1}: the long game does not end`);
+    }
+    if (!end) throw new Error('the ending was never reached: turn ' + (t + 1) + ' — ' + tail.join(' '));
+    if (end.era !== 12) throw new Error('it ended in age ' + (end.era + 1) + ', not the thirteenth');
+    console.log('         the long game, following only Mithu: ' + (end.t + 1) + ' turns');
+    if (errs.length) throw new Error(errs[0]);
+  } finally { await ctx.close(); }
+});
+
 check('camp-ch1', 'S7: Chapter 1 of Mithu\'s Lamps completes for a guided bot in good time, every riddle shown, the lamp lit and the chapter paid once', async ({ browser, port }) => {
   const { ctx, p, errs } = await bootBare(browser, port);
   try {

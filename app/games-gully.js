@@ -597,25 +597,30 @@
 
 
   /* ============================================================ PALLANGUZHI
-     The redesign (games spec §4.8, funded by the owner 8 Oct 2026). The board IS the screen.
+     On the stage since 24 Dec 2026 (docs/34; the rules are games spec §4.8, funded 8 Oct 2026).
 
      Pallanguzhi is the shell-and-pit game of Tamil Nadu, played across South India as Ali Guli
      Mane (Karnataka), Vamana Guntalu (Andhra Pradesh) and Kuzhipara (Kerala). Families play many
-     ways; this is ONE simple way, and the card says so: two rows of seven pits; sow anticlockwise,
-     one shell a pit; if the pit after your last shell is empty, the pit beyond it is yours (the
-     kasi). First to 36, or when a side has nothing to sow the round ends and every shell left goes
-     to its own side's store.
+     ways; this is ONE simple way, and the card says so: two rows of seven cups; sow anticlockwise,
+     one shell a cup; if the cup after your last shell is empty, the cup beyond it is yours (the
+     kasi). First to 20 or to 36 (the child says which on the start page), or when a side has
+     nothing to sow the round ends and every shell left goes to its own side's store.
 
      What a child sees and does:
-       · full-screen, a carved board drawn by the app (SVG wood, lit pits, day and night); on a
-         phone it stands upright, your column nearest the thumb, Gattu's store at the top
-       · the shells ARE the count: up to 12 drawn one by one, a heap and a badge above that
-       · press / hover / Space shows the ghost trail and the capture before anything moves; lift
-         away (or Esc) cancels, tap again (or Enter) sows — this is the lookahead lesson
-       · shells lift into a hand and drop one a pit, ~140 ms each, a soft tock each (IND_SFX);
-         Jaldi speeds it up; reduced motion shows a numbered trail instead of motion
-       · Gattu: Naya (greedy) · Saathi (two moves ahead) · Ustaad (four), stepping up after the
-         child wins two in a row and down after two losses in a row — nothing random anywhere
+       · a carved board as big as the stage allows, drawn by the app (SVG wood, day and night);
+         upright on a phone, your column nearest the thumb; lying down on a desk; Gattu across it
+       · the shells ARE the count: up to 12 drawn one by one, a heap above that, and the number on
+         a disc beside every cup, yellow for yours, violet for Gattu's
+       · a tap picks a cup up and shows where the sowing will end; another cup shows another end;
+         the same cup again sows it. That is counting ahead, and nobody says so. What is shown goes
+         down with Gattu's strength: Naya shows the numbers, the end, the kasi and what Gattu could
+         then take; Saathi only the last cup; Ustaad nothing — the child counts
+       · the hand carries the shells and drops one a cup, a small sound each; a tap hurries it.
+         Gattu carries his own. Calm and reduced motion: a numbered trail, no motion
+       · Gattu: Naya (greedy, and he only looks for a kasi every third turn) · Saathi (two moves
+         ahead) · Ustaad (four). "Grows with you" steps him up after two wins in a row and down
+         after two losses in a row — nothing random anywhere
+       · the first time ever: one glowing cup and one line. The rules are behind a small "?"
        · openings rotate through a fixed list of mirror-fair layouts
        · plays for fun: no answers reported, nothing paid (docs/32).
 
@@ -706,9 +711,18 @@
     /* six mirror-fair openings (35 a side, Gattu's row the same from his seat), in a fixed turn */
     var OPENINGS = [[5, 5, 5, 5, 5, 5, 5], [4, 6, 5, 5, 5, 6, 4], [6, 4, 5, 5, 5, 4, 6],
                     [5, 4, 6, 5, 6, 4, 5], [3, 5, 7, 5, 7, 5, 3], [7, 5, 3, 5, 3, 5, 7]];
-    var TIERS = [{ id: 'naya', name: 'Naya', depth: 1, says: 'takes the biggest pit he can see' },
+    var TIERS = [{ id: 'naya', name: 'Naya', depth: 1, says: 'only looks for a kasi now and then', every: 3 },
                  { id: 'saathi', name: 'Saathi', depth: 2, says: 'looks one reply ahead' },
                  { id: 'ustaad', name: 'Ustaad', depth: 4, says: 'looks four moves ahead' }];
+    /* what Gattu actually plays. Naya is learning: on two turns of three he sows his fullest cup and
+       never looks (k is how many moves he has made), so a child who takes every kasi she sees beats
+       him more often than not — greedy on every turn he beat such a child five games in six */
+    function play(st, tier, k) {
+      if (!tier.every || k % tier.every === tier.every - 1) return choose(st, tier.depth);
+      var ms = legal(st), pick = ms.length ? ms[0] : -1;
+      for (var i = 1; i < ms.length; i++) if (st.pits[ms[i]] > st.pits[pick]) pick = ms[i];
+      return pick;
+    }
     /* two results in a row move the tier, and the count starts again — deterministic */
     function adapt(mem, result) {
       var m = { tier: mem.tier || 0, run: (mem.run || []).concat([result]).slice(-2) };
@@ -720,7 +734,7 @@
       return m;
     }
     return { sow: sow, apply: apply, legal: legal, fresh: fresh, rowEmpty: rowEmpty, winner: winner,
-             choose: choose, bestReply: bestReply, OPENINGS: OPENINGS, TIERS: TIERS, adapt: adapt };
+             choose: choose, play: play, bestReply: bestReply, OPENINGS: OPENINGS, TIERS: TIERS, adapt: adapt };
   })();
   W.IND_PZ = PZ;   /* the rules, for tools/check-pallanguzhi.js; nothing in the app reads it */
 
@@ -731,84 +745,45 @@
       set: function (k, v) { try { if (S && S.kidSet) S.kidSet(k, JSON.stringify(v)); } catch (e) {} }
     };
   }
-  /* a full-screen game locks the page behind it; one class, shared with Carrom */
-  function lockPage(on) {
-    try { document.documentElement.classList.toggle('gm-fullscreen', !!on); } catch (e) {}
-  }
-  function sfx(kind, fallback) {
-    var S = W.IND_SFX;
-    if (!S || !S.play) return;
-    var k = S.KINDS && S.KINDS.indexOf(kind) >= 0 ? kind : fallback;
-    if (k) S.play(k);
-  }
+  function sfx(kind) { if (W.IND_SFX && W.IND_SFX.play) W.IND_SFX.play(kind); }
 
   function pzCss() {
     if (document.getElementById('pz-css')) return;
     var s = el('style'); s.id = 'pz-css';
     s.textContent =
-      'html.gm-fullscreen,html.gm-fullscreen body{overflow:hidden!important;overscroll-behavior:none}' +
-      '.pz-root{--pz-floor1:#3b2410;--pz-floor2:#1d1007;--pz-w1:#c98a46;--pz-w2:#a5662c;--pz-w3:#7a4518;' +
-        '--pz-grain:#5a300f;--pz-bowl1:#2a1606;--pz-bowl2:#5b3413;--pz-rim:#e9bd7a;--pz-brass:#f2c14e;' +
-        '--pz-ink:#fff6e6;--pz-badge:#20120a;--pz-glow:#ffd36b;--pz-ghost:#fff3d1;' +
-        'position:relative;display:flex;flex-direction:column;width:100%;height:min(72vh,620px);min-height:340px;' +
-        'background:radial-gradient(60% 45% at 50% 42%,rgba(255,196,120,.16),transparent 70%),' +
-        'radial-gradient(rgba(255,226,180,.07) 1.2px,transparent 1.6px) 0 0/24px 24px,' +
-        'radial-gradient(120% 80% at 50% 30%,var(--pz-floor1),var(--pz-floor2));color:var(--pz-ink);' +
-        'border-radius:18px;overflow:hidden;font-family:var(--body,system-ui,sans-serif);' +
-        '-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}' +
-      'html[data-mode="night"] .pz-root{--pz-floor1:#1d1428;--pz-floor2:#09060f;--pz-w1:#8a5530;' +
-        '--pz-w2:#6b3c1d;--pz-w3:#4a250e;--pz-grain:#2b1406;--pz-bowl1:#140a03;--pz-bowl2:#3a200b;--pz-rim:#c9935a}' +
-      '.pz-root.pz-full{position:fixed;top:0;right:0;bottom:0;left:0;z-index:1200;height:auto;min-height:0;border-radius:0;' +
-        'padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}' +
-      '.pz-top{flex:none;display:flex;align-items:center;gap:8px;padding:6px 8px;min-height:56px}' +
-      '.pz-top .pz-say{flex:1;min-width:0;margin:0;text-align:center;font:700 15px/1.3 var(--body,system-ui);color:var(--pz-ink);' +
-        'text-shadow:0 1px 2px rgba(0,0,0,.6)}' +
-      '.pz-b{flex:none;min-width:44px;height:44px;border-radius:999px;border:1.5px solid rgba(255,236,200,.35);' +
-        'background:rgba(255,236,200,.1);color:var(--pz-ink);font:800 16px/1 var(--body,system-ui);cursor:pointer;padding:0 12px}' +
-      '.pz-b[aria-pressed="true"]{background:var(--pz-brass);color:#2a1606;border-color:var(--pz-brass)}' +
-      '.pz-b:focus-visible,.pz-pit:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
-      '.pz-stage{position:relative;flex:1;min-height:0;touch-action:none}' +
+      /* the board is a thing, so it has colours of its own: two woods, one for the day and one for a lamp */
+      '.pz-root{--pz-w:#C4823F;--pz-hi:#DDA15F;--pz-lo:#A2652C;--pz-edge:#6B3D17;--pz-cut:#8A5323;--pz-b1:#3A1D09;--pz-b2:#6A3F1B;--pz-lip:#EDBE82;' +
+        '--pz-you:#FFC233;--pz-g:#C9A7FF;' +
+        'position:relative;display:flex;flex-direction:column;width:100%;color:var(--gi);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}' +
+      '[data-mode="night"] .pz-root{--pz-w:#8C5729;--pz-hi:#A86F3A;--pz-lo:#6E421C;--pz-edge:#3B200B;--pz-cut:#5A3413;--pz-b1:#1C0D03;--pz-b2:#40240D;--pz-lip:#BD8850;--pz-you:#F2B52B;--pz-g:#B795F2}' +
+      '.pz-head{flex:none;display:flex;align-items:center;gap:12px;position:relative;z-index:4;pointer-events:none}' +
+      '.pz-seat{flex:none;position:relative;height:var(--pz-seat,84px);width:var(--pz-seat,84px);will-change:transform}' +
+      '.pz-seat .gx-pal{display:block;height:100%}' +
+      '.pz-say{flex:1;min-width:0;margin:0;font:900 clamp(20px,5.6vw,34px)/1.1 var(--display);letter-spacing:-.03em;color:var(--gi);text-wrap:balance}' +
+      '.pz-say small{display:block;margin-top:3px;font:700 16px/1.25 var(--body);letter-spacing:0}' +
+      '.pz-q{pointer-events:auto;font:900 22px/1 var(--display)!important}' +
+      '.pz-stage{position:relative;flex:1 1 0;min-height:0;touch-action:none}' +
       '.pz-svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block;overflow:visible}' +
       '.pz-svgd{will-change:transform}' +
+      '.pz-svg text{font-family:var(--display);font-weight:900;letter-spacing:-.03em}' +
       '.pz-hits{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}' +
       '.pz-pit{position:absolute;pointer-events:auto;border-radius:50%;background:transparent;border:0;padding:0;margin:0;' +
         'cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}' +
-      '.pz-pit[disabled]{cursor:default}' +
+      '.pz-pit[aria-disabled="true"]{cursor:default}' +
+      '.pz-pit:focus-visible{outline:4px solid var(--gi);outline-offset:3px}' +
       '.pz-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
-      '.pz-over{position:absolute;left:0;top:0;right:0;bottom:0;display:grid;place-items:center;padding:16px;z-index:3;' +
-        'background:rgba(12,6,2,.55);backdrop-filter:blur(2px)}' +
-      '.pz-over[hidden]{display:none}' +
-      '.pz-card{background:var(--card,#fffaf0);color:var(--text,#2a1a0c);border-radius:20px;padding:18px 20px;max-width:420px;width:100%;' +
-        'box-shadow:0 20px 60px rgba(0,0,0,.45);display:grid;gap:10px;text-align:center}' +
-      '.pz-card h3{margin:0;font:800 22px/1.2 var(--display,var(--body,serif))}' +
-      '.pz-card p{margin:0;font:600 14px/1.5 var(--body,system-ui);color:var(--text2,#4a3520)}' +
-      '.pz-card .pz-credit{font-size:13px;color:var(--muted,#6b5640)}' +
-      '.pz-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}' +
-      '.pz-go{min-height:48px;padding:12px 22px;border-radius:999px;border:0;background:var(--accent,#b8452a);color:#fff;' +
-        'font:800 16px/1 var(--body,system-ui);cursor:pointer}' +
-      '.pz-go.ghost{background:transparent;color:var(--text,#2a1a0c);border:1.5px solid var(--line,#d8c6a8)}' +
-      '.pz-go:focus-visible{outline:3px solid var(--accent2,#e9a13b);outline-offset:2px}' +
-      '.pz-coach{position:absolute;left:0;right:0;bottom:0;top:0;z-index:4;display:grid;place-items:center;padding:12px;' +
-        'background:rgba(12,6,2,.62)}' +
-      '.pz-coach[hidden]{display:none}' +
-      '.pz-coachcard{width:min(560px,100%);background:linear-gradient(180deg,#3a210c,#24130a);border:1px solid rgba(255,220,160,.25);' +
-        'border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.55);padding:12px 12px 14px;display:grid;gap:8px}' +
-      '.pz-coachboard{position:relative;height:clamp(150px,30vh,230px);margin-bottom:30px}' +
-      '.pz-coachline{margin:0;text-align:center;font:700 16px/1.45 var(--body,system-ui);color:#fff6e6;min-height:46px}' +
-      '.pz-coachline b{color:var(--pz-glow)}' +
-      '.pz-coachcard .pz-go{background:var(--pz-brass);color:#2a1606}' +
-      '.pz-coachcard .pz-go.ghost{background:transparent;color:#fff6e6;border:1.5px solid rgba(255,236,200,.45)}' +
-      '@keyframes pzbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}' +
-      '.pz-arrow{animation:pzbob 1s ease-in-out infinite;transform-box:fill-box}' +
-      '.pz-steps{display:flex;gap:6px;justify-content:center}' +
-      '.pz-steps i{width:28px;height:6px;border-radius:3px;background:rgba(255,236,200,.25)}' +
-      '.pz-steps i.on{background:var(--pz-brass)}' +
-      '@keyframes pzpulse{0%,100%{opacity:.35}50%{opacity:.95}}' +
-      '@keyframes pzglow{0%{opacity:0}25%{opacity:.95}100%{opacity:0}}' +
-      '.pz-pulse{animation:pzpulse 1.6s ease-in-out infinite}' +
-      '.pz-glowfx{animation:pzglow 1.1s ease-out forwards}' +
-      '@media(prefers-reduced-motion:reduce){.pz-pulse,.pz-glowfx{animation:none}}' +
-      '.pz-reduced .pz-pulse,.pz-reduced .pz-glowfx{animation:none}';
+      '@keyframes pzpop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}' +
+      '@keyframes pzshake{0%,100%{transform:none}30%{transform:translateX(-5px)}70%{transform:translateX(5px)}}' +
+      '@keyframes pzglow{0%,100%{opacity:.35}50%{opacity:1}}' +
+      '.pz-cnt{transform-box:fill-box;transform-origin:50% 50%}.pz-cnt.pop{animation:pzpop .2s ease-out}.pz-cnt.no{animation:pzshake .3s ease-out}' +
+      '.pz-rim{transition:opacity .2s}.pz-wait .pz-rim[data-rim="you"]{opacity:.35}' +
+      '.pz-glow{animation:pzglow 1.1s ease-in-out 4}' +                                    /* four breaths, then it stays lit */
+      '.pz-reduced .pz-cnt,.pz-reduced .pz-glow{animation:none}' +
+      '@media(prefers-reduced-motion:reduce){.pz-cnt,.pz-glow{animation:none!important}}' +
+      /* the rules, behind the "?" */
+      '.pz-rules svg{display:block;width:96px;height:52px}.pz-rules{display:grid;gap:14px;margin:0;padding:0;list-style:none}.pz-rules li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;font:600 17px/1.35 var(--body);color:var(--text)}' +
+      '@media(max-width:380px),(max-height:700px){.pz-rules{gap:9px}.pz-rules li{font-size:16px;grid-template-columns:78px minmax(0,1fr);gap:11px}.pz-rules svg{width:78px;height:42px}.pz-cred{margin-top:9px}}' +
+      '.pz-rules b{font-weight:900}.pz-cred{margin:14px 0 0;font:500 14px/1.4 var(--body);color:var(--muted)}';
     document.head.appendChild(s);
   }
 
@@ -851,11 +826,12 @@
   }
 
   /* ---------------------------------------------------------------- the board
-     Drawn by the app in SVG, in CSS pixels (the viewBox is the stage), so a 16 px badge is 16 px.
-     n pits a side; one persistent <use> per shell, so a shell is the same shell from the pit to
+     Drawn by the app in SVG, in CSS pixels (the viewBox is the stage), so a 20 px number is 20 px.
+     n cups a side; one persistent <use> per shell, so a shell is the same shell from the cup to
      the hand to the store. */
   var pzSeq = 0;
   var SVGNS = 'http://www.w3.org/2000/svg';
+  function f1(x) { return (+x).toFixed(1); }
   function pzBoard(stage, n, total, cfg) {
     var uid = 'pzb' + (++pzSeq), N = 2 * n;
     /* two layers: the carved board, painted once per layout, and everything that moves above it
@@ -865,141 +841,113 @@
     svg.setAttribute('class', 'pz-svg pz-svgd'); svg.setAttribute('aria-hidden', 'true');
     var hits = el('div', 'pz-hits');
     stage.appendChild(svgB); stage.appendChild(svg); stage.appendChild(hits);
-    var gBoard = document.createElementNS(SVGNS, 'g'), gUnder = document.createElementNS(SVGNS, 'g'),
-        gShell = document.createElementNS(SVGNS, 'g'), gOver = document.createElementNS(SVGNS, 'g'),
-        gBadge = document.createElementNS(SVGNS, 'g');
-    gShell.setAttribute('class', 'pz-shells');
-    svgB.appendChild(gBoard); svg.appendChild(gUnder); svg.appendChild(gShell); svg.appendChild(gOver); svg.appendChild(gBadge);
+    var G = function (cls, to) { var g = document.createElementNS(SVGNS, 'g'); if (cls) g.setAttribute('class', cls); (to || svg).appendChild(g); return g; };
+    var gBoard = G('', svgB), gUnder = G(), gShell = G('pz-shells'), gBadge = G(), gOver = G(), gFly = G();
     var L = null, pitsNow = [], storeNow = { you: 0, gattu: 0 };
     var at = { pit: [], you: [], gattu: [], hand: [] };     /* shell ids by place */
     for (var a0 = 0; a0 < N; a0++) at.pit.push([]);
     var sh = [];                                             /* {node, x, y, rot, s, vis} */
     var btns = [];
-    var labels = cfg.labels || { you: 'You', gattu: 'Gattu' };
 
     function hash(k) { var x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+    function clamp(a, x, b) { return Math.max(a, Math.min(b, x)); }
 
     function layout() {
       var w = stage.clientWidth, h = stage.clientHeight;
       if (!w || !h) return false;
-      var vert = w < h * 0.82 && w < 700, P = [], S = {}, cx, cy, i, bw, bh, bx, by, r;
+      var vert = h > w * 1.02, P = [], S = {}, i, bw, bh, bx, by, rx, ry, cd, pad;
       if (!vert) {
-        var cols = n + 2 * 1.75 + 0.9;
-        cx = Math.min((w - 12) / cols, 1180 / cols);
-        cy = Math.min(cx * 1.28, (h - 12) / 2.9);
-        bw = cx * cols; bh = cy * 2.9; bx = (w - bw) / 2; by = (h - bh) / 2;
-        var x0 = bx + cx * (0.45 + 1.75 + 0.5);
+        var u = Math.min((w - 4) / (n + 3.96), 132), st = u * 1.72;
+        rx = u * 0.44; cd = clamp(26, u * 0.4, 46); pad = clamp(8, u * 0.17, 20);
+        ry = Math.min(rx * 1.6, (h - 16 - 2 * pad - 2 * cd - 28) / 4);
+        rx = Math.min(rx, ry * 1.7);
+        bw = u * (n + 3.96); bh = 4 * ry + 2 * cd + 2 * pad + 28; bx = (w - bw) / 2; by = Math.max(4, (h - 8 - bh) * 0.42);
         for (i = 0; i < N; i++) {
           var col = i < n ? i : N - 1 - i;
-          P.push({ x: x0 + col * cx, y: by + (i < n ? bh - cy * 0.95 : cy * 0.95) });
+          P.push({ x: bx + u * 0.26 + st + (col + 0.5) * u, y: i < n ? by + bh - pad - cd - 8 - ry : by + pad + cd + 8 + ry,
+                   cx: 0, cy: i < n ? by + bh - pad - cd / 2 : by + pad + cd / 2 });
+          P[i].cx = P[i].x;
         }
-        r = Math.min(cx * 0.43, cy * 0.4);
-        S.you = { x: bx + cx * (0.45 + 0.875), y: by + bh / 2 + cy * 0.12, rx: cx * 0.7, ry: cy * 0.86 };
-        S.gattu = { x: bx + bw - cx * (0.45 + 0.875), y: by + bh / 2, rx: S.you.rx, ry: S.you.ry };
-        L = { vert: false, P: P, S: S, rx: r, ry: r, bx: bx, by: by, bw: bw, bh: bh, cx: cx, cy: cy };
+        ['you', 'gattu'].forEach(function (who) {
+          var sx = who === 'you' ? bx + u * 0.2 + st / 2 : bx + bw - u * 0.2 - st / 2, sry = bh / 2 - pad - 4, sc = clamp(20, u * 0.34, 38);
+          S[who] = { x: sx, y: by + bh / 2, rx: st * 0.44, ry: sry, hx: sx, hy: by + bh / 2 + sry * 0.22, hrx: st * 0.38, hry: sry * 0.62, nx: sx, ny: by + bh / 2 - sry * 0.62, fs: sc };
+        });
       } else {
-        var rows = n + 2 * 1.6 + 0.9;
-        cy = (h - 10) / rows;
-        cx = Math.min((w - 12) / 2.9, cy * 1.75);
-        bw = cx * 2.9; bh = cy * rows; bx = (w - bw) / 2; by = (h - bh) / 2;
+        var cy = (h - 14) / (n + 3.2), mid;
+        ry = cy * 0.44; cd = clamp(26, ry * 1.12, 46); pad = clamp(8, cy * 0.2, 20); mid = Math.max(20, ry);
+        rx = Math.min(ry * (w > 600 ? 2.1 : 1.75), (w - 4 - 2 * pad - 2 * cd - 14 - mid) / 4);
+        bw = 2 * pad + 2 * cd + 14 + mid + 4 * rx; bh = cy * (n + 3.2); bx = (w - bw) / 2; by = (h - 8 - bh) / 2;
         for (i = 0; i < N; i++) {
-          if (i < n) P.push({ x: bx + bw - cx * 0.95, y: by + bh - cy * (0.45 + 1.6 + 0.5) - i * cy });
-          else P.push({ x: bx + cx * 0.95, y: by + cy * (0.45 + 1.6 + 0.5) + (i - n) * cy });
+          var mine = i < n, row = mine ? n - 1 - i : i - n;
+          P.push({ x: mine ? bx + bw - pad - cd - 7 - rx : bx + pad + cd + 7 + rx, y: by + cy * (1.6 + 0.5 + row),
+                   cx: mine ? bx + bw - pad - cd / 2 : bx + pad + cd / 2, cy: 0 });
+          P[i].cy = P[i].y;
         }
-        var ry = cy * 0.42, rx = Math.min(cx * 0.42, ry * 1.4);
-        S.gattu = { x: bx + bw / 2, y: by + cy * (0.45 + 0.8), rx: Math.min(cx * 1.2, bw / 2 - cx * 0.25), ry: cy * 0.7 };
-        S.you = { x: bx + bw / 2, y: by + bh - cy * (0.45 + 0.8), rx: S.gattu.rx, ry: S.gattu.ry };
-        L = { vert: true, P: P, S: S, rx: rx, ry: ry, bx: bx, by: by, bw: bw, bh: bh, cx: cx, cy: cy };
+        ['you', 'gattu'].forEach(function (who) {
+          var srx = bw / 2 - pad - 6, sy = who === 'gattu' ? by + cy * 0.84 : by + bh - cy * 0.84;
+          S[who] = { x: bx + bw / 2, y: sy, rx: srx, ry: cy * 0.6, hx: bx + bw / 2 + srx * 0.26, hy: sy, hrx: srx * 0.6, hry: cy * 0.46, nx: bx + bw / 2 - srx * 0.6, ny: sy, fs: clamp(22, cy * 0.5, 40) };
+        });
       }
-      L.w = w; L.h = h;
-      L.shell = Math.max(0.55, Math.min(1.25, Math.min(L.rx, L.ry) / 30));
+      L = { vert: vert, P: P, S: S, rx: rx, ry: ry, cd: cd, bx: bx, by: by, bw: bw, bh: bh, w: w, h: h };
+      L.shell = clamp(0.55, Math.min(rx / 36, ry / 26), 1.6);
       svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
       svgB.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-      drawBoard(); placeButtons(); snapAll(); drawBadges();
+      drawBoard(); placeButtons(); drawBadges(); snapAll();
       return true;
     }
 
+    /* the wood: a slab with a solid edge, broad grain, a carved border of small triangles, deep cups */
     function drawBoard() {
-      var o = [], i, rnd = 7;
+      var o = [], i, rnd = 7, B = L, R = Math.min(B.bw, B.bh) * 0.13;
       function rr() { rnd = (rnd * 16807) % 2147483647; return rnd / 2147483647; }
-      var B = L, rad = Math.min(B.cx, B.cy) * 0.42;
+      function rect(d, extra) { return '<rect x="' + f1(B.bx + d) + '" y="' + f1(B.by + d) + '" width="' + f1(B.bw - 2 * d) + '" height="' + f1(B.bh - 2 * d) + '" rx="' + f1(Math.max(4, R - d * 0.8)) + '" ' + extra + '/>'; }
       o.push('<defs>' +
-        '<linearGradient id="' + uid + 'w" x1="0" y1="0" x2="' + (B.vert ? 1 : 0.15) + '" y2="1">' +
-          '<stop offset="0" style="stop-color:var(--pz-w1)"/><stop offset=".55" style="stop-color:var(--pz-w2)"/>' +
-          '<stop offset="1" style="stop-color:var(--pz-w3)"/></linearGradient>' +
-        '<radialGradient id="' + uid + 'b" cx=".5" cy=".38" r=".7">' +
-          '<stop offset="0" style="stop-color:var(--pz-bowl1)"/><stop offset=".72" style="stop-color:var(--pz-bowl1)"/>' +
-          '<stop offset="1" style="stop-color:var(--pz-bowl2)"/></radialGradient>' +
-        '<radialGradient id="' + uid + 'l" cx=".5" cy="0" r="1">' +
-          '<stop offset="0" stop-color="#fff4d8" stop-opacity=".30"/><stop offset=".6" stop-color="#fff4d8" stop-opacity="0"/></radialGradient>' +
-        '<radialGradient id="' + uid + 'g" cx=".5" cy=".5" r=".5">' +
-          '<stop offset="0" stop-color="#ffd36b" stop-opacity=".85"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>' +
-        '<radialGradient id="' + uid + 'c" cx=".38" cy=".3" r=".8">' +
-          '<stop offset="0" stop-color="#fffdf6"/><stop offset=".55" stop-color="#f3e6c9"/><stop offset="1" stop-color="#cdb084"/></radialGradient>' +
-        '<filter id="' + uid + 'sh" x="-10%" y="-10%" width="120%" height="140%"><feGaussianBlur stdDeviation="' + (rad * 0.35).toFixed(1) + '"/></filter>' +
-        /* one cowrie, seen from above: the toothed slit, the gloss — drawn, not a photo */
-        '<g id="' + uid + 'cw">' +
-          '<ellipse cx=".8" cy="1.6" rx="9.6" ry="6.6" fill="#1a0c03" opacity=".38"/>' +
-          '<ellipse rx="9.2" ry="6.4" fill="url(#' + uid + 'c)" stroke="#8d6c42" stroke-width=".8"/>' +
-          '<path d="M-6.6 .6 Q0 -.9 6.6 .6" fill="none" stroke="#6a4a26" stroke-width="1.7" stroke-linecap="round"/>' +
-          '<path d="M-4.5 -.4v1.6M-2.2 -.8v1.7M0 -.95v1.8M2.2 -.8v1.7M4.5 -.4v1.6" stroke="#f8ecd2" stroke-width=".7" stroke-linecap="round"/>' +
-          '<ellipse cx="-2.6" cy="-3.2" rx="3.4" ry="1.3" fill="#fff" opacity=".75"/>' +
-        '</g>' +
-        '<g id="' + uid + 'hd">' +
-          '<path d="M-17 2 C-17 -6 -11 -9 -6 -9 L9 -9 C14 -9 17 -6 17 -1 C17 9 9 15 0 15 C-9 15 -17 10 -17 2Z" fill="#fff3dc" fill-opacity=".22" stroke="#fff3dc" stroke-opacity=".85" stroke-width="1.6"/>' +
-          '<path d="M-6 -9 C-6 -14 -1 -14 -1 -9 M-1 -9 C-1 -15 5 -15 5 -9 M5 -9 C5 -13 10 -13 10 -8 M-17 1 C-23 -2 -23 -9 -16 -8" fill="none" stroke="#fff3dc" stroke-opacity=".85" stroke-width="1.6" stroke-linecap="round"/>' +
-        '</g>' +
+        '<radialGradient id="' + uid + 'b" cx=".5" cy=".3" r=".78"><stop offset="0" style="stop-color:var(--pz-b1)"/><stop offset=".62" style="stop-color:var(--pz-b1)"/><stop offset="1" style="stop-color:var(--pz-b2)"/></radialGradient>' +
+        '<clipPath id="' + uid + 'k">' + rect(0, '') + '</clipPath>' +
+        /* a cowrie, belly up (the toothed mouth) and back up (the ring): shells fall both ways */
+        '<g id="' + uid + 'c0"><ellipse cx="1" cy="3" rx="11.4" ry="7.6" fill="#1C0D03" opacity=".4"/>' +
+          '<path d="M-11.4 .3C-11.4-5.6-5.8-8.4 .6-8.2 7-8 11.4-4.6 11.4 0 11.4 4.6 7 8 .6 8.2-5.8 8.4-11.4 6-11.4 .3Z" fill="#FFF6E3" stroke="#A9794A" stroke-width="1.1"/>' +
+          '<path d="M-9.4 .4C-4-1.9 4.6-1.7 9.6 .5 4.6 2.2-4 2.4-9.4 .4Z" fill="#6E4323"/>' +
+          '<path d="M-6-1.4l-.7-2.6M-3-2l-.4-3M.2-2.1V-5.2M3.4-1.9l.4-2.9M6.4-1.3l.8-2.4M-6 1.8l-.7 2.4M-3 2.2l-.4 2.8M.2 2.3v3M3.4 2.1l.4 2.8M6.4 1.7l.8 2.2" stroke="#C79A63" stroke-width="1.15" stroke-linecap="round" fill="none"/></g>' +
+        '<g id="' + uid + 'c1"><ellipse cx="1" cy="3" rx="11.4" ry="7.6" fill="#1C0D03" opacity=".4"/>' +
+          '<path d="M-11.4 .3C-11.4-5.6-5.8-8.4 .6-8.2 7-8 11.4-4.6 11.4 0 11.4 4.6 7 8 .6 8.2-5.8 8.4-11.4 6-11.4 .3Z" fill="#FBEBCB" stroke="#A9794A" stroke-width="1.1"/>' +
+          '<ellipse cx=".3" cy="-.4" rx="7.4" ry="4.9" fill="#EDE6DC" stroke="#E0A030" stroke-width="1.7"/><ellipse cx="-2" cy="-2.6" rx="3.3" ry="1.2" fill="#fff"/></g>' +
+        /* the hand: a cupped palm, seen from above */
+        '<g id="' + uid + 'hd"><path d="M-24 6C-31-1-31-9-26-10-21-11-18-5-15-2M-13-8V-25M-3-9V-31M7-9V-29M16-5V-21" fill="none" stroke="#8D5430" stroke-width="12.6" stroke-linecap="round"/><path d="M-24 6C-31-1-31-9-26-10-21-11-18-5-15-2M-13-8V-25M-3-9V-31M7-9V-29M16-5V-21" fill="none" stroke="#C98C5E" stroke-width="9.4" stroke-linecap="round"/>' +
+          '<path d="M-19-6C-19-15 21-15 22-4 23 12 14 25 2 25-12 25-20 11-19-6Z" fill="#C98C5E" stroke="#8D5430" stroke-width="1.6"/><path d="M-12 2C-4-5 10-5 16 3" fill="none" stroke="#A86B42" stroke-width="2" stroke-linecap="round"/></g>' +
         '</defs>');
-      /* the board: a soft shadow, the carved slab, grain, a bevel, light from above */
-      var R = Math.min(B.cx, B.cy) * 0.5;
-      o.push('<rect x="' + (B.bx + 4) + '" y="' + (B.by + 10) + '" width="' + B.bw + '" height="' + B.bh + '" rx="' + R + '" fill="#000" opacity=".55" filter="url(#' + uid + 'sh)"/>');
-      o.push('<rect x="' + B.bx + '" y="' + B.by + '" width="' + B.bw + '" height="' + B.bh + '" rx="' + R + '" fill="url(#' + uid + 'w)"/>');
-      for (i = 0; i < 22; i++) {
-        var a = rr(), wv = (rr() - 0.5) * Math.min(B.cx, B.cy) * 0.5, op = (0.08 + rr() * 0.14).toFixed(2);
-        if (!B.vert) {
-          var gy = B.by + 6 + a * (B.bh - 12);
-          o.push('<path d="M' + (B.bx + R * 0.4) + ' ' + gy.toFixed(1) + ' C' + (B.bx + B.bw * 0.3) + ' ' + (gy + wv).toFixed(1) + ' ' + (B.bx + B.bw * 0.7) + ' ' + (gy - wv).toFixed(1) + ' ' + (B.bx + B.bw - R * 0.4) + ' ' + gy.toFixed(1) + '" stroke="var(--pz-grain)" stroke-width="' + (0.6 + rr() * 1.6).toFixed(1) + '" fill="none" opacity="' + op + '"/>');
-        } else {
-          var gx = B.bx + 6 + a * (B.bw - 12);
-          o.push('<path d="M' + gx.toFixed(1) + ' ' + (B.by + R * 0.4) + ' C' + (gx + wv).toFixed(1) + ' ' + (B.by + B.bh * 0.3) + ' ' + (gx - wv).toFixed(1) + ' ' + (B.by + B.bh * 0.7) + ' ' + gx.toFixed(1) + ' ' + (B.by + B.bh - R * 0.4) + '" stroke="var(--pz-grain)" stroke-width="' + (0.6 + rr() * 1.6).toFixed(1) + '" fill="none" opacity="' + op + '"/>');
-        }
+      o.push('<rect x="' + f1(B.bx) + '" y="' + f1(B.by + 8) + '" width="' + f1(B.bw) + '" height="' + f1(B.bh) + '" rx="' + f1(R) + '" fill="var(--pz-edge)"/>');
+      o.push(rect(0, 'fill="var(--pz-w)"'));
+      /* the grain, broad and quiet, along the board */
+      o.push('<g clip-path="url(#' + uid + 'k)">');
+      for (i = 0; i < 9; i++) {
+        var t = (i + 0.3 + rr() * 0.5) / 9, wv = (rr() - 0.5) * 26, sw = 2 + rr() * 5, c = i % 3 === 1 ? 'var(--pz-hi)' : 'var(--pz-lo)', op = i % 3 === 1 ? 0.5 : 0.34;
+        if (!B.vert) { var gy = B.by + t * B.bh; o.push('<path d="M' + f1(B.bx - 4) + ' ' + f1(gy) + 'C' + f1(B.bx + B.bw * 0.3) + ' ' + f1(gy + wv) + ' ' + f1(B.bx + B.bw * 0.7) + ' ' + f1(gy - wv) + ' ' + f1(B.bx + B.bw + 4) + ' ' + f1(gy + wv * 0.3) + '" stroke="' + c + '" stroke-width="' + f1(sw) + '" fill="none" opacity="' + op + '"/>'); }
+        else { var gx = B.bx + t * B.bw; o.push('<path d="M' + f1(gx) + ' ' + f1(B.by - 4) + 'C' + f1(gx + wv) + ' ' + f1(B.by + B.bh * 0.3) + ' ' + f1(gx - wv) + ' ' + f1(B.by + B.bh * 0.7) + ' ' + f1(gx + wv * 0.3) + ' ' + f1(B.by + B.bh + 4) + '" stroke="' + c + '" stroke-width="' + f1(sw) + '" fill="none" opacity="' + op + '"/>'); }
       }
-      var ins = Math.min(B.cx, B.cy) * 0.16;
-      o.push('<rect x="' + (B.bx + ins) + '" y="' + (B.by + ins) + '" width="' + (B.bw - 2 * ins) + '" height="' + (B.bh - 2 * ins) + '" rx="' + (R * 0.75) + '" fill="none" stroke="#2a1405" stroke-opacity=".45" stroke-width="2"/>');
-      o.push('<rect x="' + (B.bx + ins + 1.5) + '" y="' + (B.by + ins + 1.5) + '" width="' + (B.bw - 2 * ins - 3) + '" height="' + (B.bh - 2 * ins - 3) + '" rx="' + (R * 0.72) + '" fill="none" stroke="#ffe2b0" stroke-opacity=".22" stroke-width="1.2"/>');
-      o.push('<rect x="' + (B.bx + 1) + '" y="' + (B.by + 1) + '" width="' + (B.bw - 2) + '" height="' + (B.bh - 2) + '" rx="' + R + '" fill="none" stroke="#ffe7c0" stroke-opacity=".35" stroke-width="1.5"/>');
-      /* the carved groove between the two sides, with a small lotus at its middle */
-      var mx = B.bx + B.bw / 2, my = B.by + B.bh / 2;
-      if (!B.vert) {
-        var gx0 = L.P[0].x - L.rx, gx1 = L.P[n - 1].x + L.rx;
-        o.push('<path d="M' + gx0 + ' ' + (my - 1.5) + 'H' + gx1 + '" stroke="#2a1405" stroke-opacity=".5" stroke-width="2"/><path d="M' + gx0 + ' ' + (my + 1) + 'H' + gx1 + '" stroke="#ffe2b0" stroke-opacity=".25" stroke-width="1.2"/>');
-      } else {
-        var gy0 = L.P[n].y - L.ry, gy1 = L.P[N - 1].y + L.ry;
-        o.push('<path d="M' + (mx - 1.5) + ' ' + gy0 + 'V' + gy1 + '" stroke="#2a1405" stroke-opacity=".5" stroke-width="2"/><path d="M' + (mx + 1) + ' ' + gy0 + 'V' + gy1 + '" stroke="#ffe2b0" stroke-opacity=".25" stroke-width="1.2"/>');
+      o.push('</g>');
+      o.push(rect(2, 'fill="none" stroke="var(--pz-hi)" stroke-width="3" opacity=".9"'));
+      /* the groove between the two sides, with a carved flower at its middle */
+      var mx = B.bx + B.bw / 2, my = B.by + B.bh / 2, g0, g1, tri = '', k, sp = 15;
+      if (!B.vert) { g0 = B.P[0].x - B.rx; g1 = B.P[n - 1].x + B.rx; } else { g0 = B.P[n].y - B.ry; g1 = B.P[N - 1].y + B.ry; }
+      for (k = g0 + 8; k < g1 - 6; k += sp) tri += B.vert ? 'M' + f1(mx - 5) + ' ' + f1(k) + 'l5 5 5-5M' + f1(mx) + ' ' + f1(k + 9) + 'h.1' : 'M' + f1(k) + ' ' + f1(my - 5) + 'l5 5-5 5M' + f1(k + 10) + ' ' + f1(my) + 'h.1';
+      if ((B.vert ? B.P[0].x - B.P[n].x - 2 * B.rx : B.P[0].y - B.P[n].y - 2 * B.ry) > 15) o.push('<path d="' + tri + '" fill="none" stroke="var(--pz-cut)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>');
+      /* cups and stores: a lit lip below, a dark lip above, and the hollow */
+      function bowl(x, y, rx, ry, big) {
+        var d = big ? 5 : 4;
+        return '<ellipse cx="' + f1(x) + '" cy="' + f1(y + 3) + '" rx="' + f1(rx + d) + '" ry="' + f1(ry + d) + '" fill="var(--pz-hi)"/>' +
+          '<ellipse cx="' + f1(x) + '" cy="' + f1(y - 1) + '" rx="' + f1(rx + d - 1) + '" ry="' + f1(ry + d - 1) + '" fill="var(--pz-lo)"/>' +
+          '<ellipse cx="' + f1(x) + '" cy="' + f1(y) + '" rx="' + f1(rx) + '" ry="' + f1(ry) + '" fill="url(#' + uid + 'b)"/>' +
+          '<path d="M' + f1(x - rx * 0.82) + ' ' + f1(y + ry * 0.5) + 'A' + f1(rx * 0.95) + ' ' + f1(ry * 0.95) + ' 0 0 0 ' + f1(x + rx * 0.82) + ' ' + f1(y + ry * 0.5) + '" fill="none" stroke="var(--pz-lip)" stroke-width="' + (big ? 3 : 2.4) + '" stroke-linecap="round" opacity=".55"/>';
       }
-      var lr = Math.min(B.cx, B.cy) * 0.17;
-      for (i = 0; i < 8; i++) {
-        var la = i * Math.PI / 4;
-        o.push('<ellipse cx="' + (mx + Math.cos(la) * lr * 0.55).toFixed(1) + '" cy="' + (my + Math.sin(la) * lr * 0.55).toFixed(1) + '" rx="' + (lr * 0.5).toFixed(1) + '" ry="' + (lr * 0.2).toFixed(1) + '" transform="rotate(' + (i * 45) + ' ' + (mx + Math.cos(la) * lr * 0.55).toFixed(1) + ' ' + (my + Math.sin(la) * lr * 0.55).toFixed(1) + ')" fill="#2a1405" fill-opacity=".28" stroke="#ffe2b0" stroke-opacity=".2"/>');
-      }
-      /* pits and stores: carved bowls, lit from above; your pits wear a brass rim */
-      function bowl(x, y, rx, ry, mine, big) {
-        return '<ellipse cx="' + x + '" cy="' + (y + 2.5) + '" rx="' + (rx + 3) + '" ry="' + (ry + 3) + '" fill="#ffe7c0" opacity=".28"/>' +
-          '<ellipse cx="' + x + '" cy="' + (y - 1.5) + '" rx="' + (rx + 3) + '" ry="' + (ry + 3) + '" fill="#2a1405" opacity=".55"/>' +
-          '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="url(#' + uid + 'b)"/>' +
-          '<ellipse cx="' + x + '" cy="' + (y + ry * 0.38) + '" rx="' + (rx * 0.72) + '" ry="' + (ry * 0.42) + '" fill="#ffcf8a" opacity="' + (big ? 0.1 : 0.13) + '"/>' +
-          (mine ? '<ellipse cx="' + x + '" cy="' + y + '" rx="' + (rx + 2.2) + '" ry="' + (ry + 2.2) + '" fill="none" stroke="var(--pz-brass)" stroke-width="2.6" opacity=".9"/>' : '');
-      }
-      for (i = 0; i < N; i++) o.push(bowl(L.P[i].x, L.P[i].y, L.rx, L.ry, i < n, false));
-      o.push(bowl(L.S.you.x, L.S.you.y, L.S.you.rx, L.S.you.ry, false, true));
-      o.push(bowl(L.S.gattu.x, L.S.gattu.y, L.S.gattu.rx, L.S.gattu.ry, false, true));
-      o.push('<rect x="' + B.bx + '" y="' + B.by + '" width="' + B.bw + '" height="' + B.bh + '" rx="' + R + '" fill="url(#' + uid + 'l)" pointer-events="none"/>');
+      for (i = 0; i < N; i++) o.push(bowl(B.P[i].x, B.P[i].y, B.rx, B.ry, false));
+      o.push(bowl(B.S.you.x, B.S.you.y, B.S.you.rx, B.S.you.ry, true), bowl(B.S.gattu.x, B.S.gattu.y, B.S.gattu.rx, B.S.gattu.ry, true));
       gBoard.innerHTML = o.join('');
       /* the shells, made once */
       if (!sh.length) {
-        for (var k = 0; k < total; k++) {
+        for (k = 0; k < total; k++) {
           var u = document.createElementNS(SVGNS, 'use');
-          u.setAttribute('href', '#' + uid + 'cw');
+          u.setAttribute('href', '#' + uid + 'c' + (hash(k + 40) < 0.42 ? 1 : 0));
           u.style.display = 'none';
           gShell.appendChild(u);
           sh.push({ node: u, x: 0, y: 0, rot: Math.round(hash(k + 1) * 180), s: 1, vis: false, at: '' });
@@ -1010,11 +958,15 @@
     function placeButtons() {
       hits.innerHTML = ''; btns = [];
       for (var i = 0; i < n; i++) {
-        var b = el('button', 'pz-pit');
+        var b = el('button', 'pz-pit'), p = L.P[i];
         b.type = 'button'; b.setAttribute('data-pit', String(i)); b.tabIndex = i === 0 ? 0 : -1;
-        var bw2 = Math.max(48, L.rx * 2 + 6), bh2 = Math.max(48, L.ry * 2 + 6);
-        b.style.left = (L.P[i].x - bw2 / 2) + 'px'; b.style.top = (L.P[i].y - bh2 / 2) + 'px';
-        b.style.width = bw2 + 'px'; b.style.height = bh2 + 'px';
+        /* the number beside a cup is part of the cup: a finger on either picks it */
+        var x0 = p.x - L.rx, x1 = p.x + L.rx, y0 = p.y - L.ry, y1 = p.y + L.ry;
+        if (L.vert) x1 = p.cx + L.cd / 2; else y1 = p.cy + L.cd / 2;
+        var bw = Math.max(48, x1 - x0 + 4), bh = Math.max(L.vert ? 44 : 48, y1 - y0 + (L.vert ? 4 : 2));
+        b.style.left = f1((x0 + x1) / 2 - bw / 2) + 'px'; b.style.top = f1((y0 + y1) / 2 - bh / 2) + 'px';
+        b.style.width = f1(bw) + 'px'; b.style.height = f1(bh) + 'px';
+        b.style.borderRadius = Math.round(Math.min(bw, bh) / 2) + 'px';
         hits.appendChild(b); btns.push(b);
       }
       if (cfg.onButtons) cfg.onButtons(btns);
@@ -1023,35 +975,33 @@
     /* where shell number k of a place rests: a sunflower packing, so a handful looks thrown in,
        not laid on a grid; above 12 a heap (a second layer, the rest underneath) */
     function slot(place, k, count) {
-      var c, rx, ry, cap, dense = false;
-      if (place === 'you' || place === 'gattu') { c = L.S[place]; rx = c.rx; ry = c.ry; cap = Math.max(total, 1); }
-      else { c = L.P[place]; rx = L.rx; ry = L.ry; cap = 12; dense = count > 12; }
-      var sc = L.shell;
-      if (place !== 'you' && place !== 'gattu') {
-        if (k >= 12) {
-          if (k >= 20) return { x: c.x, y: c.y, s: sc, vis: false };
-          var j = k - 12, a2 = j * 2.39996 + 0.7, r2 = 0.42 * Math.sqrt((j + 0.5) / 8);
-          return { x: c.x + Math.cos(a2) * r2 * rx * 0.8, y: c.y - ry * 0.12 + Math.sin(a2) * r2 * ry * 0.8, s: sc, vis: true };
-        }
+      var c, rx, ry, sc = L.shell, store = place === 'you' || place === 'gattu', ang, rad;
+      if (store) {
+        c = L.S[place]; sc *= 0.86; ang = k * 2.39996 + 0.3; rad = Math.sqrt((k + 0.5) / (Math.max(40, count) + 0.5));
+        return { x: c.hx + Math.cos(ang) * rad * Math.max(4, c.hrx - 9 * sc), y: c.hy + Math.sin(ang) * rad * Math.max(3, c.hry - 6 * sc), s: sc, vis: true };
       }
-      var ang = k * 2.39996 + (typeof place === 'number' ? place * 0.9 : 0.3);
-      var rad = (dense ? 0.86 : 0.8) * Math.sqrt((k + 0.55) / (cap + 0.55));
-      if (place !== 'you' && place !== 'gattu' && count <= 3) rad *= 1.25;
-      return { x: c.x + Math.cos(ang) * rad * (rx - 7 * sc), y: c.y + Math.sin(ang) * rad * (ry - 5 * sc), s: sc, vis: true };
+      c = L.P[place]; rx = L.rx; ry = L.ry;
+      if (k >= 12) {
+        if (k >= 20) return { x: c.x, y: c.y, s: sc, vis: false };
+        var j = k - 12, a2 = j * 2.39996 + 0.7, r2 = 0.42 * Math.sqrt((j + 0.5) / 8);
+        return { x: c.x + Math.cos(a2) * r2 * rx * 0.8, y: c.y - ry * 0.12 + Math.sin(a2) * r2 * ry * 0.8, s: sc, vis: true };
+      }
+      ang = k * 2.39996 + place * 0.9; rad = (count > 12 ? 0.92 : 0.86) * Math.sqrt((k + 0.55) / 12.55);
+      if (count <= 3) rad *= 1.25;
+      return { x: c.x + Math.cos(ang) * rad * (rx - 9 * sc), y: c.y + Math.sin(ang) * rad * (ry - 6 * sc), s: sc, vis: true };
     }
     function put(id, x, y, s, vis, lift) {
       var o = sh[id];
       if (!o) return;
       o.x = x; o.y = y; o.s = s;
       if (o.vis !== vis) { o.vis = vis; o.node.style.display = vis ? '' : 'none'; }
-      o.node.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + (y - (lift || 0)).toFixed(1) + ') rotate(' + o.rot + ') scale(' + (s * (1 + (lift ? 0.12 : 0))).toFixed(3) + ')');
+      o.node.setAttribute('transform', 'translate(' + f1(x) + ' ' + f1(y - (lift || 0)) + ') rotate(' + o.rot + ') scale(' + (s * (lift ? 1.12 : 1)).toFixed(3) + ')');
     }
-    function placeOf(id) { return sh[id].at; }
-    function snapPlace(place) {
+    function snapPlace(place, lift) {
       var list = place === 'hand' ? at.hand : (place === 'you' || place === 'gattu') ? at[place] : at.pit[place];
       for (var k = 0; k < list.length; k++) {
-        if (place === 'hand') { var hp = handPos(); put(list[k], hp.x + ((k % 4) - 1.5) * 6 * L.shell, hp.y - Math.floor(k / 4) * 4 * L.shell, L.shell, k < 16, 0); }
-        else { var p = slot(place, k, list.length); put(list[k], p.x, p.y, p.s, p.vis); }
+        if (place === 'hand') held(list[k], k);
+        else { var p = slot(place, k, list.length); put(list[k], p.x, p.y, p.s, p.vis, lift); }
         sh[list[k]].at = String(place);
       }
     }
@@ -1068,225 +1018,201 @@
       for (i = 0; i < N; i++) { at.pit.push([]); for (k = 0; k < pits[i]; k++) at.pit[i].push(id++); }
       for (k = 0; k < store.you; k++) at.you.push(id++);
       for (k = 0; k < store.gattu; k++) at.gattu.push(id++);
-      while (id < total) { at.hand.push(id); sh[id] && put(id, -50, -50, 0.01, false); id++; }
-      at.hand = [];
+      while (id < total) { if (sh[id]) put(id, -50, -50, 0.01, false); id++; }
       if (L) { snapAll(); drawBadges(); }
     }
 
-    var hand = { x: 0, y: 0, on: false, who: 'you' };
-    function handPos() { return { x: hand.x, y: hand.y }; }
-    function handAt(i) {
-      var p = typeof i === 'number' ? L.P[i] : L.S[i];
-      return { x: p.x, y: p.y - (typeof i === 'number' ? L.ry : p.ry) * 0.95 - 8 };
-    }
+    var hand = { x: 0, y: 0, who: 'you' };
+    function held(id, k) { put(id, hand.x + ((k % 4) - 1.5) * 9 * L.shell, hand.y + ((k >> 2) % 3 - 0.6) * 8 * L.shell, L.shell * 0.95, k < 16); }
+    function handAt(i) { var p = L.P[i]; return { x: p.x + (L.vert ? 0 : 0), y: p.y - L.ry * 0.55 - 10 * L.shell }; }
 
-    function badge(x, y, txt, big, cls) {
-      var fs = big ? 18 : 16, wv = Math.max(fs * 1.6, String(txt).length * fs * 0.62 + 14), hv = fs + 10;
-      return '<g class="' + (cls || '') + '"><rect x="' + (x - wv / 2).toFixed(1) + '" y="' + (y - hv / 2).toFixed(1) + '" width="' + wv.toFixed(1) + '" height="' + hv + '" rx="' + (hv / 2) + '" fill="' + (big ? '#fff6e0' : 'var(--pz-badge)') + '" fill-opacity="' + (big ? 1 : 0.86) + '" stroke="' + (big ? '#7a4518' : 'rgba(255,230,190,.35)') + '" stroke-width="1"/>' +
-        '<text x="' + x.toFixed(1) + '" y="' + (y + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" font-family="var(--body,system-ui)" fill="' + (big ? '#2a1606' : '#fff6e6') + '">' + txt + '</text></g>';
-    }
-    function countPos(i) {
-      var p = L.P[i];
-      if (!L.vert) return { x: p.x, y: i < n ? p.y + L.ry + 17 : p.y - L.ry - 17 };
-      return { x: i < n ? p.x + L.rx + 20 : p.x - L.rx - 20, y: p.y };
+    /* ---------------- the numbers: a disc beside every cup, the store's count in the store */
+    function disc(x, y, r, fill, txt, fs, cls, attr) {
+      return '<g ' + (attr || '') + '><g class="' + (cls || '') + '"><circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(r) + '" fill="' + fill + '"/>' +
+        '<text x="' + f1(x) + '" y="' + f1(y + fs * 0.35) + '" text-anchor="middle" font-size="' + f1(fs) + '" fill="#14161A">' + txt + '</text></g></g>';
     }
     function drawBadges() {
       if (!L) return;
-      var o = [], i;
+      var o = [], i, p;
       for (i = 0; i < N; i++) {
-        var c = pitsNow[i] || 0, cp = countPos(i);
-        o.push('<g data-count="' + i + '">' + badge(cp.x, cp.y, c, c > 12) + '</g>');
+        p = L.P[i];
+        o.push('<ellipse class="pz-rim" data-rim="' + (i < n ? 'you' : 'gattu') + '" data-at="' + i + '" cx="' + f1(p.x) + '" cy="' + f1(p.y) + '" rx="' + f1(L.rx + 2) + '" ry="' + f1(L.ry + 2) + '" fill="none" stroke="' + (i < n ? 'var(--pz-you)' : 'var(--pz-g)') + '" stroke-width="' + (i < n ? 4 : 2.5) + '"/>');
+        o.push(disc(p.cx, p.cy, L.cd / 2, i < n ? 'var(--pz-you)' : 'var(--pz-g)', pitsNow[i] || 0, L.cd * 0.62, 'pz-cnt', 'data-count="' + i + '"'));
       }
       ['gattu', 'you'].forEach(function (who) {
-        var s = L.S[who], y = L.vert ? (who === 'gattu' ? s.y - s.ry - 4 : s.y + s.ry + 4) : s.y - s.ry - 4;
-        if (L.vert) y = who === 'gattu' ? Math.max(s.y - s.ry + 2, L.by + 18) : Math.min(s.y + s.ry - 2, L.by + L.bh - 18);
-        if (!L.vert) y = s.y - s.ry - 22;
-        var fs = Math.round(Math.max(18, Math.min(24, L.cy * 0.22)));
-        var txt = labels[who] + '  ' + storeNow[who];
-        var room = L.vert ? s.rx * 2 : s.rx * 2 + 6;
-        if (txt.length * fs * 0.5 + 24 > room) fs = Math.max(13, Math.floor((room - 24) / (txt.length * 0.5)));
-        var wv = Math.min(txt.length * fs * 0.5 + 24, room + 10), hv = fs + 12;
-        o.push('<g data-store="' + who + '"><rect x="' + (s.x - wv / 2).toFixed(1) + '" y="' + (y - hv / 2).toFixed(1) + '" width="' + wv.toFixed(1) + '" height="' + hv + '" rx="' + hv / 2 + '" fill="' + (who === 'you' ? 'var(--pz-brass)' : '#2a1606') + '" stroke="' + (who === 'you' ? '#7a4518' : 'rgba(255,230,190,.45)') + '" stroke-width="1.2"/>' +
-          '<text x="' + s.x.toFixed(1) + '" y="' + (y + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-family="var(--body,system-ui)" fill="' + (who === 'you' ? '#2a1606' : '#fff6e6') + '">' +
-          '<tspan font-size="' + Math.round(fs * 0.7) + '" font-weight="700">' + labels[who] + '</tspan>' +
-          '<tspan dx="8" font-size="' + fs + '" font-weight="900" data-score="' + who + '">' + storeNow[who] + '</tspan></text></g>');
+        var s = L.S[who], fs = s.fs, w = fs * 2.1, h = fs * 1.28;
+        o.push('<g data-store="' + who + '"><g class="pz-cnt"><rect x="' + f1(s.nx - w / 2) + '" y="' + f1(s.ny - h / 2) + '" width="' + f1(w) + '" height="' + f1(h) + '" rx="' + f1(h / 2.6) + '" fill="' + (who === 'you' ? 'var(--pz-you)' : 'var(--pz-g)') + '"/>' +
+          '<text x="' + f1(s.nx) + '" y="' + f1(s.ny + fs * 0.36) + '" text-anchor="middle" font-size="' + f1(fs) + '" fill="#14161A" data-score="' + who + '">' + storeNow[who] + '</text></g></g>');
       });
       gBadge.innerHTML = o.join('');
     }
+    function pop(g, cls) { if (!g) return; g.classList.remove('pop', 'no'); void g.getBoundingClientRect(); g.classList.add(cls || 'pop'); }
+    function countOf(i) { return gBadge.querySelector('[data-count="' + i + '"]'); }
+    function setCount(i, v, quiet) { pitsNow[i] = v; var g = countOf(i); if (!g) return; g.querySelector('text').textContent = v; if (!quiet) pop(g.firstChild); }
+    function setStore(who, v) { storeNow[who] = v; var g = gBadge.querySelector('[data-store="' + who + '"]'); if (!g) return; g.querySelector('text').textContent = v; pop(g.firstChild); if (cfg.onStore) cfg.onStore(who, v); }
 
-    /* ---------------- ghost trail: where each shell will land, the last pit, the kasi */
-    function preview(res, opts) {
-      opts = opts || {};
-      var o = [], m = res.move, counts = pitsNow.slice(), seen = {}, i;
-      counts[m.pit] = 0;
-      for (i = 0; i < m.trail.length; i++) {
-        var p = m.trail[i], k = counts[p]++;
-        var sp = slot(p, Math.min(k, 11), Math.max(counts[p], 1));
-        o.push('<use href="#' + uid + 'cw" transform="translate(' + sp.x.toFixed(1) + ' ' + sp.y.toFixed(1) + ') rotate(' + ((i * 47) % 180) + ') scale(' + (L.shell * 0.95).toFixed(3) + ')" opacity=".5"/>');
-        if (m.trail.length <= 28 && !seen[p]) {
-          seen[p] = 1;
-          var q = L.P[p], ax = L.vert ? (p < n ? -1 : 1) : 0, ay = L.vert ? 0 : (p < n ? -1 : 1);
-          var nx = q.x + ax * (L.rx + 2), ny = q.y + ay * (L.ry + 2);
-          if (!L.vert) ny = q.y + (p < n ? -L.ry * 0.86 : L.ry * 0.86);
-          if (L.vert) nx = q.x + (p < n ? -L.rx * 0.86 : L.rx * 0.86);
-          o.push('<circle cx="' + nx.toFixed(1) + '" cy="' + ny.toFixed(1) + '" r="10" fill="' + (opts.gattu ? '#3c2a5a' : '#fff3d1') + '" stroke="' + (opts.gattu ? '#cbb8ff' : '#7a4518') + '" stroke-width="1"/>' +
-            '<text x="' + nx.toFixed(1) + '" y="' + (ny + 4).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="800" font-family="var(--body,system-ui)" fill="' + (opts.gattu ? '#fff' : '#2a1606') + '">' + (i + 1) + '</text>');
-        }
+    function ring(i, d, extra) { var p = L.P[i]; return '<ellipse cx="' + f1(p.x) + '" cy="' + f1(p.y) + '" rx="' + f1(L.rx + d) + '" ry="' + f1(L.ry + d) + '" fill="none" ' + extra + '/>'; }
+    function plus(i, cap) {
+      var p = L.P[i], fs = clamp(24, L.ry * 0.9, 44), w = fs * (cap > 9 ? 2.1 : 1.6), h = fs * 1.3;
+      return '<g data-ghost-cap="' + cap + '"><rect x="' + f1(p.x - w / 2) + '" y="' + f1(p.y - h / 2) + '" width="' + f1(w) + '" height="' + f1(h) + '" rx="' + f1(h / 2.6) + '" fill="#FFFDF8"/><text x="' + f1(p.x) + '" y="' + f1(p.y + fs * 0.36) + '" text-anchor="middle" font-size="' + f1(fs) + '" fill="#14161A">+' + cap + '</text></g>';
+    }
+
+    /* ---------------- where a sowing goes: the numbers, the last cup, the kasi. `show` 3 = all of
+       it, 2 = the last cup only, 1 = nothing but the cup picked up */
+    function preview(res, show) {
+      var o = [], m = res.move, seen = {}, i, p, q;
+      snapAll(); snapPlace(m.pit, 7 + L.ry * 0.12);
+      o.push(ring(m.pit, 5, 'stroke="#FFFDF8" stroke-width="5"'));
+      if (show >= 3) for (i = 0; i < m.trail.length; i++) {
+        p = m.trail[i]; if (seen[p]) continue; seen[p] = 1;
+        q = L.P[p]; var r = clamp(11, L.ry * 0.36, 17), x = q.x, y = q.y;
+        if (L.vert) x += (p < n ? -1 : 1) * L.rx * 0.92; else y += (p < n ? -1 : 1) * L.ry * 0.72;
+        if (i < m.trail.length - 1) o.push(disc(x, y, r, '#FFFDF8', i + 1, r * 1.3));
       }
-      var lp = L.P[m.last];
-      o.push('<ellipse data-ghost-last="' + m.last + '" cx="' + lp.x + '" cy="' + lp.y + '" rx="' + (L.rx + 5) + '" ry="' + (L.ry + 5) + '" fill="none" stroke="' + (opts.gattu ? '#cbb8ff' : '#ffe9a8') + '" stroke-width="3.5"/>');
-      var np = L.P[m.next];
-      o.push('<ellipse cx="' + np.x + '" cy="' + np.y + '" rx="' + (L.rx + 3) + '" ry="' + (L.ry + 3) + '" fill="none" stroke="#fff3dc" stroke-opacity=".7" stroke-width="2" stroke-dasharray="5 5"/>');
-      if (m.capPit >= 0) {
-        var cp = L.P[m.capPit];
-        o.push('<ellipse cx="' + cp.x + '" cy="' + cp.y + '" rx="' + (L.rx + 10) + '" ry="' + (L.ry + 10) + '" fill="url(#' + uid + 'g)" class="pz-pulse"/>');
-        var tx = cp.x, ty = L.vert ? cp.y - L.ry - 16 : (m.capPit < n ? cp.y + L.ry + 40 : cp.y - L.ry - 40);
-        if (L.vert) tx = Math.max(L.bx + 70, Math.min(L.bx + L.bw - 70, cp.x));
-        o.push('<g data-ghost-cap="' + m.cap + '">' + badge(tx, ty, '+' + m.cap + ' — the kasi!', true) + '</g>');
+      if (show >= 2) {
+        o.push(ring(m.last, 6, 'data-ghost-last="' + m.last + '" stroke="#FFFDF8" stroke-width="6"'));
+        q = L.P[m.last]; var fr = clamp(14, L.ry * 0.5, 24);
+        o.push('<g>' + disc(L.vert ? q.x + (m.last < n ? -1 : 1) * L.rx * 0.92 : q.x, L.vert ? q.y : q.y + (m.last < n ? -1 : 1) * L.ry * 0.7, show >= 3 ? fr : fr * 0.6, '#FFFDF8', show >= 3 ? m.trail.length : '', fr * 1.2) + '</g>');
+      }
+      if (show >= 3 && m.capPit >= 0) {
+        o.push(ring(m.next, 3, 'stroke="#FFFDF8" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"'));
+        o.push(ring(m.capPit, 5, 'class="pz-glow" stroke="var(--ok)" stroke-width="7"') + plus(m.capPit, m.cap));
       }
       gOver.innerHTML = o.join('');
       gOver.setAttribute('data-preview', String(m.pit));
     }
-    function clearPreview() { gOver.innerHTML = ''; gOver.removeAttribute('data-preview'); }
+    function clearPreview() { if (!gOver.hasAttribute('data-preview')) return; gOver.innerHTML = ''; gOver.removeAttribute('data-preview'); snapAll(); }
 
     /* a numbered trail that stays still — the reduced-motion way to follow a move */
     function numberedTrail(m) {
-      var o = [];
-      for (var i = 0; i < m.trail.length && i < 28; i++) {
-        var q = L.P[m.trail[i]], off = (i >= N ? 12 : 0);
-        o.push('<circle cx="' + (q.x + off) + '" cy="' + q.y + '" r="12" fill="#fff3d1" stroke="#7a4518"/>' +
-          '<text x="' + (q.x + off) + '" y="' + (q.y + 4.5) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#2a1606">' + (i + 1) + '</text>');
-      }
-      gUnder.innerHTML = o.join('');
+      var o = [], r = clamp(12, L.ry * 0.42, 20);
+      for (var i = 0; i < m.trail.length && i < 28; i++) { var q = L.P[m.trail[i]]; o.push(disc(q.x + (i >= N ? r : 0), q.y, r, '#FFFDF8', i + 1, r * 1.2)); }
+      gOver.innerHTML = o.join('');
     }
+    /* the one glowing cup of a first game */
+    function glow(i) {
+      var g = gUnder.querySelector('[data-hl]'); if (g) g.remove();
+      if (i == null || i < 0) return;
+      gUnder.insertAdjacentHTML('beforeend', '<g data-hl="' + i + '">' + ring(i, 11, 'class="pz-glow" stroke="#FFFDF8" stroke-width="9"') + '</g>');
+    }
+    function nope(i) { pop(countOf(i) && countOf(i).firstChild, 'no'); }
 
-    function arrowAt(i) {
-      var cp = countPos(i), x = cp.x, y, d;
-      if (!L.vert) { y = cp.y + 16; d = 'M' + x + ' ' + y + 'l-11 16h7v12h8v-12h7z'; }
-      else { x = cp.x + 16; y = cp.y; d = 'M' + x + ' ' + y + 'l16 -11v7h12v8h-12v7z'; }
-      return '<path class="pz-arrow" d="' + d + '" fill="#ffd36b" stroke="#2a1606" stroke-width="1.5" stroke-linejoin="round"/>';
-    }
-    function highlight(i, on) {
-      var g = gUnder.querySelector('[data-hl]');
-      if (g) g.remove();
-      if (i == null || i < 0 || !on) return;
-      var p = L.P[i];
-      gUnder.insertAdjacentHTML('beforeend', '<g data-hl><ellipse cx="' + p.x + '" cy="' + p.y + '" rx="' + (L.rx + 8) + '" ry="' + (L.ry + 8) + '" fill="url(#' + uid + 'g)" class="pz-pulse"/>' +
-        '<ellipse cx="' + p.x + '" cy="' + p.y + '" rx="' + (L.rx + 4) + '" ry="' + (L.ry + 4) + '" fill="none" stroke="#ffe9a8" stroke-width="3"/>' +
-        (on === 'arrow' ? arrowAt(i) : '') + '</g>');
-    }
-
-    function arcTo(id, x1, y1, s1, ms, delay, clock, lift, end) {
-      var o = sh[id], x0 = o.x, y0 = o.y, h = Math.max(18, Math.hypot(x1 - x0, y1 - y0) * 0.35);
+    function arcTo(id, x1, y1, s1, ms, delay, clock, end, bounce) {
+      var o = sh[id], x0 = o.x, y0 = o.y, h = Math.max(20, Math.hypot(x1 - x0, y1 - y0) * 0.35), s0 = o.s;
       clock.tween(ms, function (p) {
         var e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-        put(id, x0 + (x1 - x0) * e, y0 + (y1 - y0) * e - Math.sin(Math.PI * p) * h, o.s + (s1 - o.s) * e, true, lift ? 0 : 0);
+        put(id, x0 + (x1 - x0) * e, y0 + (y1 - y0) * e - Math.sin(Math.PI * p) * h, s0 + (s1 - s0) * e, true);
       }, end, delay);
     }
 
-    /* ---------------- the move, played out: lift into the hand, one shell a pit, the kasi */
+    /* ---------------- the move, played out: lift into the hand, one shell a cup, the kasi */
     function play(res, clock, o, done) {
-      var m = res.move, step = o.fast ? 60 : 140, liftMs = o.fast ? 110 : 260;
-      var reduced = o.reduced, log = o.log || [];
-      clearPreview(); gUnder.innerHTML = '';
-      var from = at.pit[m.pit];
+      var m = res.move, reduced = o.reduced, log = o.log || [], step = function () { return o.fast() ? 55 : 165; };
+      clearPreview(); gUnder.innerHTML = ''; gOver.innerHTML = '';
+      var from = at.pit[m.pit], mine = m.who === 'you';
       at.pit[m.pit] = [];
       at.hand = from.slice();
       if (reduced) {
         /* no motion: the shells are simply where they go, and the path is numbered */
         for (var t = 0; t < m.trail.length; t++) { at.pit[m.trail[t]].push(at.hand.shift()); log.push({ pit: m.trail[t], t: clock.now() }); }
-        pitsNow = m.sown.slice(); pitsNow[m.pit] = 0;
-        if (m.capPit >= 0) { pitsNow[m.capPit] = m.cap; }
+        pitsNow = m.sown.slice(); pitsNow[m.pit] = m.sown[m.pit];
+        if (m.capPit >= 0) pitsNow[m.capPit] = m.cap;
         numberedTrail(m);
-        snapAll(); drawBadges();
-        if (o.onDrop) o.onDrop(m.trail.length);
-        clock.wait(o.fast ? 250 : 650, function () { capture(res, clock, o, done); });
+        snapAll(); drawBadges(); sfx('tap');
+        clock.wait(o.fast() ? 250 : 750, function () { capture(res, clock, o, done); });
         return;
       }
-      var h0 = handAt(m.pit);
-      hand.x = h0.x; hand.y = h0.y; hand.on = true;
-      gUnder.innerHTML = '<use data-hand href="#' + uid + 'hd" transform="translate(' + h0.x.toFixed(1) + ' ' + (h0.y - 6).toFixed(1) + ') scale(' + L.shell.toFixed(2) + ')"/>';
-      var handNode = gUnder.querySelector('[data-hand]');
-      pitsNow[m.pit] = 0; drawBadges();
-      sfx('lift', 'tap');
-      from.forEach(function (id, k) {
-        arcTo(id, h0.x + ((k % 4) - 1.5) * 6 * L.shell, h0.y - Math.floor(k / 4) * 4 * L.shell, L.shell, liftMs, k * 12, clock);
-      });
+      var h0 = handAt(m.pit), liftMs = o.fast() ? 100 : 240;
+      hand.x = h0.x; hand.y = h0.y; hand.who = m.who;
+      gUnder.innerHTML = mine ? '<use data-hand href="#' + uid + 'hd"/>' : '';
+      gFly.innerHTML = '<g data-left>' + disc(0, 0, clamp(13, L.ry * 0.42, 20), '#FFFDF8', from.length, clamp(16, L.ry * 0.52, 25)) + '</g>';
+      var handNode = gUnder.querySelector('[data-hand]'), left = gFly.querySelector('[data-left]');
+      function draw() {
+        if (handNode) handNode.setAttribute('transform', 'translate(' + f1(hand.x) + ' ' + f1(hand.y + 4 * L.shell) + ') scale(' + (L.shell * 1.12).toFixed(2) + ')');
+        left.setAttribute('transform', 'translate(' + f1(hand.x + 30 * L.shell) + ' ' + f1(hand.y - 24 * L.shell) + ')');
+        left.querySelector('text').textContent = at.hand.length;
+        if (o.onHand) o.onHand(hand.x, hand.y, m.who);
+      }
+      draw();
+      setCount(m.pit, 0, true);
+      sfx('tap');
+      from.forEach(function (id, k) { arcTo(id, h0.x + ((k % 4) - 1.5) * 9 * L.shell, h0.y + ((k >> 2) % 3 - 0.6) * 8 * L.shell, L.shell * 0.95, liftMs, k * 10, clock); });
       var k = 0;
       function moveHand(i2, ms) {
         var a = handAt(i2), x0 = hand.x, y0 = hand.y;
         clock.tween(ms, function (p) {
-          hand.x = x0 + (a.x - x0) * p; hand.y = y0 + (a.y - y0) * p;
-          if (handNode) handNode.setAttribute('transform', 'translate(' + hand.x.toFixed(1) + ' ' + (hand.y - 6).toFixed(1) + ') scale(' + L.shell.toFixed(2) + ')');
-          for (var j = 0; j < at.hand.length; j++) {
-            var sid = at.hand[j];
-            put(sid, hand.x + ((j % 4) - 1.5) * 6 * L.shell, hand.y - Math.floor(j / 4) * 4 * L.shell, L.shell, j < 16, 0);
-          }
+          var e = p * (2 - p);
+          hand.x = x0 + (a.x - x0) * e; hand.y = y0 + (a.y - y0) * e - Math.sin(Math.PI * p) * 6;
+          for (var j = 0; j < at.hand.length; j++) held(at.hand[j], j);
+          draw();
         });
       }
       function drop() {
         if (k >= m.trail.length) {
-          hand.on = false;
-          clock.tween(160, function (p) { if (handNode) handNode.setAttribute('opacity', String(1 - p)); }, function () { gUnder.innerHTML = ''; });
-          clock.wait(o.fast ? 90 : 260, function () { capture(res, clock, o, done); });
+          gFly.innerHTML = '';
+          if (handNode) clock.tween(140, function (p) { handNode.setAttribute('opacity', f1(1 - p)); }, function () { if (handNode.parentNode) handNode.remove(); });
+          if (o.onHand) o.onHand(null, null, m.who);
+          clock.wait(o.fast() ? 60 : 200, function () { capture(res, clock, o, done); });
           return;
         }
-        var pit = m.trail[k], id = at.hand.shift();
+        var s = step(), pit = m.trail[k], id = at.hand.shift(), last = k === m.trail.length - 1;
         at.pit[pit].push(id);
         var sp = slot(pit, at.pit[pit].length - 1, at.pit[pit].length);
-        arcTo(id, sp.x, sp.y, sp.s, step * 0.8, 0, clock, false, function () {
-          snapPlace(pit);
-        });
-        pitsNow[pit]++;
+        arcTo(id, sp.x, sp.y, sp.s, s * 0.8, 0, clock, function () { snapPlace(pit); });
         log.push({ pit: pit, t: clock.now() });
-        clock.wait(step * 0.8, function () { drawBadges(); sfx('tock', 'tap'); if (o.onDrop) o.onDrop(k); });
+        clock.wait(s * 0.8, function () { setCount(pit, pitsNow[pit] + 1); sfx('tap'); });
         k++;
-        if (k < m.trail.length) moveHand(m.trail[k], step * 0.9);
-        clock.wait(step, drop);
+        draw();
+        if (!last) moveHand(m.trail[k], s * 0.92);
+        clock.wait(s, drop);
       }
-      clock.wait(liftMs + 40, function () { moveHand(m.trail[0], step * 0.6); clock.wait(step * 0.6, drop); });
+      clock.wait(liftMs + 40, function () { moveHand(m.trail[0], step() * 0.7); clock.wait(step() * 0.7, drop); });
     }
     function capture(res, clock, o, done) {
       var m = res.move;
-      gUnder.innerHTML = '';
+      gUnder.innerHTML = ''; gOver.innerHTML = '';
       if (m.capPit < 0) return packUp(res, clock, o, done);
-      var ids = at.pit[m.capPit], who = m.who;
+      var ids = at.pit[m.capPit], who = m.who, S = L.S[who], big = clamp(34, L.ry * 1.3, 64);
       at.pit[m.capPit] = [];
-      var cp = L.P[m.capPit], nxp = L.P[m.next];
-      gOver.innerHTML = '<ellipse cx="' + nxp.x + '" cy="' + nxp.y + '" rx="' + (L.rx + 3) + '" ry="' + (L.ry + 3) + '" fill="none" stroke="#fff3dc" stroke-width="2.5" stroke-dasharray="5 5"/>' +
-        '<ellipse cx="' + cp.x + '" cy="' + cp.y + '" rx="' + (L.rx + 12) + '" ry="' + (L.ry + 12) + '" fill="url(#' + uid + 'g)"' + (o.reduced ? '' : ' class="pz-glowfx"') + '/>';
+      gOver.innerHTML = ring(m.next, 3, 'stroke="#FFFDF8" stroke-width="3.5" stroke-dasharray="3 9" stroke-linecap="round"') + ring(m.capPit, 5, 'stroke="' + (who === 'you' ? 'var(--ok)' : 'var(--pz-g)') + '" stroke-width="8"');
       if (o.onCapture) o.onCapture(m);
-      var wait = o.reduced ? 300 : (o.fast ? 250 : 520);
-      clock.wait(wait, function () {
-        sfx('chhan', 'coin');
+      clock.wait(o.reduced ? 400 : (o.fast() ? 250 : 560), function () {
+        sfx('coin');
         var base = at[who].length;
         ids.forEach(function (id, j) {
           at[who].push(id);
+          gShell.appendChild(sh[id].node);
           var sp = slot(who, base + j, base + ids.length);
           if (o.reduced) put(id, sp.x, sp.y, sp.s, true);
-          else arcTo(id, sp.x, sp.y, sp.s, o.fast ? 300 : 560, j * (o.fast ? 18 : 40), clock);
+          else arcTo(id, sp.x, sp.y, sp.s, o.fast() ? 280 : 560, j * (o.fast() ? 15 : 45), clock);
         });
-        pitsNow[m.capPit] = 0; storeNow[who] += m.cap; drawBadges();
-        var s = L.S[who];
-        gOver.innerHTML = '<ellipse cx="' + s.x + '" cy="' + s.y + '" rx="' + (s.rx + 16) + '" ry="' + (s.ry + 16) + '" fill="url(#' + uid + 'g)"' + (o.reduced ? ' opacity=".6"' : ' class="pz-glowfx"') + '/>';
-        clock.wait(o.reduced ? 500 : (o.fast ? 450 : 900 + ids.length * 40), function () { gOver.innerHTML = ''; packUp(res, clock, o, done); });
+        setCount(m.capPit, 0, true);
+        var p = L.P[m.capPit], x0 = p.x, y0 = p.y;
+        gFly.innerHTML = '<g data-plus><text x="0" y="0" text-anchor="middle" font-size="' + f1(big) + '" fill="#FFFDF8" stroke="#14161A" stroke-width="' + f1(big * 0.16) + '" paint-order="stroke" stroke-linejoin="round">+' + m.cap + '</text></g>';
+        var fly = gFly.firstChild, to = function (e) { fly.setAttribute('transform', 'translate(' + f1(x0 + (S.hx - x0) * e) + ' ' + f1(y0 + (S.hy - y0) * e + big * 0.35) + ')'); };
+        if (o.reduced) to(0); else { to(0); clock.tween(o.fast() ? 300 : 640, function (q) { to(q < 0.25 ? 0 : (q - 0.25) / 0.75 * (2 - (q - 0.25) / 0.75)); }); }
+        clock.wait(o.reduced ? 0 : (o.fast() ? 280 : 600), function () { setStore(who, storeNow[who] + m.cap); });
+        clock.wait(o.reduced ? 900 : (o.fast() ? 450 : 900 + ids.length * 45), function () { gOver.innerHTML = ''; gFly.innerHTML = ''; packUp(res, clock, o, done); });
       });
     }
     function packUp(res, clock, o, done) {
       if (!res.packed) { finishMove(res); return done(); }
-      clock.wait(o.fast ? 200 : 500, function () {
-        sfx('chhan', 'coin');
+      if (o.onPack) o.onPack(res);
+      clock.wait(o.fast() ? 200 : 700, function () {
+        sfx('coin');
         for (var i = 0; i < N; i++) {
           var who = i < n ? 'you' : 'gattu', ids = at.pit[i];
           at.pit[i] = [];
           ids.forEach(function (id, j) {
             at[who].push(id);
+            gShell.appendChild(sh[id].node);
             var sp = slot(who, at[who].length - 1, at[who].length);
             if (o.reduced) put(id, sp.x, sp.y, sp.s, true);
-            else arcTo(id, sp.x, sp.y, sp.s, 620, i * 50 + j * 20, clock);
+            else arcTo(id, sp.x, sp.y, sp.s, 620, (i % n) * 60 + j * 20, clock);
           });
+          setCount(i, 0, true);
         }
-        clock.wait(o.reduced ? 200 : 1100, function () { finishMove(res); done(); });
+        clock.wait(o.reduced ? 200 : 1150, function () { finishMove(res); pop(gBadge.querySelector('[data-store="you"]').firstChild); pop(gBadge.querySelector('[data-store="gattu"]').firstChild); done(); });
       });
     }
     function finishMove(res) {
@@ -1295,200 +1221,186 @@
     }
 
     return {
-      layout: layout, setState: setState, preview: preview, clearPreview: clearPreview, play: play,
-      highlight: highlight, buttons: function () { return btns; }, L: function () { return L; },
+      layout: layout, setState: setState, preview: preview, clearPreview: clearPreview, play: play, glow: glow, nope: nope,
+      buttons: function () { return btns; }, L: function () { return L; },
       pits: function () { return pitsNow.slice(); },
-      drawn: function (i) { var c = 0; at.pit[i].forEach(function (id) { if (sh[id].vis) c++; }); return c; },
-      labels: function (l) { labels = l; drawBadges(); },
       destroy: function () { svgB.remove(); svg.remove(); hits.remove(); }
     };
   }
 
-  /* pit names a child (and a screen reader) can use: yours 1–7 from your left, Gattu's 1–7 from his */
-  function pzName(i, n) { return i < n ? 'your pit ' + (i + 1) : 'Gattu’s pit ' + (i - n + 1); }
+  /* cup names a child (and a screen reader) can use: yours 1–7 from your left, Gattu's 1–7 from his */
+  function pzName(i, n) { return i < n ? 'your cup ' + (i + 1) : 'Gattu’s cup ' + (i - n + 1); }
 
+  /* the strengths as the start page offers them, and how far ahead each shows the child */
+  var PZ_SHOW = { naya: 3, saathi: 2, ustaad: 1 };
   function pallanguzhi(host, opts, done) {
     pzCss();
     opts = opts || {};
-    var n = 7, store = pzStore(), clock = pzClock();
+    var n = 7, store = pzStore(), clock = pzClock(), ST = W.IND_STAGE.use(host, opts), set = opts.setup || {};
     var REDUCED = !!opts.reduced || !!opts.calm || calm();
     var mem = store.get('pz.gattu', { tier: 0, run: [] });
-    var openIx = store.get('pz.open', 0) | 0;
-    var jaldi = !!store.get('pz.jaldi', false);
-    var coached = !!store.get('pz.coached', false);
-    var st, busy = false, over = false, armed = -1, focusPit = 0, moves = 0, ruleSaid = false, finished = false;
-    var tier = PZ.TIERS[Math.max(0, Math.min(PZ.TIERS.length - 1, mem.tier | 0))];
-    var drops = [];
-    var full = false;
+    var openIx = store.get('pz.open', 0) | 0, first = !store.get('pz.coached', false);
+    var target = set.len === 'full' ? 36 : 20, auto = !PZ_SHOW[set.foe];
+    var tier = auto ? PZ.TIERS[Math.max(0, Math.min(PZ.TIERS.length - 1, mem.tier | 0))] : PZ.TIERS.filter(function (t) { return t.id === set.foe; })[0];
+    var st, busy = false, over = false, armed = -1, focusPit = 0, moves = 0, gmoves = 0, finished = false, hurry = false;
+    var drops = [], longest = 0, kasis = 0;
 
-    var root = el('div', 'pz-root' + (REDUCED ? ' pz-reduced' : ''));
+    var root = el('div', 'pz-root pz-wait' + (REDUCED ? ' pz-reduced' : ''));
     root.setAttribute('role', 'application');
     root.setAttribute('aria-label', 'Pallanguzhi board');
     root.innerHTML =
-      '<div class="pz-top">' +
-        '<button type="button" class="pz-b" data-pz="exit" aria-label="Pause and leave full screen">✕</button>' +
-        '<p class="pz-say" aria-live="polite"></p>' +
-        '<button type="button" class="pz-b" data-pz="jaldi" aria-pressed="' + jaldi + '" title="Sow fast">Jaldi</button>' +
-        '<button type="button" class="pz-b" data-pz="coach" aria-label="How to play">?</button>' +
-      '</div>' +
-      '<div class="pz-stage"></div>' +
-      '<p class="pz-sr" aria-live="polite"></p>' +
-      '<div class="pz-coach" hidden></div>' +
-      '<div class="pz-over" hidden></div>';
+      '<div class="pz-head"><span class="pz-seat">' + W.IND_STAGE.pal('saga') + '</span><p class="pz-say" aria-live="polite"></p>' +
+        '<button type="button" class="gx-ib pz-q" data-pz="rules" aria-label="How to play">?</button></div>' +
+      '<div class="pz-stage"></div><p class="pz-sr" aria-live="polite"></p>';
     host.innerHTML = ''; host.appendChild(root);
-    var stageEl = root.querySelector('.pz-stage'), sayEl = root.querySelector('.pz-say'),
-        srEl = root.querySelector('.pz-sr'), overEl = root.querySelector('.pz-over'), coachEl = root.querySelector('.pz-coach');
-    var board = pzBoard(stageEl, n, 70, { labels: { you: 'You', gattu: 'Gattu · ' + tier.name }, onButtons: wire });
+    var stageEl = root.querySelector('.pz-stage'), sayEl = root.querySelector('.pz-say'), srEl = root.querySelector('.pz-sr'), seat = root.querySelector('.pz-seat');
+    var board = pzBoard(stageEl, n, 70, { onButtons: wire, onStore: function (who) { if (who === 'you') meter(); } });
 
-    function say(t) { sayEl.textContent = t || ''; }
+    function say(t, sub) { sayEl.innerHTML = t ? t + (sub ? ' <small>' + sub + '</small>' : '') : ''; }
     function sr(t) { srEl.textContent = t || ''; }
+    function meter() { var y = st ? st.store.you : 0; ST.progress(Math.min(y, target), target, 'You have ' + y + ' of the ' + target + ' shells that win'); }
+    function mood(m) { if (!REDUCED) ST.mood(m); }
+
+    /* the board takes the room there is; Gattu sits behind it, as big as is left over */
+    function fit(r) {
+      if (r && r.sheet) return;
+      var H = opts.stage ? ST.room().h : Math.max(460, ST.room().h), w = host.clientWidth;
+      root.style.height = H + 'px';
+      root.style.setProperty('--pz-seat', Math.round(Math.max(H < 420 ? 44 : 56, Math.min(H > w ? H * 0.115 : H * 0.235, 170))) + 'px');
+      if (busy) clock.wait(60, function () { if (!busy) board.layout(); else fit(); }); else { board.layout(); paintArmed(); }
+    }
+    function paintArmed() { if (armed >= 0 && st) board.preview(PZ.apply(st, armed), PZ_SHOW[tier.id]); }
 
     function newGame() {
-      st = PZ.fresh(PZ.OPENINGS[openIx % PZ.OPENINGS.length], 36);
+      st = PZ.fresh(PZ.OPENINGS[openIx % PZ.OPENINGS.length], target);
       store.set('pz.open', (openIx + 1) % PZ.OPENINGS.length);
-      busy = false; over = false; armed = -1; moves = 0;
-      overEl.hidden = true; overEl.innerHTML = '';
-      board.labels({ you: 'You', gattu: 'Gattu · ' + tier.name });
-      board.setState(st.pits, st.store);
-      say(''); refreshButtons();
+      ST.title('First to ' + target);
+      board.setState(st.pits, st.store); meter();
+      yours();
     }
-    function goFull(on) {
-      full = !!on;
-      root.classList.toggle('pz-full', full);
-      lockPage(full);
-      board.layout();
-      if (full) { var b = board.buttons()[focusPit]; if (b) { try { b.focus({ preventScroll: true }); } catch (e) {} } }
+    function yours() {
+      root.classList.remove('pz-wait');
+      if (first && !moves) { focusPit = PZ.choose(st, 2); board.glow(focusPit); say('Tap the glowing cup.'); }
+      else if (!REDUCED || !sayEl.textContent || !/kasi/.test(sayEl.textContent)) say('Your turn.');
+      refreshButtons();
+      var b = board.buttons()[focusPit];
+      if (b && (!document.activeElement || document.activeElement === document.body || host.contains(document.activeElement))) try { b.focus({ preventScroll: true }); } catch (e) {}
     }
-    function canPlay(i) { return !over && !busy && st && st.turn === 'you' && i >= 0 && i < n && st.pits[i] > 0 && coachEl.hidden && overEl.hidden; }
+    function canPlay(i) { return !over && !busy && st && st.turn === 'you' && i >= 0 && i < n && st.pits[i] > 0 && !ST.busy(); }
     function line(i) {
       var c = st.pits[i];
-      if (!c) return 'Your pit ' + (i + 1) + ', empty.';
-      var r = PZ.apply(st, i);
-      return 'Pit ' + (i + 1) + ', ' + c + ' shell' + (c === 1 ? '' : 's') + ', lands in ' + pzName(r.move.last, n) +
-        (r.move.cap ? ', takes ' + r.move.cap : '') + '.';
+      if (!c) return 'Cup ' + (i + 1) + ', empty.';
+      var r = PZ.apply(st, i), show = PZ_SHOW[tier.id];
+      return 'Cup ' + (i + 1) + ', ' + c + ' shell' + (c === 1 ? '' : 's') + (show > 1 ? ', lands in ' + pzName(r.move.last, n) : '') +
+        (show > 2 && r.move.cap ? ', takes ' + r.move.cap : '') + '.';
     }
     function refreshButtons() {
       board.buttons().forEach(function (b, i) {
         b.tabIndex = i === focusPit ? 0 : -1;
-        b.setAttribute('aria-label', st ? line(i) : 'Pit ' + (i + 1));
+        b.setAttribute('aria-label', st ? line(i) : 'Cup ' + (i + 1));
         b.setAttribute('aria-disabled', canPlay(i) ? 'false' : 'true');
       });
     }
     function showPreview(i) {
       if (!canPlay(i)) { cancel(); return; }
-      armed = i;
-      var r = PZ.apply(st, i);
-      board.preview(r);
-      var t = r.move.cap ? '+' + r.move.cap + ' — the kasi!' : 'Lands in ' + pzName(r.move.last, n) + '.';
-      if (tier.id === 'naya' && !r.over) {
-        var rep = PZ.bestReply(r);
-        if (rep.cap) t += ' …then Gattu can take ' + rep.cap + '.';
-      }
-      say(t + ' Tap again to sow.');
+      armed = i; board.glow(-1);
+      var r = PZ.apply(st, i), show = PZ_SHOW[tier.id], t = 'Tap it again to sow.', sub = '';
+      board.preview(r, show);
+      if (show >= 3 && r.move.cap) t = 'The kasi: +' + r.move.cap + '.';
+      if (show >= 3 && !r.over) { var rep = PZ.bestReply(r); if (rep.cap) sub = 'Then Gattu could take ' + rep.cap + '.'; }
+      say(t, sub || (r.move.cap && show >= 3 ? 'Tap it again to sow.' : ''));
       sr(line(i));
     }
     function cancel() {
       if (armed < 0) return;
       armed = -1; board.clearPreview();
-      if (!busy && !over) say('');
+      if (!busy && !over) say(first && !moves ? 'Tap the glowing cup.' : 'Your turn.');
+      if (first && !moves && !busy) board.glow(focusPit);
     }
     function commit(i) {
       if (!canPlay(i)) return;
-      armed = -1; busy = true; moves++;
+      armed = -1; busy = true; moves++; board.glow(-1); root.classList.add('pz-wait');
+      if (first) { store.set('pz.coached', true); }
       var r = PZ.apply(st, i);
+      longest = Math.max(longest, r.move.trail.length); if (r.move.cap) kasis++;
       say('');
       runMove(r, function () { after(r); });
     }
+    /* Gattu carries his own shells round: he leaves his seat and comes back to it */
+    function follow(x, y, who) {
+      if (who !== 'gattu') return;
+      if (x == null) { seat.style.transition = 'transform .28s ease-out'; seat.style.transform = ''; return; }
+      var s = seat.offsetWidth, k = Math.min(1, Math.max(0.5, board.L().ry * 2.1 / s));
+      seat.style.transition = 'none';
+      seat.style.transform = 'translate(' + f1(stageEl.offsetLeft + x - seat.offsetLeft - s / 2) + 'px,' + f1(stageEl.offsetTop + y - s * k * 0.55 - seat.offsetTop - s / 2) + 'px) scale(' + k.toFixed(2) + ')';
+    }
     function runMove(r, then) {
-      board.play(r, clock, { fast: jaldi, reduced: REDUCED, log: drops,
+      hurry = false;
+      board.play(r, clock, { fast: function () { return hurry; }, reduced: REDUCED, log: drops, onHand: follow,
         onCapture: function (m) {
-          if (!ruleSaid) { ruleSaid = true; say('Empty pit after the last shell, so ' + (m.who === 'you' ? 'you take' : 'Gattu takes') + ' the pit beyond: the kasi. +' + m.cap); }
-          else say((m.who === 'you' ? '+' : 'Gattu +') + m.cap + ' — the kasi!');
-        } }, then);
+          say(m.who === 'you' ? 'An empty cup, so the next is yours: the kasi!' : 'An empty cup, so Gattu takes the next: the kasi.');
+          mood(m.who === 'you' ? 'oops' : 'cheer');
+        },
+        onPack: function () { say('No shells left to sow. Every shell goes home.'); } }, function () { ST.mood(''); then(); });
     }
     function after(r) {
       st = { pits: r.pits, store: r.store, turn: r.turn, over: r.over, target: r.target };
-      busy = false;
+      busy = false; meter();
       if (r.over) return end(r);
-      refreshButtons();
-      if (st.turn === 'gattu') gattu();
-      else if (!sayEl.textContent) say('Your turn.');
+      if (st.turn === 'gattu') gattu(); else yours();
     }
     function gattu() {
       busy = true; refreshButtons();
-      say('Gattu is thinking…');
-      clock.wait(REDUCED ? 200 : 450, function () {
-        var pit = PZ.choose(st, tier.depth);
+      clock.wait(REDUCED ? 500 : 260, function () {
+        var pit = PZ.play(st, tier, gmoves++);
         if (pit < 0) { busy = false; return; }
         var r = PZ.apply(st, pit);
-        /* his ghost trail first, slowly, so a child sees what a good move looks like */
-        board.preview(r, { gattu: true });
-        say('Gattu sows his pit ' + (pit - n + 1) + (r.move.cap ? ' — watch the kasi' : '') + '…');
-        sr('Gattu sows his pit ' + (pit - n + 1) + ', lands in ' + pzName(r.move.last, n) + (r.move.cap ? ', takes ' + r.move.cap : '') + '.');
-        clock.wait(jaldi ? 500 : 1100, function () {
-          runMove(r, function () {
-            if (!r.move.cap && !r.over) say('Your turn.');
-            after(r);
-          });
-        });
+        say('Gattu sows.');
+        sr('Gattu sows his cup ' + (pit - n + 1) + ', lands in ' + pzName(r.move.last, n) + (r.move.cap ? ', takes ' + r.move.cap : '') + '.');
+        runMove(r, function () { after(r); });
       });
     }
     function end(r) {
       over = true; refreshButtons();
-      var w = PZ.winner(st), res = w === 'you' ? 'win' : w === 'gattu' ? 'loss' : 'draw';
-      var was = tier;
-      mem = PZ.adapt(mem, res); store.set('pz.gattu', mem);
-      tier = PZ.TIERS[mem.tier];
-      var head = w === 'you' ? 'Your store is fuller — shabash!' : w === 'gattu' ? 'Gattu’s store is fuller this time' : 'Dead even!';
-      var note = tier !== was ? (tier.depth > was.depth ? 'Next game Gattu plays as ' + tier.name + ': he ' + tier.says + '.'
-        : 'Next game Gattu plays as ' + tier.name + '.') : 'Gattu played as ' + was.name + ': he ' + was.says + '.';
-      overEl.innerHTML = '<div class="pz-card" role="dialog" aria-label="Game over">' +
-        '<h3>' + head + '</h3>' +
-        '<p>You <b>' + st.store.you + '</b> · Gattu <b>' + st.store.gattu + '</b>' + (r.packed ? ' — a side ran out, so every shell went home to its own store.' : '.') + '</p>' +
-        '<p>' + note + '</p>' +
-        '<p class="pz-credit">Pallanguzhi, Tamil Nadu; played across South India as Ali Guli Mane (Karnataka), Vamana Guntalu (Andhra Pradesh) and Kuzhipara (Kerala). Ask your family what <i>you</i> call it.</p>' +
-        '<div class="pz-row"><button type="button" class="pz-go" data-pz="again">Play again</button>' +
-        '<button type="button" class="pz-go ghost" data-go="out">Finish</button></div></div>';
-      overEl.hidden = false;
-      say('');
-      clock.wait(80, function () { var b = overEl.querySelector('[data-pz="again"]'); if (b) try { b.focus({ preventScroll: true }); } catch (e) {} });
+      var w = PZ.winner(st), res = w === 'you' ? 'win' : w === 'gattu' ? 'loss' : 'draw', was = tier;
+      if (auto) { mem = PZ.adapt(mem, res); store.set('pz.gattu', mem); }
+      var up = auto && PZ.TIERS[mem.tier].depth > was.depth;
+      say(w === 'you' ? 'Your store is fuller!' : w === 'gattu' ? 'Gattu’s store is fuller.' : 'Dead even!');
+      if (w !== 'you') mood('cheer');
+      clock.wait(REDUCED ? 700 : 1500, function () {
+        var facts = [{ n: st.store.you, t: 'your shells' }, { n: st.store.gattu, t: 'Gattu’s shells' }];
+        if (kasis) facts.push({ n: kasis, t: kasis === 1 ? 'kasi taken' : 'kasis taken' });
+        if (longest) facts.push({ n: longest, t: 'longest sowing' });
+        finish({ win: w === 'you', facts: facts, head: w === 'draw' ? 'Dead even!' : w === 'you' ? (up ? 'You won! Gattu will look further ahead now.' : 'You won!') : 'Gattu gathered more this time' });
+      });
     }
-    function bail() {
+    function finish(res) {
       if (finished) return;
       finished = true;
-      var w = st ? PZ.winner(st) : 'gattu';
-      lockPage(false);
-      clock.kill();
-      if (typeof done === 'function') done({ win: over && w === 'you', score: st ? st.store.you : 0, asked: 0, firstTryRight: 0,
-        level: opts.level || 1, levelNext: opts.level || 1 });
-    }
-    function pause() {
-      cancel();
-      clock.hold(true);
-      goFull(false);
-      overEl.innerHTML = '<div class="pz-card" role="dialog" aria-label="Paused"><h3>Paused</h3>' +
-        '<p>The board waits exactly as you left it.</p>' +
-        '<div class="pz-row"><button type="button" class="pz-go" data-pz="resume">Resume</button>' +
-        '<button type="button" class="pz-go ghost" data-go="out">Finish</button></div></div>';
-      overEl.hidden = false;
-      var rb = overEl.querySelector('[data-pz="resume"]');   /* now: the held clock runs no waits */
-      if (rb) try { rb.focus({ preventScroll: true }); } catch (e) {}
+      if (typeof done === 'function') done({ win: !!res.win, facts: res.facts, head: res.head, asked: 0, firstTryRight: 0, level: opts.level || 1, levelNext: opts.level || 1 });
     }
 
-    /* ---------------- input: press-and-hold or hover previews, lift away cancels, tap again sows */
-    var press = null;
+    /* ---------------- input: a tap (or hover, or Space) shows it, the same cup again sows, away cancels */
+    var press = null, rest = null;
+    /* a mouse left where the Play button was is not a choice: hovering counts once it has moved */
+    function moved(e) { if (rest === true) return true; if (!rest) { rest = [e.clientX, e.clientY]; return false; } if (Math.hypot(e.clientX - rest[0], e.clientY - rest[1]) > 3) rest = true; return rest === true; }
     function wire(btns) {
       btns.forEach(function (b, i) {
-        b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && !press) showPreview(i); });
+        b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && !press && moved(e)) showPreview(i); });
+        b.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && !press && armed !== i && moved(e)) showPreview(i); });
         b.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && !press && armed === i) cancel(); });
         b.addEventListener('pointerdown', function (e) {
           e.preventDefault();
+          if (busy || over) return;
           focusPit = i; refreshButtons();
           try { b.focus({ preventScroll: true }); } catch (err) {}
+          if (st && st.turn === 'you' && !st.pits[i]) { board.nope(i); say('That cup is empty.'); return; }
           if (!canPlay(i)) return;
           press = { i: i, commit: armed === i, id: e.pointerId, mouse: e.pointerType === 'mouse' };
-          if (!press.commit) showPreview(i);
+          if (!press.commit) { showPreview(i); sfx('tap'); }
         });
+        /* a screen reader's click has no pointer before it: it shows, then sows */
+        b.addEventListener('click', function (e) { if (e.detail === 0 && canPlay(i)) { if (armed === i) commit(i); else showPreview(i); } });
         b.addEventListener('focus', function () { focusPit = i; });
       });
     }
@@ -1504,154 +1416,68 @@
       if (p.commit || p.mouse) commit(p.i);                 /* the second tap (or a click) sows */
     }
     function onCancel() { if (press) { press = null; cancel(); } }
+    /* a tap anywhere while shells are moving hurries this one sowing */
+    function onDown(e) { if (busy && root.contains(e.target) && !e.target.closest('.pz-q')) hurry = true; }
     document.addEventListener('pointerup', onUp);
     document.addEventListener('pointercancel', onCancel);
+    document.addEventListener('pointerdown', onDown);
 
     function onKey(e) {
-      if (finished) return;
+      if (finished || e.metaKey || e.ctrlKey || e.altKey) return;
       if (!host.isConnected) { teardown(); return; }
       var k = e.key;
-      if (!coachEl.hidden) { coachKey(e); return; }
-      if (!overEl.hidden) return;
-      if (busy || over || !st) return;
+      if (ST.busy() || over || !st || (e.target && e.target.closest && e.target.closest('.gx-top,.pz-q'))) return;
+      if (busy) { if (k === ' ' || k === 'Enter') { e.preventDefault(); hurry = true; } return; }
       var L = board.L(), prev = k === 'ArrowLeft' || (L && L.vert && k === 'ArrowDown'),
           nextK = k === 'ArrowRight' || (L && L.vert && k === 'ArrowUp');
-      if (prev || nextK) {
-        e.preventDefault();
-        focusPit = (focusPit + (nextK ? 1 : n - 1)) % n;
-        refreshButtons();
-        var b = board.buttons()[focusPit];
-        if (b) try { b.focus({ preventScroll: true }); } catch (err) {}
-        if (armed >= 0) showPreview(focusPit);
-        else { board.highlight(focusPit, true); sr(line(focusPit)); }
-      } else if (k === ' ' || e.code === 'Space') { e.preventDefault(); showPreview(focusPit); }
-      else if (k === 'Enter') { e.preventDefault(); commit(focusPit); }
-      else if (k === 'Escape') { e.preventDefault(); cancel(); }
-      else if (k >= '1' && k <= '7') { e.preventDefault(); focusPit = +k - 1; refreshButtons(); showPreview(focusPit); }
+      if (prev || nextK) { e.preventDefault(); pick((focusPit + (nextK ? 1 : n - 1)) % n); }
+      else if (k === ' ' || e.code === 'Space') { e.preventDefault(); showPreview(focusPit); }
+      else if (k === 'Enter') { e.preventDefault(); if (!e.repeat) commit(focusPit); }
+      else if (k === 'Escape') { if (armed >= 0) { e.preventDefault(); cancel(); } }
+      else if (k >= '1' && k <= '7') { e.preventDefault(); pick(+k - 1); }
+    }
+    function pick(i) {
+      focusPit = i; refreshButtons();
+      var b = board.buttons()[i]; if (b) try { b.focus({ preventScroll: true }); } catch (err) {}
+      if (st.pits[i]) showPreview(i); else { cancel(); say('That cup is empty.'); sr(line(i)); }
     }
     document.addEventListener('keydown', onKey);
 
-    root.addEventListener('click', function (e) {
-      var t = e.target.closest ? e.target.closest('[data-pz],[data-go]') : null;
-      if (!t) return;
-      var a = t.getAttribute('data-pz');
-      if (t.getAttribute('data-go') === 'out') return bail();
-      if (a === 'exit') pause();
-      else if (a === 'resume') { overEl.hidden = true; clock.hold(false); goFull(true); }
-      else if (a === 'again') { newGame(); }
-      else if (a === 'jaldi') { jaldi = !jaldi; t.setAttribute('aria-pressed', String(jaldi)); store.set('pz.jaldi', jaldi); }
-      else if (a === 'coach') coach(0);
-    });
+    /* the rules, for whoever wants them: three pictures and the names it goes by */
+    function rules() {
+      cancel(); clock.hold(true);
+      var dot = function (x, y) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="4.6" ry="3.3" fill="#FFF6E3" stroke="#6E4323"/>'; },
+          cup = function (x, s) { return '<circle cx="' + x + '" cy="26" r="13" fill="#4B2811" stroke="' + (s || '#C4823F') + '" stroke-width="3"/>'; };
+        ST.show('<h2>Pallanguzhi</h2><ul class="pz-rules">' +
+        '<li><svg viewBox="0 0 96 52" aria-hidden="true">' + cup(16) + cup(48) + cup(80) + dot(16, 26) + dot(48, 26) + dot(80, 26) + '<path d="M16 9q16-9 32 0M48 9q16-9 32 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span><b>Sow.</b> Pick up one of your cups. Its shells go round the board, one in each.</span></li>' +
+        '<li><svg viewBox="0 0 96 52" aria-hidden="true">' + cup(16) + cup(48) + cup(80, '#5DBB2F') + dot(16, 26) + dot(75, 23) + dot(84, 24) + dot(79, 31) + '</svg><span><b>The kasi.</b> The cup after your last shell is empty? The one beyond it is yours.</span></li>' +
+        '<li><svg viewBox="0 0 96 52" aria-hidden="true"><rect x="14" y="8" width="68" height="36" rx="14" fill="#FFC233"/><text x="48" y="35" text-anchor="middle" font-size="26" font-weight="900" fill="#14161A" style="font-family:var(--display)">' + target + '</text></svg><span><b>First to ' + target + ' wins.</b> A side with nothing to sow ends it: every shell goes home.</span></li></ul>' +
+        '<p class="pz-cred">Pallanguzhi, Tamil Nadu. Ali Guli Mane in Karnataka, Vamana Guntalu in Andhra Pradesh, Kuzhipara in Kerala. Families play it many ways: ask your family.</p>' +
+        '<button type="button" class="btn gm-aage" data-gm="aage">Back to the board</button>', function () {
+          clock.hold(false); var b = board.buttons()[focusPit]; if (b) try { b.focus({ preventScroll: true }); } catch (e) {} });
+    }
+    root.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-pz="rules"]')) rules(); });
 
-    var rsT = 0;
-    function onResize() { clearTimeout(rsT); rsT = setTimeout(function () { if (!busy) board.layout(); else clock.wait(50, onResize); }, 120); }
-    W.addEventListener('resize', onResize);
-
-    /* ---------------- the coach: three moves on a tiny board (sow, a kasi, the round's end) */
-    var COACH = [
-      { you: [3, 1, 2], gattu: [2, 2, 2], st: { you: 0, gattu: 0 }, pit: 0,
-        say: '<b>Sow.</b> Tap the glowing pit. Its shells go round anticlockwise, one in each pit.' },
-      { you: [2, 1, 1], gattu: [1, 0, 4], st: { you: 0, gattu: 0 }, pit: 2,
-        say: '<b>The kasi.</b> If the pit after your last shell is empty, the pit beyond it is yours. Tap the glowing pit.' },
-      { you: [1, 0, 2], gattu: [0, 0, 0], st: { you: 5, gattu: 4 }, pit: 0,
-        say: '<b>Round end.</b> When a side has nothing to sow, every shell left goes to its own store. Tap the glowing pit.' }
-    ];
-    var cb = null, cstep = 0, cbusy = false, cclock = null;
-    function coach(step) {
-      cancel();
-      cstep = step || 0;
-      coachEl.innerHTML = '<div class="pz-coachcard" role="dialog" aria-label="How to play Pallanguzhi">' +
-        '<div class="pz-steps" aria-hidden="true"><i></i><i></i><i></i></div>' +
-        '<div class="pz-coachboard"></div><p class="pz-coachline" aria-live="polite"></p>' +
-        '<div class="pz-row"><button type="button" class="pz-go ghost" data-pc="skip">Skip</button>' +
-        '<button type="button" class="pz-go" data-pc="next" hidden>Next</button></div></div>';
-      coachEl.hidden = false;
-      if (cb) cb.destroy();
-      if (cclock) cclock.kill();
-      cclock = pzClock();
-      var stg = coachEl.querySelector('.pz-coachboard');
-      cb = pzBoard(stg, 3, 18, { labels: { you: 'You', gattu: 'Gattu' }, onButtons: function (bs) {
-        bs.forEach(function (b, i) {
-          b.addEventListener('click', function () { coachTap(i); });
-        });
-      } });
-      coachStep();
-    }
-    function coachStep() {
-      var c = COACH[cstep];
-      var ps = coachEl.querySelectorAll('.pz-steps i');
-      for (var i = 0; i < ps.length; i++) ps[i].className = i <= cstep ? 'on' : '';
-      cb.layout();
-      cb.setState(c.you.concat(c.gattu), c.st);
-      cb.highlight(c.pit, 'arrow');
-      cb.buttons().forEach(function (b, i) {
-        b.tabIndex = i === c.pit ? 0 : -1;
-        b.setAttribute('aria-label', i === c.pit ? 'Pit ' + (i + 1) + ', tap to sow' : 'Pit ' + (i + 1));
-      });
-      coachEl.querySelector('.pz-coachline').innerHTML = c.say;
-      coachEl.querySelector('[data-pc="next"]').hidden = true;
-      cbusy = false;
-      var b = cb.buttons()[c.pit];
-      if (b) try { b.focus({ preventScroll: true }); } catch (e) {}
-    }
-    function coachTap(i) {
-      var c = COACH[cstep];
-      if (cbusy || i !== c.pit) return;
-      cbusy = true;
-      cb.highlight(-1);
-      var s0 = { pits: c.you.concat(c.gattu), store: { you: c.st.you, gattu: c.st.gattu }, turn: 'you', over: false, target: 99 };
-      var r = PZ.apply(s0, i);
-      cb.play(r, cclock, { fast: false, reduced: REDUCED }, function () {
-        var line2 = cstep === 0 ? 'One shell in each pit, round the corner into Gattu’s side. That is sowing.'
-          : cstep === 1 ? 'The pit after your last shell was empty, so the <b>' + r.move.cap + '</b> beyond it went to your store.'
-          : 'Gattu’s side was empty, so the round ended and your shells went home to your store.';
-        coachEl.querySelector('.pz-coachline').innerHTML = line2;
-        var nx = coachEl.querySelector('[data-pc="next"]');
-        nx.hidden = false; nx.textContent = cstep < 2 ? 'Next' : 'Play';
-        try { nx.focus({ preventScroll: true }); } catch (e) {}
-      });
-    }
-    function coachEnd() {
-      coachEl.hidden = true; coachEl.innerHTML = '';
-      if (cb) { cb.destroy(); cb = null; }
-      if (cclock) { cclock.kill(); cclock = null; }
-      if (!coached) { coached = true; store.set('pz.coached', true); }
-      var b = board.buttons()[focusPit];
-      if (b) try { b.focus({ preventScroll: true }); } catch (e) {}
-    }
-    function coachKey(e) {
-      if (e.key === 'Escape') { e.preventDefault(); coachEnd(); }
-      else if ((e.key === 'Enter' || e.key === ' ') && !cbusy && e.target && !e.target.closest('button')) { e.preventDefault(); coachTap(COACH[cstep].pit); }
-    }
-    coachEl.addEventListener('click', function (e) {
-      var t = e.target.closest ? e.target.closest('[data-pc]') : null;
-      if (!t) return;
-      var a = t.getAttribute('data-pc');
-      if (a === 'skip') coachEnd();
-      else if (a === 'next') { if (cstep < 2) { cstep++; coachStep(); } else coachEnd(); }
-    });
-
-    /* ---------------- boot: straight to the board, full-screen; the coach the first time only */
+    /* ---------------- boot: straight to the board */
+    ST.onRoom(fit);
     newGame();
-    goFull(true);
-    if (!coached) coach(0);
+    fit();
 
     /* the checks' window into the real state — never read by the app */
     host.__pz = { state: function () { return st; }, board: board, drops: drops, tier: function () { return tier.id; },
       setState: function (s) { st = s; board.setState(s.pits, s.store); refreshButtons(); }, busy: function () { return busy || clock.busy() > 0; },
+      setTier: function (id) { tier = PZ.TIERS.filter(function (t) { return t.id === id; })[0]; refreshButtons(); },
       preview: function (i) { showPreview(i); }, commit: commit, mem: function () { return mem; } };
 
     function teardown() {
       if (teardown.done) return;
       teardown.done = true;
       finished = true;
-      lockPage(false);
-      clock.kill(); if (cclock) cclock.kill();
-      clearTimeout(rsT);
+      clock.kill();
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('pointerup', onUp);
       document.removeEventListener('pointercancel', onCancel);
-      W.removeEventListener('resize', onResize);
+      document.removeEventListener('pointerdown', onDown);
       try { delete host.__pz; } catch (e) {}
     }
     teardown.destroy = teardown;
@@ -2282,6 +2108,11 @@
   W.IND_GAMES.push(
     { id: 'pallanguzhi', name: 'Pallanguzhi', sub: 'sow the shells, take the kasi', icon: 'star', minutes: 6,
       blurb: 'Pallanguzhi, Tamil Nadu \u2014 played across South India as Ali Guli Mane (Karnataka), Vamana Guntalu (Andhra Pradesh) and Kuzhipara (Kerala). Ask your family what you call it. Sow your shells round the board and fill your store; families play many ways, this is one simple way.',
+      how: 'Sow a cup of shells round the board, one in each. Stop just before an empty cup and the cup beyond is yours: the kasi.',
+      setup: [
+        { id: 'len', ask: 'How long', def: 'short', options: [{ id: 'short', label: 'First to 20', sub: 'a short game' }, { id: 'full', label: 'First to 36', sub: 'the whole game' }] },
+        { id: 'foe', ask: 'Gattu', def: 'auto', options: [{ id: 'auto', label: 'Grows with you', sub: 'looks further when you win' }, { id: 'naya', label: 'Naya', sub: 'just learning' },
+          { id: 'saathi', label: 'Saathi', sub: 'sees your next move' }, { id: 'ustaad', label: 'Ustaad', sub: 'looks far ahead' }] }],
       credit: 'Pallanguzhi, Tamil Nadu; Ali Guli Mane (Karnataka), Vamana Guntalu (Andhra Pradesh), Kuzhipara (Kerala)',
       tag: 'board', c: '#8f6428', c2: '#3a250b', teaches: false, review: false,
       engine: pallanguzhi }

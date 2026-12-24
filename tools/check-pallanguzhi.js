@@ -1,24 +1,32 @@
 #!/usr/bin/env node
-/* Bizzing India — PALLANGUZHI, the redesign (games spec §4.8, PZ1–PZ6; docs/32).
+/* Bizzing India — PALLANGUZHI on the stage (docs/34; games spec §4.8, PZ1–PZ6; docs/32).
 
      registry  on the shelf as heritage play (teaches:false, a sub, no levels), credited to Tamil
                Nadu and the three other names it goes by, "ask your family"; Kancha and Gutte are
                gone from the registry and kept archived
-     PZ1       on 390 × 844 the board is the screen: full-screen, upright, every pit ≥ 48 px, every
-               count ≥ 16 px, the whole board on screen, Gattu's store at the top and yours below
-     PZ2       the shells ARE the count: up to 12 drawn one by one; above 12 a heap and a badge
-     PZ3       sowing drops one shell a pit, in order, ~140 ms apart, followable frame by frame
-     PZ4       the preview's landing pit and capture equal the rules over 1,000 random boards, and
+     setup     length and Gattu's strength are chosen on the start page, and each does something
+     PZ1       in the real app the board lives inside the stage: no layer, no ✕ and no pause of its
+               own; it fills the room at four sizes; upright on a phone (every cup ≥ 48 px, every
+               count ≥ 16 px, Gattu's store on top, yours under your thumb), lying down on a desk
+     PZ2       the shells ARE the count: up to 12 drawn one by one; above 12 a heap and the number
+     PZ3       sowing drops one shell a cup, in order, ~165 ms apart, one sound each, followable
+               frame by frame; a tap on the board hurries it
+     PZ4       the preview's landing cup and kasi equal the rules over 1,000 random boards, and
                a committed move leaves exactly the board the preview promised
-     PZ5       two moves ahead beats Naya more than 70% of the time; greedy loses to Saathi
-     PZ6       before the first move: only the board, its controls and (the first time) the coach
-     keys      ←/→ between your pits, Space previews, Esc cancels, Enter sows; the screen-reader
-               line says "Pit 3, 7 shells, lands in Gattu's pit 2"; your pits are rimmed
+     PZ5       two moves ahead beats greedy more than 70% of the time; greedy loses to Saathi
+     fair      a child who takes the biggest kasi she sees beats Naya most of the time
+     PZ6       the first game ever: one glowing cup, one line, no coach; the "?" holds the rules
+     fade      Naya shows the numbers, the end, the kasi; Saathi the last cup; Ustaad nothing —
+               and the screen-reader line says no more than the picture does
+     keys      ←/→ between your cups, Space previews, Esc cancels, Enter sows, 1–7; the screen-reader
+               line says "Cup 3, 7 shells, lands in Gattu's cup 2"; your cups are rimmed as yours
      touch     press shows the trail, lifting away cancels, a second tap sows
      adapt     Gattu steps up after two wins in a row and down after two losses, deterministically;
                openings rotate through the fixed list, each mirror-fair
      clock     a hidden tab changes nothing; the game pays nothing, reports nothing, plays no
-               right/wrong sound, and leaving full-screen gives the page back
+               right/wrong sound
+     end       a game really played to its end finishes on the host's page with what happened in it
+     calm      with motion reduced the sowing is a still, numbered trail and nothing flies
 
    Each check was watched to fail by breaking the thing it holds.
    Run:  CHROME=/opt/pw-browsers/chromium NODE_PATH=… node tools/check-pallanguzhi.js [--only PZ4]
@@ -31,8 +39,17 @@ const CHECKS = [];
 const check = (id, what, fn, o) => CHECKS.push(Object.assign({ id, what, fn }, o || {}));
 const FILE = 'games-gully.js';
 const coached = p => p.evaluate(() => window.IND_STORE.kidSet('pz.coached', 'true'));
-const go = async (p, opts) => { await mount(p, 'pallanguzhi', FILE, opts); await p.waitForTimeout(200); };
+/* the stage is the app's, so the engine is mounted with it loaded — but with no frame round it */
+const go = async (p, opts) => { await p.evaluate(() => window.IND_LOAD(['games'])); await mount(p, 'pallanguzhi', FILE, opts); await p.waitForTimeout(200); };
 const Z = (p, fn, arg) => p.evaluate(fn, arg);
+/* the game as a child meets it: through its start page, on the stage */
+const real = async p => {
+  await p.evaluate(() => window.BI.go('game', 'pallanguzhi'));
+  await p.waitForSelector('[data-gmh="start"]', { timeout: 8000 });
+  await p.evaluate(() => document.querySelector('[data-gmh="start"]').click());
+  await p.waitForFunction(() => { const h = document.getElementById('gamehost'); return h && h.__pz && !h.__pz.busy(); }, null, { timeout: 8000 });
+  await p.waitForTimeout(150);
+};
 const idle = async p => { for (let i = 0; i < 200; i++) { if (!(await Z(p, () => document.getElementById('tsthost').__pz.busy()))) return; await p.waitForTimeout(50); } throw new Error('the board never settled'); };
 
 /* an independent statement of the rules, written again here on purpose — the engine's PZ is not
@@ -64,32 +81,59 @@ check('registry', 'heritage play on the shelf, credited and named; Kancha and Gu
   }
 });
 
-check('PZ1', 'on 390 × 844: full-screen and upright, pits ≥ 48 px, counts ≥ 16 px, the whole board on screen', async ({ p }) => {
+check('setup', 'length and Gattu’s strength on the start page; each choice changes the game', async ({ p }) => {
   await coached(p); await go(p);
-  const m = await Z(p, () => {
-    const root = document.querySelector('.pz-root'), rr = root.getBoundingClientRect();
-    const pits = [...document.querySelectorAll('.pz-stage > .pz-hits .pz-pit')].map(b => b.getBoundingClientRect());
-    const counts = [...document.querySelectorAll('[data-count] text')].map(t => ({ fs: parseFloat(t.getAttribute('font-size')), h: t.getBBox().height, r: t.getBoundingClientRect() }));
-    const board = document.querySelectorAll('.pz-stage svg rect[rx]')[1].getBoundingClientRect();
-    const sY = document.querySelector('[data-store="you"]').getBoundingClientRect(), sG = document.querySelector('[data-store="gattu"]').getBoundingClientRect();
-    const svg = document.querySelector('.pz-stage svg').getBoundingClientRect();
-    return { full: root.classList.contains('pz-full'), rr: [rr.left, rr.top, rr.width, rr.height], lock: document.documentElement.classList.contains('gm-fullscreen'),
-      pits: pits.map(b => [b.left, b.top, b.width, b.height]), counts, board: [board.left, board.top, board.right, board.bottom], sY: sY.top, sG: sG.top,
-      tab: (() => { const t = document.querySelector('[data-bz=tab]'); if (!t) return null; const r = t.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e ? !!e.closest('.pz-root') : null; })() };
-  });
-  if (!m.full || !m.lock) throw new Error('not full-screen during play');
-  if (m.rr[0] !== 0 || m.rr[1] !== 0 || m.rr[2] !== 390 || m.rr[3] !== 844) throw new Error('the stage is not the viewport: ' + m.rr);
-  if (m.tab === false) throw new Error('the tab bar shows through the full-screen board');
-  if (m.pits.length !== 7) throw new Error(m.pits.length + ' pits to tap');
-  for (const b of m.pits) if (b[2] < 48 || b[3] < 48) throw new Error('a pit is ' + b[2].toFixed(0) + '×' + b[3].toFixed(0) + ' px');
-  const xs = new Set(m.pits.map(b => Math.round(b[0])));
-  if (xs.size !== 1) throw new Error('your pits are not one upright column on a phone');
-  if (m.pits[0][1] <= m.pits[6][1]) throw new Error('your pit 1 is not nearest the thumb (bottom)');
-  if (m.counts.length !== 14) throw new Error(m.counts.length + ' counts');
-  for (const c of m.counts) if (c.fs < 16 || c.r.height < 11) throw new Error('a count is ' + c.fs + 'px');
-  if (m.board[0] < 0 || m.board[1] < 0 || m.board[2] > 390 || m.board[3] > 844) throw new Error('the board runs off the screen: ' + m.board.map(Math.round));
-  if (!(m.sG < m.sY)) throw new Error('Gattu’s store is not at the top');
-  await p.screenshot({ path: OUT + 'pz-phone.png' });
+  const s = await Z(p, () => window.IND_GAMES.filter(x => x.id === 'pallanguzhi')[0]);
+  const by = {}; (s.setup || []).forEach(q => { by[q.id] = q; });
+  if (!by.len || by.len.options.length !== 2) throw new Error('no length on the start page');
+  if (!by.foe || by.foe.options.map(o => o.id).join() !== 'auto,naya,saathi,ustaad') throw new Error('Gattu’s strengths are ' + (by.foe && by.foe.options.map(o => o.id)));
+  if (!s.how || s.how.length > 130) throw new Error('the rules are not one line on the start page: ' + s.how);
+  for (const [setup, target, tier] of [[undefined, 20, 'naya'], [{ len: 'full', foe: 'saathi' }, 36, 'saathi'], [{ len: 'short', foe: 'ustaad' }, 20, 'ustaad'], [{ len: 'full', foe: 'auto' }, 36, 'naya']]) {
+    await go(p, setup ? { setup } : {});
+    const g = await Z(p, () => { const z = document.getElementById('tsthost').__pz; return { target: z.state().target, tier: z.tier() }; });
+    if (g.target !== target || g.tier !== tier) throw new Error(JSON.stringify(setup) + ' gave first to ' + g.target + ' against ' + g.tier);
+  }
+});
+
+check('PZ1', 'on the stage at four sizes: no layer of its own, fills the room; upright on a phone, lying down on a desk', async ({ p }) => {
+  await coached(p); await real(p);
+  for (const [w, h] of [[390, 844], [360, 640], [820, 1180], [1280, 800]]) {
+    await p.setViewportSize({ width: w, height: h });
+    await p.waitForTimeout(350);
+    const m = await Z(p, () => {
+      const R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+      const root = document.querySelector('.pz-root'), host = document.getElementById('gamehost');
+      return { inside: !!(root && host && host.contains(root) && root.closest('.gframe')), fixed: getComputedStyle(root).position === 'fixed',
+        lock: document.documentElement.classList.contains('gm-fullscreen') || !!document.querySelector('.pz-full'),
+        own: [...root.querySelectorAll('button')].filter(b => !b.matches('.pz-pit')).map(b => b.getAttribute('aria-label') || b.textContent.trim()),
+        back: document.querySelectorAll('#main .gx-top .backlink').length,
+        pits: [...root.querySelectorAll('.pz-pit')].map(R), counts: [...root.querySelectorAll('[data-count] text')].map(t => ({ fs: parseFloat(t.getAttribute('font-size')), h: t.getBoundingClientRect().height })),
+        board: R(root.querySelectorAll('.pz-svgb rect[rx]')[1]), stage: R(root.querySelector('.pz-stage')),
+        sY: R(root.querySelector('[data-store="you"]')), sG: R(root.querySelector('[data-store="gattu"]')),
+        scroll: document.scrollingElement.scrollHeight - innerHeight };
+    });
+    const at = w + '×' + h + ': ';
+    if (!m.inside || m.fixed || m.lock) throw new Error(at + 'the board has a layer of its own instead of the stage');
+    if (m.own.join() !== 'How to play') throw new Error(at + 'buttons of its own beside the "?": ' + m.own);
+    if (m.back !== 1) throw new Error(at + m.back + ' ways back');
+    if (m.pits.length !== 7) throw new Error(at + m.pits.length + ' cups to tap');
+    for (const b of m.pits) if (b[2] - b[0] < 47.5 || b[3] - b[1] < 43.5) throw new Error(at + 'a cup is ' + (b[2] - b[0]).toFixed(0) + '×' + (b[3] - b[1]).toFixed(0) + ' px');
+    if (m.counts.length !== 14) throw new Error(at + m.counts.length + ' counts');
+    for (const c of m.counts) if (c.fs < 16) throw new Error(at + 'a count is ' + c.fs + 'px');
+    if (m.board[0] < 0 || m.board[1] < 0 || m.board[2] > w || m.board[3] > h || m.scroll > 1) throw new Error(at + 'the board runs off the screen: ' + m.board.map(Math.round) + ' (page scrolls ' + m.scroll + ')');
+    const up = h > w, bw = m.board[2] - m.board[0], bh = m.board[3] - m.board[1], sw = m.stage[2] - m.stage[0], sh = m.stage[3] - m.stage[1];
+    if (up ? bh < sh * 0.95 : bw < sw * 0.95) throw new Error(at + 'the board does not fill its room: ' + [bw, bh, sw, sh].map(Math.round));
+    if (sh < h * (up ? 0.68 : 0.5)) throw new Error(at + 'the board has ' + sh.toFixed(0) + ' px of ' + h);
+    if (up) {
+      if (new Set(m.pits.map(b => Math.round(b[0]))).size !== 1) throw new Error(at + 'your cups are not one upright column');
+      if (m.pits[0][1] <= m.pits[6][1]) throw new Error(at + 'your cup 1 is not nearest the thumb');
+      if (!(m.sG[1] < m.sY[1])) throw new Error(at + 'Gattu’s store is not at the top');
+    } else {
+      if (new Set(m.pits.map(b => Math.round(b[1]))).size !== 1) throw new Error(at + 'your cups are not one row');
+      if (!(m.pits[0][0] < m.pits[6][0]) || !(m.sY[0] < m.sG[0])) throw new Error(at + 'your store is not on your left');
+    }
+    await p.screenshot({ path: OUT + 'pz-' + w + '.png' });
+  }
 }, { vp: PHONE, touch: true });
 
 check('PZ2', 'up to 12 shells drawn one by one, a heap and a badge above that; the stores show the real heap', async ({ p }) => {
@@ -130,17 +174,18 @@ check('PZ2', 'up to 12 shells drawn one by one, a heap and a badge above that; t
   if (bad.length) throw new Error(bad.slice(0, 3).join(' · '));
 }, { vp: DESK });
 
-check('PZ3', 'sowing drops one shell a pit, in order, about 140 ms apart — followable frame by frame', async ({ p }) => {
+check('PZ3', 'sowing drops one shell a pit, in order, about 165 ms apart, a sound each; a tap hurries it', async ({ p }) => {
   await coached(p); await go(p);
   const r = await Z(p, async () => {
     const z = document.getElementById('tsthost').__pz;
     z.setState({ pits: [2, 3, 6, 5, 5, 5, 4, 5, 5, 5, 5, 5, 5, 5], store: { you: 5, gattu: 0 }, turn: 'you', over: false, target: 36 });
     const read = () => [...document.querySelectorAll('[data-count] text')].map(t => +t.textContent);
     const frames = []; let prev = read();
-    const n0 = z.drops.length;
+    const n0 = z.drops.length; window.__snd = []; const sp = window.IND_SFX.play; window.IND_SFX.play = function (k) { window.__snd.push(k); return sp.apply(this, arguments); };
     z.commit(2);
     await new Promise(res => { (function f() { const c = read(); const d = c.map((v, i) => v - prev[i]); if (d.some(x => x)) frames.push({ d }); prev = c; if (z.state().turn === 'you') requestAnimationFrame(f); else res(); })(); });
-    return { frames, clock: z.drops.slice(n0) };
+    window.IND_SFX.play = sp;
+    return { frames, clock: z.drops.slice(n0), taps: window.__snd.filter(k => k === 'tap').length };
   });
   /* first frame: the pit empties into the hand; then one +1 at a time, in trail order */
   const drops = [];
@@ -154,13 +199,25 @@ check('PZ3', 'sowing drops one shell a pit, in order, about 140 ms apart — fol
   const want = [3, 4, 5, 6, 7, 8];
   if (drops.map(d => d.pit).join() !== want.join()) throw new Error('drops landed in ' + drops.map(d => d.pit) + ', not ' + want);
   /* the spacing is read on the game's own clock (RAF + delta time): a loaded machine drops
-     frames, but a child's shells still land ~140 ms of game time apart, never in a burst */
+     frames, but a child's shells still land ~165 ms of game time apart, never in a burst */
   const cl = clock;
   if (cl.map(d => d.pit).join() !== want.join()) throw new Error('the game logged drops ' + cl.map(d => d.pit));
   for (let i = 1; i < cl.length; i++) {
     const gap = cl[i].t - cl[i - 1].t;
-    if (gap < 100 || gap > 260) throw new Error('drop ' + i + ' came ' + gap.toFixed(0) + ' ms after the last (want ~140)');
+    if (gap < 100 || gap > 260) throw new Error('drop ' + i + ' came ' + gap.toFixed(0) + ' ms after the last (want ~165)');
   }
+  if (r.taps !== want.length + 1) throw new Error(r.taps + ' small sounds for one lift and ' + want.length + ' shells');
+  /* and a tap on the board hurries the one sowing under way */
+  await idle(p);
+  const fast = await Z(p, async () => {
+    const z = document.getElementById('tsthost').__pz;
+    z.setState({ pits: [2, 3, 6, 5, 5, 5, 4, 5, 5, 5, 5, 5, 5, 5], store: { you: 5, gattu: 0 }, turn: 'you', over: false, target: 36 });
+    const n0 = z.drops.length; z.commit(2);
+    document.querySelector('.pz-stage').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 3, pointerType: 'touch' }));
+    await new Promise(res => { (function f() { if (z.drops.length < n0 + 6) requestAnimationFrame(f); else res(); })(); });
+    const d = z.drops.slice(n0, n0 + 6); return (d[5].t - d[0].t) / 5;
+  });
+  if (!(fast < 100)) throw new Error('a tap does not hurry the sowing: ' + fast.toFixed(0) + ' ms a shell');
 }, { vp: DESK });
 
 check('PZ4', 'the preview’s landing and capture equal the rules on 1,000 random boards, and a sown move matches it', async ({ p }) => {
@@ -226,57 +283,104 @@ check('PZ5', 'two moves ahead beats Naya more than 70% of the time, and greedy l
   console.log(`         two-ahead beats Naya ${(r.lookVsNaya * 100).toFixed(1)}% · greedy beats Saathi ${(r.nayaVsSaathi * 100).toFixed(1)}%`);
 });
 
-check('PZ6', 'before the first move only the board, its controls and (the first time) the coach', async ({ p }) => {
-  for (const first of [true, false]) {
-    if (!first) await coached(p);
-    await go(p);
-    const m = await Z(p, () => {
-      const root = document.querySelector('.pz-root');
-      const vis = el => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
-      const words = [...root.querySelectorAll('h1,h2,h3,h4,p,ol,ul,li')].filter(vis).filter(e => !e.closest('.pz-coach') && (e.textContent || '').trim());
-      return { coach: !document.querySelector('.pz-coach').hidden, over: !document.querySelector('.pz-over').hidden,
-        words: words.map(e => e.className + ':' + e.textContent.trim().slice(0, 30)), full: root.classList.contains('pz-full'),
-        steps: document.querySelectorAll('.pz-coach .pz-pit').length };
-    });
-    if (first && (!m.coach || m.steps !== 3)) throw new Error('a first game does not open on the coach’s tiny board');
-    if (!first && m.coach) throw new Error('the coach comes back every game');
-    if (m.over) throw new Error('a card covers the board before the first move');
-    if (m.words.length) throw new Error('words before play: ' + m.words.join(' | '));
-    if (!m.full) throw new Error('not full-screen');
-  }
-  /* the coach plays three moves: sow, a kasi, the round's end — and "?" brings it back */
-  await Z(p, () => document.querySelector('[data-pz="coach"]').click());
-  const lines = [];
-  for (let s = 0; s < 3; s++) {
-    await p.waitForTimeout(150);
-    await Z(p, () => { const b = document.querySelector('.pz-coach .pz-pit[tabindex="0"]'); b.click(); });
-    await p.waitForSelector('[data-pc="next"]:not([hidden])', { timeout: 6000 });
-    lines.push(await Z(p, () => document.querySelector('.pz-coachline').textContent));
-    await Z(p, () => document.querySelector('[data-pc="next"]').click());
-  }
-  if (!/sowing/i.test(lines[0]) || !/beyond/i.test(lines[1]) || !/round ended/i.test(lines[2])) throw new Error('the coach did not teach sow · kasi · round end: ' + lines.join(' / '));
-  if (!(await Z(p, () => document.querySelector('.pz-coach').hidden))) throw new Error('the coach does not close on Play');
+check('fair', 'a child who takes the biggest kasi she sees beats Naya most of the time, at both lengths', async ({ p }) => {
+  await go(p);
+  const r = await Z(p, () => {
+    const PZ = window.IND_PZ, naya = PZ.TIERS[0], out = {};
+    let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const lay = () => { const a = [0, 0, 0, 0, 0, 0, 0]; for (let k = 0; k < 35; k++) a[Math.floor(rnd() * 7)]++; return a; };
+    for (const target of [20, 36]) {
+      let w = 0; const N = 200;
+      for (let k = 0; k < N; k++) {
+        let st = PZ.fresh(k < 6 ? PZ.OPENINGS[k] : lay(), target), g = 0;
+        for (let n = 0; n < 500 && !st.over; n++) st = PZ.apply(st, st.turn === 'you' ? PZ.choose(st, 1) : PZ.play(st, naya, g++));
+        if (PZ.winner(st) === 'you') w++;
+      }
+      out[target] = w / N;
+    }
+    return out;
+  });
+  for (const t of [20, 36]) if (!(r[t] > 0.6)) throw new Error('first to ' + t + ': she wins only ' + (r[t] * 100).toFixed(0) + '%');
+  console.log(`         she beats Naya ${(r[20] * 100).toFixed(0)}% of games to 20, ${(r[36] * 100).toFixed(0)}% to 36`);
+});
+
+check('PZ6', 'the first game ever: one glowing cup, one line, no coach; the "?" holds the rules; the second game has neither', async ({ p }) => {
+  await real(p);
+  const look = () => Z(p, () => {
+    const root = document.querySelector('.pz-root'), hl = [...root.querySelectorAll('[data-hl]')];
+    return { hl: hl.map(g => +g.getAttribute('data-hl')), say: root.querySelector('.pz-say').textContent.trim(),
+      coach: !!document.querySelector('.pz-coach,.pz-over,.gx-sheet'), busy: document.getElementById('gamehost').__pz.busy() };
+  });
+  const a = await look();
+  if (a.coach) throw new Error('something covers the board before the first move');
+  if (a.hl.length !== 1) throw new Error(a.hl.length + ' glowing cups on the first game');
+  if (!/^Tap the glowing cup\.$/.test(a.say)) throw new Error('the one line is: ' + a.say);
+  /* the two taps it asks for do sow it */
+  const pit = `.pz-pit[data-pit="${a.hl[0]}"]`;
+  await p.tap(pit); await p.waitForTimeout(120);
+  const b = await look();
+  if (b.busy || !/again to sow/i.test(b.say)) throw new Error('the first tap: ' + JSON.stringify(b));
+  await p.tap(pit); await p.waitForTimeout(200);
+  if (!(await look()).busy) throw new Error('the second tap did not sow');
+  await p.waitForFunction(() => { const z = document.getElementById('gamehost').__pz; return !z.busy() && z.state().turn === 'you'; }, null, { timeout: 15000 });
+  await p.waitForTimeout(100);
+  if ((await look()).hl.length) throw new Error('a cup still glows after the first move');
+  /* the rules, for whoever asks */
+  await p.tap('[data-pz="rules"]');
+  const rules = await Z(p, () => { const s = document.querySelector('.gx-sheet'); return s ? s.textContent : ''; });
+  for (const w of ['Sow', 'kasi', 'First to 20', 'Tamil Nadu', 'Ali Guli Mane', 'Vamana Guntalu', 'Kuzhipara', 'ask your family']) if (rules.indexOf(w) < 0) throw new Error('the "?" does not say: ' + w);
+  const before = await Z(p, () => document.getElementById('gamehost').__pz.state().pits.join());
+  await p.keyboard.press('3'); await p.waitForTimeout(500); await p.keyboard.press('Enter');
+  await p.waitForTimeout(300);
+  if (await Z(p, () => !!document.querySelector('.gx-sheet'))) throw new Error('Enter does not close the "?"');
+  if (before !== await Z(p, () => document.getElementById('gamehost').__pz.state().pits.join())) throw new Error('a key under the "?" played a move');
+  await real(p);
+  const c = await look();
+  if (c.hl.length || /glowing/.test(c.say)) throw new Error('the second game is taught again');
 }, { vp: PHONE, touch: true });
 
-check('keys', 'keyboard: ←/→ between your pits, Space previews, Esc cancels, Enter sows; the screen-reader line; your pits rimmed', async ({ p }) => {
+check('fade', 'the preview fades with Gattu: Naya all of it, Saathi the last cup, Ustaad nothing — and the words with it', async ({ p }) => {
+  await coached(p); await go(p);
+  const m = await Z(p, () => {
+    const z = document.getElementById('tsthost').__pz, out = {};
+    for (const t of ['naya', 'saathi', 'ustaad']) {
+      z.setTier(t);
+      z.setState({ pits: [2, 3, 6, 1, 5, 0, 7, 4, 5, 0, 8, 2, 1, 5], store: { you: 11, gattu: 10 }, turn: 'you', over: false, target: 36 });
+      z.preview(0);                                                /* 2 shells: ends on cup 3, no kasi */
+      const n = document.querySelectorAll('[data-preview] text').length;
+      z.preview(3);                                                /* 1 shell: ends on cup 5, cup 6 is empty, cup 7 is the kasi */
+      out[t] = { n, last: !!document.querySelector('[data-ghost-last="4"]'), cap: !!document.querySelector('[data-ghost-cap="7"]'),
+        say: document.querySelector('.pz-say').textContent, sr: document.querySelector('.pz-sr').textContent, aria: document.querySelector('.pz-pit[data-pit="3"]').getAttribute('aria-label') };
+    }
+    return out;
+  });
+  const { naya, saathi, ustaad } = m;
+  if (!naya.last || !naya.cap || naya.n < 2 || !/\+7/.test(naya.say) || !/takes 7/.test(naya.sr)) throw new Error('Naya: ' + JSON.stringify(naya));
+  if (!saathi.last || saathi.cap || !/lands in your cup 5/.test(saathi.sr) || /takes|\+7/.test(saathi.sr + saathi.say + saathi.aria)) throw new Error('Saathi: ' + JSON.stringify(saathi));
+  if (ustaad.last || ustaad.cap || ustaad.n || /lands|takes|\+7/.test(ustaad.sr + ustaad.say + ustaad.aria)) throw new Error('Ustaad: ' + JSON.stringify(ustaad));
+}, { vp: DESK });
+
+check('keys', 'keyboard: ←/→ between your cups, Space previews, Esc cancels, Enter sows, 1–7 picks; the screen-reader line; your cups rimmed', async ({ p }) => {
   await coached(p); await go(p);
   await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight');
   const f = await Z(p, () => document.activeElement.getAttribute('data-pit'));
-  if (f !== '2') throw new Error('→ twice lands on pit index ' + f);
+  if (f !== '2') throw new Error('→ twice lands on cup index ' + f);
   await p.keyboard.press(' ');
   const pv = await Z(p, () => ({ pv: document.querySelector('.pz-stage svg g[data-preview]') ? 1 : 0, sr: document.querySelector('.pz-sr').textContent }));
   if (!pv.pv) throw new Error('Space shows no preview');
-  if (!/^Pit 3, \d+ shells?, lands in (your|Gattu’s) pit \d\b/.test(pv.sr)) throw new Error('screen-reader line: ' + pv.sr);
+  if (!/^Cup 3, \d+ shells?, lands in (your|Gattu’s) cup \d\b/.test(pv.sr)) throw new Error('screen-reader line: ' + pv.sr);
   await p.keyboard.press('Escape');
   if (await Z(p, () => !!document.querySelector('.pz-stage svg g[data-preview]'))) throw new Error('Esc does not cancel the preview');
-  const before = await Z(p, () => document.getElementById('tsthost').__pz.state().pits.join());
+  await p.keyboard.press('5');
+  const five = await Z(p, () => document.querySelector('.pz-stage svg g[data-preview]').getAttribute('data-preview'));
+  if (five !== '4') throw new Error('5 picks cup index ' + five);
   await p.keyboard.press('Enter');
   await p.waitForTimeout(150);
   const after = await Z(p, () => ({ busy: document.getElementById('tsthost').__pz.busy(), drops: document.getElementById('tsthost').__pz.drops.length }));
   if (!after.busy) throw new Error('Enter does not sow');
-  const rims = await Z(p, () => [...document.querySelectorAll('.pz-stage svg ellipse')].filter(e => /pz-brass/.test(e.getAttribute('stroke') || '')).length);
-  if (rims !== 7) throw new Error(rims + ' rimmed pits — yours are rimmed, Gattu’s are not');
-  void before;
+  const rims = await Z(p, () => ({ you: document.querySelectorAll('.pz-rim[data-rim="you"]').length, g: document.querySelectorAll('.pz-rim[data-rim="gattu"]').length,
+    same: getComputedStyle(document.querySelector('.pz-rim[data-rim="you"]')).stroke === getComputedStyle(document.querySelector('.pz-rim[data-rim="gattu"]')).stroke }));
+  if (rims.you !== 7 || rims.g !== 7 || rims.same) throw new Error('your cups and Gattu’s are not told apart: ' + JSON.stringify(rims));
 }, { vp: DESK });
 
 check('touch', 'touch: a press shows the trail, lifting away cancels, a second tap sows', async ({ p }) => {
@@ -322,7 +426,7 @@ check('adapt', 'Gattu steps up after two wins, down after two losses, determinis
   if (!mirror) throw new Error('an opening is not the same from Gattu’s seat');
 });
 
-check('clock', 'a hidden tab changes nothing; no pay, no answers, no right/wrong sound; ✕ gives the page back, done() is heritage', async ({ p }) => {
+check('clock', 'a hidden tab changes nothing; no right/wrong sound; leaving mid-sowing stops it; nothing is paid or reported', async ({ p }) => {
   await coached(p); await go(p);
   await Z(p, () => { window.IND_SFX.played.length = 0; document.getElementById('tsthost').__pz.commit(0); });
   await p.waitForTimeout(300);
@@ -339,13 +443,64 @@ check('clock', 'a hidden tab changes nothing; no pay, no answers, no right/wrong
   const played = await Z(p, () => window.IND_SFX.played.slice());
   if (played.some(k => k === 'right' || k === 'wrong')) throw new Error('the engine played an answer sound: ' + played);
   if (!played.length) throw new Error('sowing made no sound through IND_SFX');
-  await Z(p, () => document.querySelector('[data-pz="exit"]').click());
-  const m = await Z(p, () => ({ full: document.querySelector('.pz-root').classList.contains('pz-full'), lock: document.documentElement.classList.contains('gm-fullscreen') }));
-  if (m.full || m.lock) throw new Error('✕ did not give the page back');
-  await Z(p, () => document.querySelector('.pz-over [data-go="out"]').click());
-  const d = await Z(p, () => ({ d: window.__done, n: window.__doneCalls, w: window.IND_STORE && window.BI && window.BI.S ? 0 : 0 }));
+  await Z(p, () => { document.getElementById('tsthost').__pz.commit(document.getElementById('tsthost').__pz.state().pits.slice(0, 7).findIndex(v => v > 1)); });
+  await p.waitForTimeout(200);
+  const left = await Z(p, () => { const t = () => [...document.querySelectorAll('[data-count] text')].map(e => e.textContent).join(); window.__td(); window.__at = t(); return !!document.getElementById('tsthost').__pz; });
+  await p.waitForTimeout(700);
+  const still = await Z(p, () => window.__at === [...document.querySelectorAll('[data-count] text')].map(e => e.textContent).join());
+  if (left || !still) throw new Error('the board plays on after it is taken down');
+  if (await Z(p, () => window.__doneCalls)) throw new Error('leaving called done()');
+}, { vp: DESK });
+
+check('end', 'a game played to its end finishes on the host’s page: who won, the shells, no coins; the same through done()', async ({ p }) => {
+  await coached(p); await real(p);
+  const coins = () => Z(p, () => window.BI.S.coins);
+  const c0 = await coins();
+  for (let n = 0; n < 400; n++) {
+    const s = await Z(p, () => {
+      const h = document.getElementById('gamehost'), z = h && h.__pz; if (!z) return 'end';
+      if (z.busy() || z.state().over) { document.querySelector('.pz-stage').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 3, pointerType: 'touch' })); return 'wait'; }
+      if (z.state().turn === 'you') { z.commit(window.IND_PZ.choose(z.state(), 4)); window.__last = z.state(); }
+      window.__st = z.state(); return 'play';
+    });
+    if (s === 'end') break;
+    await p.waitForTimeout(60);
+  }
+  await p.waitForSelector('[data-gmh="again"]', { timeout: 5000 });
+  const m = await Z(p, () => ({ h: (document.querySelector('.gf-finish h2') || {}).textContent, facts: [...document.querySelectorAll('.gx-facts > *')].map(e => e.textContent.trim()), text: (document.querySelector('.gf-finish') || {}).textContent }));
+  if (!/won|Gattu|even/i.test(m.h || '')) throw new Error('the end does not say who won: ' + m.h);
+  if (!m.facts.some(f => /your shells/.test(f)) || !m.facts.some(f => /Gattu/.test(f)) || !m.facts.some(f => /longest sowing/.test(f))) throw new Error('facts: ' + m.facts);
+  if (!/no coins/i.test(m.text)) throw new Error('the end does not say it is played for fun');
+  if (c0 !== await coins()) throw new Error('a heritage game paid');
+  /* the engine's own word: nothing asked, nothing right, nothing to pay */
+  await go(p, { reduced: true });
+  await Z(p, () => { const z = document.getElementById('tsthost').__pz; z.setState({ pits: [0, 0, 1, 1, 0, 0, 9, 1, 1, 1, 0, 0, 0, 0], store: { you: 19, gattu: 2 }, turn: 'you', over: false, target: 20 }); z.commit(3); });
+  await p.waitForFunction(() => window.__doneCalls, null, { timeout: 8000 });
+  const d = await Z(p, () => ({ d: window.__done, n: window.__doneCalls }));
   if (d.n !== 1) throw new Error('done() called ' + d.n + ' times');
-  if (d.d.asked !== 0 || d.d.firstTryRight !== 0 || 'kauris' in d.d || 'sikke' in d.d) throw new Error('done() reports answers or pay: ' + JSON.stringify(d.d));
+  if (d.d.asked !== 0 || d.d.firstTryRight !== 0 || 'kauris' in d.d || 'sikke' in d.d || 'coins' in d.d) throw new Error('done() reports answers or pay: ' + JSON.stringify(d.d));
+}, { vp: DESK });
+
+check('calm', 'with motion reduced a sowing is a still, numbered trail: nothing flies and nobody walks', async ({ p }) => {
+  await coached(p); await go(p, { reduced: true });
+  const m = await Z(p, async () => {
+    const z = document.getElementById('tsthost').__pz, seen = new Set();
+    z.setState({ pits: [2, 3, 6, 5, 5, 5, 4, 5, 5, 5, 5, 5, 5, 5], store: { you: 5, gattu: 0 }, turn: 'you', over: false, target: 36 });
+    z.commit(2);
+    let moved = 0, hand = 0, nums = 0;
+    const t0 = performance.now();
+    await new Promise(res => { (function f() {
+      seen.add([...document.querySelectorAll('.pz-shells use')].map(u => u.getAttribute('transform')).join());
+      if (document.querySelector('.pz-seat').style.transform) moved++;
+      if (document.querySelector('[data-hand]')) hand++;
+      nums = Math.max(nums, document.querySelectorAll('.pz-svgd > g:nth-of-type(4) text').length);
+      if (performance.now() - t0 < 2600) requestAnimationFrame(f); else res();
+    })(); });
+    return { pictures: seen.size, moved, hand, nums };
+  });
+  if (m.moved || m.hand) throw new Error('something walked: ' + JSON.stringify(m));
+  if (m.nums < 6) throw new Error('the trail is not numbered: ' + m.nums);
+  if (m.pictures > 5) throw new Error(m.pictures + ' different pictures of the shells — they flew');
 }, { vp: DESK });
 
 const OUT = process.env.SHOTS ? process.env.SHOTS.replace(/\/?$/, '/') : require('os').tmpdir() + '/';

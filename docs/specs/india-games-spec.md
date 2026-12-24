@@ -375,6 +375,20 @@ invented. Every factual line is sourced in the game data, not in the dialogue.
   existing engines), and build the saga map.
 - Content: Acts 2–5 at about one act a fortnight, each reviewed.
 
+**As built (24 Dec 2026, on the stage — docs/34):**
+- **The map is the page.** Amwa is drawn twice, grey under its mist and in colour, and the colour shows only through
+  a circle round each place that is told and one that goes with Gattu along the path. It is an invented village:
+  no real map is drawn and no boundary is won.
+- **A chapter is one picture filling the stage**, its scene a line or two at a time (a tap anywhere, or →), "Read to
+  me" for a child who does not read yet (off until tapped; a recorded clip `saga-<script>-<intro|win>-<beat>` when
+  there is one, else the device's own voice), then the round on that game's own stage and colours.
+- **The restoration is the before and after of that picture:** the colour comes back from the middle outwards, the
+  words wait for it, the people of the place arrive. Under Calm and reduced motion it is simply so.
+- **Retargeted:** ch2 Naksha (`clues`), ch3 Panchang (`why`), ch4 Katha Chain (`seekh`), each with its old engine as
+  `fallback` when the new one is not on the device.
+- **One folded line a page** says the act is unchecked, and names the round's game when that is unchecked too.
+- `tools/check-saga.js`: data, gate, scope, journey, pay, random, frame, colour, still, read, real.
+
 ---
 
 ## 3. The lineup: one in, one out
@@ -838,6 +852,14 @@ phone. The problem is **handling**. Measured on a 390 × 844 phone (8 Oct 2026, 
     - Colour is never the only signal: your pits are rimmed, Gattu's are not.
 11. **Credit:** Pallanguzhi, Tamil Nadu; played across South India as Ali Guli Mane (Karnataka), Vamana Guntalu (Andhra
     Pradesh) and Kuzhipara (Kerala). Named on the card, with "ask your family what *you* call it".
+
+**As built (24 Dec 2026, on the stage — docs/34).** The stage took over three things this section planned as the
+game's own: there is no full-screen button (every game has the whole screen), no coach (the start page has one line
+and "?" keeps the rules; the first sowing is taught on the real board, once), and no pause card. What a game needs to
+know — a short game or a full one, and Gattu's strength — is asked on the start page. The
+preview fades as Gattu gets stronger: every cup and the kasi at Naya, only the last cup at Saathi, only the cup
+picked up at Ustaad. Naya looks for a kasi every third turn and otherwise sows its fullest cup, so a child who looks
+for one wins most games. Drawn in code, with cowries; the painted plate still waits for the art pipeline.
 
 **Pay: nothing** ("played for fun").
 

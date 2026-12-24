@@ -1226,9 +1226,9 @@
 
   /* the companion asks it. A label is a form; a character asking is a conversation, and
      a four-year-old can tell the difference across a room. */
-  function obSay(who, mood, html) {
-    return '<div class="obsay">' + mascot(who, mood, 66) +
-      '<div class="obbub">' + html + '</div></div>';
+  /* the question is the page's name (docs/33): one line a child can read, one line that says why */
+  function obSay(who, mood, q, why) {
+    return '<div class="obsay">' + mascot(who, mood, 104) + '<div class="obbub"><h1>' + q + '</h1>' + (why ? '<p>' + why + '</p>' : '') + '</div></div>';
   }
 
   /* THE TYPED NAME SURVIVES EVERY RE-RENDER, not just the ones somebody remembered.
@@ -1252,7 +1252,7 @@
   function obDots(i, n) {
     var out = '';
     for (var k = 0; k < n; k++) out += '<i class="' + (k <= i ? 'on' : '') + '"></i>';
-    return '<div class="dots obdots">' + out + '</div>';
+    return '<div class="obdots" aria-hidden="true">' + out + '</div>';
   }
 
   function obOpt(act, arg, title, sub) {
@@ -1266,50 +1266,28 @@
     var step = steps[i], tg = tongue(), body;
 
     if (step === 'name') {
-      body = obSay('gattu', 'happy',
-          '<b>Namaste. I am Gattu.</b><p>I remember every single thing about this country, ' +
-          'and I have been waiting for somebody to show it to. What should I call you?</p>') +
-        '<div class="card obcard">' +
-          '<label class="tiny" style="font-weight:700" for="nm">Name</label>' +
-          '<input id="nm" class="opt" style="margin:6px 0 16px" placeholder="Their name" ' +
-            'value="' + esc(ob.name) + '" autocomplete="off" />' +
-          '<button class="btn lg block" data-act="obnext">Next →</button>' +
-          '<p class="tiny muted" style="margin:12px 0 0">Nothing you type here leaves this ' +
-          'device. No email, no photograph, no account.</p>' +
-        '</div>';
+      body = obSay('gattu', 'happy', 'Namaste. I am Gattu. What is your name?') +
+        '<label class="sr-only" for="nm">First name</label>' +
+        '<input id="nm" class="obname" placeholder="First name" value="' + esc(ob.name) + '" autocomplete="off" />' +
+        '<button class="btn lg block" data-act="obnext">Next</button>' +
+        '<p class="obnote">' + icon('lock', 16) + ' It stays on this device. No email, no photograph, no account.</p>';
 
     } else if (step === 'age') {
-      body = obSay('gattu', null,
-          'Good to meet you, <b>' + esc(ob.name || 'yatri') + '</b>. How old are you? ' +
-          'It changes what the app shows — the hard parts of India’s history wait ' +
-          'until they are asked for.') +
-        '<div class="card obcard">' +
-          OB_AGES.map(function (a) { return obOpt('obage', a[0], a[1], a[2]); }).join('') +
-        '</div>';
+      body = obSay('gattu', null, 'How old are you, ' + esc(ob.name || 'yatri') + '?') +
+        '<div class="obopts">' + OB_AGES.map(function (a) { return obOpt('obage', a[0], a[1], a[2]); }).join('') + '</div>';
 
     } else if (step === 'tongue') {
-      body = obSay('mithu', null,
-          'What does your family speak at home?<p>Your family’s places rise to the top ' +
-          'of the shelf, your state glows on the map, and the grandparent words become your ' +
-          'own. Skip it or change it whenever you like — nothing is hidden either way.</p>') +
-        '<div class="card obcard">' + tongueChips() +
-          '<button class="btn lg block" style="margin-top:18px" data-act="obnext">' +
-          (S.tongue ? 'Next →' : 'All of India, evenly →') + '</button>' +
-        '</div>';
+      body = obSay('mithu', null, 'What does your family speak at home?', 'Your places come first. Nothing is hidden, and you can change it any day.') +
+        '<div class="obtongue">' + tongueChips() + '</div>' +
+        '<button class="btn lg block" data-act="obnext">' + (S.tongue ? 'Next' : 'All of India, evenly') + '</button>';
 
     } else if (step === 'place') {
-      body = obSay('mithu', null,
-          'Does anyone speak <b>' + (tg ? esc(tg.en) : 'it') + '</b> at home?' +
-          '<p>A child who already understands the spoken words does not need to be taught ' +
-          'what they mean — they need to read them. This decides where ' +
-          (tg ? esc(tg.en) : 'the language') + ' starts.</p>') +
-        '<div class="card obcard">' +
-          obOpt('obplace', 'home:yes', 'Yes, it is spoken here',
-            'Then it starts at the <b>script</b> — the ear is already ahead of the eye.') +
-          obOpt('obplace', 'home:no', 'Not really',
-            'Then it starts with the <b>ear</b> — sounds and meanings first, letters right after.') +
+      body = obSay('mithu', null, 'Does anyone speak ' + (tg ? esc(tg.en) : 'it') + ' at home?', 'This decides where ' + (tg ? esc(tg.en) : 'the language') + ' starts.') +
+        '<div class="obopts">' +
+          obOpt('obplace', 'home:yes', 'Yes, it is spoken here', 'Starts with reading: the ear is already ahead.') +
+          obOpt('obplace', 'home:no', 'Not really', 'Starts with listening, then the letters.') +
           (ob.place.home === 'yes'
-            ? '<h3 style="margin:18px 0 6px">And does your child answer back?</h3>' +
+            ? '<h2 class="lk-h2">And do you answer back?</h2>' +
               obOpt('obplace', 'back:yes', 'Yes', 'Speaking is there; reading is the work.') +
               obOpt('obplace', 'back:some', 'A little', 'Understands more than they say.') +
               obOpt('obplace', 'back:no', 'Not yet', 'Hears it every day, answers in English.')
@@ -1317,35 +1295,18 @@
         '</div>';
 
     } else if (step === 'buddy') {
-      body = obSay('gattu', null,
-          'Who travels with you?<p>Five to start with. There are a hundred and eleven ' +
-          'more — gods, saints, the epic casts and real Indians — on your own page from ' +
-          'the first minute, and you can change your mind any day.</p>') +
-        '<div class="card obcard">' +
-          '<div class="grid g4 obgrid">' +
-            OB_BUDDIES.map(function (id) { return chip(id, 84, 'obbuddy', ob.buddy); }).join('') +
-          '</div>' +
-        '</div>';
+      body = obSay('gattu', null, 'Who travels with you?', (window.IND_AVATARS || []).length ? (window.IND_AVATARS.length - OB_BUDDIES.length) + ' more to meet inside. Change any day.' : 'More to meet inside. Change any day.') +
+        '<div class="obgrid">' + OB_BUDDIES.map(function (id) { return chip(id, 132, 'obbuddy', ob.buddy); }).join('') + '</div>';
 
     } else {
-      body = obSay('gattu', 'happy',
-          'Last one. What should it all look like?<p>A world repaints the whole app — a ' +
-          'real street, a real craft — and names where it comes from. Thirteen more are on ' +
-          'your page, and every one of them changes at night.</p>') +
-        '<div class="card obcard">' +
-          '<div class="grid g2">' + OB_WORLDS.map(function (id) {
-            var w = (window.IND_WORLDS && window.IND_WORLDS.get(id)) || null;
-            if (!w) return '';
-            return '<button class="tile' + (ob.world === w.id ? ' on' : '') +
-              '" data-act="obworld" data-w="' + w.id + '">' +
-              (w.tile ? '<div class="wpreview live" data-world="' + w.id + '">' + w.tile + '</div>' : '') +
-              '<div class="spread"><h3 style="margin:0">' + esc(w.name) + '</h3></div>' +
-              '<div class="mono">' + esc(w.region) + '</div>' +
-              '<p class="tiny" style="margin:8px 0 0">' + esc(w.note) + '</p></button>';
-          }).join('') + '</div>' +
-          '<button class="btn lg block" style="margin-top:18px" data-act="start">' +
-            'Start the yatra →</button>' +
-        '</div>';
+      body = obSay('gattu', 'happy', 'Last one. Where shall we begin?', 'It paints the whole app. Thirteen more are inside.') +
+        '<div class="obworlds">' + OB_WORLDS.map(function (id) {
+          var w = (window.IND_WORLDS && window.IND_WORLDS.get(id)) || null;
+          if (!w) return '';
+          return '<button class="obworld' + (ob.world === w.id ? ' on' : '') + '" data-act="obworld" data-w="' + w.id + '" aria-pressed="' + (ob.world === w.id) + '">' +
+            '<img src="art/worlds/th/' + w.id + (document.documentElement.getAttribute('data-mode') === 'night' ? '-night' : '-day') + '.jpg" alt="" width="640" height="360"><span><b>' + esc(w.name) + '</b><small>' + esc(w.region) + '</small></span></button>';
+        }).join('') + '</div>' +
+        '<button class="btn lg block" data-act="start">Start</button>';
     }
 
     /* a child being ADDED to the household can be un-added: the grown-up changed their mind */
@@ -1353,10 +1314,8 @@
     return '<div class="wrap obwrap">' +
       (adding ? '<div class="obadding"><span class="mono">A new child for this household</span>' +
         '<button class="pill" data-act="addcancel">Not now</button></div>' : '') +
-      obDots(i, steps.length) +
-      '<div class="obhead"><span class="mono">Step ' + (i + 1) + ' of ' + steps.length + '</span>' +
-        (i ? '<button class="backlink obback" data-act="obback">' + icon('back', 16) +
-             ' Back</button>' : '') + '</div>' +
+      '<div class="obhead">' + (i ? '<button class="lk-x obback" data-act="obback" aria-label="Back">' + icon('back', 20) + '</button>' : '') +
+        obDots(i, steps.length) + '<span class="mono">' + (i + 1) + ' of ' + steps.length + '</span></div>' +
       body + '</div>';
   };
 
@@ -1509,9 +1468,12 @@
     if (!feedIdx && window.IND_FEED_INDEX) { feedIdx = {}; window.IND_FEED.decode(window.IND_FEED_INDEX).forEach(function (r) { feedIdx[r.id] = r; }); }
     return feedIdx && feedIdx[id];
   }
+  /* ONE CARD AT A TIME (docs/33): the day's cards are a deck — a finger, the arrow keys and the two buttons
+     all turn it (shell.js deck), every card is in the page from the start, and it still ends. */
   V.feed = function () {
-    var H = window.IND_SHELL.pageHead({ title: 'My Feed', sub: 'Picked for you from across the app — about twenty, and then it ends.' });
-    if (!feedOn()) return H + emptyState('My Feed is switched off on this device. A grown-up can switch it back on behind the PIN.', 'Home', 'go', 'home');
+    var x = '<button class="lk-x" data-act="go" data-v="home" aria-label="Close — back to Today">' + window.IND_SHELL.icon('x', 24) + '</button>';
+    var H = '<div class="fd-top1">' + x + '<h1>My Feed</h1></div>';
+    if (!feedOn()) return H + emptyState('My Feed is switched off on this device. A grown-up can switch it back on behind the PIN.', 'Today', 'go', 'home');
     var ids = feedSession();
     var need = []; ids.forEach(function (x) { if (need.indexOf('feed-' + x.g) < 0) need.push('feed-' + x.g); });
     var miss = missingOf(need);
@@ -1520,12 +1482,41 @@
       lastLoad = window.IND_LOAD(miss).then(function () { if (view === v0) render(); });
       return H + '<div class="card loadcard" role="status"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><b>Opening your feed…</b></div>';
     }
-    return H + '<div class="fd-list" data-feed="1">' + ids.map(feedCard).join('') +
-      '<article class="bz-card fd-card fd-end" tabindex="0" data-fid="end">' + peacock('cheer', 96) +
-        '<h3>That’s today’s feed — you’ve seen it all.</h3>' +
-        '<p class="fd-body">It ends here on purpose. Do something with it — then come back tomorrow, or after your next story, for new cards.</p>' +
-        '<div class="fd-row"><a class="btn" href="#/stories">Go read →</a> <a class="btn ghost" href="#/khel">Go play →</a></div></article></div>';
+    var seen = feedState().at || 0;
+    return '<div class="fd-top1">' + x + '<h1 class="sr-only">My Feed</h1><span class="fd-seg" aria-hidden="true">' +
+        ids.map(function (q, i) { return '<i' + (i <= seen ? ' class="seen"' : '') + '></i>'; }).join('') + '</span>' +
+        '<span class="fd-n" aria-live="polite"></span></div>' +
+      '<div class="fd-list" data-feed="1">' + ids.map(feedCard).join('') +
+      '<article class="bz-card fd-card fd-end" tabindex="0" data-fid="end">' + peacock('cheer', 132) +
+        '<h2>That’s today’s feed — you’ve seen it all.</h2>' +
+        '<p class="fd-body">New cards tomorrow, or after your next story.</p>' +
+        '<div class="fd-row"><a class="btn" href="#/stories">Go read</a> <a class="btn ghost" href="#/khel">Go play</a></div></article></div>' +
+      '<div class="fd-nav"><button class="btn ghost fd-prev" data-act="feedturn" data-d="-1" aria-label="The card before">' + icon('back', 22) + '</button>' +
+        '<button class="btn fd-next" data-act="feedturn" data-d="1">Next card</button></div>';
   };
+  /* the deck's life on the page: its height is what is left of the screen, and a card you answered stays put */
+  var feedDeck = null, feedAt = null;
+  function mountFeed() {
+    if (feedDeck) { feedDeck.off(); feedDeck = null; }
+    var strip = $('.fd-list'); if (view.name !== 'feed' || !strip) return;
+    var F = feedState(), n = strip.children.length - 1, day = Math.floor(Date.now() / 864e5);
+    if (F.atDay !== day) { F.at = 0; F.atDay = day; }
+    var nav = $('.fd-nav'), fit = function () {
+      strip.style.height = Math.max(340, window.innerHeight - strip.getBoundingClientRect().top - window.scrollY - nav.offsetHeight - 40) + 'px'; };
+    fit();
+    feedDeck = window.IND_SHELL.deck(strip, { still: !!dev.motion || !!dev.calm || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches),
+      at: function (i) {
+        feedAt = i;
+        if (i > (F.at || 0)) { F.at = i; save(); }
+        $('.fd-n').textContent = i >= n ? 'Done' : (i + 1) + ' of ' + n;
+        Array.prototype.forEach.call(document.querySelectorAll('.fd-seg i'), function (g, k) { g.className = k <= Math.max(i, F.at || 0) ? 'seen' : ''; });
+        $('.fd-prev').disabled = i === 0; $('.fd-next').disabled = i >= n;
+        $('.fd-next').textContent = i === n - 1 ? 'Finish' : 'Next card';
+        Array.prototype.forEach.call(strip.children, function (c, k) { if (k === i) c.removeAttribute('inert'); else c.setAttribute('inert', ''); });
+      } });
+    var first = feedAt == null ? Math.min(F.at || 0, n) : feedAt;
+    feedDeck.to(first, true); feedDeck.tell();
+  }
   /* a card's question: right pays once (the standard 'answer' event) and says why; wrong holds */
   /* TWO TRIES, THEN THE ANSWER AND WHY (owner, 4 Oct 2026; v4 E5). A first miss sets that option
      aside and asks once more, saying nothing about which is right; a second miss names the
@@ -1546,110 +1537,58 @@
     else { feedPlay[id] = { st: 'wrong', o: o, miss: P.o }; sfx('wrong'); }
   }
 
+  /* TODAY (docs/33). One next thing with the page's one filled button; then the day's cards, five minutes, the
+     week and a word — each a block that says itself in a name and a line. Continue is still one function:
+     nextStep(), the same one `#/continue` runs. */
   V.home = function () {
-    var lit = Object.keys(S.lit).length, places = nPlaces();
-    var lv = level(), mN = mastered();
-    var hour = new Date().getHours();
-    var greet = hour < 12 ? 'Good morning,' : hour < 17 ? 'Good afternoon,' : 'Good evening,';
+    var L = window.IND_SHELL, W = window.IND_WORLDS, stp = nextStep(), hour = new Date().getHours();
+    var greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
     /* the word of the hour arrives in the family's language when one is chosen */
-    var tg = tongue();
-    var Wd = (tg && tg.words && tg.words.length) ? tg.words : SHABD;
-    var w = Wd[hour % Wd.length], q = SUBHASHITA[hour % SUBHASHITA.length];
+    var tg = tongue(), Wd = (tg && tg.words && tg.words.length) ? tg.words : SHABD, w = Wd[hour % Wd.length], q = SUBHASHITA[hour % SUBHASHITA.length];
     var wLang = (tg && tg.words) ? tg.lang : 'hi';
-    var stp = nextStep();
-    var ringN = (S.todayOn === today()) ? (S.todayCount || 0) : 0;
-    var goal = S.goal || 3, ringDone = ringN >= goal, C = 2 * Math.PI * 44;
-    var A = (window.IND_AVATAR_BY_ID || {})[S.buddy];
-    var aj = aajState();
-
-    /* HOME IS BEE'S THREE ROWS AND A FOOTER (owner, 2 Oct 2026; family standard §6), drawn by
-       family/bizzing-shell.js home(), with India's own words in every slot:
-         row 1  the greeting (the child's companion and a line about what they did last) ·
-                the day's ring, with the rank as "Your level" · the word of the hour;
-         row 2  ONE Continue — nextStep(), the same function #/continue uses — and the long
-                journey, the map, with an outline button;
-         row 3  Aaj ka's five minutes as the tip · the subhashita of the hour.
-       What used to sit here as extra tiles — the ways in, the deed, ask-at-home, the language
-       ask — lives in its own tab or in ☰; the footer keeps one line for each that matters. */
-    var ring = '<div class="ind-ring"><svg class="goring" width="110" height="110" viewBox="0 0 110 110" aria-hidden="true">' +
-        '<circle cx="55" cy="55" r="44" class="bg"/>' +
-        '<circle cx="55" cy="55" r="44" class="fg" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' +
-          (C * (1 - Math.min(1, ringN / goal))).toFixed(1) + '" transform="rotate(-90 55 55)"/>' +
-        '<text x="55" y="55">' + Math.min(ringN, 99) + '/' + goal + '</text></svg>' +
-      '<div><b class="ind-ringt">' + (ringDone ? 'Ring closed — shabash!' : 'Today’s ring') + '</b>' +
-        '<p>' + (ringDone ? 'Everything from here is extra shine.' : 'A story, a lesson, a game or the day’s deed — each one fills a notch.') + '</p>' +
-        '<p class="ind-ringgoal">' + goal + ' a day · ' + goodDays() + ' good day' + (goodDays() === 1 ? '' : 's') + ' this week</p></div></div>';
-    var homeHTML = window.IND_SHELL.home({
-      greet: { mascot: A ? smFace(A.art) : 'art/logo.png', hello: greet, name: (S.name || 'Yatri') + (window.IND_DEMO ? ' · sample' : ''), line: helloLine() },
-      ring: { html: ring, foot: { kicker: 'Your level', title: rank() + (lv < RANKS.length - 1 ? ' · ' + (RANK_AT[lv + 1] - mN) + ' to ' + RANKS[lv + 1] : ''), href: '#/me' } },
-      hour: { kicker: 'Word of the hour', title: w[0], sub: '/ ' + w[1] + ' / · ' + w[2], icon: 'clock',
-              href: (window.IND_PACKS && window.IND_PACKS[wLang] && lexWord(window.IND_PACKS[wLang], w[0]))
-                ? '#/wordcard/' + encodeURIComponent(wLang + ':' + w[0]) : '#/bhasha' },
-      next: { plate: plateOf(stp.art || 'art/banner/stories.jpg'), chip: stp.meter || '', kicker: stp.kick, title: stp.title, sub: stp.sub || '',
-              href: '#/continue', cta: 'Continue', icon: 'path',
-              progress: { pct: Math.round(Math.min(1, (stp.n || 0) / Math.max(1, stp.of || 1)) * 100), label: stp.plabel && stp.plabel !== stp.meter ? stp.plabel : '' } },
-      second: { plate: plateOf('art/banner/map.jpg'), chip: lit + ' of ' + places + ' places', kicker: 'Your journey across India',
-                title: 'The map of India', sub: 'Every story you finish lifts the mist off the place it came from.',
-                href: '#/map', cta: 'Open the map', ctaIcon: 'map', progress: { pct: Math.round(lit / Math.max(1, places) * 100) } },
-      tip: { kicker: 'Aaj ka · five minutes', href: '#/aaj',
-             text: aj && aj.end ? 'Done for today — anything more is extra, and tomorrow there is another five.'
-                 : aj ? 'You are part-way through today’s five minutes — carry on where you stopped.'
-                      : 'A story, four new words and a look back. It starts and ends cleanly; nothing is lost for skipping.' },
-      quote: { kicker: 'Subhashita of the hour', text: q[0], who: q[1], href: '#/shlok' },
-      foot: homeFoot()
-    });
-    return homeHTML;
+    var wHref = (window.IND_PACKS && window.IND_PACKS[wLang] && lexWord(window.IND_PACKS[wLang], w[0])) ? '#/wordcard/' + encodeURIComponent(wLang + ':' + w[0]) : '#/bhasha';
+    var ringN = (S.todayOn === today()) ? (S.todayCount || 0) : 0, goal = S.goal || 3, aj = aajState();
+    var sky = W && W.plate ? W.plate(S.world, night) : '', pct = Math.round(Math.min(1, (stp.n || 0) / Math.max(1, stp.of || 1)) * 100);
+    var days = {}; ((S.streak && S.streak.days) || []).forEach(function (d) { days[d] = 1; });
+    var week = [6, 5, 4, 3, 2, 1, 0].map(function (n) {
+      var d = new Date(Date.now() - n * 864e5), on = days[d.toISOString().slice(0, 10)];
+      return '<span class="' + (on ? 'on' : '') + (n ? '' : ' now') + '"><i></i><em>' + 'SMTWTFS'.charAt(d.getUTCDay()) + '</em></span>'; }).join('');
+    return '<div class="lk-home" data-bz="home">' + L.head({ title: 'Today', tag: esc(greet + ', ' + (S.name || 'Yatri')) }) + '<div class="lk-pg">' +
+      (sky ? '<img class="lk-sky" src="' + esc(sky) + '" alt="" decoding="async">' : '') +
+      '<section class="lk-now" data-bz="next"><img class="lk-now-art" src="' + esc(plateOf(stp.art || 'art/banner/stories.jpg')) + '" alt="" decoding="async">' +
+        '<div class="lk-now-b"><p class="lk-tag">' + esc(stp.kick) + '</p><h2>' + esc(stp.title) + '</h2>' + (stp.sub ? '<p>' + esc(stp.sub) + '</p>' : '') +
+        '<div class="lk-now-r">' + (pct ? L.meter(pct) : '') + '<small>' + esc(stp.plabel || stp.meter || '') + '</small></div>' +
+        '<a class="btn" data-bz="continue" data-act="cont" href="#/continue">Continue</a></div></section>' +
+      '<div class="lk-pg lk-two">' + feedPile(stp) +
+        '<a class="lk-block" data-bz="tip" href="#/aaj"><span class="lk-num">5<small> min</small></span><span class="lk-bt"><b>Today’s five minutes</b><span>' +
+          (aj && aj.end ? 'Done for today' : aj ? 'You are part-way through' : 'A story, four new things, a look back') + '</span></span></a>' +
+        '<section class="lk-block" data-bz="ring"><span class="lk-bt"><b>' + (ringN >= goal ? 'Today is full — shabash!' : Math.min(ringN, 99) + ' of ' + goal + ' today') + '</b><span>' +
+          esc(rank()) + ' · ' + goodDays() + ' good day' + (goodDays() === 1 ? '' : 's') + ' this week</span></span><span class="lk-week" aria-hidden="true">' + week + '</span></section>' +
+        '<a class="lk-block lk-word" data-bz="hour" href="' + esc(wHref) + '"><span class="lk-bt"><span>Word of the hour</span><b lang="' + esc(wLang) + '">' + esc(w[0]) + '</b><span>' + esc(w[1] + ' — ' + w[2]) + '</span></span></a>' +
+      '</div>' +
+      '<div class="lk-stats">' + L.stat(Object.keys(S.read || {}).length, 'stories heard', '#/stories') + L.stat(Object.keys(S.lit).length, 'of ' + nPlaces() + ' places lit', '#/map') + L.stat(mastered(), 'things you know', '#/me') + '</div>' +
+      '<a class="lk-block lk-verse" data-bz="quote" href="#/shlok"><span class="lk-bt"><span>Verse of the hour</span><b>“' + esc(q[0]) + '”</b><span>' + esc(q[1]) + '</span></span></a>' +
+      homeFoot() + '</div></div>';
   };
-  /* the footer: one line each for what used to be extra tiles, and the way to the rest */
+  /* the day's cards as a pile: what is on top, how many are left, and one quiet button */
+  function feedPile(stp) {
+    if (!feedOn()) return '';
+    var F = S.feed || {}, day = Math.floor(Date.now() / 864e5), n = F.day === day && F.ids ? F.ids.length : 0, at = n && F.atDay === day ? F.at || 0 : 0;
+    var arts = (allStories() || []).filter(function (x) { return x.id !== stp.id && storyArt(x.id); }), pic = arts.length ? storyArt(arts[day % arts.length].id) : 'art/banner/stories.jpg';
+    var done = n && at >= n;
+    return '<a class="lk-block lk-pile" data-bz="feed" href="#/feed"><span class="lk-stack" aria-hidden="true"><i></i><i></i><img src="' + esc(plateOf(pic)) + '" alt="" loading="lazy" decoding="async"></span>' +
+      '<span class="lk-bt"><b>My Feed</b><span>' + (done ? 'All ' + n + ' cards seen' : at ? n - at + ' of ' + n + ' cards left' : 'About 20 cards · 4 min') + '</span>' +
+      '<span class="lk-cta">' + (done ? 'Look again' : at ? 'Keep going' : 'Open') + '</span></span></a>';
+  }
+  /* one line each for what has no block of its own */
   function homeFoot() {
     var bits = [];
-    if (!S.tongue) bits.push('<a href="#/tongue">Your family’s language — tell us once</a>');
+    if (!S.tongue) bits.push('<a href="#/tongue">Your family’s language</a>');
     /* the one thing the child is saving for (FIX-INDIA K10), with its price and how far the coins are */
-    var sf = savingFor(), sv = sf.match(/<b>([^<]*)<\/b>/), pr = sf.match(/(\d+) coins/),
-        to = sf.match(/data-v="([^"]*)" data-arg="([^"]*)"/);
-    if (sv && pr) bits.push('<a class="ind-save" href="#/' + (to ? to[1] + '/' + to[2] : 'shop') + '">Saving for ' + sv[1] + ' — ' +
-      Math.min(coins(), +pr[1]) + ' of ' + pr[1] + ' coins</a>');
-    bits.push('<a href="#/neeti">Today’s deed</a>');
-    bits.push('<a href="#/privacy">Privacy</a>');
-    /* on its own card: the footer sits on the world's painting, which no colour can be read on */
-    return '<span class="ind-foot">' + bits.join(' · ') + '</span>';
-  }
-
-  /* the greeting's line: about the last thing the child actually did, when it was this week */
-  function helloLine() {
-    var L = S.last;
-    if (L && L.at && Date.now() - L.at < 7 * 864e5 && L.t) {
-      if (L.k === 'story') return '“You finished ' + L.t + (L.place ? ' — and the mist lifted off ' + L.place : '') + '. Shall we find the next one?”';
-      if (L.k === 'lesson') return '“Your ' + L.t + ' lesson is done — the next one is waiting.”';
-      if (L.k === 'game') return '“Good game of ' + L.t + '. What shall we learn next?”';
-    }
-    return ['“Chalo — one story and a whole state wakes up.”',
-            '“I remember every single thing. Come and see.”',
-            '“The mist is thinner than yesterday. That was you.”'][new Date().getDate() % 3];
-  }
-  function waysIn() {
-    var heard = Object.keys(S.read).length, P = window.IND_PACKS || {};
-    var started = Object.keys(S.lang || {}).filter(function (k) { return P[k] && (S.lang[k].correct || 0) > 0; }).length;
-    var X = window.IND_INDEX || {};
-    var courses = window.IND_PAATH ? (window.IND_PAATH.courses || []).length : (X.courses || []).length;
-    /* the cards Play shows (one in, one out, ≤ 13 — games spec §3.1), not every engine registered */
-    var games = (window.IND_GAMES || []).length ? playLineup().reduce(function (n, grp) { return n + grp.games.length; }, 0)
-                                                : Math.min(PLAY_MAX, X.games || 0);
-    if (!Object.keys(P).length && X.packs) X.packs.forEach(function (r) { P[r[0]] = { name: { en: r[1] } }; });
-    var vals = window.IND_NEETI ? window.IND_NEETI.values.length : 0;
-    var W5 = [
-      ['stories', 'tree', 'Stories', heard + ' of ' + allStories().length + ' heard'],
-      ['paath', 'book', 'Paathshala', courses + ' courses'],
-      ['bhasha', 'script', 'Bhasha', started ? started + ' language' + (started === 1 ? '' : 's') + ' started'
-                                             : Object.keys(P).length + ' languages'],
-      ['neeti', 'star', 'Moral Science', vals + ' values'],
-      ['khel', 'game', 'Play', games + ' games']
-    ];
-    return W5.map(function (x) {
-      return '<button class="wayin" data-act="go" data-v="' + x[0] + '">' +
-        '<span class="wi-ic">' + icon(x[1], 22) + '</span><b>' + esc(x[2]) + '</b>' +
-        '<span class="tiny muted">' + esc(x[3]) + '</span></button>';
-    }).join('');
+    var sf = savingFor(), sv = sf.match(/<b>([^<]*)<\/b>/), pr = sf.match(/(\d+) coins/), to = sf.match(/data-v="([^"]*)" data-arg="([^"]*)"/);
+    if (sv && pr) bits.push('<a class="ind-save" href="#/' + (to ? to[1] + '/' + to[2] : 'shop') + '">Saving for ' + sv[1] + ' — ' + Math.min(coins(), +pr[1]) + ' of ' + pr[1] + ' coins</a>');
+    bits.push('<a href="#/neeti">Today’s deed</a>', '<a href="#/privacy">Privacy</a>');
+    return '<div class="lk-foot">' + bits.join('') + '</div>';
   }
   /* =============================================================== AAJ KA
      FIVE MINUTES, AND IT ENDS (FIX-INDIA E1; family standard §2.4). One story, four new
@@ -1699,7 +1638,7 @@
       ['look', 'star', 'Look back', 'Three questions from stories you heard before']
     ];
     var cur = !did.story ? 0 : !did.lesson ? 1 : !did.look ? 2 : 3;
-    var head = '<button class="backlink" data-act="go" data-v="home">' + icon('back', 18) + ' Home</button>' +
+    var head = '<button class="backlink" data-act="go" data-v="home">' + icon('back', 18) + ' Today</button>' +
       '<div class="card aajhead"><span class="mono">Aaj ka · about five minutes</span>' +
       '<h1>' + (cur < 3 ? 'Today’s five minutes' : 'Done for today — shabash') + '</h1>' +
       '<ol class="aajsteps">' + steps.map(function (x, i) {
@@ -2411,7 +2350,7 @@
     /* the river of time rides above the map; any stop before Aaj re-lights
        the land as that age saw it, and Aaj is the living map below, untouched.
        (tstrip, not strip: this view already owns a 'strip' for the day-fact.) */
-    var tstrip = timeStrip();
+    var tstrip = window.IND_SHELL.head({ title: 'India' }) + timeStrip();
     if (timeStop !== 'aaj') return tstrip + timeLens(timeStop);
     /* today's map has two skins: the states (rajya) and the land (bhugol) */
     var mtoggle = '<div class="bg-toggle" role="tablist" aria-label="Map view">' +
@@ -2498,7 +2437,7 @@
       if (!a || !b || b[2] < 44 || b[3] < 26) return '';
       /* `big`: room for a name at phone size — on a phone only those keep a label, set large
          enough to read (the rest are a tap away and carry a <title>) */
-      return '<text class="tlab' + (S.lit[c] ? ' lit' : '') + (b[2] >= 120 && b[3] >= 80 ? ' big' : '') + '" x="' + a[0] + '" y="' + a[1] +
+      return '<text class="tlab' + (S.lit[c] ? ' lit' : '') + (b[2] >= 120 && b[3] >= 80 ? ' big' : '') + '" x="' + (a[0] + (c === 'KA' ? -14 : c === 'AP' ? 26 : 0)) + '" y="' + (a[1] + (c === 'KA' ? -12 : c === 'AP' ? 20 : 0)) +
         '">' + esc(stateName(c)) + '</text>';
     }).join('');
 
@@ -2563,10 +2502,8 @@
        map, on a screen where the map is fighting for its height. It says the same things
        on one line now, and the map grew by that much. */
     return tstrip + mtoggle + '<div class="card mapcard">' +
-      '<div class="spread" style="margin-bottom:6px;align-items:baseline">' +
-        '<h2 style="margin:0;font-size:20px">India</h2>' +
-        '<span class="tiny muted" style="flex:1;margin-left:10px">' + lit + ' of ' + total +
-          ' places remembered · tap a state</span>' +
+      '<div class="spread maphead">' +
+        '<p class="mapsay"><b>' + lit + '</b> of ' + total + ' places remembered</p>' +
         '<span class="pill stat" title="Good days this week">' + icon('diya', 14) + ' ' + goodDays() + '/7</span></div>' +
       '<div class="mapwrap">' +
         '<svg class="mapsvg" viewBox="' + M.viewBox + '" role="img" aria-label="Map of India">' +
@@ -2899,7 +2836,7 @@
        the expression on the next line is a semicolon by ASI, and this function
        silently returned undefined, which rendered the page as the word
        "undefined". Do not reformat this. */
-    return '<h1 class="sr-only">' + esc(tellerTitle()) + '</h1>' +
+    return learnHead('stories') +
       '<button class="pickbar" data-act="tellone">' +
         '<span class="mosaic" aria-hidden="true">' +
           mosaicTiles(12).map(function (p) {
@@ -3184,7 +3121,7 @@
   V.era = function (id) {
     var I = window.IND_ITIHAAS;
     var e = I && I.eras.filter(function (x) { return x.id === id; })[0];
-    if (!e) return errorState('That page is not here. It may have moved — Home always has the way in.');
+    if (!e) return errorState('That page is not here. It may have moved — Today always has the way in.');
     var big = (S.age || 8) >= 9;
     var img = eraArt(e);
     var efc = '';
@@ -3269,7 +3206,7 @@
   V.dharma = function () {
     var D = window.IND_DHARMA;
     if (!D) return '<div class="card"><h1>Dharma</h1><p>Not loaded.</p></div>';
-    return '<button class="backlink" data-act="go" data-v="neeti">' + icon('back', 18) + ' Moral Science</button>' +
+    return '<button class="backlink" data-act="go" data-v="neeti">' + icon('back', 18) + ' Values</button>' +
       '<div class="card"><h1>Dharma</h1><p>' + D.intro + '</p></div>' +
       '<div class="grid g2">' + D.faiths.map(function (f) {
         return '<button class="tile" data-act="faith" data-id="' + f.id + '">' +
@@ -3297,7 +3234,7 @@
   V.faith = function (id) {
     var D = window.IND_DHARMA;
     var f = D && D.faiths.filter(function (x) { return x.id === id; })[0];
-    if (!f) return errorState('That page is not here. It may have moved — Home always has the way in.');
+    if (!f) return errorState('That page is not here. It may have moved — Today always has the way in.');
     var stories = (allStories() || []).filter(function (s) { return (f.stories || []).indexOf(s.id) >= 0; });
     return '<button class="backlink" data-act="go" data-v="dharma">' + icon('back', 18) + ' Dharma</button>' +
       '<div class="card"><div class="row" style="flex-wrap:nowrap;align-items:flex-start">' + art(f.avatar, 96) +
@@ -3394,7 +3331,7 @@
     var now = utsavNow(), month = MONTHS[new Date().getMonth()];
     var rest = U.festivals.filter(function (f) { return now.indexOf(f) < 0; });
 
-    return '<button class="backlink" data-act="go" data-v="neeti">' + icon('back', 18) + ' Moral Science</button>' +
+    return '<button class="backlink" data-act="go" data-v="neeti">' + icon('back', 18) + ' Values</button>' +
       '<div class="card"><h1>Utsav</h1><p>' + esc(U.intro) + '</p></div>' +
       (now.length
         ? '<div class="card"><h2 style="margin-top:0">This month</h2>' +
@@ -3421,7 +3358,7 @@
 
   V.festival = function (id) {
     var f = festById(id);
-    if (!f) return errorState('That page is not here. It may have moved — Home always has the way in.');
+    if (!f) return errorState('That page is not here. It may have moved — Today always has the way in.');
     var st = f.story ? allStories().filter(function (s) { return s.id === f.story; })[0] : null;
     var ffc = '';
     if (view.name === 'festival' && view.focus) {
@@ -3503,7 +3440,7 @@
 
   V.gullygame = function (id) {
     var G = window.IND_GULLY, g = gullyById(id);
-    if (!g) return errorState('That page is not here. It may have moved — Home always has the way in.');
+    if (!g) return errorState('That page is not here. It may have moved — Today always has the way in.');
     var adapt = (G.adapt || []).filter(function (a) { return a.gameId === id; })[0];
     var gf = view.name === 'gullygame' && view.focus ? String(view.focus).split(':') : [], gx = gf[0] && (g[gf[0]] || [])[+gf[1]], gfc = '';
     if (gx) gfc = typeof gx === 'string' ? focusCard(focusKick() + ' · ' + g.name, null, '<p>' + esc(gx) + '</p>') :
@@ -3599,7 +3536,7 @@
     var n = (nani.clips || []).length;
 
     var nhead = '<div class="card"><h1>' + esc(naniTitle()) + '</h1><p>' + esc(N.archive.tagline) + '</p></div>';
-    return '<button class="backlink" data-act="go" data-v="home">' + icon('back', 18) + ' Home</button>' +
+    return '<button class="backlink" data-act="go" data-v="home">' + icon('back', 18) + ' Today</button>' +
       (qf ? '' : nhead) +
 
       (q ? '<div class="card askcard' + (qf ? ' focuscard" data-focus="1' : '') + '">' +
@@ -3753,7 +3690,7 @@
 
   V.song = function (id) {
     var G = window.IND_GEET, s = geetById(id);
-    if (!s) return errorState('That page is not here. It may have moved — Home always has the way in.');
+    if (!s) return errorState('That page is not here. It may have moved — Today always has the way in.');
     var lang = GEET_LANG[s.lang] || 'hi';
     var lines = function (txt, cls, lg) {
       return '<p class="' + cls + '"' + (lg ? ' lang="' + lg + '"' : '') + '>' +
@@ -3844,7 +3781,7 @@
 
   V.epic = function (id) {
     var e = epicById(id);
-    if (!e) return errorState('That page is not here. It may have moved — Home always has the way in.');
+    if (!e) return errorState('That page is not here. It may have moved — Today always has the way in.');
     var st = (S.epic && S.epic[id]) || { done: {} };
     var byBook = {};
     e.episodes.forEach(function (ep) { (byBook[ep.book] = byBook[ep.book] || []).push(ep); });
@@ -3855,10 +3792,10 @@
       '<button class="btn" data-act="episode" data-id="' + esc(e.id) + '" data-n="' + esc(enf.n) + '">Hear this night →</button>') : '';
 
     return '<button class="backlink" data-act="go" data-v="epics">' + icon('back', 18) + ' The Epics</button>' + epfc +
-      '<div class="card"><div class="row" style="flex-wrap:nowrap;align-items:flex-start">' + art(e.avatar, 84) +
+      '<div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center">' + art(e.avatar, 84) +
       '<div style="flex:1"><h1 style="margin:0">' + esc(e.title) + '</h1>' +
-      '<div class="mono">' + esc(e.subtitle || '') + '</div>' +
-      '<p style="margin:10px 0 0">' + esc(e.blurb || '') + '</p></div></div></div>' +
+      '<div class="mono">' + esc(e.subtitle || '') + '</div></div></div>' +
+      '<p style="margin:12px 0 0">' + esc(e.blurb || '') + '</p></div>' +
       /* Said once, at the top, rather than implied by a lock on every third row. */
       (e.gate_note ? '<div class="card flat"><h3 style="margin:0 0 6px">Every episode is open</h3>' +
         '<p class="tiny" style="margin:0">' + esc(e.gate_note) + '</p></div>' : '') +
@@ -4062,9 +3999,9 @@
 
   V.episode = function () {
     var e = epicById(deck.epic);
-    if (!e) return errorState('That page is not here. It may have moved — Home always has the way in.');
+    if (!e) return errorState('That page is not here. It may have moved — Today always has the way in.');
     var ep = e.episodes.filter(function (x) { return x.n === deck.n; })[0];
-    if (!ep) return errorState('That page is not here. It may have moved — Home always has the way in.');
+    if (!ep) return errorState('That page is not here. It may have moved — Today always has the way in.');
     var last = deck.i >= ep.cards.length;
     var nextEp = e.episodes.filter(function (x) { return x.n === deck.n + 1; })[0];
 
@@ -4222,7 +4159,7 @@
   V.verses = function (cid) {
     var K = window.IND_SHLOK;
     var c = K.collections.filter(function (x) { return x.id === cid; })[0];
-    if (!c) return errorState('That page is not here. It may have moved — Home always has the way in.');
+    if (!c) return errorState('That page is not here. It may have moved — Today always has the way in.');
     /* Every verse is listed. A verse a child cannot yet carry is still a verse they should
        know is waiting, and hiding it just made the collection look shorter than it is. */
     var mine = K.verses.filter(function (v) { return v.collection === cid; });
@@ -4356,18 +4293,12 @@
   }
   /* one row of a hub */
   function neetiRow(act, arg, ic, label, sub, col) {
-    return '<button class="tile" style="display:flex;align-items:center;gap:11px;text-align:left;width:100%;margin-bottom:8px"' +
-      ' data-act="' + act + '"' + (arg ? ' data-v="' + esc(arg) + '"' : '') + '>' +
-      '<span style="flex:0 0 auto;display:flex">' + (typeof ic === 'string' && ic.indexOf('<') === 0 ? ic : icon(ic, 30)) + '</span>' +
-      '<span style="flex:1 1 auto;min-width:0">' +
-      '<b style="display:block;font-family:var(--display);font-size:15px">' + esc(label) + '</b>' +
-      '<span class="tiny muted" style="display:block;margin-top:1px">' + esc(sub) + '</span></span>' +
-      '<span aria-hidden="true" style="flex:0 0 auto;font-weight:800;color:' + (col || 'var(--accent)') + '">→</span></button>';
+    return '<button class="lk-row" data-act="' + act + '"' + (arg ? ' data-v="' + esc(arg) + '"' : '') + '>' +
+      '<span class="lk-ric" style="color:' + (col || 'var(--accent-ink)') + '">' + (typeof ic === 'string' && ic.indexOf('<') === 0 ? ic : icon(ic, 26)) + '</span>' +
+      '<span class="lk-rt"><b>' + esc(label) + '</b><span>' + esc(sub) + '</span></span>' + window.IND_SHELL.GO + '</button>';
   }
   function neetiHub(title, intro, col, inner) {
-    return '<section class="card" style="border-color:color-mix(in srgb,' + col + ' 34%,var(--line))">' +
-      '<div class="mono" style="color:color-mix(in srgb,' + col + ' 58%,#000)">' + esc(title) + '</div>' +
-      '<p class="tiny muted" style="margin:2px 0 11px">' + esc(intro) + '</p>' + inner + '</section>';
+    return '<section class="nhub"><h2 class="lk-h2">' + esc(title) + '</h2><div class="lk-rows">' + inner + '</div></section>';
   }
 
   V.neeti = function () {
@@ -4393,21 +4324,19 @@
     /* PRACTISE — the twelve, and what to do about them */
     var practise = neetiRow('cards', null, 'star', 'The value deck',
         cardsDone + ' of ' + allV + ' cards done · ' + deedsAll + ' deeds to try', '#13A892') +
-      neetiRow('go', 'dvandva', 'peace', 'Dvandva — when two goods collide',
+      neetiRow('go', 'dvandva', 'compass', 'Dvandva — when two goods collide',
         dvDone + ' of ' + (D.dvandva || []).length + ' met · nothing is scored', '#13A892') +
       neetiRow('go', 'ghar', 'home', 'Ghar ki baat — ask at home',
         gharDone + ' of ' + (D.ghar || []).length + ' asked', '#13A892');
 
     /* MEET — the people */
-    var meet = neetiRow('go', 'people', 'crown', 'People who lived it',
+    var meet = neetiRow('go', 'people', 'people', 'People who lived it',
         allV + ' lives · the compass each one steered by', '#F0703C') +
       ((window.IND_GAMES || []).some(function (g2) { return g2.id === 'festival'; })
         ? neetiRow('game', 'festival', 'lamp', 'Festival Frenzy',
           'Twelve festivals, one year — match each to its month', '#F0703C') : '');
 
-    return '<div class="phead"><h1>Moral Science</h1>' +
-      '<span class="mono" lang="hi">neeti · नीति — the art of living well</span>' +
-      '<p>' + esc(K.intro) + '</p></div>' +
+    return learnHead('neeti') +
       (beads ? V.malaStrip() : '') +
       '<div class="grid g2" style="align-items:start">' +
       neetiHub('Learn', 'Where these ideas are kept, and how they are said.', '#7C5CFF', learn) +
@@ -4423,7 +4352,7 @@
     var K = window.IND_NEETI, D = neetiDeck(), NS = neetiState();
     if (!K) return '<div class="card">Not loaded.</div>';
     var done = Object.keys(NS.cards).length;
-    return '<button class="backlink" data-act="go" data-v="neeti">' + icon('back', 18) + ' Moral Science</button>' +
+    return '<button class="backlink" data-act="go" data-v="neeti">' + icon('back', 18) + ' Values</button>' +
       '<div class="card"><h1>The value deck</h1>' +
       '<div class="mono">' + done + ' of ' + K.values.length + ' done</div>' +
       '<p class="tiny muted">Each card: what it is, what it does for you, where it is spoken ' +
@@ -4457,7 +4386,7 @@
       var v = K && K.values.filter(function (x) { return x.id === id; })[0];
       return v ? v.colour : 'var(--accent)';
     };
-    return '<button class="backlink" data-act="go" data-v="neeti">' + icon('back', 18) + ' Moral Science</button>' +
+    return '<button class="backlink" data-act="go" data-v="neeti">' + icon('back', 18) + ' Values</button>' +
       '<div class="card"><h1>Dvandva</h1>' +
       '<div class="mono">when two goods collide</div>' +
       '<p>Twelve values, all good, is a poster. The thinking starts when two of ' +
@@ -4491,7 +4420,7 @@
   /* GHAR KI BAAT — the question that leaves the app */
   V.ghar = function () {
     var D = neetiDeck(), NS = neetiState(), K = window.IND_NEETI;
-    return '<button class="backlink" data-act="go" data-v="neeti">' + icon('back', 18) + ' Moral Science</button>' +
+    return '<button class="backlink" data-act="go" data-v="neeti">' + icon('back', 18) + ' Values</button>' +
       '<div class="card"><h1>Ghar ki baat</h1>' +
       '<div class="mono">the question you take home</div>' +
       '<p>One question per value, for a parent or a grandparent. The answers are ' +
@@ -4518,7 +4447,7 @@
   V.people = function () {
     var K = window.IND_NEETI;
     if (!K) return '<div class="card">Not loaded.</div>';
-    return '<button class="backlink" data-act="go" data-v="neeti">' + icon('back', 18) + ' Moral Science</button>' +
+    return '<button class="backlink" data-act="go" data-v="neeti">' + icon('back', 18) + ' Values</button>' +
       '<div class="card"><h1>People who lived it</h1>' +
       '<div class="mono">a compass, and somebody who steered by it</div>' +
       '<p>A value is easy to admire and hard to do. These are people who did one ' +
@@ -4569,7 +4498,7 @@
   V.value = function (id) {
     var K = window.IND_NEETI;
     var v = K && K.values.filter(function (x) { return x.id === id; })[0];
-    if (!v) return errorState('That page is not here. It may have moved — Home always has the way in.');
+    if (!v) return errorState('That page is not here. It may have moved — Today always has the way in.');
     /* the hand-picked stories plus everything the corpus's own morals matched */
     var mine = neetiStories(v.id);
     var done = (S.mala || []).filter(function (b) { return b.v === v.id; });
@@ -4810,9 +4739,7 @@
     /* The paragraph that used to sit here — "not one language, a platform" — is a pitch
        aimed at a grown-up, and it was standing between a child and their own script. It
        is at the foot of this page now, whole. */
-    return '<div class="phead"><h1>Bhasha</h1>' +
-      '<span class="mono">भाषा · the languages of India</span>' +
-      '<p>Pick your family\u2019s script and start. Every pack runs the same eight rungs.</p></div>' +
+    return learnHead('bhasha') +
       /* the family's language leads; everything else follows in file order */
       (function () {
         var keys = Object.keys(packs), t = tongue();
@@ -4827,36 +4754,18 @@
             esc(t.en) + ' is on its way onto this same engine: the same eight rungs, ' +
             esc(t.en) + ' words. Every pack below is open to you meanwhile.</div>'
           : '';
-        return missing + '<div class="grid g2">' + keys.map(function (k) {
+        return missing + '<div class="lk-langs">' + keys.map(function (k) {
           var p = packs[k], sc = window.IND_SCRIPTS[p.script], st = S.lang[k] || { asked: 0, correct: 0 };
-          return '<button class="tile" data-act="pack" data-id="' + k + '">' +
-            (lead === k ? '<div class="mono" style="color:var(--accent)">your family’s language</div>' : '') +
-            '<div class="deva" lang="' + esc((p.name.nativeLang || k)) + '" style="font-size:44px;line-height:1">' + esc(sc && sc.consonants && sc.consonants[0] ? sc.consonants[0].char : '') + '</div>' +
-            '<h3 style="margin:10px 0 2px" class="deva" lang="' + esc(k) + '">' + esc(p.name.native || p.name.en) + '</h3>' +
-            '<div class="mono">' + esc(p.name.en) + ' · ' + esc(sc ? sc.name : p.script) + '</div>' +
-            '<div class="tiny muted" style="margin-top:8px">' + st.correct + ' right of ' + st.asked + '</div></button>';
+          return '<button class="lk-lang" data-act="pack" data-id="' + k + '"><span class="ll-ch deva" lang="' + esc(k) + '">' + esc(sc && sc.consonants && sc.consonants[0] ? sc.consonants[0].char : '') + '</span>' +
+            '<b>' + esc(p.name.en) + '</b><span class="deva" lang="' + esc(k) + '">' + esc(p.name.native || p.name.en) + '</span>' +
+            '<span class="ll-s">' + (lead === k ? 'Your family’s language' : st.asked ? st.correct + ' right so far' : esc(sc ? sc.name : p.script)) + '</span></button>';
         }).join('') + '</div>' +
           /* PHASE F's door, for the grown-up rather than the child. Deliberately at the
              foot of the list and stated plainly: it is a report, not a control panel. */
-          '<button class="tile" data-act="progress" data-id="' + (lead || 'hi') + '" ' +
-          'style="margin-top:var(--space-lg)">' +
-          '<b>How it is going</b><span class="tiny muted">For a grown-up: where they are, ' +
-          'the grammar they have met, and the handful of things missed more than once. ' +
-          'Read-only, no score, nothing sent anywhere.</span></button>';
+          '<div class="lk-rows" style="margin-top:12px"><button class="lk-row" data-act="progress" data-id="' + (lead || 'hi') + '"><span class="lk-ric">' + icon('chart', 26) + '</span>' +
+          '<span class="lk-rt"><b>How it is going</b><span>For a grown-up: where they are, and what keeps being missed</span></span>' + window.IND_SHELL.GO + '</button></div>';
       })() +
-      /* The drills used to be duplicated here as a "Khel" block. Khel is its own
-         tab in the bar now, and the same four stalls listed in two places made the
-         bar look like it was lying about where the games live. One home. */
-      /* Both of these used to be above the packs: a platform pitch written for a grown-up
-         and a build note written for us. Neither is what a child opened this tab for. */
-      '<div class="pfoot"><p style="margin:0 0 8px"><b>Not one language — a platform.</b> ' +
-      'Hindi and Punjabi run on the same engine, because almost every Indian script works ' +
-      'the same way underneath. Adding Gujarati or Tamil is a data file, not a rewrite.</p>' +
-      '<p style="margin:0"><b>Note.</b> The Hindi and Punjabi audio here is synthesised, as a ' +
-      'placeholder. Per <code>docs/09</code> it must be replaced with human voice before ' +
-      'launch — children imitate these sounds, and TTS teaches errors a native-speaker ' +
-      'parent hears instantly.</p>' +
-      '<span class="badge">Premium in the real product</span></div>';
+      '<p class="pfoot">The voices here are made by a computer. A teacher’s or a grandparent’s voice is better — ask one to say it with you.</p>';
   };
 
   /* ------------------------------------------------------------- THE QUIZ
@@ -5590,7 +5499,7 @@
                    '<button class="btn sm ghost" data-act="testout" data-s="' + esc(pst.id) + '">test out</button>') + '</div>');
       }
     }
-    return '<button class="backlink" data-act="go" data-v="bhasha">' + icon('back', 18) + ' Bhasha</button>' +
+    return '<button class="backlink" data-act="go" data-v="bhasha">' + icon('back', 18) + ' Languages</button>' +
       pfc + opener + offerCard + overCard + nextCard + slippedCard(id) +
       '<div class="bh-path">' +
         '<div class="bh-secthead"><h3>The path</h3>' +
@@ -5706,7 +5615,7 @@
     var B = window.IND_BHASHA;
     var pack = packId || 'hi';
     var P = window.IND_PACKS[pack];
-    if (!B || !P) return errorState('That page is not here. It may have moved — Home always has the way in.');
+    if (!B || !P) return errorState('That page is not here. It may have moved — Today always has the way in.');
     var pname = (P.name && P.name.en) || 'this language';
     var srs = (S.lang && S.lang[pack] && S.lang[pack].srs) || {};
     var keys = Object.keys(srs);
@@ -5762,7 +5671,7 @@
       .slice(0, 12);
 
     var started = keys.length > 0;
-    return '<button class="backlink" data-act="go" data-v="bhasha">' + icon('back', 18) + ' Bhasha</button>' +
+    return '<button class="backlink" data-act="go" data-v="bhasha">' + icon('back', 18) + ' Languages</button>' +
       '<div class="card"><h1 style="margin:0">How it is going</h1>' +
       '<div class="mono">' + esc(pname) + ' · for a grown-up</div>' +
       (started
@@ -5792,7 +5701,7 @@
   };
 
   V.chart = function (id) {
-    var p = window.IND_PACKS[id]; if (!p) return errorState('That page is not here. It may have moved — Home always has the way in.');
+    var p = window.IND_PACKS[id]; if (!p) return errorState('That page is not here. It may have moved — Today always has the way in.');
     var sc = window.IND_SCRIPTS[p.script];
     var grid = function (list) {
       return '<div class="gridscript">' + (list || []).map(function (v) {
@@ -6414,14 +6323,10 @@
      An engine in no slot is not on the shelf (Trivia Master, Saap-Sidi, Kancha, Gutte, the Rishtey
      quiz) but stays routable — gameFor(). */
   var MELA_GROUPS = [
-    ['Flagships', 'The two big ones: a civilisation to grow, and a story that sends you across India.', ['sabhyata', 'saga']],
-    ['Know', 'The one quiz — fifteen rungs, easy to hard, and a miss is taught.', ['gyanpati']],
-    ['Map · Time · Calendar', 'Where, when and in what order — played on the map, the river of time and the year.',
-      [['naksha', 'statehunt'], 'kaalnadi', ['panchang', 'festival']]],
-    ['Language', 'Words and letters in your family’s own language.', ['shabd', 'akshar']],
-    ['Story and art', 'Put a tale back together; remember a pattern and draw it back.', [['katha', 'jataka'], 'rangoli']],
-    ['Aangan ke khel', 'For fun, no coins — from India’s own courtyards, played for centuries before there were screens.',
-      ['ludo', 'carrom', 'pallanguzhi'], 'fun']
+    ['Big adventures', 'A civilisation to grow, and a story that sends you across India.', ['sabhyata', 'saga']],
+    ['Quiz, map and time', 'What, where, when and in what order.', ['gyanpati', ['naksha', 'statehunt'], 'kaalnadi', ['panchang', 'festival']]],
+    ['Words, stories and art', 'Your family’s own language, a tale to put back together, a pattern to draw.', ['shabd', 'akshar', ['katha', 'jataka'], 'rangoli']],
+    ['Aangan ke khel', 'India’s own courtyard games. For fun — no coins.', ['ludo', 'carrom', 'pallanguzhi'], 'fun']
   ];
   var PLAY_MAX = 13;
   /* the games played for their own sake: they never pay, whatever a registration says */
@@ -6465,74 +6370,46 @@
   V.mela = function () {
     var G = window.IND_GAMES || [];
     if (!G.length) return '<div class="card"><h1>The Mela</h1><p>The games have not loaded.</p></div>';
-    function cover(g) {
-      var d = MELA_DRESS[g.id] || {};
-      var c = g.c || d.c || 'var(--accent)', c2 = g.c2 || d.c2 || c;
-      var tag = g.tag || d.tag || '', sub = gameSub(g), fun = !teachesGame(g);
-      return '<button class="gcover" data-act="game" data-id="' + g.id + '">' +
-        /* A FULL-BLEED ILLUSTRATED COVER where one exists (game-art.js): the board, the
-           dice, the letter rack, the wheel. Every stall used to be the same gradient with
-           a 64px line glyph floating in it, which tells a child nothing about which game
-           is which. A game with no illustration still falls back to its old glyph. */
-        '<span class="gart' + (window.IND_GAME_ART && window.IND_GAME_ART[g.id] ? ' art' : '') +
-          ((window.IND_GAME_PLATES || []).indexOf(g.id) >= 0 ? ' painted' : '') +
-          '" style="background:linear-gradient(135deg,' + c + ',' + c2 + ')">' +
-          ((window.IND_GAME_PLATES || []).indexOf(g.id) >= 0
-            ? '<img class="gplate" src="art/games/' + g.id + '.webp" alt="" loading="lazy" decoding="async">' : '') +
-          ((window.IND_GAME_ART && window.IND_GAME_ART[g.id]) || g.scene || icon(g.icon || 'star', 46)) +
-          (tag ? '<span class="gtag">' + esc(tag) + '</span>' : '') + '</span>' +
-        /* each card carries its one-line English subtitle (games spec §3.3): the Hindi name is
-           house style, the subtitle keeps it open to every family */
-        '<span class="gbody"><b>' + esc(g.name) + '</b>' +
-        (sub ? '<span class="gsub">' + esc(sub) + '</span>' : '') +
-        '<span class="tiny muted">' + esc(g.blurb || '') + '</span>' +
-        '<span class="mono">' + (g.minutes || 2) + ' min' +
-          (fun ? ' · for fun · no coins' : '') +
-          (bestOf(g.id) != null ? ' · your best ' + bestOf(g.id) : '') + '</span></span></button>';
+    /* A TILE (docs/33): its picture, its name, what you do, how long — nothing else */
+    function pic(g) {
+      var d = MELA_DRESS[g.id] || {}, c = g.c || d.c || 'var(--accent)', plate = (window.IND_GAME_PLATES || []).indexOf(g.id) >= 0;
+      return '<span class="gart' + (window.IND_GAME_ART && window.IND_GAME_ART[g.id] ? ' art' : '') + (plate ? ' painted' : '') + '" style="background:' + c + '">' +
+        (plate ? '<img class="gplate" src="art/games/' + g.id + '.webp" alt="" loading="lazy" decoding="async">' : '') +
+        (g.id === 'saga' ? '<img class="gplate" src="art/banner/sm/map.jpg" alt=""><img class="gwho" src="art/gattu_wow.png" alt="">' : (window.IND_GAME_ART && window.IND_GAME_ART[g.id]) || g.scene || icon(g.icon || 'star', 46)) + '</span>';
     }
-    /* nomenclature rule: the tab's word is the pillar's name; the Mela keeps its
-       proper name as the subtitle, the way the river does under Itihaas */
-    var out = '<div class="phead"><h1>Play</h1>' +
-      '<span class="mono">Khel · the Mela — the fairground</span>' +
-      '<p>Games where the subject is the game, and courtyard games played for fun — every one ' +
-      'plays with fingers and with keys.</p></div>';
+    function cover(g, i, l, fun) {
+      return '<button class="gcover" data-act="game" data-id="' + g.id + '">' + pic(g) +
+        '<span class="gbody"><b>' + esc(g.name) + '</b>' + (gameSub(g) ? '<span class="gsub">' + esc(gameSub(g)) + '</span>' : '') +
+        '<span class="gmin">' + (g.minutes || 2) + ' min' + (fun ? ' · for fun · no coins' : bestOf(g.id) != null ? ' · best ' + bestOf(g.id) : '') + '</span></span></button>';
+    }
+    var out = window.IND_SHELL.head({ title: 'Play' });
     playLineup().forEach(function (grp) {
       var list = grp.games.slice();
-      out += '<div class="shelfhead"><h3>' + esc(grp.head) + '</h3>' +
-        '<p class="tiny">' + esc(grp.note) + '</p></div>';
+      if (list[0] && list[0].id !== 'sabhyata') out += '<h2 class="lk-h2">' + esc(grp.head) + '</h2>' + (grp.fun ? '<p class="lk-note">' + esc(grp.note) + '</p>' : '');
       /* THE HERO STALL. Sabhyata is the fair's big wheel — it gets the top of the
          page as a full-width living banner: the Kashi diorama with drifting mist,
          a cart crossing, an explorer waiting, lamps breathing. One tap plays. */
       if (list[0] && list[0].id === 'sabhyata') {
         var sab = list.shift();
-        out += '<button class="ghero" data-act="game" data-id="sabhyata"' +
+        out += '<div class="gtop"><button class="ghero" data-act="game" data-id="sabhyata"' +
           ' aria-label="Play Sabhyata — grow the first cities of India">' +
           '<img class="gh-bg" src="art/sabhyata/dio/kashi.jpg" alt="">' +
-          '<span class="gh-mist m1"></span><span class="gh-mist m2"></span>' +
-          '<span class="gh-lamp l1"></span><span class="gh-lamp l2"></span><span class="gh-lamp l3"></span>' +
-          '<img class="gh-cart" src="art/sabhyata/sp/cart.png" alt="">' +
           '<img class="gh-walk" src="art/sabhyata/sp/explorer.png" alt="">' +
-          '<span class="gh-body"><span class="gh-kicker">The hero game · Civilization</span>' +
-          '<b>Sabhyata</b>' +
-          '<span class="gh-blurb">Grow the first cities, light five thousand years of India lamp ' +
-          'by lamp — and hold back the Forgetting. Nothing is conquered here; everything is reached.</span>' +
-          '<span class="gh-cta">' + icon('play', 17) + ' Play — ' +
-          (sab.minutes || 12) + ' min</span></span></button>';
+          '<span class="gh-body"><b>Sabhyata</b><span class="gh-blurb">Grow the first cities of India</span>' +
+          '<span class="btn">Play · ' + (sab.minutes || 12) + ' min</span></span></button>' + list.map(cover).join('') + '</div>';
+        return;
       }
-      if (list.length) out += '<div class="grid g3 gshelf' + (grp.fun ? ' gfun' : '') + '">' + list.map(cover).join('') + '</div>';
+      if (list.length) out += '<div class="gshelf' + (grp.fun ? ' gfun' : '') + '">' + list.map(function (g) { return cover(g, 0, 0, grp.fun); }).join('') + '</div>';
     });
     /* the corners that are not games: the street, the songs (the Rishtey quiz is Shabd's
        Parivaar pack now, games spec §3.1; the Rishtey page stays) */
-    var corner = function (v, name, blurb, ic, c, c2, tag) {
-      return '<button class="gcover" data-act="go" data-v="' + v + '">' +
-        '<span class="gart" style="background:linear-gradient(135deg,' + c + ',' + c2 + ')">' + icon(ic, 46) +
-        '<span class="gtag">' + esc(tag) + '</span></span>' +
-        '<span class="gbody"><b>' + esc(name) + '</b><span class="tiny muted">' + esc(blurb) + '</span></span></button>';
+    var corner = function (v, name, blurb, ic, c) {
+      return '<button class="gcover" data-act="go" data-v="' + v + '"><span class="gart" style="background:' + c + '">' + icon(ic, 46) + '</span>' +
+        '<span class="gbody"><b>' + esc(name) + '</b><span class="gsub">' + esc(blurb) + '</span></span></button>';
     };
-    var corners = (window.IND_GULLY ? corner('gully', 'Gully', window.IND_GULLY.games.length + ' street games, with the rules — to take outside and actually play.', 'run', '#2f7a4d', '#7cb36a', 'outside') : '') +
-      (window.IND_GEET ? corner('geet', 'Geet', 'The rhymes and lullabies your parents knew by heart, with what the words mean.', 'sound', '#5b3fd6', '#9b7be8', 'songs') : '');
-    if (corners) out += '<div class="shelfhead"><h3>From home</h3><p class="tiny">Not on a screen at all, mostly — games and songs to take to the family.</p></div>' +
-      '<div class="grid g3 gshelf">' + corners + '</div>';
+    var corners = (window.IND_GULLY ? corner('gully', 'Gully', window.IND_GULLY.games.length + ' street games to play outside', 'run', '#2f7a4d') : '') +
+      (window.IND_GEET ? corner('geet', 'Geet', 'the rhymes your parents knew by heart', 'sound', '#5b3fd6') : '');
+    if (corners) out += '<h2 class="lk-h2">Away from the screen</h2><div class="gshelf">' + corners + '</div>';
     return out;
   };
   /* THE GAME FRAME (family standard §10; FIX-INDIA F3). Every game gets, from the host,
@@ -7059,6 +6936,7 @@
       window.IND_PAATH_UI.init({
         state: S.paath,
         save: save, go: go, toast: toast, icon: icon, esc: esc,
+        at: function () { return String(((S.resume || {}).paath || {}).id || '').split('|')[0]; },
         look: paathLook,
         card: paathCard,
         teach: paathTeach,
@@ -7081,19 +6959,18 @@
     }
     return window.IND_PAATH_UI;
   }
+  /* LEARN is one tab with four rooms (docs/33): the courses, the languages, the stories and Moral Science */
+  function learnHead(at) {
+    var own = { paath: ['Paathshala', 'पाठशाला'], bhasha: ['Bhasha', 'भाषा'], stories: ['Kahaniyan', 'कहानियाँ'], neeti: ['Neeti', 'नीति'] }[at];
+    return window.IND_SHELL.head({ title: 'Learn', tag: own[0] + ' · <span lang="hi">' + own[1] + '</span>' }) + window.IND_SHELL.rooms([
+      { id: 'paath', label: 'Courses', href: '#/paath' }, { id: 'bhasha', label: 'Languages', href: '#/bhasha' },
+      { id: 'stories', label: 'Stories', href: '#/stories' }, { id: 'neeti', label: 'Values', href: '#/neeti' }], at, 'What to learn');
+  }
   V.paath = function (arg) {
     var U = paathUI();
     if (!U) return errorState('The courses did not load. It may be the connection — once they have loaded once, they work offline.', 'paath');
     if (arg) return U.course(arg);
-    /* THE STORY SHELVES AND MORAL SCIENCE LIVE HERE NOW (FIX-INDIA C1): two doors at the top
-       of the school, with everything they held, one tap away — and in ☰ as well. */
-    return '<div class="grid g2 pdoors">' +
-        '<button class="tile pdoor" data-act="go" data-v="stories">' + icon('tree', 28) +
-          '<span><b>' + esc(tellerTitle()) + '</b><span class="tiny muted">' + allStories().length +
-          ' stories, read aloud — the epics, the Panchatantra, every state.</span></span></button>' +
-        '<button class="tile pdoor" data-act="go" data-v="neeti">' + icon('lamp', 28) +
-          '<span><b>Moral Science</b><span class="tiny muted">Values, faiths, festivals and verses — and the day’s deed.</span></span></button>' +
-      '</div>' + U.hub();
+    return learnHead('paath') + U.hub();
   };
   /* a stop, a workshop or a pack of a course that is not here: the peacock and a door, never
      the Paathshala front page passed off as an answer (v4 C5). A known course with a stop
@@ -7259,33 +7136,28 @@
     return U.pack(arg);
   };
 
+  /* ME (docs/33): the child, what they have done in three numbers, three switches, and a door to everything of
+     theirs — all that the ☰ drawer used to hold. My progress (the medals, the journey, the beads) is below. */
   V.me = function () {
-    var A = (window.IND_AVATAR_BY_ID || {})[S.buddy], E = window.IND_ECONOMY;
-    return '<div class="card mehead"><div class="row" style="flex-wrap:nowrap">' +
-      wearer(92) +
-      '<div><h1 style="margin:0">' + esc(S.name || 'Yatri') + '</h1>' +
-      '<div class="row" style="margin-top:8px">' +
-      '<button class="pill coinchip" data-act="wallet">' + coinSvg(18) + ' ' + coins() + '</button>' +
-      '<span class="pill stat">' + esc(rank()) + '</span>' +
-      '<span class="pill stat">' + Object.keys(S.lit).length + ' places</span>' +
-      '<span class="pill stat">' + Object.keys(S.read).length + ' stories</span></div>' +
-      (A ? '<p class="tiny muted" style="margin:8px 0 0">Travelling with ' + esc(A.name) + ' · ' + esc(A.tier) + '</p>' : '') +
-      '</div></div></div>' +
-      /* THE CHILD'S OWN THINGS, each with its own screen now (standard §1, §8): the
-         Collection of 96, the Shop with its three shelves, and the worlds */
-      '<div class="grid g3 mydoors">' +
-        '<button class="tile" data-act="go" data-v="collection" data-arg="avatars">' + icon('cards', 26) + '<b>Collection</b>' +
-          '<span class="tiny muted">' + collectionCount() + ' of 96 met</span></button>' +
-        '<button class="tile" data-act="go" data-v="shop">' + icon('bag', 26) + '<b>Shop</b>' +
-          '<span class="tiny muted">Avatars · Worlds · Extras</span></button>' +
-        '<button class="tile" data-act="go" data-v="settings">' + icon('gear', 26) + '<b>Worlds &amp; settings</b>' +
-          '<span class="tiny muted">Now: ' + esc(((window.IND_WORLDS && window.IND_WORLDS.get(S.world)) || {}).name || S.world) + '</span></button>' +
-      '</div>' +
-      V.medals() + V.yatra() + V.malaStrip() +
-      /* THE GROWN-UPS' DOOR. Everything that changes the child is behind a PIN. */
-      '<div class="card growndoor"><div class="spread"><div><h3 style="margin:0">Grown-ups</h3>' +
-      '<p class="tiny muted" style="margin:4px 0 0">The report card, settings, backups and starting again — behind a PIN.</p></div>' +
-      '<button class="btn" data-act="go" data-v="grown">' + icon('lock', 18) + ' Grown-ups</button></div></div>';
+    var A = (window.IND_AVATAR_BY_ID || {})[S.buddy], L = window.IND_SHELL, t = tongue(), W = (window.IND_WORLDS && window.IND_WORLDS.get(S.world)) || {};
+    var lv = level(), up = lv < RANKS.length - 1 ? (RANK_AT[lv + 1] - mastered()) + ' more to ' + RANKS[lv + 1] : 'The highest rank there is';
+    var q = function (act, ic, label) { return '<button class="lk-qb" data-bz-act="' + act + '">' + ic + '<span>' + label + '</span></button>'; };
+    return L.head({ title: 'Me' }) + '<div class="lk-pg">' +
+      '<section class="lk-block lk-who mehead"><span class="lk-face">' + wearer(96) + '</span><span class="lk-bt"><b>' + esc(S.name || 'Yatri') + '</b>' +
+        '<span>' + esc(rank()) + ' · ' + esc(up) + '</span>' + (A ? '<span>With ' + esc(A.name) + '</span>' : '') + '</span></section>' +
+      '<div class="lk-stats">' + L.stat(Object.keys(S.read).length, 'stories heard', '#/stories') + L.stat(Object.keys(S.lit).length, 'of ' + nPlaces() + ' places lit', '#/map') + L.stat(mastered(), 'things you know') + '</div>' +
+      '<div class="lk-quick" role="group" aria-label="Switches">' + q('theme', L.icon(night ? 'sun' : 'moon', 26), night ? 'Day' : 'Night') +
+        q('sound', icon(soundOn ? 'sound' : 'mute', 26) || icon('sound', 26), soundOn ? 'Sound on' : 'Sound off') + q('lock', L.icon('lock', 26), 'Grown-ups') + '</div>' +
+      '<div class="lk-rows mydoors">' +
+        L.row({ icon: icon('medal', 24), label: 'Collection', sub: collectionCount() + ' of 96 friends met', href: '#/collection' }) +
+        L.row({ icon: icon('bag', 24), label: 'Shop', sub: coins() + ' coins to spend', href: '#/shop' }) +
+        L.row({ icon: icon('palette', 24), label: 'Worlds', sub: 'Now in ' + (W.name || 'Delhi 6'), href: '#/collection/worlds' }) +
+        L.row({ icon: icon('script', 24), label: 'Family language', sub: t ? t.en : 'Tell us once', href: '#/tongue' }) +
+        L.row({ icon: icon('gear', 24), label: 'Settings', sub: 'Sound, text size and comfort', href: '#/settings' }) +
+        L.row({ icon: icon('help', 24), label: 'Help', sub: 'How it all works', href: '#/help' }) +
+        L.row({ icon: L.icon('lock'), label: 'Privacy', sub: 'What stays on this device', href: '#/privacy' }) +
+        L.row({ icon: L.icon('hive'), label: 'Back to the Hive', sub: 'Your day in every Bizzing app', href: L.HIVE, attrs: ' data-bz="hive"' }) +
+      '</div></div><h2 class="lk-h2">My progress</h2>' + V.medals() + V.yatra() + V.malaStrip();
   };
 
 
@@ -7532,7 +7404,7 @@
      page is the contract, so keep it honest if it changes. */
   V.tongue = function () {
     var t = tongue();
-    return '<button class="backlink" data-act="go" data-v="home">' + icon('back', 18) + ' Home</button>' +
+    return '<button class="backlink" data-act="go" data-v="home">' + icon('back', 18) + ' Today</button>' +
       '<div class="card"><h1>Your family’s language</h1>' +
       '<p>We don’t know where your family is from — so tell us once, and the app leans your ' +
       'way. Everything stays; only the order changes.</p>' +
@@ -7620,13 +7492,13 @@
       g.strokeStyle = '#3A2A5C'; g.lineWidth = 14; g.strokeRect(40, 40, 1520, 1051);
       g.strokeStyle = '#E9A13B'; g.lineWidth = 4; g.strokeRect(70, 70, 1460, 991);
       g.fillStyle = '#3A2A5C'; g.textAlign = 'center';
-      g.font = '800 54px Fraunces, Georgia, serif'; g.fillText('Bizzing India', 800, 170);
+      g.font = '900 54px "Hanken Grotesk", sans-serif'; g.fillText('Bizzing India', 800, 170);
       g.font = '600 30px "Hanken Grotesk", sans-serif'; g.fillText('This certificate is for', 800, 300);
-      g.font = '800 104px Fraunces, Georgia, serif'; g.fillText(S.name || '', 800, 420);
+      g.font = '900 104px "Hanken Grotesk", sans-serif'; g.fillText(S.name || '', 800, 420);
       g.font = '600 30px "Hanken Grotesk", sans-serif'; g.fillText('who earned', 800, 510);
-      g.font = '800 64px Fraunces, Georgia, serif'; g.fillStyle = '#B84A2A'; g.fillText(c.what, 800, 600);
+      g.font = '900 64px "Hanken Grotesk", sans-serif'; g.fillStyle = '#B84A2A'; g.fillText(c.what, 800, 600);
       g.fillStyle = '#3A2A5C'; g.font = '500 28px "Hanken Grotesk", sans-serif'; g.fillText(c.how, 800, 670);
-      g.font = '600 26px "Sono", monospace'; g.fillText(String(c.on), 800, 980);
+      g.font = '700 26px "Hanken Grotesk", sans-serif'; g.fillText(String(c.on), 800, 980);
       if (im[0]) g.drawImage(im[0], 160, 760, 260, 260);
       if (im[1]) g.drawImage(im[1], 1180, 760, 260, 260);
       return new Promise(function (ok) { cv.toBlob(function (b) { ok({ blob: b, name: 'bizzing-india-' + slug(S.name || 'child') + '-' + slug(c.what) + '.png' }); }, 'image/png'); });
@@ -7727,7 +7599,7 @@
        have been on (audit, 3 Oct 2026 — "Try again" on a missing page went Home) */
     var hub = !retryV && HUB_OF[view.name];
     if (hub) return '<div class="card bz-empty bz-oops" role="alert">' + peacock('oops', 112) +
-      '<h2>That one is not here</h2><p>' + esc(/Home always has the way in/.test(line) ? 'It may have moved, or the link was cut short.' : line) + '</p>' +
+      '<h2>That one is not here</h2><p>' + esc(/Today always has the way in/.test(line) ? 'It may have moved, or the link was cut short.' : line) + '</p>' +
       '<div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap">' +
       '<button class="btn" data-act="go" data-v="' + esc(hub[0]) + '">' + esc(hub[1]) + ' →</button>' +
       '<button class="btn ghost" data-act="go" data-v="home">Home</button></div></div>';
@@ -7754,7 +7626,7 @@
     saga: ['saga', 'The saga map']     /* THE SAGA: #/saga is its own map; a chapter not there says so */
   };
 
-  /* The ☰ drawer is the family shell's (family/bizzing-shell.js), wired by bindShell. */
+  /* The tabs, the corner and the page heads are app/shell.js (docs/33). */
   /* Esc closes the sheets; Tab stays inside whichever is open */
   document.addEventListener('keydown', function (e) {
     var open = $('#walletsheet .ws-in') || $('#kidmenu .km-in');
@@ -7944,7 +7816,7 @@
                 ['avatars', 'cards', 'Avatars · ' + collectionCount() + '/' + (window.IND_AVATARS || []).length],
                 ['worlds', 'palette', 'Worlds · ' + nWorld + '/' + WL.length]];
     var body = tab === 'avatars' ? collAvatars()
-      : tab === 'worlds' ? '<p class="bz-collnote">Each world repaints the app — its colours, its type and its painting — and two of its avatar ' +
+      : tab === 'worlds' ? '<p class="bz-collnote">Each world recolours the app and hangs its painting on Today. Two of its avatar ' +
           'packs live in each of the first six. The first two are free; the rest open with the family plan or ' + (E ? E.worldPrice() : 240) +
           ' coins, and switch any time.</p>' + worldCards()
       : V.medals(true);
@@ -8136,16 +8008,16 @@
       '<p class="tiny muted">The PIN is a deterrent, not security: it keeps settings one step away from a curious tap.</p></div>';
   };
   V.help = function () {
-    return '<div class="card"><h1>' + icon('help', 26) + ' Help</h1>' +
-      '<ul class="dolist">' +
-        '<li><b>Continue</b> on Home always opens the one next thing.</li>' +
-        '<li><b>Bizzing coins</b> come from learning — a right answer, a story finished — and buy avatars, worlds and extras in the Shop.</li>' +
-        '<li><b>Worlds</b> repaint the whole app. The first two are open to everyone; the others open with the family plan or for 240 coins.</li>' +
-        '<li><b>Search</b> finds any story, state, era, word, festival or person.</li>' +
-        '<li><b>Back</b> always stays inside the app. To leave, use ⬡ — the way to the Bizzing Hive.</li>' +
-        '<li><b>Grown-ups</b> (🔒) holds the report card, the age band, daily targets, backups and erasing.</li>' +
-      '</ul>' +
-      '<p class="tiny muted">Folk-art traditions are credited on every world. Music is composed in code for Bizzing (music/CREDITS.md).</p></div>';
+    var L = window.IND_SHELL, r = function (ic, a, b) { return '<li class="lk-row"><span class="lk-ric">' + ic + '</span><span class="lk-rt"><b>' + a + '</b><span>' + b + '</span></span></li>'; };
+    return L.head({ title: 'Help' }) + '<ul class="lk-rows lk-help">' +
+      r(L.icon('today', 24), 'Continue', 'The big button on Today always opens the one next thing.') +
+      r(L.icon('learn', 24), 'Learn', 'Courses to take week by week, languages to speak, stories to hear, and values to live by.') +
+      r(L.icon('coin', 24), 'Bizzing coins', 'They come from learning — a right answer, a story finished — and buy avatars, worlds and extras.') +
+      r(icon('palette', 24), 'Worlds', 'A world recolours the whole app. The first two are open; the rest open with the family plan or 240 coins.') +
+      r(L.icon('search', 24), 'Search', 'Finds any story, state, era, word, festival or person.') +
+      r(icon('back', 24), 'Back', 'Takes you to where you came from, and never out of the app. Me has the way back to the Hive.') +
+      r(L.icon('lock', 24), 'Grown-ups', 'The report card, the age band, the daily target, backups and erasing — behind a PIN.') +
+      '</ul><p class="tiny muted">Folk-art traditions are credited on every world. The music is composed in code for Bizzing.</p>';
   };
 
   /* ---- SEARCH (FIX-INDIA C4): one box over stories, states, eras, words, festivals, people,
@@ -8275,16 +8147,14 @@
      Tamil child taps Paati-Thaatha, a Bengali child Dida-Dadu. The label is
      resolved in chrome() rather than baked in here, because the tongue can be
      changed at any time and this array is built once at load. */
-  /* Six doors, spread across the bar: Home · Nani-Nana · India · Bhasha ·
-     Moral Science · Play. Itihaas is not a door any more — the river of time
-     lives INSIDE India (the timeline atop the map); V.itihaas and V.era stay
-     as pages the timeline opens. */
-  /* FIVE TABS (family standard §4; FIX-INDIA C1): Home · India · Paathshala · Bhasha · Play.
-     Home first and the map second, as in every Bizzing app. The story shelves (Nani-Nana)
-     and Moral Science are doors inside Paathshala and rows in ☰; there is no More tab. */
-  /* six tabs (owner, 2 Oct 2026): My Feed sits second, after Home */
-  var TABS = [['home', 'Home', 'home'], ['map', 'India', 'map'], ['paath', 'Paathshala', 'book'],
-              ['bhasha', 'Bhasha', 'script'], ['khel', 'Play', 'game'], ['feed', 'My Feed', 'feed']];   /* My Feed last (owner, 2 Oct 2026) */
+  /* FIVE TABS (owner, 24 Dec 2026 — the new Bee's shape; docs/33): Today · India · Learn · Play · Me. The languages,
+     the stories and Moral Science are rooms of Learn; My Feed is a pile on Today; what ☰ held is on Me. */
+  var TABS = [['home', 'Today'], ['map', 'India'], ['paath', 'Learn'], ['khel', 'Play'], ['me', 'Me']];
+  var ROOTS = { home: 1, map: 1, learn: 1, paath: 1, bhasha: 1, stories: 1, neeti: 1, khel: 1, play: 1, mela: 1, me: 1 };
+  function isRoot() { return !!ROOTS[view.name] && (view.arg == null || view.arg === ''); }
+  /* DOING ONE THING: the page has the whole screen — no tabs, no corner, only its own way back */
+  var DOING = { story: 1, episode: 1, gitav: 1, paathl: 1, paathk: 1, feed: 1, game: 1, rishquiz: 1 };
+  function isFocus() { return !!DOING[view.name] || (view.name === 'pack' && !!quiz.q) || (view.name === 'saga' && !!view.arg); }
 
   /* ------------------------------------------------------------- THE DECK */
   /* Tapping your companion opens the whole deck as a popup — the Bee's move.
@@ -8368,77 +8238,42 @@
       '</div></div>';
   }
 
-  /* THE FAMILY CHROME IS BEE'S, MEASURED (owner, 2 Oct 2026). family/bizzing-shell.js draws the
-     top bar (⬡ ☰ peacock+wordmark … search | coins theme 🔒 avatar ▾), the tab row, the phone
-     tab bar and the ☰ drawer in the family order, at Bee's exact geometry; India only fills it
-     in — its words, its peacock, the child's face, its five tabs and its own four drawer rows.
-     tools/lib/shell-check.mjs holds it to Bee's numbers. The chrome is rebuilt whenever one of
-     the things it shows changes (shellKey), so nothing in it freezes at boot. */
-  var TAB_ICON = { home: 'home', feed: 'feed', map: 'map', paath: 'learn', bhasha: 'pen', khel: 'play' };
+  /* THE CHROME is app/shell.js; this only tells it what to say. It is rebuilt when one of the things it shows
+     changes (shellKey), so nothing in it freezes at boot. */
   function shellOpts() {
-    var FEEDROW = feedOn() ? { icon: 'feed', label: 'My Feed', sub: 'about twenty cards from across the app, and then it ends', href: '#/feed' }
-                           : { icon: 'globe', label: 'Family language', sub: tongue() ? tongue().en : 'tell us once, and everything leans your way', href: '#/tongue' };
     var A = (window.IND_AVATAR_BY_ID || {})[S.buddy];
-    var face = A ? smFace(A.art) : 'art/' + S.buddy + '.png';
-    return {
-      app: 'india', name: 'India', mascot: 'art/logo.png', coins: coins(), dark: !!night,
-      kid: { name: S.name || '', avatar: face },
-      search: 'Search stories, states, words…', query: view.name === 'search' ? (view.arg || '') : '',
-      inRun: (view.name === 'pack' && !!quiz.q) || view.name === 'game',
-      tabs: TABS.filter(function (t) { return t[0] !== 'feed' || feedOn(); }).map(function (t) { return { id: t[0], label: t[1], icon: TAB_ICON[t[0]] || 'star', href: '#/' + t[0] }; }),
-      active: activeTab(),
-      drawer: {
-        sub: 'Rank: ' + rank() + (window.IND_DEMO ? ' · sample child' : ''),
-        routes: { me: '#/me', shop: '#/shop', collection: '#/collection', medals: '#/medals', settings: '#/settings',
-                  grownups: '#/grown', help: '#/help', privacy: '#/privacy' },
-        app: [
-          FEEDROW,
-          { icon: 'book', label: tellerTitle(), sub: 'the story shelves, read aloud', href: '#/stories' },
-          { icon: 'lamp', label: 'Moral Science', sub: 'values, faiths, festivals and the day’s deed', href: '#/neeti' },
-          { icon: 'star', label: 'The Epics', sub: 'the Ramayana and the Mahabharata, night by night', href: '#/epics' }
-        ]
-      }
-    };
+    return { name: 'India', mascot: 'art/logo.png', coins: coins(), dark: !!night,
+      kid: { name: S.name || '', avatar: A ? smFace(A.art) : 'art/' + S.buddy + '.png' },
+      tabs: TABS.map(function (t) { return { id: t[0], label: t[1], href: '#/' + t[0] }; }), active: activeTab() };
   }
-  function shellKey() {
-    var o = shellOpts();
-    return JSON.stringify([o.coins, o.dark, o.kid, o.inRun, o.active, o.drawer.sub, o.drawer.app[0].label, o.drawer.app[1].label, o.tabs.length, o.query, !!window.IND_DEMO]);
-  }
+  function shellKey() { var o = shellOpts(); return JSON.stringify([o.coins, o.dark, o.kid, o.active, !!window.IND_DEMO]); }
   var lastShell = '';
   function chrome() {
-    var o = shellOpts();
-    o.content = '';
-    return (window.IND_DEMO
-        ? '<div class="demobar" role="note"><b>Sample child.</b> A demo with a few weeks of made-up ' +
-          'progress — nothing here is saved, and nothing is shared. <a href="' + esc(location.pathname) +
-          '">Leave the sample</a></div>' : '') +
-      (fromHive ? '<a class="hivechip" href="https://aayuvis.github.io/Bizzing_Schedule/">← back to my day</a>' : '') +
-      window.IND_SHELL.shell(o);
+    return (window.IND_DEMO ? '<div class="demobar" role="note"><b>Sample child — nothing is saved</b><a href="' + esc(location.pathname) + '">Leave</a></div>' : '') +
+      (fromHive ? '<a class="hivechip" href="' + window.IND_SHELL.HIVE + '">← back to my day</a>' : '') + window.IND_SHELL.shell(shellOpts());
   }
-  /* the shell's own buttons, wired once (bindShell delegates, so it survives every re-render) */
-  var shellBound = false;
   function bindChrome() {
-    if (shellBound || !window.IND_SHELL) return;
-    shellBound = true;
-    window.IND_SHELL.bindShell({
+    window.IND_SHELL.bind({
       onTheme: function () { night = !night; Store.saveDevice('night', night); setDev('theme', night ? 'dark' : 'light'); render(); },
       onLock: function () { go('grown'); },
       onKid: function () { if ($('#kidmenu')) closeKidMenu(); else openKidMenu(); },
       onCoins: function () { openWallet(); },
-      onSearch: function (q) { go('search', q || ''); },
-      onSound: function () { soundOn = !soundOn; Store.saveDevice('sound', soundOn); if (!soundOn) stopAudio(); applyLook(); musicNow(); toast(soundOn ? 'Sound on' : 'Muted'); }
+      onSound: function () { soundOn = !soundOn; Store.saveDevice('sound', soundOn); if (!soundOn) stopAudio(); applyLook(); musicNow(); toast(soundOn ? 'Sound on' : 'Muted'); if (view.name === 'me') render(); }
     });
   }
-  function activeTab() {
-    var alias = { state: 'map', mon: 'map', learn: 'map', era: 'map', itihaas: 'map',
-                  stories: 'paath', story: 'paath', kahani: 'paath', nani: 'paath', shelf: 'paath', invite: 'paath', epics: 'paath', epic: 'paath', episode: 'paath',
-                  neeti: 'paath', dharma: 'paath', faith: 'paath', utsav: 'paath', festival: 'paath', gully: 'paath', gullygame: 'paath', geet: 'paath', song: 'paath',
-                  value: 'paath', shlok: 'paath', verses: 'paath', paathl: 'paath', paathk: 'paath', paathp: 'paath',
-                  pack: 'bhasha', chart: 'bhasha', kosh: 'bhasha', wordcard: 'bhasha', vyakaran: 'bhasha', progress: 'bhasha',
-                  game: 'khel', mela: 'khel', play: 'khel', rishtey: 'khel', rishquiz: 'khel' };
-    var c = alias[view.name] || view.name;
-    return ['home', 'map', 'paath', 'bhasha', 'khel', 'feed'].indexOf(c) >= 0 ? c : '';
-  }
+  /* which tab a screen lives under, and (PARENT) the page above it when it has no way back of its own */
+  var TAB_OF = (function () {
+    var t = { home: 'home', feed: 'home', aaj: 'home', search: 'home' };
+    'map state mon learn era itihaas people'.split(' ').forEach(function (n) { t[n] = 'map'; });
+    ('paath paathl paathk paathp bhasha pack chart kosh wordcard vyakaran progress stories story kahani nani shelf invite epics epic episode ' +
+     'neeti dharma faith utsav festival gully gullygame geet song value cards dvandva ghar shlok verses gita gitach gitav').split(' ').forEach(function (n) { t[n] = 'paath'; });
+    'khel play mela game saga rishtey rishquiz'.split(' ').forEach(function (n) { t[n] = 'khel'; });
+    'me collection medals avcard avprint shop worlds settings tongue grown help privacy lost'.split(' ').forEach(function (n) { t[n] = 'me'; });
+    return t;
+  })();
+  function activeTab() { return TAB_OF[view.name] || ''; }
+  var PARENT = { itihaas: ['map', 'India'], people: ['neeti', 'Values'], epics: ['stories', 'Stories'], gita: ['stories', 'Stories'], dharma: ['neeti', 'Values'],
+    utsav: ['neeti', 'Values'], shlok: ['neeti', 'Values'], gully: ['khel', 'Play'], geet: ['khel', 'Play'], rishtey: ['khel', 'Play'], search: ['home', 'Today'] };
 
   /* chrome() is built once and then left alone, so the two toggles that live in
      it have to be repainted by hand — otherwise you tap the moon, the whole app
@@ -8516,19 +8351,18 @@
         root.innerHTML = '<div id="main">' + V.landing(view.arg) + '</div>';
         return;
       }
+      r.removeAttribute('data-focus'); r.removeAttribute('data-root');
       root.innerHTML = (view.name === 'onboard') ? '<div id="main">' + V.onboard() + '</div>' : V.landing();
       return;
     }
     bindChrome();
+    if (isFocus()) r.setAttribute('data-focus', ''); else r.removeAttribute('data-focus');
+    if (isRoot()) r.setAttribute('data-root', ''); else r.removeAttribute('data-root');
     var sk = shellKey();
     if (!$('[data-bz=header]') || sk !== lastShell) {
       var keep = $('#main') ? $('#main').innerHTML : '';
       root.innerHTML = chrome(); lastShell = sk;
       if (keep && $('#main')) $('#main').innerHTML = keep;
-      /* the tabs say which screen they open, for the browser checks */
-      Array.prototype.forEach.call(document.querySelectorAll('[data-bz=tab], [data-bz=tabbar] a'), function (a) {
-        a.setAttribute('data-v', (a.getAttribute('href') || '').replace('#/', ''));
-      });
     }
     /* The bar is built ONCE, so anything in it that depends on state has to be repainted
        on every render or it silently freezes at whatever it was when the app booted. The
@@ -8628,13 +8462,9 @@
     }
     m.innerHTML = aajBar() + h + deckModal();
     wireBack(m);
-    /* Home's Continue is the one next step, played (narration and all), not just a link */
-    if (view.name === 'home') { var cb = m.querySelector('[data-bz=continue]'); if (cb) cb.setAttribute('data-act', 'cont'); }
-    /* Stepping with the arrows walks across pack boundaries, and the pill row is
-       a sideways scroller — without this the pill for the pack you are now in
-       is off the right edge and the row looks stuck on "Gods & Teachers". */
-    if (deckOpen) {
-    }
+    var hc = m.querySelector(':scope > .card > h1:first-child, :scope > .backlink + .card > h1');
+    if (hc && !isRoot() && !isFocus()) hc.parentNode.classList.add('hc');
+    if (view.name === 'feed') mountFeed(); else { feedAt = null; if (feedDeck) { feedDeck.off(); feedDeck = null; } }
     /* Scroll to the top only when the page actually changes. render() runs for lots of
        small things — opening a map callout, earning a bead, answering a quiz — and
        yanking the scroll position on those threw the reader back to the top of a page
@@ -8646,29 +8476,9 @@
     if (sig !== lastScrollSig) window.scrollTo(0, 0);
     lastScrollSig = sig;
 
-    var alias = { state: 'map', mon: 'map', learn: 'map', era: 'itihaas',
-                  dharma: 'neeti', faith: 'neeti', utsav: 'neeti', festival: 'neeti',
-                  gully: 'neeti', gullygame: 'neeti', geet: 'neeti', song: 'neeti',
-                  story: 'stories', pack: 'bhasha', chart: 'bhasha', kosh: 'bhasha', wordcard: 'bhasha',
-                  game: 'khel', mela: 'khel', play: 'khel', rishtey: 'khel', rishquiz: 'khel', saga: 'khel',
-                  nani: 'stories', shelf: 'stories', invite: 'stories', kahani: 'stories',
-                  value: 'neeti', shlok: 'neeti', verses: 'neeti', epics: 'stories', epic: 'stories', episode: 'stories',
-                  worlds: 'me', tongue: 'home', avcard: 'me',
-                  /* the story shelves and Moral Science live inside Paathshala now (FIX-INDIA C1) */
-                  /* a stop, a workshop and a take-home pack are all inside Paathshala */
-                  paathl: 'paath', paathk: 'paath', paathp: 'paath',
-                  gita: 'neeti', gitach: 'neeti', gitav: 'neeti' };
-    var cur = alias[view.name] || view.name;
-    if (cur === 'stories' || cur === 'neeti') cur = 'paath';
-    if (cur === 'itihaas') cur = 'map';
-    if (cur === 'mela' || cur === 'play') cur = 'khel';
-    Array.prototype.forEach.call(document.querySelectorAll('.navtab'), function (t) {
-      t.classList.toggle('active', t.getAttribute('data-v') === cur);
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('.navtab'), function (t) {
-      if (t.classList.contains('active')) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
-    });
     if (view.name === 'game') mountGame(view.arg);
+    /* the glass opened this page to be typed in */
+    if (view.name === 'search' && !view.arg) { var sq = $('#sq'); if (sq) sq.focus({ preventScroll: true }); }
     var celOpen = $('#celebrate');
     if (view.name === 'grown' && celOpen && celOpen.__m) { celebrating.unshift(celOpen.__m); celOpen.remove(); }
     if (celebrating.length && view.name !== 'grown') setTimeout(showCelebration, 400);
@@ -8790,8 +8600,8 @@
   };
   function famOf(n) { return FAMILY[n] || n; }
   var navFrom = null, navAt = 0;
-  var SCREEN_NAME = { home: 'Home', feed: 'My Feed', search: 'Search', map: 'The map', khel: 'Play', play: 'Play',
-                      paath: 'Paathshala', bhasha: 'Bhasha', stories: 'Stories', me: 'My progress' };
+  var SCREEN_NAME = { home: 'Today', feed: 'My Feed', search: 'Search', map: 'The map', khel: 'Play', play: 'Play',
+                      paath: 'Courses', bhasha: 'Languages', stories: 'Stories', neeti: 'Values', me: 'Me' };
   /* the screen as a child would name it: its own heading, short enough for the Back pill */
   function screenLabel() {
     if (SCREEN_NAME[view.name] && (view.arg == null || view.arg === '' || view.name === 'search')) return SCREEN_NAME[view.name];
@@ -8813,9 +8623,15 @@
   }
   /* the screen's own Back pill, pointed at the source */
   function wireBack(m) {
-    var f = view.from;
-    if (!f || !m) return;
-    var b = m.querySelector('.backlink');
+    var f = view.from, b = m && m.querySelector('.backlink');
+    if (!m) return;
+    /* no door brought it here and it has no way back of its own: the page above it (docs/33 — there is no ☰) */
+    if (!f && !b && !isRoot() && !m.querySelector('.lk-x')) {
+      var up = PARENT[view.name], tb = TABS.filter(function (t) { return t[0] === activeTab(); })[0] || TABS[0];
+      m.insertAdjacentHTML('afterbegin', '<button class="backlink" data-act="go" data-v="' + (up ? up[0] : tb[0]) + '">' + icon('back', 18) + ' ' + esc(up ? up[1] : tb[1]) + '</button>');
+      return;
+    }
+    if (!f) return;
     /* a pill that closes something on THIS screen (a running lesson's "← Hindi") is not the way back */
     if (b && ((view.name === 'pack' && b.getAttribute('data-act') === 'pack') || b.getAttribute('data-v') === view.name)) return;
     /* a screen with no Back of its own (a tab's front page, a lesson) still gets the way back */
@@ -9880,7 +9696,6 @@
       S.world = bw; save(); paintChrome(); sfx('unlock');
       var BW = (window.IND_WORLDS && window.IND_WORLDS.get(bw)) || null;
       toast('Opened ' + (BW ? BW.name : bw) + ' — it is yours for good.');
-      if (window.IND_WORLDS_ART && window.IND_WORLDS_ART.refresh) window.IND_WORLDS_ART.refresh();
       musicNow();
       return render();
     }
@@ -9926,7 +9741,6 @@
       toast(W ? W.name + ' — ' + W.region : 'World: ' + S.world);
       /* the ambient layer watches data-world itself, but nudge it so a world
          picked from a page that does not re-render the topbar still swaps */
-      if (window.IND_WORLDS_ART && window.IND_WORLDS_ART.refresh) window.IND_WORLDS_ART.refresh();
       return render();
     }
     if (a === 'start')  {
@@ -10046,6 +9860,7 @@
       S.resume = S.resume || {}; S.resume.pack = { id: t.getAttribute('data-id'), at: Date.now() }; save();
       quiz = quizReset(null); return go('pack', t.getAttribute('data-id'));
     }
+    if (a === 'feedturn') { if (feedDeck) feedDeck.to(feedDeck.at() + (+t.getAttribute('data-d'))); return; }
     if (a === 'feedans') {
       var fid = t.getAttribute('data-id'); feedAnswer(fid, +t.getAttribute('data-o')); render();
       var fc = document.querySelector('.fd-card[data-fid="' + fid + '"]'); if (fc) fc.focus({ preventScroll: true });
@@ -10311,22 +10126,10 @@
         if (ok) { e.preventDefault(); quiz.typed = (quiz.typed || '') + e.key; return render(); }
       }
     }
-    /* My Feed: j / k or the arrows step card to card; focus is the card, so it is always visible */
-    if (view.name === 'feed' && /^(j|k|ArrowDown|ArrowUp)$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey &&
-        !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) {
-      var cards = [].slice.call(document.querySelectorAll('.fd-card'));
-      if (cards.length) {
-        e.preventDefault();
-        var cur = document.activeElement && document.activeElement.closest ? document.activeElement.closest('.fd-card') : null;
-        var at = cards.indexOf(cur), dn = e.key === 'j' || e.key === 'ArrowDown';
-        var nx = cards[at < 0 ? 0 : Math.max(0, Math.min(cards.length - 1, at + (dn ? 1 : -1)))];
-        nx.focus({ preventScroll: true }); nx.scrollIntoView({ block: 'center', behavior: 'auto' });
-        return;
-      }
-    }
+    /* My Feed: the arrows turn the deck (shell.js); j and k do too */
+    if (view.name === 'feed' && feedDeck && /^[jk]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { feedDeck.to(feedDeck.at() + (e.key === 'j' ? 1 : -1)); return; }
     if (e.key === 'Escape' && $('#celebrate')) { $('#celebrate').remove(); setTimeout(showCelebration, 250); return; }
     if (e.key === 'Escape' && $('#kidmenu')) { closeKidMenu(); var kb = $('[data-bz=kid]'); if (kb) kb.focus(); return; }
-    if (e.key === 'Escape' && document.querySelector('[data-bz=drawer]:not([hidden])')) return;   /* the shell closes its own drawer */
     if (e.key === 'Escape' && S.started && view.name !== 'home') go('home');
     /* ← → turn the page on every reading screen, through the same buttons a tap and a swipe use */
     if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && (view.name === 'story' || view.name === 'episode') &&

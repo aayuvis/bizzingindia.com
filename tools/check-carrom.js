@@ -46,7 +46,7 @@ async function start(p, set, o) {
   o = o || {};
   await Z(p, async a => {
     await window.IND_LOAD(['games']);
-    if (!a.fresh) window.IND_STORE.kidSet('carrom.coached', 'true');
+    if (!a.fresh) window.IND_STORE.kidSet('carrom.pulled', 'true');
     if (a.matches != null) window.IND_STORE.kidSet('carrom.matches', String(a.matches));
     if (a.mem) window.IND_STORE.kidSet('carrom.gattu', JSON.stringify(a.mem));
     const SS = window.BI.S; SS.gset = SS.gset || {}; SS.gset.carrom = a.set;
@@ -322,7 +322,7 @@ check('first', 'the first shot ever is shown once, by a hand on the striker, and
   await touch(p, 'pointerdown', g.striker.x, g.striker.y);
   if (await hand()) throw new Error('the hand stays under the child’s finger');
   await touch(p, 'pointermove', g.striker.x, g.striker.y + 40); await touch(p, 'pointermove', g.striker.x, g.striker.y + 90); await touch(p, 'pointerup', g.striker.x, g.striker.y + 90);
-  if ((await Z(p, () => window.IND_STORE.kidGet('carrom.coached'))) !== 'true') throw new Error('it is not remembered');
+  if ((await Z(p, () => window.IND_STORE.kidGet('carrom.pulled'))) !== 'true') throw new Error('it is not remembered');
   await start(p, {}, { fresh: true });
   if (await hand()) throw new Error('the hand came back in the next match');
 }, { vp: PHONE, touch: true });

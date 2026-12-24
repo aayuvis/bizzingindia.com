@@ -164,7 +164,8 @@
     var RM = !!opts.reduced || !!opts.calm || reducedMotion(), calm = !!opts.calm;
     var two = set.match === '2p', goal = set.match === 'full' || two ? 6 : 3;
     var mem = store.get('carrom.gattu', { lvl: 2, run: [] }), paced = !(set.gattu in TIERS), lvl = paced ? clamp(mem.lvl | 0, 0, 4) : TIERS[set.gattu];
-    var matchNo = store.get('carrom.matches', 0) | 0, coached = !!store.get('carrom.coached', false), slid = !!store.get('carrom.slid', false);
+    /* `pulled` is this gesture's own memory: a child who learnt the old power pad is shown it once too */
+    var matchNo = store.get('carrom.matches', 0) | 0, coached = !!store.get('carrom.pulled', false), slid = !!store.get('carrom.slid', false);
     /* where the first coin goes: for the first three matches, and while Gattu is gentle */
     var guide = matchNo < 3 || (!two && lvl <= 1);
     var wob = rng(9001 + matchNo * 7919), who = people(), dead = false, offs = [];
@@ -433,7 +434,7 @@
       st.charge = 0; st.charging = false; st.chargeBy = null; st.set = null; st.target = null;
       st.shots++; if (human(shooter)) { st.fired++; if (shooter === 'you') st.mine++; } else st.dbg.thinkMs = vclock - (st.dbg.think0 || vclock);
       noPop(); demoOff(); face('');
-      if (human(shooter) && !coached) { coached = true; store.set('carrom.coached', true); }
+      if (human(shooter) && !coached) { coached = true; store.set('carrom.pulled', true); }
       sfx('click', 'tap');
       buzz(10);
       kick();

@@ -189,25 +189,23 @@ check('gyanpati', 'the ladder quiz has no pot, and a miss is taught, not lost', 
     const st = () => host.querySelector('.qz-wrap') && host.firstElementChild && (host.__qzState || null);
     let s0 = st();
     if (!s0) return { none: true };
-    /* games spec §4.1: Gyanpati opens on its category picker now (Trivia Master folded in) — start the climb */
-    if (s0.phase === 'setup') { host.querySelector('[data-go="start"]').click(); await new Promise(r => setTimeout(r, 200)); s0 = st(); }
-    /* answer wrongly */
+    /* docs/34: the topic is the start page's, and one tap answers. Answer wrongly */
     const wrong = [0, 1, 2, 3].find(i => i !== s0.answerIndex);
     host.querySelectorAll('.qz-opt')[wrong].click();
-    host.querySelector('[data-go="lock"]').click();
     await new Promise(r => setTimeout(r, 2200));
-    const s1 = st();
-    return { pot: /🐚|kauri|doubl|take the pot|walk away/i.test(txt0 + host.innerText),
+    const s1 = st(), txt1 = host.innerText, taught = !!host.querySelector('.gm-miss .gm-teach') && /Not quite/.test(txt1), aage = host.querySelector('.gm-miss [data-gm="aage"]');
+    if (aage) { aage.click(); await new Promise(r => setTimeout(r, 400)); }
+    const s2 = st();
+    return { pot: /🐚|kauri|doubl|take the pot|walk away/i.test(txt0 + txt1),
              walk: !!host.querySelector('[data-go="walk"]'),
              /* games spec §1.4 / docs/32: the teach is the miss card's now — "Not quite.", the answer, its teach, Aage */
-             teach: !!host.querySelector('.gm-miss .gm-teach') && /Not quite/.test(host.innerText),
-             aage: !!host.querySelector('[data-go="aage"]'), phase: s1 && s1.phase };
+             teach: taught, aage: !!aage, phase: s1 && s1.phase, on: !!s2 && s2.phase === 'ask' && s2.qIndex === s1.qIndex + 1 };
   });
   if (r.none) throw new Error('the quiz did not open');
   if (r.pot) throw new Error('the quiz still talks about a pot, kauris or walking away');
   if (r.walk) throw new Error('there is still a walk-away button');
   if (!r.teach) throw new Error('a miss is not taught');
-  if (!r.aage || r.phase === 'end') throw new Error('a miss ended the climb');
+  if (!r.aage || r.phase === 'end' || !r.on) throw new Error('a miss ended the climb');
 });
 
 (async () => {

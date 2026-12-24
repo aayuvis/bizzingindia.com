@@ -9,29 +9,38 @@
                        reports nothing; ids are unique in a round; no engine plays right/wrong itself
      counter    Q3/T2  done.firstTryRight is the count of reported first-try rights, done.asked the
                        count of reports, and done.level the level it was given
-     miss       T6     a wrong first answer holds on the miss card ("Not quite.", the right answer,
-                       its teach, Aage): no new item renders until Aage, by Enter or by touch; no
-                       elimination — options are never greyed one guess at a time
+     miss       T6     a wrong first answer holds on the miss sheet ("Not quite.", the right answer,
+                       its teach, Aage): nothing new until Aage, by Enter or by touch; no elimination —
+                       options are never greyed one guess at a time
      copy       T5     no "in a row", "streak" or × multiplier in games-quiz.js, games-shabd.js or the
                        State Hunt / Festival / Jataka engines, nor on screen through a played round
      bot        Q1     a random bot over 20 Gyanpati rounds never reaches rung 10 on first-try rights
                        without lifelines; a perfect bot does (so the rung is really measured), and
                        `rung` is exactly the climb of first-try rights from the bottom
-     lifelines  §4.1.4 Aadha-Aadha, Gattu ka Guess and Poochho Nani are fixed per question (same
-                       question, same result, twice), Gattu is right ~6 in 10 and says it is a guess,
-                       Nani never says the answer; what the screen does matches the pure functions
-     ladder     §4.1   the category picker, the levels, rungs 1–3 re-asking an earlier day's misses,
-                       triviamaster hidden and opening Gyanpati's picker; registry fields on every entry
+     lifelines  §4.1.4 Two away and Mithu's hint are fixed per question (same question, same result,
+                       twice); the hint never says the answer; Swap brings another of the same band;
+                       each is used once, and a rung answered with one never counts for the contest
+     ladder     §4.1   the topics and the way to play are the start page's; the levels; what was missed
+                       comes back first; triviamaster hidden and opening Gyanpati; the registry's fields
+     show       §4.1   the board: a painting whose own words or file would answer is never shown with its
+                       question; the lion climbs one rung for a right answer and stays for a miss; every
+                       right answer says a fact; a miss is asked once more at the end and not reported
      sprint     §4.1.3 9+ only and never in Calm; its clock does not move while the tab is hidden or
-                       while a miss card is open
-     parivaar   W2     Parivaar's ids are the Rishtey term ids, stable across plays; its options are
-                       distinct words in the family's language; "in many families"; the finish line
+                       while a miss is being read
+     rounds     §4.2   Shabd: in all nine languages, at all five levels, both kinds of word, for a young
+                       child and an older one: ten or so words, one right answer to each, no two cards
+                       alike in meaning or picture, nothing on the board that answers it, then one last
+                       board with every word on it
+     ways       §4.2   each little game plays by touch and by keys; the word to find is never said before
+                       it is found; a pair gone wrong is still made; a letter can be taken back; the last
+                       board is not reported and begins with what was missed; every word in its own script
+     parivaar   W2     the family tree in all nine languages: whoever the word can name is right, no other
+                       word offered could name the person who glows, "many families", names stay on the tree
      writeback  W1     a missed Shabd word is in Bhasha's slipped deck, ready, a day later; it comes
-                       back in the next round as one of the review words
-     pictures   §4.2.3 band 4-7: Read it and Suno offer pictures the app holds — no English word on an
-                       option, each named by its own meaning so no name leaks; the miss card shows the
-                       right picture and the word; 8–10 is untouched; a pack with < 4 pictures plays in words
-     phone      §1.6   at 390×844 the start button of Shabd and Gyanpati sits above the tab bar
+                       back in the next round as one of the review words; so does what the host kept
+     pictures   §4.2.3 band 4-7: every word met has a picture, no English word on a card, each picture
+                       named by its own meaning so no name leaks
+     phone      §1.6   at 390×844 the start button of Shabd and Gyanpati is on the first screen
 
    Each was watched to fail by breaking the thing it holds.
    Run:  CHROME=/opt/pw-browsers/chromium node tools/check-quiz.js [--only <id>]
@@ -80,10 +89,15 @@ async function mount(p, id, opts) {
       window.IND_SFX.play = function (k) { if (window.__q) window.__q.sounds.push(k); return play.apply(this, arguments); };
     }
     const o = Object.assign({ reduced: true }, opts || {}, { answer: r => window.__q.answers.push(r) });
+    if (id === 'shabd' || id === 'parivaar') o.setup = Object.assign({ lang: 'hi', kind: id === 'parivaar' ? 'parivaar' : 'words' }, o.setup || {});
     window.__qtd = g.engine(host, o, r => { window.__q.done = r; });
-    if (id === 'parivaar') {
-      const k = host.querySelector('[data-go="kind"][data-kind="parivaar"]'); if (k) k.click();
-    }
+    /* what can be answered now, and which of them is right: one way in for every engine */
+    window.__now = () => {
+      const st = host.__qzState || host.__melaState, z = host.__shState;
+      if (z) return { els: [...host.querySelectorAll('.sw-main ' + z.sel)], right: z.right, wrong: z.wrong, id: z.id };
+      const els = [...host.querySelectorAll('.qz-opt,.mela-opt')], a = st.answerIndex != null ? st.answerIndex : st.answer;
+      return { els, right: [a], wrong: [(a + 1) % els.length], id: st.key || st.id };
+    };
   }, { id, opts });
   await p.waitForTimeout(120);
 }
@@ -105,24 +119,23 @@ async function step(p, how) {
     const g = h.__qzState;
     if (h.querySelector('.qz-wrap') && g) {
       txt();
-      if (click('[data-go="out"]')) return 'out';
-      if (click('[data-gm="aage"]') || click('[data-go="aage"]')) return 'aage';
-      if (g.phase === 'setup') { click('[data-go="start"]'); return 'start'; }
-      if (g.phase === 'ask') {
-        const os = h.querySelectorAll('.qz-opt'), i = pickIdx(g.answerIndex, os.length);
-        os[i].click(); if (!g.sprint) click('[data-go="lock"]'); return 'ans';
-      }
+      if (click('[data-gm="aage"]') || click('.gx-sheet[data-kind="right"]')) return 'aage';
+      if (g.phase === 'ask') { const os = h.querySelectorAll('.qz-opt'); os[pickIdx(g.answerIndex, os.length)].click(); return 'ans'; }
       return 'wait';
     }
-    /* shabd */
+    /* shabd: whichever little game is on. A pair is two taps, a word is as many as it has letters */
     const s = h.__shState;
-    if (h.querySelector('.sh-wrap') && s) {
+    if (h.querySelector('.sw-wrap') && s) {
       txt();
-      if (click('[data-go="out"]')) return 'out';
-      if (s.phase === 'intro') { click('[data-go="start"]'); return 'start'; }
-      if (s.phase === 'q' && !s.locked) { const os = h.querySelectorAll('.sh-opt'); os[pickIdx(s.answer, os.length)].click(); return 'ans'; }
-      if (click('[data-gm="aage"]') || click('[data-go="next"]')) return 'aage';
-      return 'wait';
+      if (click('[data-gm="aage"]')) return 'aage';
+      if (s.phase === 'told') { h.querySelector('.sw-wrap').click(); return 'wait'; }
+      if (s.phase !== 'ask') return 'wait';
+      const n = window.__now(), mode = how === 'first-wrong' ? (q.answers.length === 0 ? 'wrong' : 'random') : how;
+      let go = mode === 'wrong' ? n.wrong : n.right;
+      if (mode === 'random' && !s.final) go = s.way === 'banao' ? (Math.random() < 0.3 ? n.right : n.wrong) : s.way === 'jodi' ? [n.right[0], Math.random() < 0.3 ? n.right[1] : n.wrong[1]] : (a => [a[Math.floor(Math.random() * a.length)]])(n.els.map((e, i) => i).filter(i => !n.els[i].disabled));
+      if (s.final) go = n.right;
+      go.forEach(i => n.els[i].click());
+      return 'ans';
     }
     /* the choice board (statehunt, festival, jataka) */
     const m = h.__melaState;
@@ -148,11 +161,10 @@ async function play(p, how, max) {
 const where = p => p.evaluate(() => {
   const h = document.getElementById('qhost');
   const st = h.__qzState || h.__shState || h.__melaState || {};
-  const enabled = [...h.querySelectorAll('.qz-opt,.sh-opt,.mela-opt')].filter(b => !b.disabled).length;
-  const total = h.querySelectorAll('.qz-opt,.sh-opt,.mela-opt').length;
+  const all = [...h.querySelectorAll('.qz-opt,.sw-opt,.sw-per:not(.me),.mela-opt')], enabled = all.filter(b => !b.disabled).length, total = all.length;
   const miss = h.querySelector('.gm-miss');
-  return { id: st.key || st.id || null, i: st.qIndex != null ? st.qIndex : st.i != null ? st.i : st.idx, phase: st.phase,
-           q: (h.querySelector('.qz-q,.sh-meaning,.sh-big,.mela-q') || {}).textContent || '', enabled, total,
+  return { id: st.key || st.id || null, i: st.qIndex != null ? st.qIndex : h.__shState ? st.id : st.i != null ? st.i : st.idx, phase: st.phase,
+           q: h.__shState ? st.id : (h.querySelector('.qz-q,.mela-q') || {}).textContent || '', enabled, total,
            miss: miss ? { text: miss.innerText, ans: (miss.querySelector('.gm-ans') || {}).textContent || '',
                           teach: (miss.querySelector('.gm-teach') || {}).textContent || '', aage: !!miss.querySelector('.gm-aage[data-gm="aage"]') } : null,
            answers: window.__q.answers.length };
@@ -174,12 +186,8 @@ check('report', 'one answer() per item, at its first attempt; no engine plays ri
     await toFirst(p);
     /* a second tap on the same item reports nothing */
     const twice = await p.evaluate(() => {
-      const h = document.getElementById('qhost'), os = h.querySelectorAll('.qz-opt,.sh-opt,.mela-opt');
-      const st = h.__qzState || h.__shState || h.__melaState;
-      const ans = st.answerIndex != null ? st.answerIndex : st.answer;
-      os[(ans + 1) % os.length].click();
-      const lock = h.querySelector('[data-go="lock"]'); if (lock) lock.click();
-      return new Promise(r => setTimeout(() => { os[ans].click(); os[(ans + 2) % os.length].click(); r(window.__q.answers.length); }, 120));
+      const n = window.__now(); n.els[n.wrong[0]].click();
+      return new Promise(r => setTimeout(() => { n.els[n.right[0]].click(); n.els[(n.right[0] + 2) % n.els.length].click(); r(window.__q.answers.length); }, 120));
     });
     if (twice !== 1) throw new Error(`${id}: one item answered three times made ${twice} reports, not 1`);
     const q = await play(p, 'random');
@@ -243,7 +251,6 @@ check('miss', 'a wrong answer holds on the miss card until Aage; nothing is elim
     await toFirst(p);
     await p.evaluate(() => document.activeElement && document.activeElement.blur());
     await p.keyboard.press('3'); await p.waitForTimeout(80);
-    if (id === 'gyanpati') { await p.keyboard.press('Enter'); await p.waitForTimeout(200); }
     const n = await p.evaluate(() => window.__q.answers.length);
     if (n !== 1) throw new Error(`${id}: the number key 3 did not pick an option`);
   }
@@ -295,129 +302,152 @@ check('bot', 'a random bot never climbs to rung 10 on first-try rights; a perfec
   if (best.done.rung !== best.done.asked || best.done.rung < 10) throw new Error(`a bot that knew every answer reached rung ${best.done.rung} of ${best.done.asked}`);
 });
 
-check('lifelines', 'the three lifelines are fixed per question, honest, and never say the answer', async ({ p }) => {
+check('lifelines', 'the three helps are fixed per question, never say the answer, and cost the contest nothing it should not', async ({ p }) => {
   const r = await p.evaluate(async () => {
     if (window.IND_LOAD) await window.IND_LOAD(['content', 'voice', 'map', 'bhasha', 'games']);
     const G = window.IND_GYAN, bank = G.bank(), all = [].concat(...Object.values(bank));
-    const out = { n: all.length, diff: [], leak: [], gattuRight: 0 };
+    const out = { n: all.length, diff: [], leak: [] };
     for (const q of all) {
       const d1 = G.deal(q), d2 = G.deal(q);
-      const f1 = G.fifty(q, d1.options).slice().sort().join('|'), f2 = G.fifty(q, d2.options).slice().sort().join('|');
-      const g1 = G.gattu(q, d1.options), g2 = G.gattu(q, d2.options.slice().reverse());
-      const n1 = G.nani(q), n2 = G.nani(q);
+      const f1 = G.two(q, d1.options).slice().sort().join('|'), f2 = G.two(q, d2.options.slice().reverse()).slice().sort().join('|');
       if (d1.options.slice().sort().join('|') !== d2.options.slice().sort().join('|')) out.diff.push('deal ' + q.key);
-      if (f1 !== f2 || f1.split('|').indexOf(q.a) >= 0 || f1.split('|').length !== 2) out.diff.push('50:50 ' + q.key);
-      if (g1 !== g2) out.diff.push('gattu ' + q.key);
-      if (n1 !== n2) out.diff.push('nani ' + q.key);
-      if (G.leaks(n1, q.a) || (String(q.a).match(/\d+/g) || []).some(dg => n1.indexOf(dg) >= 0)) out.leak.push(q.key + ': ' + n1);
-      if (G.gattuRight(q)) out.gattuRight++;
+      if (d1.options[d1.answer] !== q.a || new Set(d1.options).size !== d1.options.length) out.diff.push('options ' + q.key);
+      if (f1 !== f2 || f1.split('|').indexOf(q.a) >= 0 || f1.split('|').length !== 2) out.diff.push('two away ' + q.key);
+      const c1 = G.clue(q), c2 = G.clue(q);
+      if (c1 !== c2 || !c1) out.diff.push('hint ' + q.key);
+      if (G.leaks(c1, q.a) || (String(q.a).match(/\d+/g) || []).some(dg => c1.indexOf(dg) >= 0)) out.leak.push(q.key + ': ' + c1);
     }
     return out;
   });
   if (r.n < 100) throw new Error('only ' + r.n + ' questions in the bank');
   if (r.diff.length) throw new Error('not fixed per question: ' + r.diff.slice(0, 5).join(', '));
-  if (r.leak.length) throw new Error('Nani gave the answer away: ' + r.leak.slice(0, 3).join(' · '));
-  const share = r.gattuRight / r.n;
-  if (share < 0.5 || share > 0.7) throw new Error(`Gattu is right ${Math.round(share * 100)}% of the time, not about 60%`);
-  /* on screen: what the buttons do is what the functions say */
+  if (r.leak.length) throw new Error('Mithu gave the answer away: ' + r.leak.slice(0, 3).join(' · '));
+  /* on screen: what the buttons do is what the functions say, and each goes once */
   await mount(p, 'gyanpati', { level: 3, band: '8-10' });
   await toFirst(p);
   const ui = await p.evaluate(() => {
-    const h = document.getElementById('qhost'), G = window.IND_GYAN, st = h.__qzState;
-    const q = [].concat(...Object.values(G.bank())).find(x => x.key === st.key);
-    h.querySelector('[data-life="fifty"]').click();
+    const h = document.getElementById('qhost'), G = window.IND_GYAN, st = h.__qzState, all = [].concat(...Object.values(G.bank()));
+    const q = all.find(x => x.key === st.key), tap = k => h.querySelector('[data-life="' + k + '"]').click();
+    const tall = Math.min(...[...h.querySelectorAll('.qz-lbtn')].map(b => b.getBoundingClientRect().height));
+    tap('two');
     const off = [...h.querySelectorAll('.qz-opt')].filter(b => b.disabled).map(b => st.options[+b.getAttribute('data-i')]).sort().join('|');
-    const open = [...h.querySelectorAll('.qz-opt')].filter(b => !b.disabled).map(b => st.options[+b.getAttribute('data-i')]);
-    h.querySelector('[data-life="gattu"]').click();
-    const said = h.querySelector('.qz-feed').textContent, letter = (said.match(/guesses ([A-D])/) || [])[1];
-    const pick = G.gattu(q, open);
-    h.querySelector('[data-life="nani"]').click();
-    const nani = h.querySelector('.qz-feed').textContent;
-    const ls = [...h.querySelectorAll('.qz-lbtn')].map(b => b.getBoundingClientRect().height);
-    return { off, want: G.fifty(q, st.options).slice().sort().join('|'), said, letter, pick: st.options[['A', 'B', 'C', 'D'].indexOf(letter)], wantPick: pick,
-             nani, wantNani: G.nani(q), tall: Math.min(...ls) };
+    const want = G.two(q, st.options).slice().sort().join('|');
+    tap('mithu'); const hint = h.querySelector('.qz-hint').textContent;
+    const seen = h.innerText.replace(hint, '');
+    tap('swap'); const s2 = h.__qzState, q2 = all.find(x => x.key === s2.key);
+    tap('swap'); const s3 = h.__qzState;
+    return { off, want, hint, wantHint: G.clue(q), moved: s2.key !== st.key, band: q2.band === q.band, i: [st.qIndex, s2.qIndex], again: s3.key === s2.key, tall, life: s3.lifelines,
+             shut: [...h.querySelectorAll('.qz-lbtn')].every(b => b.disabled) };
   });
-  if (ui.off !== ui.want) throw new Error(`Aadha-Aadha closed ${ui.off}, the question's own 50:50 is ${ui.want}`);
-  if (ui.pick !== ui.wantPick) throw new Error(`Gattu tapped ${ui.pick}, his fixed guess for this question is ${ui.wantPick}`);
-  if (!/guess/i.test(ui.said)) throw new Error('Gattu does not say it is a guess: ' + ui.said);
-  if (ui.nani !== ui.wantNani) throw new Error('Nani on screen is not the question\'s clue');
-  if (ui.tall < 44) throw new Error(`a lifeline is ${ui.tall}px tall, under the 44px tap target`);
+  if (ui.off !== ui.want) throw new Error(`Two away closed ${ui.off}, the question's own two are ${ui.want}`);
+  if (ui.hint !== ui.wantHint) throw new Error('the hint on screen is not the question\'s own: ' + ui.hint);
+  if (!ui.moved || !ui.band || ui.i[0] !== ui.i[1]) throw new Error('Swap did not bring another question of the same band on the same rung: ' + JSON.stringify(ui));
+  if (!ui.again || !ui.shut || !(ui.life.two && ui.life.mithu && ui.life.swap)) throw new Error('a help can be used twice: ' + JSON.stringify(ui));
+  if (ui.tall < 44) throw new Error(`a help is ${ui.tall}px tall, under the 44px tap target`);
   await step(p, 'right'); await p.waitForTimeout(150);
   const q = await play(p, 'right');
-  if (!q.done.lifelines) throw new Error('a round with lifelines used reports lifelines: false');
-  if (q.done.rung !== 0) throw new Error(`a rung answered with a lifeline counted toward the climb (rung ${q.done.rung})`);
+  if (!q.done.lifelines) throw new Error('a round with helps used reports lifelines: false');
+  if (!q.answers[0].lifeline || q.answers[1].lifeline) throw new Error('the reports do not say which rung a help was used on');
+  if (q.done.rung !== 0) throw new Error(`a rung answered with a help counted toward the contest (rung ${q.done.rung})`);
 });
 
-check('ladder', 'the category picker, the levels, an earlier day\'s misses on rungs 1–3, and Trivia folded in', async ({ p }) => {
-  /* registry: teaches, sub, five levels; triviamaster hidden */
-  const reg = await p.evaluate(async () => { if (window.IND_LOAD) await window.IND_LOAD(['games']);
+check('ladder', 'the start page\'s topics, the levels, what was missed first, and Trivia folded in', async ({ p }) => {
+  /* registry: teaches, sub, five levels, a set and what the start page asks; triviamaster hidden */
+  const reg = await p.evaluate(async () => { if (window.IND_LOAD) await window.IND_LOAD(['content', 'map', 'bhasha', 'games']);
     return window.IND_GAMES.filter(g => ['gyanpati', 'triviamaster', 'shabd', 'statehunt', 'festival', 'jataka'].includes(g.id))
-      .map(g => ({ id: g.id, teaches: g.teaches, sub: g.sub, levels: g.levels, hide: !!g.hide })); });
+      .map(g => ({ id: g.id, teaches: g.teaches, sub: g.sub, levels: g.levels, hide: !!g.hide, set: g.set, setup: typeof g.setup === 'function' ? g.setup() : g.setup })); });
   if (reg.length !== 6) throw new Error('missing registry entries: ' + reg.map(g => g.id).join(','));
   for (const g of reg) {
     if (g.teaches !== true || typeof g.sub !== 'string' || !g.sub || !Array.isArray(g.levels) || g.levels.length !== 5 || g.levels.some(l => typeof l !== 'string' || !l))
       throw new Error(g.id + ' is not registered to the contract: ' + JSON.stringify(g));
     if ((g.id === 'triviamaster') !== g.hide) throw new Error(g.id + (g.hide ? ' is hidden' : ' is not hidden'));
+    if (/gyanpati|shabd/.test(g.id) && !(g.set && g.set.noun)) throw new Error(g.id + ' counts no set');
   }
+  const of = id => reg.find(g => g.id === id).setup, topics = of('gyanpati')[0].options.map(o => o.id).join(',');
+  if (topics !== 'all,naksha,prakriti,khazana,utsav,itihaas,mahakavya') throw new Error('the start page asks for these topics: ' + topics);
+  if (of('triviamaster')[0].options.map(o => o.id).join(',') !== topics) throw new Error('an old Trivia Master link does not ask Gyanpati\'s topics');
+  const sh = of('shabd');
+  if (sh[0].id !== 'lang' || sh[0].options.length !== 9 || sh[0].options.some(o => !o.lang || !/[^\x00-\x7f]/.test(o.label)) || sh[1].options.map(o => o.id).join(',') !== 'words,parivaar') throw new Error('Shabd does not ask for the language in its own script, and which words: ' + JSON.stringify(sh));
   await mount(p, 'triviamaster', {});
-  const tm = await p.evaluate(() => ({ cats: [...document.querySelectorAll('#qhost .qz-cat[data-cat]')].map(b => b.getAttribute('data-cat')), game: document.getElementById('qhost').__qzState.game }));
-  if (tm.game !== 'gyanpati' || tm.cats.join(',') !== 'naksha,itihaas,utsav,khazana,mahakavya,all') throw new Error('an old Trivia Master link does not open Gyanpati\'s category picker: ' + JSON.stringify(tm));
-  /* levels change the climb */
+  if (await p.evaluate(() => document.getElementById('qhost').__qzState.game) !== 'gyanpati') throw new Error('an old Trivia Master link does not open Gyanpati');
+  /* levels change the climb, and the first rung is always an easy one */
   const bands = {};
-  for (const level of [1, 5]) { await mount(p, 'gyanpati', { level }); bands[level] = await p.evaluate(() => document.getElementById('qhost').__qzState.bands); }
+  for (const level of [1, 3, 5]) { await mount(p, 'gyanpati', { level }); bands[level] = await p.evaluate(() => document.getElementById('qhost').__qzState.bands); if (bands[level][0] !== 'easy' || bands[level].length !== 15) throw new Error(`level ${level} is ${bands[level].length} rungs and opens on a ${bands[level][0]} one`); }
   const easy = b => b.filter(x => x === 'easy').length;
   if (!(easy(bands[1]) >= 7 && easy(bands[5]) <= 3)) throw new Error(`level 1 and level 5 climb the same ladder: ${easy(bands[1])} and ${easy(bands[5])} easy rungs`);
-  /* one category: every rung is from it */
-  await mount(p, 'gyanpati', { level: 3 });
-  await p.evaluate(() => { const h = document.getElementById('qhost');
-    ['naksha', 'utsav', 'khazana', 'mahakavya'].forEach(c => h.querySelector('[data-cat="' + c + '"]').click());
-    document.activeElement && document.activeElement.blur(); });
-  await p.keyboard.press('Enter'); await p.waitForTimeout(150);
-  const keys = [];
-  for (let k = 0; k < 40 && keys.length < 6; k++) {
-    const st = await p.evaluate(() => document.getElementById('qhost').__qzState);
-    if (st.phase === 'ask' && keys[keys.length - 1] !== st.key) keys.push(st.key);
-    await step(p, 'random'); await p.waitForTimeout(40);
-  }
-  const off = keys.filter(k => !/^(era|mom|fig):/.test(k));
-  if (!keys.length || off.length) throw new Error('Itihaas alone asked something else: ' + off.join(','));
-  /* rungs 1–3: an earlier day's misses come back first; known, they are let go; missed, they stay */
-  const seeded = await p.evaluate(() => {
-    const G = window.IND_GYAN, b = G.bank(), pick = b.khazana.slice(0, 2).concat(b.naksha.slice(0, 1)).map(q => q.key);
-    const y = new Date(Date.now() - 864e5), d = y.getFullYear() + '-' + ('0' + (y.getMonth() + 1)).slice(-2) + '-' + ('0' + y.getDate()).slice(-2);
-    const miss = {}; pick.forEach(k => { miss[k] = d; });
-    window.IND_STORE.kidSet(G.MEM_KEY, JSON.stringify({ miss }));
-    return pick;
-  });
-  await mount(p, 'gyanpati', { level: 3 });
-  const st0 = await p.evaluate(() => document.getElementById('qhost').__qzState);
-  if (st0.review !== 3) throw new Error(`the ladder re-asks ${st0.review} of yesterday's three misses`);
+  /* one topic: every rung is from it */
+  await mount(p, 'gyanpati', { level: 3, setup: { topic: 'itihaas' } });
+  const it = await play(p, 'random');
+  const off = it.answers.filter(a => a.skill !== 'gyanpati.itihaas').map(a => a.id);
+  if (it.answers.length !== 15 || off.length) throw new Error(`Itihaas alone asked ${it.answers.length} questions, some of something else: ${off.join(',')}`);
+  /* what was missed before comes back first, three at the most, and is reported as review */
+  const kept = await p.evaluate(() => { const b = window.IND_GYAN.bank(); return b.khazana.slice(0, 2).concat(b.naksha.slice(0, 2)).map(q => q.key); });
+  await mount(p, 'gyanpati', { level: 3, again: kept });
+  const n0 = await p.evaluate(() => document.getElementById('qhost').__qzState.review);
+  if (n0 !== 3) throw new Error(`the ladder re-asks ${n0} of the four kept, not three`);
   const q = await play(p, 'right');
-  const first3 = q.answers.slice(0, 3).map(a => a.id).sort().join(',');
-  if (first3 !== seeded.slice().sort().join(',')) throw new Error(`rungs 1–3 were ${first3}, not yesterday's misses ${seeded.join(',')}`);
-  if (!q.answers.slice(0, 3).every(a => a.review)) throw new Error('the re-asked rungs are not reported as review');
-  const mem = await p.evaluate(() => JSON.parse(window.IND_STORE.kidGet(window.IND_GYAN.MEM_KEY)).miss);
-  if (seeded.some(k => mem[k])) throw new Error('a re-asked question known on a later day is still on the list');
-  await mount(p, 'gyanpati', { level: 3 });
-  const q2 = await play(p, 'first-wrong');
-  const mem2 = await p.evaluate(() => JSON.parse(window.IND_STORE.kidGet(window.IND_GYAN.MEM_KEY)).miss);
-  const missedId = q2.answers.find(a => !a.right).id;
-  if (!mem2[missedId]) throw new Error('a missed question was not kept for another day');
+  if (q.answers.slice(0, 3).map(a => a.id).join() !== kept.slice(0, 3).join()) throw new Error(`rungs 1–3 were ${q.answers.slice(0, 3).map(a => a.id).join()}, not what was missed`);
+  if (!q.answers.slice(0, 3).every(a => a.review) || q.answers[3].review) throw new Error('the re-asked rungs are not reported as review');
+  if (q.answers.some(a => !a.label || !/^#\//.test(a.door || '') || !a.set)) throw new Error('a report lacks its label, its door or its set');
   /* scope: a saga chapter asks only what it names */
   await mount(p, 'gyanpati', { scope: { mode: 'ladder', set: ['khazana'] } });
   const sq = await play(p, 'random');
   if (!sq.answers.length || sq.answers.some(a => a.skill !== 'gyanpati.khazana')) throw new Error('a scoped ladder asked outside its scope');
 });
 
+check('show', 'no picture answers its own question; the lion climbs only for a right answer; a fact each time; a miss once more', async ({ p }) => {
+  await mount(p, 'gyanpati', { level: 3 });
+  const bad = await p.evaluate(() => {
+    const G = window.IND_GYAN, all = [].concat(...Object.values(G.bank())), out = [];
+    all.forEach(q => {
+      const plate = (String(q.pic || '').match(/art\/state\/([A-Z]{2})\.jpg/) || [])[1];
+      /* a state's painting carries painted words: it may stand beside the state's own name, never beside a question it answers */
+      if (plate && (/^(animal|bird)$/.test(q.kind) && !G.PLATE_CLEAR[plate] || q.a === window.IND_GEO.states[plate].name)) out.push(q.key + ' is shown with ' + q.pic);
+      if (q.after && (q.pic || /(rama|sita|lakshmana|hanuman|krishna|balarama)\.png/.test(q.after))) out.push(q.key + ' shows ' + (q.pic || q.after));
+      if (G.leaks(q.ask + ' ' + (q.clue || '') + ' ' + ((q.big && (q.big.t + ' ' + (q.big.sub || ''))) || ''), q.a)) out.push(q.key + ' says its answer: ' + q.ask + ' / ' + (q.clue || ''));
+      if (!q.teach || !(q.fact || q.teach)) out.push(q.key + ' has nothing to say after');
+    });
+    return out;
+  });
+  if (bad.length) throw new Error(bad.length + ' questions answer themselves: ' + bad.slice(0, 3).join(' · '));
+  /* the alt text and the names of what is on screen say nothing either */
+  await mount(p, 'gyanpati', { level: 2 });
+  const lion = []; let facts = 0, sawAgain = false, missed = [];
+  for (let k = 0; k < 120; k++) {
+    const s = await p.evaluate(() => { const h = document.getElementById('qhost'), z = h.__qzState, a = z.options && z.options[z.answerIndex];
+      return { ph: z.phase, i: z.qIndex, key: z.key, retry: z.retry, lion: z.lion, n: window.__q.answers.length, done: !!window.__q.done, yes: !!h.querySelector('.gm-right .gm-teach'), a,
+               alts: [...h.querySelectorAll('.qz-screen img')].map(x => x.alt).join('') }; });
+    if (s.done) break;
+    if (s.ph === 'ask') {
+      if (s.alts) throw new Error('the picture is named for a screen reader before the answer: ' + s.alts);
+      const how = !s.retry && (s.i === 1 || s.i === 4) ? 'wrong' : 'right';
+      if (how === 'wrong') missed.push(s.key);
+      if (s.retry) { sawAgain = true; if (!missed.includes(s.key)) throw new Error('the look again at the end is not at what was missed'); }
+      await step(p, how); await p.waitForTimeout(40);
+      const t = await p.evaluate(() => { const h = document.getElementById('qhost'), z = h.__qzState; return { lion: z.lion, n: window.__q.answers.length, fact: (h.querySelector('.gm-right .gm-teach') || {}).textContent || '' }; });
+      if (t.lion !== s.lion + (how === 'right' ? 1 : 0)) throw new Error(`a ${how} answer moved the lion from ${s.lion} to ${t.lion}`);
+      if (t.n !== s.n + (s.retry ? 0 : 1)) throw new Error(s.retry ? 'the look again was reported' : 'an answer was not reported');
+      if (how === 'right') { if (t.fact.trim().split(/\s+/).length < 3) throw new Error('a right answer said no fact: ' + s.key + ' "' + t.fact + '"'); facts++; }
+      lion.push(t.lion);
+    }
+    await step(p, 'right'); await p.waitForTimeout(30);
+  }
+  const q = await p.evaluate(() => window.__q);
+  if (!q.done) throw new Error('the round never ended');
+  if (!sawAgain || missed.length !== 2) throw new Error('what was missed was not asked once more before the end');
+  if (q.done.asked !== 15 || q.done.firstTryRight !== 13 || q.done.rung !== 1) throw new Error('the look again changed the score: ' + JSON.stringify(q.done));
+});
+
 check('sprint', 'the sprint is 9+ only, never in Calm, and its clock waits while hidden or on a miss', async ({ p }) => {
   for (const [opts, want] of [[{ band: '11-12' }, true], [{ band: '4-7' }, false], [{ band: '11-12', calm: true }, false]]) {
-    await mount(p, 'gyanpati', opts);
-    const has = await p.evaluate(() => !!document.querySelector('#qhost [data-mode="sprint"]'));
+    await mount(p, 'gyanpati', Object.assign({ setup: { mode: 'sprint' } }, opts));
+    const has = await p.evaluate(() => document.getElementById('qhost').__qzState.sprint);
     if (has !== want) throw new Error(`band ${opts.band}${opts.calm ? ' in Calm' : ''}: the sprint is ${has ? 'offered' : 'hidden'}`);
   }
-  await mount(p, 'gyanpati', { band: '11-12' });
-  await p.evaluate(() => { document.querySelector('#qhost [data-mode="sprint"]').click(); });
-  await p.evaluate(() => { document.querySelector('#qhost [data-go="start"]').click(); });
+  /* and the start page asks for it only then */
+  const asks = await p.evaluate(() => { const S = window.BI.S, G = window.IND_GYAN, was = S.age, has = a => { S.age = a; return G.setup().some(x => x.id === 'mode'); }, r = [has(5), has(11)]; S.age = was; return r; });
+  if (asks[0] || !asks[1]) throw new Error('the start page offers the sprint to a five-year-old, or not to an eleven-year-old: ' + JSON.stringify(asks));
+  await mount(p, 'gyanpati', { band: '11-12', setup: { mode: 'sprint' } });
   await p.waitForTimeout(1300);
   const t = () => p.evaluate(() => document.getElementById('qhost').__qzState);
   const a = await t();
@@ -430,57 +460,208 @@ check('sprint', 'the sprint is 9+ only, never in Calm, and its clock waits while
   /* a miss card: the clock waits while it is read */
   await step(p, 'wrong'); await p.waitForTimeout(150);
   const m0 = await t(); await p.waitForTimeout(2200); const m1 = await t();
-  if (m0.phase !== 'miss' || m1.timeLeft !== m0.timeLeft) throw new Error(`the clock ran on the miss card: ${m0.timeLeft}s → ${m1.timeLeft}s`);
+  if (m0.phase !== 'miss' || m1.timeLeft !== m0.timeLeft) throw new Error(`the clock ran while a miss was read: ${m0.timeLeft}s → ${m1.timeLeft}s`);
   const txt = await p.evaluate(() => document.getElementById('qhost').innerText);
   if (/multipl|×|in a row/i.test(txt)) throw new Error('the sprint shows a multiplier');
 });
 
-check('parivaar', 'Parivaar: term ids, distinct words in the family\'s language, "in many families", the finish line', async ({ p }) => {
-  const terms = await p.evaluate(async () => { if (window.IND_LOAD) await window.IND_LOAD(['content']); return window.IND_RISHTEY.terms.map(t => t.id); });
-  const plays = [];
-  for (let r = 0; r < 2; r++) {
-    await mount(p, 'parivaar', { level: 3 });
-    const kind = await p.evaluate(() => document.getElementById('qhost').__shState.kind);
-    if (kind !== 'parivaar') throw new Error('the Parivaar chip did not choose the family words');
-    const seen = [];
-    for (let k = 0; k < 80; k++) {
-      const s = await p.evaluate(() => { const h = document.getElementById('qhost'), st = h.__shState;
-        const os = [...h.querySelectorAll('.sh-opt .sh-opt-word')];
-        return { phase: st.phase, locked: st.locked, id: st.id, words: os.map(o => o.textContent), lang: os.map(o => o.getAttribute('lang')),
-                 kick: (h.querySelector('.sh-pkick') || {}).textContent || '' }; });
-      if (s.phase === 'q' && !s.locked) seen.push(s);
-      const st = await step(p, 'random'); if (st === 'done') break;
-      await p.waitForTimeout(20);
+const PACKS = ['hi', 'pa', 'ta', 'gu', 'bn', 'mr', 'te', 'kn', 'ur'];
+
+check('rounds', 'Shabd: nine languages, five levels, both kinds of word, two ages — every round is whole and gives nothing away', async ({ p }) => {
+  const r = await p.evaluate(async packs => {
+    await window.IND_LOAD(['content', 'voice', 'bhasha', 'games']);
+    const S = window.IND_SHABD, out = [], seen = {}, head = en => String(en).toLowerCase().split(/\s+[—–(]|,|;|\(/)[0].trim();
+    let n = 0, items = 0;
+    const bad = (who, why) => { if (out.length < 6) out.push(who + ': ' + why); };
+    for (const id of packs) for (const kind of ['words', 'parivaar']) for (let level = 1; level <= 5; level++) for (const pre of [false, true]) for (let k = 0; k < 4; k++) {
+      const who = `${id} ${kind} L${level}${pre ? ' young' : ''}`, R = S.round(window.IND_PACKS[id], level, { kind, pre });
+      n++;
+      if (!R) { bad(who, 'no round'); continue; }
+      const ws = R.words.map(w => w.word), last = R.steps[R.steps.length - 1], fam = kind === 'parivaar';
+      items += ws.length;
+      if (ws.length < 8 || ws.length > 12 || new Set(ws).size !== ws.length) bad(who, 'met ' + ws.join(' '));
+      if (!fam && new Set(R.words.map(w => head(w.en))).size !== ws.length) bad(who, 'two words of the round mean the same: ' + R.words.map(w => w.en).join(' / '));
+      if (!/^all/.test(last.way) || last.items.length !== ws.length) bad(who, 'no last board with every word on it');
+      if (pre && !fam && R.words.some(w => !S.pic(w))) bad(who, 'a word with no picture: ' + R.words.find(w => !S.pic(w)).en);
+      R.steps.slice(0, -1).forEach(s => {
+        seen[s.way] = 1;
+        if (pre && /khojo|read/.test(s.way)) bad(who, 'asks a young child to ' + s.way);
+        if (s.opts) {
+          const o = s.opts, t = s.t;
+          if (o.filter(x => x === t).length !== 1 || o[s.answer] !== t || o.length < 4) bad(who, s.way + ' has not one right card: ' + o.map(x => x.en).join(' / '));
+          if (new Set(o.map(x => x.word)).size !== o.length || new Set(o.map(x => x.roman)).size !== o.length || new Set(o.map(x => head(x.en))).size !== o.length) bad(who, 'two cards alike: ' + o.map(x => x.roman + '=' + x.en).join(' / '));
+          const ps = o.map(S.pic);
+          if (s.face === 'pic' && (ps.some(q => !q) || new Set(ps.map(q => q && q.key)).size !== o.length)) bad(who, 'two pictures alike, or none: ' + o.map(x => x.en).join(' / '));
+          if (s.at && o.some(x => x !== t && S.person(x).includes(s.at))) bad(who, `${s.at} could also be called ${o.find(x => x !== t && S.person(x).includes(s.at)).word}, offered as wrong`);
+        }
+        if (s.way === 'jodi') {
+          const all = s.items.concat(s.extra || []), ps = all.map(S.pic);
+          if (new Set(all.map(x => head(x.en))).size !== all.length) bad(who, 'two cards of a board mean the same: ' + all.map(x => x.en).join(' / '));
+          if (s.pics && (ps.some(q => !q) || new Set(ps.map(q => q.key)).size !== all.length)) bad(who, 'two pictures of a board are alike: ' + all.map(x => x.en).join(' / '));
+          if (pre && !s.pics) bad(who, 'a board of English words for a young child');
+        }
+        if (s.way === 'banao') {
+          const left = s.tiles.slice(); s.cl.forEach(c => left.splice(left.indexOf(c), 1));
+          if (s.cl.join('') !== s.t.word || left.length + s.cl.length !== s.tiles.length || !left.length || left.some(c => s.cl.includes(c))) bad(who, 'cannot build ' + s.t.word + ' from ' + s.tiles.join(' '));
+          if (s.cl.some(c => /^[\u093c-\u094d\u0951-\u0957\u09bc-\u09cd\u0a3c-\u0a4d\u0abc-\u0acd\u0bbe-\u0bcd\u0c3e-\u0c4d\u0cbc-\u0ccd]/.test(c))) bad(who, 'a letter tile begins with a loose vowel sign: ' + s.cl.join(' '));
+        }
+      });
+    }
+    return { out, n, items, ways: Object.keys(seen).sort().join(' ') };
+  }, PACKS);
+  if (r.out.length) throw new Error(r.out.join(' · '));
+  if (r.ways !== 'banao dekho jodi khojo pick read suno tap') throw new Error('the little games dealt were only: ' + r.ways);
+  console.log(`         ${r.n} rounds, ${r.items} words met`);
+});
+
+check('ways', 'Shabd: every little game by touch and keys; a word is not said before it is found; the last board repeats what was missed', async ({ p }) => {
+  const st = () => p.evaluate(() => { const h = document.getElementById('qhost'), z = h.__shState;
+    const W = [...h.querySelectorAll('.sw-main .sw-w, .sw-top .sw-w')].filter(e => e.offsetParent), cs = W.map(e => getComputedStyle(e));
+    return { way: z.way, ph: z.phase, id: z.id, i: z.i, right: z.right, wrong: z.wrong, sel: z.sel, final: z.final, said: z.said.slice(), n: window.__q.answers.length, done: !!window.__q.done,
+             lang: [...new Set(W.map(e => e.lang))].join(), loose: cs.some(c => c.letterSpacing !== 'normal' && parseFloat(c.letterSpacing) !== 0), dir: [...new Set(cs.map(c => c.direction))].join(), text: h.innerText }; });
+  for (const [lang, level, kind] of [['hi', 2, 'words'], ['ta', 4, 'words'], ['ur', 5, 'words'], ['bn', 4, 'parivaar'], ['te', 5, 'parivaar']]) {
+    const who = `${lang} L${level} ${kind}`;
+    await mount(p, 'shabd', { level, setup: { lang, kind } });
+    const met = []; let boardN = -1, step1 = null, firstCall = null, missed = [];
+    for (let k = 0; k < 90; k++) {
+      const s = await st();
+      if (s.done) break;
+      if (s.ph === 'miss') { await p.waitForTimeout(200); await p.keyboard.press('Enter'); await p.waitForTimeout(60); continue; }
+      if (s.ph === 'told') { await p.waitForTimeout(280); await p.keyboard.press('Enter'); await p.waitForTimeout(60); continue; }
+      if (s.ph !== 'ask') { await p.waitForTimeout(60); continue; }
+      if (s.lang && s.lang !== lang) throw new Error(`${who}: a word is set lang="${s.lang}"`);
+      if (s.loose) throw new Error(`${who}: a word is letter-spaced`);
+      if (lang === 'ur' && s.lang && s.dir !== 'rtl') throw new Error(`${who}: Urdu is set ${s.dir}`);
+      if (!s.id || !s.right.length) throw new Error(`${who}: ${s.way} has nothing to find`);
+      if (/dekho|read|pick/.test(s.way) && s.said.includes(s.id)) throw new Error(`${who}: ${s.way} said ${s.id} before it was found`);
+      if (s.final) {
+        if (boardN < 0) { boardN = s.n; firstCall = s.id; await p.waitForTimeout(120); }
+        if (s.n !== boardN) throw new Error(`${who}: the last board was reported`);
+      } else met.push(s.id);
+      /* the first of all is missed on purpose; then keys and touches take turns */
+      const wrong = met.length === 1 && !s.final, seq = wrong ? s.wrong : s.right;
+      if (wrong) missed.push(s.id);
+      if (k % 2 && !(s.sel === '.sw-per' && s.right[0] > 9)) {
+        /* by keys: the number on the card (a board's own two rows count apart; Mithu's family skips "you") */
+        for (let j = 0; j < seq.length; j++) {
+          const key = await p.evaluate(([i, j]) => { const h = document.getElementById('qhost'), z = h.__shState, n = window.__now(), e = n.els[i];
+            const list = z.way === 'jodi' ? h.querySelectorAll(j ? '[data-c]' : '[data-w]') : z.sel === '.sw-per' ? h.querySelectorAll('.sw-per:not(.me)') : n.els; return [...list].indexOf(e) + 1; }, [seq[j], j]);
+          await p.keyboard.press(String(key % 10)); await p.waitForTimeout(30);
+        }
+      } else await p.evaluate(q => { const n = window.__now(); q.forEach(i => n.els[i].click()); }, seq);
+      await p.waitForTimeout(40);
+      const t = await st();
+      if (!s.final && t.n !== s.n + 1) throw new Error(`${who}: ${s.way} took ${JSON.stringify(seq)} and made ${t.n - s.n} reports`);
+      if (!s.final && wrong !== (t.ph === 'miss')) throw new Error(`${who}: ${s.way}, answered ${wrong ? 'wrong' : 'right'}, is in "${t.ph}"`);
     }
     const q = await p.evaluate(() => window.__q);
-    if (!q.done) throw new Error('a Parivaar round never finished');
-    plays.push(q);
-    for (const s of seen) {
-      if (new Set(s.words).size !== s.words.length) throw new Error('two options are the same word: ' + s.words.join(' '));
-      if (s.lang.some(l => l !== 'hi')) throw new Error('a Hindi family word is not set lang="hi"');
-      if (!/in many/i.test(s.kick)) throw new Error('a Parivaar question does not say "in many families": ' + s.kick);
+    if (!q.done) throw new Error(`${who}: the round never ended`);
+    if (q.done.asked !== met.length || q.answers.filter(a => !a.right).length !== 1) throw new Error(`${who}: ${met.length} words met, ${q.done.asked} asked, ${q.answers.filter(a => !a.right).length} missed, not one`);
+    if (firstCall !== missed[0]) throw new Error(`${who}: the last board began with ${firstCall}, not with ${missed[0]} that was missed`);
+    if (q.answers.some(a => a.set !== a.id || !a.label || a.lang !== lang || a.door !== '#/wordcard/' + encodeURIComponent(a.id))) throw new Error(`${who}: a report lacks its word, its language or its own card`);
+  }
+  /* a pair gone wrong is still made, once; and a letter laid by mistake can be taken back */
+  const to = async way => { for (let k = 0; k < 40; k++) { const s = await st(); if (s.way === way && s.ph === 'ask') return s; if (s.done) throw new Error('no ' + way + ' in the round'); await step(p, 'right'); await p.waitForTimeout(s.ph === 'told' ? 290 : 40); } throw new Error('never reached ' + way); };
+  await mount(p, 'shabd', { level: 4 });
+  const j0 = await to('jodi');
+  await p.evaluate(q => { const n = window.__now(); q.forEach(i => n.els[i].click()); }, j0.wrong); await p.waitForTimeout(260);
+  const held = await st(); await p.keyboard.press('Enter'); await p.waitForTimeout(120);
+  const j1 = await st(), got = await p.evaluate(() => document.querySelectorAll('#qhost .sw-opt.got').length);
+  if (held.ph !== 'miss' || j1.ph !== 'ask' || got !== 2 || j1.id === j0.id || j1.n !== j0.n + 1) throw new Error('a pair gone wrong was not made after Aage: ' + JSON.stringify([held.ph, j1.ph, got, j0.id, j1.id]));
+  const b0 = await to('banao');
+  const back = await p.evaluate(async i => { const h = document.getElementById('qhost'), n = window.__now(), full = () => h.querySelectorAll('.sw-slot.full').length, out = [];
+    n.els[i].click(); out.push(full(), n.els[i].disabled); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true })); out.push(full(), n.els[i].disabled);
+    n.els[i].click(); h.querySelector('.sw-slot.full').click(); out.push(full(), window.__q.answers.length); return out; }, b0.right[0]);
+  if (back.join() !== `1,true,0,false,0,${b0.n}`) throw new Error('a letter cannot be taken back: ' + back.join());
+  /* a child quicker than the voice: a card answered and left before its word is due. What is said late may not
+     name the next card. Two passes, so that every card of the round is once the quick one */
+  let quick = 0;
+  for (const [lang, level, kind] of [['hi', 2, 'words'], ['gu', 4, 'words'], ['bn', 4, 'parivaar']]) for (const skip of [0, 1]) {
+    await mount(p, 'shabd', { level, reduced: false, setup: { lang, kind } });
+    for (let k = 0; k < 40; k++) {
+      const s = await p.evaluate(async settle => {
+        const h = document.getElementById('qhost'), z = h.__shState, wait = ms => new Promise(r => setTimeout(r, ms)), now = Date.now;
+        const on = async () => {   /* answer what is there and leave it */
+          for (let j = 0; j < 60 && z.phase !== 'ask'; j++) { const a = h.querySelector('[data-gm="aage"]'); if (a) a.click(); await wait(20); }
+          const n = window.__now(); n.right.forEach(x => n.els[x].click());
+          for (let j = 0; j < 60 && z.phase !== 'told'; j++) await wait(20);
+          Date.now = () => now.call(Date) + 1000; h.querySelector('.sw-wrap').click(); Date.now = now;
+        };
+        if (z.final || window.__q.done) return { done: true };
+        if (settle) { await on(); await wait(370); }
+        if (z.final || window.__q.done) return { done: true };
+        await on(); if (z.final || window.__q.done) return { done: true };   /* a card just dealt… */
+        const built = z.way === 'banao'; await on(); if (z.final || window.__q.done) return { done: true };   /* …and left at once */
+        const id = z.id, way = z.way, n0 = z.said.length; await wait(370);
+        return { id, way, built, said: z.said.slice(n0) };
+      }, k === 0 && !!skip);
+      if (s.done) break;
+      if (!s.built) quick++;
+      if (/dekho|jodi|read|pick/.test(s.way) && s.said.includes(s.id)) throw new Error(`${lang} L${level}: a quick child hears ${s.id} before finding it (${s.way})`);
     }
-    if (!q.texts.some(t => /Use one of these words on your next family call\./.test(t))) throw new Error('the finish does not keep Rishtey\'s line');
   }
-  for (const q of plays) {
-    const bad = q.answers.filter(a => !terms.includes(a.id));
-    if (bad.length) throw new Error('a Parivaar id is not a Rishtey term id: ' + bad.map(a => a.id).join(','));
-    if (q.answers.some(a => a.skill !== 'shabd.parivaar')) throw new Error('a Parivaar report is not skill shabd.parivaar');
+  if (quick < 10) throw new Error(`only ${quick} cards were left early`);
+  /* with the sound off a listening card shows the sound: from the start, and when it is switched off midway */
+  const mute = on => p.evaluate(on => { window.IND_AUDIO.set({ muted: on }); }, on);
+  const card = () => p.evaluate(() => { const h = document.getElementById('qhost'), z = h.__shState, c = z.id.indexOf(':'), w = window.IND_PACKS[z.pack].lexicon.find(x => x.word === z.id.slice(c + 1));
+    return { way: z.way, roman: w.roman, wave: !!h.querySelector('.sw-top .sw-wave'), says: (h.querySelector('.sw-top .sw-m') || {}).textContent || '' }; });
+  await mount(p, 'shabd', { level: 4, setup: { lang: 'ta' } });
+  const c0 = await card(); await mute(true); await p.evaluate(() => document.querySelector('#qhost .sw-card').click());
+  const c1 = await card(); await mount(p, 'shabd', { level: 4, setup: { lang: 'ta' } }); const c2 = await card(); await mute(false);
+  if (c0.way !== 'khojo' || !c0.wave || c0.says || c1.says !== c1.roman || c2.says !== c2.roman) throw new Error('with the sound off a listening card has nothing to go by: ' + JSON.stringify([c0, c1, c2]));
+  /* a word whose sound is its own English ("chair" is chair) never shows that sound beside its English */
+  let met = 0;
+  for (const [lang, level] of [['bn', 4], ['hi', 5], ['hi', 3], ['ta', 4], ['gu', 1]]) {
+    const own = await p.evaluate(lang => window.IND_PACKS[lang].lexicon.filter(w => window.IND_SHABD.leaks(w)).slice(0, 40).sort(() => Math.random() - 0.5).slice(0, 3).map(w => lang + ':' + w.word), lang);
+    if (!own.length) throw new Error(`${lang}: no word sounds like its own English — the guard is not reading`);
+    await mount(p, 'shabd', { level, setup: { lang }, again: own });
+    for (let k = 0; k < 300; k++) {
+      const s = await p.evaluate(() => { const h = document.getElementById('qhost'), z = h.__shState; if (window.__q.done) return { done: true }; if (z.phase !== 'ask' || !z.id) return {};
+        const c = z.id.indexOf(':'), w = window.IND_PACKS[z.id.slice(0, c)].lexicon.find(x => x.word === z.id.slice(c + 1));
+        const shown = [...h.querySelectorAll('.sw-ro')].filter(e => e.offsetParent && e.textContent.trim()).map(e => e.textContent.trim().toLowerCase());
+        return { leaks: window.IND_SHABD.leaks(w) && z.way !== 'jodi', roman: w.roman.toLowerCase(), shown, way: z.way, en: w.en, final: z.final }; });
+      if (s.done) break;
+      if (s.leaks && !s.final) met++;
+      if (s.leaks && !s.final && s.shown.includes(s.roman)) throw new Error(`${s.way} shows "${s.roman}" for ${s.en}`);
+      await step(p, 'right'); await p.waitForTimeout(20);
+    }
   }
-  /* the slots and options are shuffled: two plays do not ask in one fixed order */
-  const o1 = plays[0].answers.map(a => a.id).join(','), o2 = plays[1].answers.map(a => a.id).join(',');
-  if (o1 === o2) throw new Error('two Parivaar rounds asked in the same order: ' + o1);
-  /* the family's own language: Tamil words, Tamil script, and no word given twice */
-  await mount(p, 'shabd', { level: 3 });
-  await p.evaluate(() => { const h = document.getElementById('qhost'); h.querySelector('[data-go="pick"][data-id="ta"]').click(); h.querySelector('[data-go="kind"][data-kind="parivaar"]').click(); h.querySelector('[data-go="start"]').click(); });
-  await p.waitForTimeout(150);
-  const ta = await p.evaluate(() => { const h = document.getElementById('qhost'); return { lang: [...h.querySelectorAll('.sh-opt-word')].map(o => o.getAttribute('lang')), kick: h.querySelector('.sh-pkick').textContent, kind: h.__shState.kind, pack: h.__shState.pack }; });
-  if (ta.pack !== 'ta' || ta.kind !== 'parivaar' || ta.lang.some(l => l !== 'ta') || !/Tamil/.test(ta.kick)) throw new Error('Parivaar did not follow the Tamil pack: ' + JSON.stringify(ta));
-  /* a pack with no family words says so, rather than quietly playing Hindi */
-  await mount(p, 'shabd', { level: 3 });
-  const mr = await p.evaluate(() => { const h = document.getElementById('qhost'); h.querySelector('[data-go="pick"][data-id="mr"]').click();
-    const b = h.querySelector('[data-go="kind"][data-kind="parivaar"]'); return { disabled: b.disabled, says: /not in Marathi yet/.test(h.innerText) }; });
-  if (!mr.disabled || !mr.says) throw new Error('Marathi has no family words, and Parivaar did not say so: ' + JSON.stringify(mr));
+  if (met < 8) throw new Error(`only ${met} looks at a word that sounds like its own English`);
+});
+
+check('parivaar', 'the family tree in nine languages: whoever the word can name is right, and the names stay on it', async ({ p }) => {
+  const plays = [];
+  for (const lang of PACKS) {
+    await mount(p, 'shabd', { level: 2, setup: { lang, kind: 'parivaar' } });
+    const s = await p.evaluate(() => { const h = document.getElementById('qhost'), z = h.__shState; return { kind: z.kind, pack: z.pack, n: h.querySelectorAll('.sw-per').length, names: [...h.querySelectorAll('.sw-per:not(.me)')].map(b => b.getAttribute('aria-label')), alt: h.querySelectorAll('.sw-fc img').length }; });
+    if (s.kind !== 'parivaar' || s.pack !== lang) throw new Error(`${lang}: the family words are not there: ${JSON.stringify(s)}`);
+    if (s.n !== 16 && s.n !== 15 && s.n !== 14) throw new Error(`${lang}: ${s.n} people on the tree`);
+    if (new Set(s.names).size !== s.names.length || s.names.some(x => !x)) throw new Error(`${lang}: two people have one name for a screen reader: ${s.names.join(', ')}`);
+    /* every person the word can name is a right answer: take the last of them each time */
+    for (let k = 0; k < 300; k++) {
+      const o = await p.evaluate(() => { const h = document.getElementById('qhost'), z = h.__shState; if (window.__q.done) return 'done'; const a = h.querySelector('[data-gm="aage"]'); if (a) return 'miss';
+        if (z.phase === 'told') { h.querySelector('.sw-wrap').click(); return ''; } if (z.phase !== 'ask') return '';
+        const c = z.id.indexOf(':'), w = window.IND_PACKS[z.pack].lexicon.find(x => x.word === z.id.slice(c + 1)), who = window.IND_SHABD.person(w), b = h.querySelector(`[data-p="${who[who.length - 1]}"]`);
+        b.click();
+        if (!z.final) { const tag = b.querySelector('.sw-tag'); if (!tag || tag.textContent !== w.word || tag.lang !== z.pack) return 'no tag for ' + w.word; }
+        return ''; });
+      if (o === 'done') break;
+      if (o) throw new Error(`${lang}: ${o === 'miss' ? 'a person the word can name was counted wrong' : o}`);
+      await p.waitForTimeout(60);
+    }
+    const q = await p.evaluate(() => window.__q);
+    if (!q.done || q.done.firstTryRight !== q.done.asked) throw new Error(`${lang}: the round did not finish all right: ${JSON.stringify(q.done)}`);
+    if (q.answers.some(a => a.skill !== 'shabd.parivaar' || a.id.indexOf(lang + ':') !== 0)) throw new Error(`${lang}: a report is not a family word of this language`);
+    plays.push(q.answers.map(a => a.id).join());
+  }
+  /* a miss says that families differ; a second round asks in another order */
+  await mount(p, 'parivaar', { level: 1 });
+  await step(p, 'wrong'); await p.waitForTimeout(80);
+  const t = await p.evaluate(() => (document.querySelector('#qhost .gm-miss') || {}).innerText || '');
+  if (!/many families/i.test(t) || !/ask yours/i.test(t)) throw new Error('a missed family word does not say that families differ: ' + t);
+  const order = [];
+  for (let r = 0; r < 3; r++) { await mount(p, 'parivaar', { level: 2 }); order.push((await play(p, 'right')).answers.map(a => a.id).join()); }
+  if (new Set(order).size === 1) throw new Error('three family rounds asked in one order');
 });
 
 check('writeback', 'a missed Shabd word goes into Bhasha\'s review: in Words that slipped a day later, and back in the next round', async ({ p }) => {
@@ -498,139 +679,78 @@ check('writeback', 'a missed Shabd word goes into Bhasha\'s review: in Words tha
   });
   if (!r.later || !r.later.ready) throw new Error(`the missed word ${r.word} is not in Bhasha's slipped deck, ready, the next day`);
   if (!r.saved) throw new Error('the write-back was not saved through the Store seam');
-  if (!/meet it again/.test(r.says)) throw new Error('the miss card does not say the word comes back');
-  /* the next day: it comes back as one of the round's review words */
+  if (!/meet again/.test(r.says)) throw new Error('the miss card does not say the word comes back');
+  /* the next day: it comes back as one of the round's words, and says it is review */
   await p.evaluate(w => { const c = window.BI.S.lang.hi.srs['word:' + w]; c.due = Date.now() - 1000; c.last = Date.now() - 864e5; }, r.word);
   await mount(p, 'shabd', { level: 3 });
-  await p.evaluate(() => document.querySelector('#qhost [data-go="start"]').click()); await p.waitForTimeout(100);
-  const back = await p.evaluate(() => document.getElementById('qhost').__shState.review || []);
+  const back = await p.evaluate(() => document.getElementById('qhost').__shState.words);
   if (!back.includes(r.word)) throw new Error(`the slipped word ${r.word} did not come back in the next round (${back.join(',')})`);
-  /* and a right answer on that later day moves the card up, through Bhasha's own rule */
-  const up = await p.evaluate(w => { const h = document.getElementById('qhost'), st = h.__shState;
-    const c0 = Object.assign({}, window.BI.S.lang.hi.srs['word:' + w]);
-    return { c0, i: st.i, on: h.querySelector('.sh-opt') ? true : false }; }, r.word);
-  if (up.c0.lapses < 1) throw new Error('the slipped card lost its miss');
+  const q = await play(p, 'right');
+  if (!(q.answers.find(a => a.id === 'hi:' + r.word) || {}).review) throw new Error('the word that came back is not reported as review');
+  /* and what the host kept from the last round is met first of its little game */
+  const kept = await p.evaluate(() => window.IND_PACKS.ta.lexicon.filter(w => window.IND_SHABD.pic(w)).slice(6, 8).map(w => 'ta:' + w.word));
+  await mount(p, 'shabd', { level: 1, setup: { lang: 'ta' }, again: kept.concat('hi:' + r.word) });
+  const first = await p.evaluate(() => ({ w: document.getElementById('qhost').__shState.words.slice(0, 2).map(w => 'ta:' + w).sort().join() }));
+  if (first.w !== kept.slice().sort().join()) throw new Error(`the round began with ${first.w}, not with ${kept.join()} that was missed`);
 });
 
-/* §4.2.3 PICTURES FOR PRE-READERS. In band 4-7 the meaning options of Read it and Suno are
-   pictures the app already holds, wherever the pack has four or more — never an English word on
-   screen, and every option's name for a screen reader is its own meaning, formed alike, so the
-   names cannot say which one is right. A pack with fewer than four pictured words plays in words,
-   and the older bands are untouched. A miss shows the right picture with the word. */
-check('pictures', 'band 4-7: Read it and Suno offer pictures, no English word on screen, no label that leaks; a thin pack plays in words', async ({ p }) => {
-  const glossHead = en => String(en || '').toLowerCase().split(/\s+[—–(]|,|;/)[0].replace(/[^a-z ]/g, '').trim();
-  const pictured = {};
-  for (const pack of ['hi', 'ta', 'bn', 'ur']) {
-    await mount(p, 'shabd', { level: 1, band: '4-7' });
-    await p.evaluate(id => { const h = document.getElementById('qhost'); h.querySelector(`[data-go="pick"][data-id="${id}"]`).click(); h.querySelector('[data-go="start"]').click(); }, pack);
-    await p.waitForTimeout(150);
-    let n = 0, pics = 0;
-    for (let k = 0; k < 60 && n < 10; k++) {
-      const s = await p.evaluate(() => {
-        const h = document.getElementById('qhost'), st = h.__shState;
-        if (st.phase !== 'q' || st.locked) return { phase: st.phase, locked: st.locked };
-        const os = [...h.querySelectorAll('.sh-opt')];
-        return { phase: 'q', pic: st.pic, mode: st.mode, answer: st.answer, id: st.id,
-          texts: os.map(o => o.innerText.trim()), labels: os.map(o => o.getAttribute('aria-label')),
-          arts: os.map(o => !!o.querySelector('.sh-pic-art img, .sh-pic-art svg')),
-          attrs: os.map(o => [...o.querySelectorAll('*')].concat(o).flatMap(e => [...e.attributes].map(a => a.name)).filter(a => a === 'title' || (/^data-/.test(a) && a !== 'data-i'))),
-          heights: os.map(o => o.getBoundingClientRect().height), stage: h.querySelector('.sh-prompt').innerText };
-      });
-      if (s.phase === 'done') break;
-      if (s.phase !== 'q') { await step(p, 'random'); await p.waitForTimeout(20); continue; }
-      n++;
-      const word = s.id.slice(s.id.indexOf(':') + 1);
-      const target = await p.evaluate(([pk, w]) => window.IND_PACKS[pk].lexicon.find(x => x.word === w), [pack, word]);
-      if (s.mode !== 'b' && s.pic) {
-        pics++;
-        if (s.arts.some(a => !a)) throw new Error(`${pack}: a picture option has no picture`);
-        /* nothing to read on a picture option but its number */
-        const wordy = s.texts.find(t => /[^\d\s]/.test(t));
-        if (wordy !== undefined) throw new Error(`${pack}: a picture option shows text: "${wordy}"`);
-        /* every name is "n: its own meaning", all formed alike, all different */
-        if (s.labels.some((l, i) => !new RegExp('^' + (i + 1) + ': [a-z ]+$').test(l || ''))) throw new Error(`${pack}: an option's name is not "n: meaning": ${JSON.stringify(s.labels)}`);
-        if (new Set(s.labels.map(l => l.replace(/^\d: /, ''))).size !== s.labels.length) throw new Error(`${pack}: two picture options share a meaning: ${JSON.stringify(s.labels)}`);
-        if (s.labels.some(l => /right|correct|answer|yes|this one/i.test(l))) throw new Error(`${pack}: an option's name gives the answer away: ${JSON.stringify(s.labels)}`);
-        if (s.labels[s.answer].replace(/^\d: /, '') !== glossHead(target.en)) throw new Error(`${pack}: the right picture is named "${s.labels[s.answer]}", the word means "${target.en}"`);
-        if (s.attrs.some(a => a.length)) throw new Error(`${pack}: a picture option carries ${JSON.stringify(s.attrs)} — a place the answer could hide`);
-        if (s.heights.some(h => h < 44)) throw new Error(`${pack}: a picture option is ${Math.min(...s.heights)}px tall`);
-        /* Suno shows nothing of the word; Read it shows the word, never its meaning */
-        /* as a whole word: "sun" is not in "Suno — listen" */
-        if (new RegExp('\\b' + glossHead(target.en) + '\\b', 'i').test(s.stage)) throw new Error(`${pack}: the prompt shows the meaning "${target.en}": ${JSON.stringify(s.stage)}`);
-        if (s.mode === 'c' && s.stage.includes(target.word)) throw new Error(`${pack}: Suno shows the word it says`);
-        pictured[pack] = (pictured[pack] || 0) + 1;
+/* §4.2.3 PICTURES FOR PRE-READERS: a child of 4–7 never needs to read English. Every word met has a
+   picture; a card to choose shows a picture or a word in its own script, never English; and every
+   picture's name for a screen reader is its own meaning, formed alike, so the names cannot say which. */
+check('pictures', 'band 4-7: every word has its picture, no English word on a card, no name that leaks', async ({ p }) => {
+  for (const pack of PACKS) {
+    let pics = 0;
+    for (const level of [1, 3]) {
+      await mount(p, 'shabd', { level, band: '4-7', setup: { lang: pack } });
+      for (let k = 0; k < 200; k++) {
+        const s = await p.evaluate(() => {
+          const h = document.getElementById('qhost'), z = h.__shState;
+          if (window.__q.done || z.final) return { over: true };
+          if (z.phase !== 'ask') return {};
+          const os = [...h.querySelectorAll('.sw-main .sw-opt')], P = os.filter(o => o.classList.contains('pic')), vis = e => e.offsetParent && getComputedStyle(e).visibility !== 'hidden';
+          const c = z.id.indexOf(':'), t = window.IND_PACKS[z.pack].lexicon.find(x => x.word === z.id.slice(c + 1));
+          return { way: z.way, id: z.id, card: !!h.querySelector('.sw-card .sw-pic'), t: window.IND_SHABD.pic(t),
+            wordy: P.map(o => o.innerText.replace(/[\d\s]/g, '')).find(x => x), art: P.every(o => o.querySelector('.sw-pic img, .sw-pic svg')), labels: P.map(o => o.getAttribute('aria-label')),
+            mean: [...h.querySelectorAll('.sw-m')].filter(vis).map(e => e.innerText).join(), attrs: os.flatMap(o => [...o.querySelectorAll('*')].concat(o).flatMap(e => [...e.attributes].map(a => a.name))).filter(a => a === 'title' || (/^data-/.test(a) && !/^data-[iwc]$/.test(a))),
+            small: Math.min(...os.map(o => Math.min(o.getBoundingClientRect().height, o.getBoundingClientRect().width)), 99) };
+        });
+        if (s.over) break;
+        if (s.way) {
+          if (!s.t) throw new Error(`${pack}: ${s.id} has no picture`);
+          if (s.mean) throw new Error(`${pack}: ${s.way} asks a young child to read "${s.mean}"`);
+          if (/dekho|banao/.test(s.way) && !s.card) throw new Error(`${pack}: ${s.way} shows no picture to name`);
+          if (!s.art || s.wordy) throw new Error(`${pack}: a picture card shows "${s.wordy}", or no picture`);
+          if (new Set(s.labels).size !== s.labels.length || s.labels.some(l => !/^[A-Z][a-z0-9 ’'-]*$/.test(l || '') || /right|correct|answer|this one/i.test(l))) throw new Error(`${pack}: the pictures are named ${JSON.stringify(s.labels)}`);
+          if (s.attrs.length) throw new Error(`${pack}: a card carries ${s.attrs.join()} — a place the answer could hide`);
+          if (s.small < 44) throw new Error(`${pack}: a card is ${s.small}px`);
+          pics += s.labels.length;
+        }
+        await step(p, s.way ? 'right' : 'random'); await p.waitForTimeout(30);
       }
-      await step(p, 'random'); await p.waitForTimeout(20);
-      for (let j = 0; j < 4; j++) { const r = await step(p, 'random'); if (r === 'aage') break; await p.waitForTimeout(20); }
     }
-    if (pics < 6) throw new Error(`${pack}: a level-1 round for a 4–7 child had only ${pics} picture questions of 10`);
+    if (pics < 20) throw new Error(`${pack}: two rounds for a 4–7 child had only ${pics} pictures to choose from`);
   }
-  /* the miss card shows the right picture and the word; a number key picks a picture */
+  /* a miss shows the picture and its word together */
   await mount(p, 'shabd', { level: 1, band: '4-7' });
-  await p.evaluate(() => document.querySelector('#qhost [data-go="start"]').click()); await p.waitForTimeout(150);
-  for (let k = 0; k < 12; k++) { if (await p.evaluate(() => document.getElementById('qhost').__shState.pic)) break; await step(p, 'right'); await p.waitForTimeout(30); await step(p, 'right'); await p.waitForTimeout(30); }
-  const before = await p.evaluate(() => { const st = document.getElementById('qhost').__shState; return { pic: st.pic, answer: st.answer, n: window.__q.answers.length }; });
-  if (!before.pic) throw new Error('no picture question came up to miss');
-  await p.evaluate(() => document.activeElement && document.activeElement.blur());
-  await p.keyboard.press(String(((before.answer + 1) % 4) + 1)); await p.waitForTimeout(200);
-  const miss = await p.evaluate(() => { const m = document.querySelector('#qhost .gm-miss'); return m ? { art: !!m.querySelector('.sh-pic-ans img, .sh-pic-ans svg'), word: !!m.querySelector('.gm-ans [lang]'), n: window.__q.answers.length } : null; });
-  if (!miss || miss.n !== before.n + 1) throw new Error('a number key did not pick a picture, or the miss card did not show');
-  if (!miss.art || !miss.word) throw new Error('the miss card on a picture question does not show the right picture and the word: ' + JSON.stringify(miss));
-  /* the older bands are untouched */
-  await mount(p, 'shabd', { level: 1, band: '8-10' });
-  const older = [];
-  for (let k = 0; k < 60; k++) {
-    const s = await p.evaluate(() => { const st = document.getElementById('qhost').__shState; return { phase: st.phase, pic: st.pic, n: document.querySelectorAll('#qhost .sh-pic').length }; });
-    if (s.phase === 'done') break;
-    if (s.phase === 'q') older.push(s);
-    await step(p, 'random'); await p.waitForTimeout(15);
-  }
-  if (!older.length || older.some(s => s.pic || s.n)) throw new Error('an 8–10 round showed pictures');
-  /* a pack with fewer than four pictured words plays in words, and says nothing about it */
-  await mount(p, 'shabd', { level: 1, band: '4-7' });
-  const thin = await p.evaluate(() => {
-    const P = window.IND_PACKS, hi = P.hi, h = document.getElementById('qhost');
-    const keep = hi.lexicon.filter(w => !h.__shPicOf(w)).slice(0, 40).concat(hi.lexicon.filter(w => h.__shPicOf(w) && w.theme === 'animals').slice(0, 3));
-    P.zz = Object.assign({}, hi, { id: 'zz', lexicon: keep, name: { native: 'zz', en: 'Thin' } });
-    return keep.filter(w => h.__shPicOf(w)).length;
-  });
-  if (thin !== 3) throw new Error('could not build a thin pack (' + thin + ' pictured)');
-  await mount(p, 'shabd', { level: 1, band: '4-7' });
-  await p.evaluate(() => { const h = document.getElementById('qhost'); h.querySelector('[data-go="pick"][data-id="zz"]').click(); h.querySelector('[data-go="start"]').click(); });
-  await p.waitForTimeout(120);
-  const tq = [];
-  for (let k = 0; k < 60; k++) {
-    const s = await p.evaluate(() => { const h = document.getElementById('qhost'), st = h.__shState; return { phase: st.phase, pic: st.pic, n: h.querySelectorAll('.sh-pic').length, text: h.innerText }; });
-    if (s.phase === 'done') break;
-    if (s.phase === 'q') tq.push(s);
-    await step(p, 'random'); await p.waitForTimeout(15);
-  }
-  await p.evaluate(() => { delete window.IND_PACKS.zz; });
-  if (!tq.length || tq.some(s => s.pic || s.n)) throw new Error('a pack with three pictured words still dealt pictures');
-  if (tq.some(s => /picture/i.test(s.text))) throw new Error('a round in words talks about pictures');
+  await step(p, 'wrong'); await p.waitForTimeout(80);
+  const m = await p.evaluate(() => { const h = document.getElementById('qhost'), b = h.querySelector('.sw-opt.right'); return { art: !!b.querySelector('.sw-pic img, .sw-pic svg'), word: (b.querySelector('.sw-cap .sw-w') || {}).textContent, ans: h.querySelector('.gm-ans [lang]').textContent }; });
+  if (!m.art || m.word !== m.ans) throw new Error('the miss does not show the right picture with its word: ' + JSON.stringify(m));
 });
 
-check('phone', 'at 390×844 the start buttons sit above the tab bar', async ({ p }) => {
-  /* both starts are measured: the host's level chip and Start come first (games spec §1.3,
-     docs/32), then the engine's own start — each above the tab bar, each ≥ 44 px */
-  const measure = sel => p.evaluate(sel => {
-    const b = document.querySelector(sel).getBoundingClientRect();
-    const tb = document.querySelector('.bz-tabbar'), t = tb ? tb.getBoundingClientRect() : { top: innerHeight };
-    return { top: b.top, bottom: b.bottom, bar: getComputedStyle(tb || document.body).display === 'none' ? innerHeight : t.top, h: b.height };
-  }, sel);
+check('phone', 'at 390×844 the start button is on the first screen, above the tab bar if there is one', async ({ p }) => {
   for (const id of ['shabd', 'gyanpati']) {
     await p.evaluate(id => window.BI.go('game', id), id);
-    await p.waitForSelector('#gamehost [data-gmh="start"], #gamehost [data-go="start"]', { timeout: 20000 });
-    for (const sel of ['#gamehost [data-gmh="start"]', '#gamehost [data-go="start"]']) {
-      if (sel.indexOf('data-go') >= 0) {
-        await p.evaluate(() => { const s = document.querySelector('#gamehost [data-gmh="start"]'); if (s) s.click(); });
-        await p.waitForSelector(sel, { timeout: 20000 });
-      } else if (!(await p.$(sel))) continue;
-      await p.waitForTimeout(500);
-      const m = await measure(sel);
-      if (m.bottom > m.bar + 0.5 || m.top < 0) throw new Error(`${id}: the start button (${sel}) is at ${Math.round(m.top)}–${Math.round(m.bottom)}px, the tab bar starts at ${Math.round(m.bar)}px`);
-      if (m.h < 44) throw new Error(`${id}: the start button (${sel}) is ${m.h}px tall`);
-    }
+    await p.waitForSelector('[data-gmh="start"]', { timeout: 20000 }); await p.waitForTimeout(500);
+    const m = await p.evaluate(() => {
+      const b = document.querySelector('[data-gmh="start"]').getBoundingClientRect(), tb = document.querySelector('.bz-tabbar'), t = tb && tb.offsetParent !== null ? tb.getBoundingClientRect() : null;
+      return { top: b.top, bottom: b.bottom, h: b.height, bar: t && t.height ? t.top : innerHeight };
+    });
+    if (m.bottom > m.bar + 0.5 || m.top < 0) throw new Error(`${id}: the start button is at ${Math.round(m.top)}–${Math.round(m.bottom)}px, the screen ends at ${Math.round(m.bar)}px`);
+    if (m.h < 44) throw new Error(`${id}: the start button is ${m.h}px tall`);
+    /* and nothing stands between Start and the first question */
+    await p.click('[data-gmh="start"]'); await p.waitForTimeout(700);
+    const on = await p.evaluate(() => { const h = document.getElementById('gamehost'), s = h.__qzState || h.__shState; return s && s.phase; });
+    if (on !== 'ask') throw new Error(`${id}: after Start the game is in "${on}", not at its first question`);
   }
 }, { vp: PHONE });
 

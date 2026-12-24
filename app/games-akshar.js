@@ -271,7 +271,7 @@
   var PIC_IMG = {
     elephant: 'art/pt_elephant.png', lion: 'art/av/sm/pt_lion.webp', monkey: 'art/av/sm/pt_monkey.webp', crow: 'art/av/sm/pt_crow.webp',
     tortoise: 'art/av/sm/pt_tortoise.webp', rabbit: 'art/av/sm/pt_rabbit.webp', mouse: 'art/av/sm/pt_mouse.webp', deer: 'art/pt_deer.png',
-    crocodile: 'art/pt_crocodile.png', peacock: 'art/av/sm/mor.webp', parrot: 'art/mithu.png', cow: 'art/kit/an-cow/0.png',
+    crocodile: 'art/pt_crocodile.png', peacock: 'art/av/sm/mor.webp', parrot: 'art/mithu.webp', cow: 'art/kit/an-cow/0.png',
     horse: 'art/kit/an-horse/0.png', camel: 'art/kit/an-camel/0.png', goat: 'art/kit/an-goat/0.png', buffalo: 'art/kit/an-buffalo/0.png', dog: 'art/kit/an-dog/3.png'
   };
   var SWATCH = { red: '#D3302A', blue: '#2F5FD0', green: '#2E9A4A', yellow: '#F2C21B', black: '#1B1B1B', white: '#FFFFFF', pink: '#F28DBB', purple: '#7D3FB8', brown: '#7B4A26', orange: '#F07D1A' };

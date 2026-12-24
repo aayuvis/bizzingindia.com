@@ -794,6 +794,8 @@
       if (w && muted() && Z.phase === 'ask') { w.outerHTML = '<span class="sw-m">' + esc(x.roman) + '</span>'; fit(); }
       Z.said.push(idOf(x)); sayEntry(x, PK);
     }
+    /* a card's word, a moment after it is dealt — and never over the next card, for a child who was quicker */
+    function soon(x, ms) { var at = si; sc.later(function () { if (at === si && Z.phase === 'ask' && x && (!cur || x === cur)) say(x); }, ms); }
 
     /* ---- the card beside him ---- */
     function cardHTML(k, x) {
@@ -882,7 +884,7 @@
       top(st.card, st.t);
       var mini = st.way === 'dekho';
       el.main.innerHTML = '<div class="sw-opts n' + st.opts.length + (st.face === 'pic' ? ' pics' : '') + '" role="group" aria-label="' + (st.face === 'pic' ? 'Pictures' : 'Words') + '">' + st.opts.map(function (x, i) { return optHTML(x, i, st.face, mini); }).join('') + '</div>';
-      if (st.card !== 'pic' && st.card !== 'mean') sc.later(function () { if (Z.phase === 'ask') say(st.t); }, still ? 60 : 320);
+      if (st.card !== 'pic' && st.card !== 'mean') soon(st.t, still ? 60 : 320);
       if (!si) hand();
     }
     function pick(i) {
@@ -965,7 +967,7 @@
       el.main.innerHTML = '<div class="sw-slots"' + packDirAttr(PK) + ' role="group" aria-label="The word">' + st.cl.map(function (_, i) { return '<button type="button" class="sw-slot" data-slot="' + i + '" aria-label="Place ' + (i + 1) + '"></button>'; }).join('') + '</div>' +
         '<div class="sw-tray n' + st.tiles.length + '" role="group" aria-label="Letters">' + st.tiles.map(function (c1, i) { return '<button type="button" class="sw-ak" data-i="' + i + '">' + chip(i + 1) + wHTML(c1) + '</button>'; }).join('') + '</div>';
       slots();
-      sc.later(function () { if (Z.phase === 'ask') say(st.t); }, still ? 60 : 320);
+      soon(st.t, still ? 60 : 320);
     }
     function slots() {
       var first = st.at2.indexOf(-1);
@@ -1027,7 +1029,7 @@
       el.main.innerHTML = treeHTML() + (st.way === 'pick' ? '<div class="sw-pick" role="group" aria-label="Words">' + st.opts.map(function (x, i) { return optHTML(x, i, 'word', true); }).join('') + '</div>' : '');
       if (st.way === 'pick') { delete tags[st.at]; Array.prototype.forEach.call(el.main.querySelectorAll('.sw-per'), function (b) { b.disabled = true; if (b.getAttribute('data-p') === st.at) b.classList.add('glow'); }); }
       tagUp();
-      if (st.way === 'tap') sc.later(function () { if (Z.phase === 'ask') say(st.t); }, still ? 60 : 320);
+      if (st.way === 'tap') soon(st.t, still ? 60 : 320);
       if (!si) hand();
     }
     function tapPerson(b) {
@@ -1050,7 +1052,7 @@
       if (!calls.length) line();
       cur = calls[0]; tries = 0;
       el.top.innerHTML = '<div class="sw-perch"></div>' + cardHTML('sound', cur);
-      sc.later(function () { if (Z.phase === 'ask' && cur) say(cur); }, still ? 60 : 380);
+      soon(cur, still ? 60 : 380);
     }
     function allWords() {
       st.cards = shuffle(st.items); st.got = {}; line();

@@ -573,6 +573,34 @@ check('ways', 'Shabd: every little game by touch and keys; a word is not said be
     n.els[i].click(); out.push(full(), n.els[i].disabled); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true })); out.push(full(), n.els[i].disabled);
     n.els[i].click(); h.querySelector('.sw-slot.full').click(); out.push(full(), window.__q.answers.length); return out; }, b0.right[0]);
   if (back.join() !== `1,true,0,false,0,${b0.n}`) throw new Error('a letter cannot be taken back: ' + back.join());
+  /* a child quicker than the voice: a card answered and left before its word is due. What is said late may not
+     name the next card. Two passes, so that every card of the round is once the quick one */
+  let quick = 0;
+  for (const [lang, level, kind] of [['hi', 2, 'words'], ['gu', 4, 'words'], ['bn', 4, 'parivaar']]) for (const skip of [0, 1]) {
+    await mount(p, 'shabd', { level, reduced: false, setup: { lang, kind } });
+    for (let k = 0; k < 40; k++) {
+      const s = await p.evaluate(async settle => {
+        const h = document.getElementById('qhost'), z = h.__shState, wait = ms => new Promise(r => setTimeout(r, ms)), now = Date.now;
+        const on = async () => {   /* answer what is there and leave it */
+          for (let j = 0; j < 60 && z.phase !== 'ask'; j++) { const a = h.querySelector('[data-gm="aage"]'); if (a) a.click(); await wait(20); }
+          const n = window.__now(); n.right.forEach(x => n.els[x].click());
+          for (let j = 0; j < 60 && z.phase !== 'told'; j++) await wait(20);
+          Date.now = () => now.call(Date) + 1000; h.querySelector('.sw-wrap').click(); Date.now = now;
+        };
+        if (z.final || window.__q.done) return { done: true };
+        if (settle) { await on(); await wait(370); }
+        if (z.final || window.__q.done) return { done: true };
+        await on(); if (z.final || window.__q.done) return { done: true };   /* a card just dealt… */
+        const built = z.way === 'banao'; await on(); if (z.final || window.__q.done) return { done: true };   /* …and left at once */
+        const id = z.id, way = z.way, n0 = z.said.length; await wait(370);
+        return { id, way, built, said: z.said.slice(n0) };
+      }, k === 0 && !!skip);
+      if (s.done) break;
+      if (!s.built) quick++;
+      if (/dekho|jodi|read|pick/.test(s.way) && s.said.includes(s.id)) throw new Error(`${lang} L${level}: a quick child hears ${s.id} before finding it (${s.way})`);
+    }
+  }
+  if (quick < 10) throw new Error(`only ${quick} cards were left early`);
   /* with the sound off a listening card shows the sound: from the start, and when it is switched off midway */
   const mute = on => p.evaluate(on => { window.IND_AUDIO.set({ muted: on }); }, on);
   const card = () => p.evaluate(() => { const h = document.getElementById('qhost'), z = h.__shState, c = z.id.indexOf(':'), w = window.IND_PACKS[z.pack].lexicon.find(x => x.word === z.id.slice(c + 1));

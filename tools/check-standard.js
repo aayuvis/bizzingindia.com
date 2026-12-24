@@ -145,17 +145,21 @@ check('rangoli', 'Rangoli Rush never counts more dots placed than the pattern ha
 /* The calendar slot: Festival Frenzy until Panchang is released, then Panchang (one in, one out,
    games spec §3.1). Gutte left Play (owner, 8 Oct 2026; its engine is archived), so only
    Pallanguzhi's cover is held here — and Gutte being gone is held by check-games `lineup`. */
-check('mela', 'the festival calendar is on the Play grid; Pallanguzhi has a cover of its own; Gutte is gone', async ({ p }) => {
+check('mela', 'the festival calendar is on the Play grid; every game has a cover of its own — its thing and its character, both really drawn; Gutte is gone', async ({ p }) => {
   await go(p, 'khel'); await p.evaluate(() => window.BI.ready()); await p.waitForTimeout(400);
+  for (let y = 0; y < 12; y++) { await p.mouse.wheel(0, 500); await p.waitForTimeout(90); }   /* the covers' pictures are lazy */
   const r = await p.evaluate(() => ({
     festival: !!document.querySelector('#main .gcover[data-id="festival"], #main .gcover[data-id="panchang"]'),
     gutte: !!document.querySelector('#main .gcover[data-id="gutte"]'),
-    art: ['pallanguzhi'].map(id => {
-      const c = document.querySelector('#main .gcover[data-id="' + id + '"] .gart');
-      return c ? c.classList.contains('art') && !!c.querySelector('svg.gcart') : false;
+    covers: [...document.querySelectorAll('#main .gcover')].map(c => {
+      const a = c.querySelector('.gart'), s = a && a.querySelector('svg'), im = a && a.querySelector('img');
+      return { id: c.dataset.id || (a && a.dataset.look), look: a && a.dataset.look,   /* the street and the songs open a page, not a game */
+         svg: s ? s.innerHTML : '', shapes: s ? s.querySelectorAll('*').length : 0, img: !!im && im.complete && im.naturalWidth > 0 };
     }) }));
   if (!r.festival) throw new Error('neither Festival Frenzy nor Panchang is on the Play grid');
-  if (!r.art[0]) throw new Error('Pallanguzhi still has a placeholder tile');
+  if (r.covers.length < 10 || !r.covers.some(c => c.id === 'pallanguzhi')) throw new Error('the Play grid holds ' + r.covers.map(c => c.id).join(', '));
+  const poor = r.covers.filter((c, i) => c.look !== c.id || c.shapes < 3 || !c.img || r.covers.some((d, j) => j < i && d.svg === c.svg));
+  if (poor.length) throw new Error('not a cover of its own: ' + poor.map(c => `${c.id} (${c.shapes} shapes, its character ${c.img ? 'drawn' : 'missing'})`).join(', '));
   if (r.gutte) throw new Error('Gutte is still on the Play grid — the owner removed it');
 });
 

@@ -630,7 +630,7 @@
           if (i === 5 || !boxes.some(function (o) { return b[0] < o[0] + o[2] && o[0] < b[0] + b[2] && b[1] < o[1] + o[3] && o[1] < b[1] + b[3]; })) {
             boxes.push(b);
             var mx = cam.x + (x + tries[i][0]) / k, my = cam.y + (y + tries[i][1] + fs * 0.35) / k;
-            out += '<text class="nk-lab' + (it.target === c ? ' of-tgt' : '') + '" data-l="' + c + '" x="' + mx.toFixed(1) + '" y="' + my.toFixed(1) + '" font-size="' + (fs / k).toFixed(2) + '" stroke-width="' + (4 / k).toFixed(2) + '"' + (n ? ' data-n="' + n + '"' : '') + '>' + esc(t) + '</text>';
+            out += '<text class="nk-lab' + (it && it.target === c ? ' of-tgt' : '') + '" data-l="' + c + '" x="' + mx.toFixed(1) + '" y="' + my.toFixed(1) + '" font-size="' + (fs / k).toFixed(2) + '" stroke-width="' + (4 / k).toFixed(2) + '"' + (n ? ' data-n="' + n + '"' : '') + '>' + esc(t) + '</text>';
             return;
           }
         }

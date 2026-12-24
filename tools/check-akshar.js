@@ -419,27 +419,37 @@ check('fits', 'every level asked, answered and missed at four sizes: no scroll, 
     ak.querySelectorAll('button,canvas').forEach(el => { const b = el.getBoundingClientRect(); if (!b.width) return;
       if (b.left < -6 || b.right > innerWidth + 6) out.push('off the side: ' + el.className);
       if (el.tagName === 'BUTTON' && (b.height < 43.5 || b.width < 43.5)) out.push('small: ' + el.className + ' ' + Math.round(b.width) + '×' + Math.round(b.height)); });
+    /* a letter's line box stays on its block, so what is behind the letter is the block; and the hint's hand, between the blocks, covers no letter */
+    const txt = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }, hand = ak.querySelector('.ak-hand'), at = hand && /translate\(([-\d.]+)px, ?([-\d.]+)px/.exec(hand.style.transform), H = at && { left: a.left + +at[1], top: a.top + +at[2], right: a.left + +at[1] + hand.offsetWidth, bottom: a.top + +at[2] + hand.offsetHeight };   /* where it comes to rest, not where its little move is holding it */
+    ak.querySelectorAll('.ak-tile .ak-t').forEach(e => { const t = txt(e), b = e.parentNode.getBoundingClientRect(); if (!t.width || !b.width || held) return;
+      if (Math.max(b.top - t.top, t.bottom - b.bottom) > t.height * 0.09) out.push('the letter ' + e.textContent + ' runs off its block');
+      if (H && Math.min(H.right, t.right) - Math.max(H.left, t.left) > 4 && Math.min(H.bottom, t.bottom - t.height * 0.2) - Math.max(H.top, t.top + t.height * 0.2) > 4) out.push('the hand covers ' + e.textContent); });
     if (held) { const ok = [...ak.querySelectorAll('.ak-tile.ok, .ak-show .good')]; if (!ok.length && !ak.querySelector('#tGuide')) out.push('nothing is marked right');
-      ok.forEach(e => { if (e.getBoundingClientRect().bottom > top + 1) out.push('the right answer is ' + Math.round(e.getBoundingClientRect().bottom - top) + 'px under the sheet'); }); }
+      /* a letter's own box is its line, far taller than its ink: the ink is fitted to the block it stands in, so it is that block that is measured */
+      ok.forEach(e => { const y = (e.matches('[data-ak-text]') ? e.parentNode : e).getBoundingClientRect().bottom; if (y > top + 1) out.push('the right answer is ' + Math.round(y - top) + 'px under the sheet'); }); }
+    const m = ak.querySelector('.ak-mouse').getBoundingClientRect(), g = held && ak.querySelector('.ak-show [data-ak-text].good'); if (g && m.width) { const t = txt(g), w = Math.min(m.right, t.right) - Math.max(m.left, t.left), h = Math.min(m.bottom, t.bottom - t.height * 0.25) - Math.max(m.top, t.top + t.height * 0.2);
+      if (w > m.width * 0.25 && h > m.height * 0.25) out.push('the mouse stands on the right answer ' + g.textContent); }
     return out;
   }, held);
+  let hands = 0;
   for (const [w, h] of [[360, 640], [390, 844], [820, 1180], [1280, 800]]) {
     await p.setViewportSize({ width: w, height: h });
     for (const [L, pk] of [[1, 'hi'], [2, 'ta'], [3, 'bn'], [3, 'ur'], [4, 'hi'], [5, 'hi'], [5, 'te']]) {
       const at = `${w}×${h} L${L} ${pk}`;
       /* played through the real host, so the frame, its bar and the sheet are the child's own */
-      await p.evaluate(([L, pk]) => { const S = window.BI.S; S.gset = { akshar: { lang: pk } }; S.lvl = Object.assign(S.lvl || {}, { akshar: L }); window.BI.go('play'); }, [L, pk]);
+      await p.evaluate(([L, pk]) => { const S = window.BI.S; S.lvlok = {}; S.gset = { akshar: { lang: pk } }; S.lvl = Object.assign(S.lvl || {}, { akshar: L }); window.BI.go('play'); }, [L, pk]);
       await p.evaluate(() => window.BI.go('game', 'akshar')); await p.waitForSelector('[data-gmh="start"]'); await p.click('[data-gmh="start"]'); await p.evaluate(() => { window.__done = null; }); await start(p);
-      let r = await look(); if (r.length) throw new Error(at + ' asked: ' + r.slice(0, 3).join(' · '));
+      let r = await look(); if (await p.$('.ak-hand')) hands++; if (r.length) throw new Error(at + ' asked: ' + r.slice(0, 3).join(' · '));
       const odd = (await item(p)).kind === 'odd';
-      if ((await answer(p, true)) !== 'right') throw new Error(at + ': a right answer was not taken'); await p.waitForTimeout(120);
+      if ((await answer(p, true)) !== 'right') throw new Error(at + ': a right answer was not taken'); await p.waitForSelector('.ak-slate .ak-after', { timeout: 2000 }); await p.waitForTimeout(60);
       r = await look(); if (r.length) throw new Error(at + ' answered: ' + r.slice(0, 3).join(' · '));
       const px = await p.evaluate(() => { const e = document.querySelector('.ak-show [data-ak-text]'); return e ? parseFloat(getComputedStyle(e).fontSize) : 0; });
       if (L !== 3 && L !== 5 && !(px >= (odd ? 90 : 120))) throw new Error(at + `: the letter is ${Math.round(px)}px on the slate`);
-      await onward(p); await start(p); await answer(p, false); await p.waitForTimeout(350);
+      await onward(p); await start(p); await answer(p, false); await p.waitForTimeout(750);
       r = await look(true); if (r.length) throw new Error(at + ' missed: ' + r.slice(0, 3).join(' · '));
     }
   }
+  if (!hands) throw new Error('the hand that shows the move was never on the board');
 });
 
 check('pictures', 'every picture is of a word the packs teach, and every file is there', async ({ p }) => {

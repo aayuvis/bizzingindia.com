@@ -60,6 +60,8 @@
     '.ak-hear.on svg{animation:ak-say .5s ease-out 2}',
     /* the big shaped display: ONE text node, its lang on the same element */
     '.ak-show{position:relative;flex:1 1 0;min-width:0;min-height:0;display:grid;place-items:center;border-radius:18px}',
+    '.ak-sgn{display:inline-block;margin:0 .35em 0 .1em}',   /* a sign on its own hangs over its width: the next word stands clear */
+    '.ak.held .ak-ask+.ak-show:not(.two):not(.join){margin-right:var(--mr,0)}',   /* the answer stands beside the mouse, never behind it */
     '.ak-show.two{grid-template-columns:repeat(2,minmax(0,1fr))}.ak-show.join{grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr)}',
     '.ak-show.two>span,.ak-show.join>span{position:relative;width:100%;height:100%;min-width:0;min-height:0}',
     '.ak-glyph,.ak-word,.ak-t{position:absolute;left:50%;top:50%;display:block;white-space:nowrap;font-weight:700;transform:translate(-50%,-50%);pointer-events:none}',   /* its line box is far taller than its ink: it must never take a neighbour's tap */
@@ -489,6 +491,8 @@
     function $(s) { return root.querySelector(s); }
     function all(s) { return [].slice.call(root.querySelectorAll(s)); }
     function rel(el) { var a = el.getBoundingClientRect(), b = root.getBoundingClientRect(); return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height }; }
+    /* where a thing is laid out, whatever an animation is doing with it: blocks pop in, and fly to the slate */
+    function laid(el) { var x = 0, y = 0, e = el; while (e && e !== root) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return { x: x, y: y, w: el.offsetWidth, h: el.offsetHeight }; }
     function anim(el, frames, ms, cb, ease) {
       if (still || !el || !el.animate) { if (cb) cb(); return null; }
       var a = el.animate(frames, { duration: ms, easing: ease || 'cubic-bezier(.3,.7,.3,1)', fill: 'both' }), did = false, t = token;
@@ -513,8 +517,10 @@
       var m = cv.measureText(txt), a = m.actualBoundingBoxAscent || 70, d = m.actualBoundingBoxDescent || 10, l = m.actualBoundingBoxLeft || 0, w = m.actualBoundingBoxRight || m.width;
       /* the box as it is laid out, not as an animation is holding it */
       size = Math.max(16, Math.min(cap, 100 * box.offsetWidth * fw / Math.max(1, l + w), 100 * box.offsetHeight * fh / Math.max(1, a + d)));
-      el.style.fontSize = size.toFixed(1) + 'px';
       var A = m.fontBoundingBoxAscent, B = m.fontBoundingBoxDescent;
+      /* on a block the line box, which is taller than the ink, stays on the block too: what is behind the letter is the block */
+      if (A != null && el.classList.contains('ak-t')) size = Math.max(16, Math.min(size, 50 * box.offsetHeight / ((A + B) * 0.45 + Math.abs((A - B) / 2 + (d - a) / 2))));
+      el.style.fontSize = size.toFixed(1) + 'px';
       if (A != null) el.style.transform = 'translate(-50%,-50%) translate(' + ((m.width / 2 - (w - l) / 2) * size / 100).toFixed(1) + 'px,' + (-((A - B) / 2 + (d - a) / 2) * size / 100).toFixed(1) + 'px)';
     }
     var SHARE = { hear: 0.62, pair: 0.62, matra: 0.4, word: 0.42, join: 0.46, odd: 0.76, trace: 0.13 }, WIDE = { hear: 0.5, pair: 0.54, matra: 0.42, word: 0.46, join: 0.48, odd: 0.6, trace: 0.3 };
@@ -525,7 +531,7 @@
     }
     function layout(r) {
       room = r || room; if (!root || !room) return;
-      var held = room.sheet > 0, H = Math.max(180, room.h), Wd = room.w, kind = it ? it.kind : '';   /* room.h has already left the sheet out */
+      var held = room.sheet > 0, H = Math.max(180, room.h - (held ? 12 : 0)), Wd = room.w, kind = it ? it.kind : '';   /* room.h has already left the sheet out */
       var wide = Wd >= 560 && Wd / (H + room.sheet) > 1.02, full = S.phase === 'right', bare = held && !wide && /^(hear|pair|odd|join)$/.test(kind);
       root.classList.toggle('wide', wide); root.classList.toggle('full', full); root.classList.toggle('bare', bare); root.classList.toggle('duo', kind === 'odd' || kind === 'pair'); root.classList.toggle('held', held);
       root.style.height = H + 'px';
@@ -656,12 +662,25 @@
       if (k || ok || opts.scope || it.kind === 'trace') return;
       var h = D.createElement('span'), a = rel(tilesEl), b = rel(slate), drag = /^(matra|word)$/.test(it.kind); h.className = 'ak-hand'; h.setAttribute('aria-hidden', 'true'); h.innerHTML = HAND; root.appendChild(h);
       var x0 = a.x + a.w / 2 - 20, y0 = a.y + a.h / 2 - 10, x1 = drag ? b.x + b.w / 2 : x0, y1 = drag ? b.y + b.h * 0.62 : y0;
+      /* between the blocks, so that it names none of them, and where it covers no letter */
+      var ls = [].map.call(tilesEl.querySelectorAll('.ak-t'), function (e) { var b = e.parentNode, q = laid(b); return { x: q.x + (b.offsetWidth - e.offsetWidth) / 2, w: e.offsetWidth, y: q.y - b.offsetHeight * 0.1, h: b.offsetHeight * 1.2 }; }), best = 1e9;
+      [58, 42].some(function (z) {
+        return [0.5, 0.8, 0.9, 0.333, 0.667, 0.2, 0.1].some(function (fx) {
+          return [0.5, 0.333, 0.667].some(function (fy) {
+            var x = a.x + a.w * fx - z / 2 + (z > 50 ? 9 : 0), y = a.y + a.h * fy - z * 0.2, over = 0;
+            ls.forEach(function (q) { over += Math.max(0, Math.min(x + z, q.x + q.w) - Math.max(x, q.x)) * Math.max(0, Math.min(y + z, q.y + q.h * 0.8) - Math.max(y, q.y + q.h * 0.2)); });
+            if (over < best - 1) { best = over; x0 = x; y0 = y; h.style.width = h.style.height = z + 'px'; }
+            return over < 1;
+          });
+        });
+      });
+      if (!drag) { x1 = x0; y1 = y0; }
       h.style.transform = 'translate(' + x0 + 'px,' + y0 + 'px)';
       var gone = function () { if (h.parentNode) h.remove(); };
       if (still) { on(root, 'pointerdown', gone); on(D, 'keydown', gone); wait(2600, gone); return; }
       wait(700, function () {
         var f = function (x, y, s, o) { return { transform: 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')', opacity: o }; };
-        anim(h, drag ? [f(x0, y0 + 24, 1, 0), f(x0, y0, 1, 1), f(x0, y0, 0.84, 1), f(x1, y1, 0.84, 1), f(x1, y1, 1, 1), f(x1, y1 - 8, 1, 0)] : [f(x0, y0 + 24, 1, 0), f(x0, y0, 1, 1), f(x0, y0, 0.8, 1), f(x0, y0, 1, 1), f(x0, y0, 0.8, 1), f(x0, y0 + 8, 1, 0)], 1900, gone, 'ease-in-out');
+        anim(h, drag ? [f(x0, y0 + 10, 1, 0), f(x0, y0, 1, 1), f(x0, y0, 0.84, 1), f(x1, y1, 0.84, 1), f(x1, y1, 1, 1), f(x1, y1 - 8, 1, 0)] : [f(x0, y0 + 10, 1, 0), f(x0, y0, 1, 1), f(x0, y0, 0.8, 1), f(x0, y0, 1, 1), f(x0, y0, 0.8, 1), f(x0, y0 + 8, 1, 0)], 1900, gone, 'ease-in-out');
       });
       h.style.opacity = 0; on(root, 'pointerdown', gone); on(D, 'keydown', gone);
     }
@@ -736,7 +755,7 @@
       ST.miss({ answerHTML: x.ans, teachHTML: x.teach, src: unchecked() ? uncheckedLine() : '' }, next);
       wait(380, function () { say(x.a, x.s, P); });
       if (el && !still) {
-        var a = rel(el), m = mouse.offsetWidth; run(Math.min(a.x + a.w - m * 0.55, root.offsetWidth - m + 4), a.y + Math.max(0, a.h - m) * 0.5, 'eat');
+        var a = laid(el), m = mouse.offsetWidth; run(Math.min(a.x + a.w - m * 0.55, root.offsetWidth - m + 4), a.y + Math.max(0, a.h - m) * 0.5, 'eat');
         [[0.97, 0.3, 0.3], [0.94, 0.62, 0.26], [0.74, 0.04, 0.26]].forEach(function (q, i) {
           wait(260 + i * 150, function () { var b = D.createElement('i'), s = Math.min(a.w, a.h) * q[2] * 1.1; b.className = 'ak-bite'; b.style.cssText = '--b:' + s + 'px;left:' + (a.w * q[0] - s / 2) + 'px;top:' + (a.h * q[1] - s / 2) + 'px'; el.appendChild(b); });
         });
@@ -787,7 +806,7 @@
           if (ok) { el.classList.add('used'); say(it.audio, it.syll, P); if (still) return win(null); wait(420, function () { win(null); }); return; }
           S.phase = 'ask';
           var s = scriptOf(P), made_ = W.IND_BHASHA.syllableRoman ? W.IND_BHASHA.syllableRoman(s, it.cons, m.vowel) : it.cons.r + m.vowel;
-          lose({ ans: textEl(P, it.syll, ''), teach: textEl(P, it.cons.char, '') + ' with ' + textEl(P, '◌' + it.target.sign, '') + ' says ' + esc(it.roman) + '. You made ' + textEl(P, it.cons.char + m.sign, '') + ', ' + esc(made_) + '.', a: it.audio, s: it.syll }, el);
+          lose({ ans: textEl(P, it.syll, ''), teach: textEl(P, it.cons.char, '') + ' with ' + textEl(P, '◌' + it.target.sign, 'ak-sgn') + ' says ' + esc(it.roman) + '. You made ' + textEl(P, it.cons.char + m.sign, '') + ', ' + esc(made_) + '.', a: it.audio, s: it.syll }, el);
         }, from);
         return;
       }

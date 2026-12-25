@@ -40,5 +40,17 @@ for (const f of fs.readdirSync(DIR)) {
     bad += lines.length;
   }
 }
+/* TWO HELPERS WITH ONE NAME. JavaScript keeps the second and says nothing. On 25 Dec 2026 a new `later(age)` in nagar.js
+   took the place of the game's own timer, `later(f, ms)`: the first season never finished turning, and the short game stood still for
+   every child until it was found. So every scope of every script is read, by Node's own parser, and a name may be a function once. */
+{
+  const twice = require('child_process').spawnSync(process.execPath, ['--expose-internals', '-e', `
+    const A = require('internal/deps/acorn/acorn/dist/acorn'), fs = require('fs'), out = [];
+    const walk = (n, f) => { if (!n || typeof n !== 'object') return; if (Array.isArray(n)) return n.forEach(x => walk(x, f)); if (typeof n.type === 'string' && (n.type === 'Program' || n.type === 'BlockStatement' || n.type === 'StaticBlock')) { const seen = {}; n.body.forEach(b => { if (b.type === 'FunctionDeclaration') { const k = '$' + b.id.name; if (seen[k]) out.push(f + ': ' + b.id.name + '() is written twice in one scope, lines ' + seen[k] + ' and ' + b.loc.start.line); seen[k] = b.loc.start.line; } }); } for (const k in n) if (k !== 'loc') walk(n[k], f); };
+    let read = 0; for (const f of process.argv.slice(1)) { const s = fs.readFileSync(f, 'utf8'), n = f.split('/').pop(); let t; try { t = A.parse(s, { ecmaVersion: 'latest', sourceType: 'script', locations: true }); } catch (e) { try { t = A.parse(s, { ecmaVersion: 'latest', sourceType: 'module', locations: true }); } catch (x) { out.push(n + ': cannot be read: ' + x.message); continue; } } read++; walk(t, n); }
+    console.log(JSON.stringify({ read, out }));`, ...fs.readdirSync(DIR).filter(f => /\.js$/.test(f) && !/^data-/.test(f)).map(f => path.join(DIR, f))], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  let r = null; try { r = JSON.parse(twice.stdout); } catch (e) { /* said below */ }
+  if (!r || r.read < 40) { console.log('FAIL  the scripts could not be read for names used twice: ' + String(twice.stderr).slice(0, 200)); bad++; } else r.out.forEach(x => { console.log('FAIL  ' + x); bad++; });
+}
 console.log(bad ? '\n' + bad + ' occurrences to fix' : 'ALL GREEN  (' + files + ' files, none of the quiet-failure properties)');
 process.exit(bad ? 1 : 0);

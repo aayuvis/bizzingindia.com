@@ -844,6 +844,7 @@
         queue.splice(at, 0, r);
       }
       missed = false; it = queue.shift() || null; lock = false;
+      if (walkJob) { walkJob.off = 1; walkJob = null; if (ele) ele.classList.remove('walk'); }   /* a quick Aage: the elephant must not walk on into the next question, and stand on a state the child has to tap */
       if (!it) { lastLook(); return; }
       setView(it.kind === 'does' ? 'does' : it.kind === 'home' ? 'india' : it.kind === 'moon' || it.kind === 'turn' ? 'moon' : 'wheel');
       board.classList.remove('move'); drawAsk(); measure();

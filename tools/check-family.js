@@ -51,8 +51,10 @@ function serve() {
 const DESK = { width: 1280, height: 860 }, PHONE = { width: 390, height: 844 };
 const CHECKS = [];
 const check = (id, what, fn, o) => CHECKS.push(Object.assign({ id, what, fn }, o || {}));
-const tap = async (p, sel) => { await p.evaluate(s => { const e = document.querySelector(s); if (!e) throw new Error('no ' + s); e.click(); }, sel); await p.waitForTimeout(350); };
+const tap = async (p, sel) => { await p.waitForSelector(sel, { state: 'attached', timeout: 15000 }).catch(() => {}); await p.evaluate(s => { const e = document.querySelector(s); if (!e) throw new Error('no ' + s); e.click(); }, sel); await p.waitForTimeout(350); };
 const S = p => p.evaluate(() => window.BI.S);
+/* the page has reloaded and it is this child's: waited for, never guessed at with a pause */
+const playing = (p, name) => p.waitForFunction(n => !!(window.BI && window.BI.S && window.IND_STORE) && window.BI.S.name === n, name, { timeout: 20000 }).catch(() => { throw new Error('the page never came back as ' + name + '\'s'); });
 
 check('topbar', 'one shell, India\'s own (docs/33): five tabs, a rail on a desk and a bar under the thumb on a phone; the corner; the way back to the Hive on Me; nothing wider than a phone; a drill has the whole screen', async ({ p }) => {
   for (const vp of [DESK, PHONE]) {
@@ -106,6 +108,7 @@ check('household', 'two children never mix, switching back finds the first as le
   await p.fill('#nm', a0.name); await tap(p, '[data-act="obnext"]');
   if (!(await p.$('#nm'))) throw new Error('a second child called ' + a0.name + ' was let through');
   await skipOnboarding(p, { name: 'Ravi' });
+  await playing(p, 'Ravi');
   const b = await p.evaluate(() => ({ name: window.BI.S.name, read: Object.keys(window.BI.S.read).length, lit: Object.keys(window.BI.S.lit).length,
     coins: window.BI.coins(), sab: window.IND_STORE.kidGet('india.sabhyata.v2'), kids: window.IND_STORE.kids().length,
     house: JSON.parse(localStorage.getItem('bi_house')) }));
@@ -115,14 +118,14 @@ check('household', 'two children never mix, switching back finds the first as le
   await p.evaluate(() => { window.BI.S.read['ravi-only'] = true; window.BI.Store.saveProfile(window.BI.S); });
   await tap(p, '[data-bz=kid]');
   await p.evaluate(() => [...document.querySelectorAll('#kidmenu [data-act="switchkid"]')].find(b => /Asha/.test(b.textContent)).click());
-  await p.waitForLoadState('networkidle'); await p.waitForTimeout(700);
+  await playing(p, a0.name); await p.waitForLoadState('networkidle'); await p.waitForTimeout(300);
   const a1 = await p.evaluate(() => ({ name: window.BI.S.name, read: Object.keys(window.BI.S.read).length, coins: window.BI.coins(),
     ravi: !!window.BI.S.read['ravi-only'], sab: JSON.parse(window.IND_STORE.kidGet('india.sabhyata.v2') || 'null') }));
   if (a1.name !== a0.name || a1.read !== a0.read || a1.coins !== a0.coins || a1.ravi || !a1.sab || a1.sab.mark !== 'asha')
     throw new Error('switching back did not find the first child as left: ' + JSON.stringify({ a0, a1 }));
   /* removing Ravi leaves Asha whole */
   await p.evaluate(() => { window.IND_STORE.removeKid('k2'); });
-  await p.goto(base, { waitUntil: 'networkidle' }); await p.waitForTimeout(500);
+  await p.goto(base, { waitUntil: 'networkidle' }); await playing(p, a0.name);
   const a2 = await p.evaluate(() => ({ name: window.BI.S.name, read: Object.keys(window.BI.S.read).length, kids: window.IND_STORE.kids().length,
     left: Object.keys(localStorage).filter(k => /\.k2$/.test(k)) }));
   if (a2.name !== a0.name || a2.read !== a0.read || a2.kids !== 1 || a2.left.length)

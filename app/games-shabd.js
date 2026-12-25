@@ -590,8 +590,8 @@
 
   /* `n` wrong cards for one word: its own kind first (a food among foods), no two alike in meaning or in picture */
   function others(t, lex, n, x) {
-    var heads = {}, pics = {}, out = [], first = {}, tp = picOf(t), q, bag;
-    heads[glossHead(t)] = 1; if (tp) pics[tp.key] = 1; first[clustersOf(t.word)[0]] = 1;
+    var heads = {}, pics = {}, out = [], first = {}, said = {}, tp = picOf(t), q, bag;   /* `said`: Kannada's two annas, the brother and the rice, are never on one board */
+    said[t.roman] = 1; heads[glossHead(t)] = 1; if (tp) pics[tp.key] = 1; first[clustersOf(t.word)[0]] = 1;
     bag = shuffle(lex.filter(function (c1) { return c1.theme === t.theme; })).concat(shuffle(lex.filter(function (c1) { return c1.theme !== t.theme; })));
     if (x.alike) {   /* words that look like it: a shared first letter, a shared letter, the same length */
       var tc = clustersOf(t.word);
@@ -601,8 +601,8 @@
     [1, 0].forEach(function (strict) {
       for (var i = 0; i < bag.length && out.length < n; i++) {
         q = bag[i]; var p1 = picOf(q), h = glossHead(q), f = clustersOf(q.word)[0];
-        if (q.word === t.word || q.roman === t.roman || heads[h] || (x.pic && !p1) || (p1 && pics[p1.key]) || (strict && x.clear && first[f]) || (x.not && x.not(q))) continue;
-        heads[h] = 1; if (p1) pics[p1.key] = 1; first[f] = 1; out.push(q);
+        if (q.word === t.word || said[q.roman] || heads[h] || (x.pic && !p1) || (p1 && pics[p1.key]) || (strict && x.clear && first[f]) || (x.not && x.not(q))) continue;
+        said[q.roman] = 1; heads[h] = 1; if (p1) pics[p1.key] = 1; first[f] = 1; out.push(q);
       }
     });
     return out.length === n ? out : null;
@@ -625,7 +625,7 @@
     var lex = rowsOf(pack), fam = x.kind === 'parivaar', pre = !!x.pre, met = metMap(), now = Date.now(), pid = pack.id;
     if (fam) lex = lex.filter(personOf);
     if (lex.length < 8) return null;
-    var plan = (fam ? FPLAN : PLAN)[level], used = {}, heads = {}, pics = {}, steps = [], againN = 0, dueN = 0;
+    var plan = (fam ? FPLAN : PLAN)[level], used = {}, heads = {}, pics = {}, said = {}, steps = [], againN = 0, dueN = 0;
     var again = {}, due = {};
     (x.again || []).forEach(function (id) { if (String(id).indexOf(pid + ':') === 0) again[String(id).slice(pid.length + 1)] = 1; });
     dueWords(pack, lex, now).forEach(function (w) { due[w.word] = 1; });
@@ -644,8 +644,8 @@
           .sort(function (a, b) { return rank(a) - rank(b); })
           .forEach(function (q) {
             var h = fam ? q.w.word : glossHead(q.w), pk = q.pic && q.pic.key;
-            if (got.length >= n || used[q.w.word] || heads[h] || (pk && pics[pk])) return;
-            used[q.w.word] = 1; heads[h] = 1; if (pk) pics[pk] = 1;
+            if (got.length >= n || used[q.w.word] || heads[h] || said[q.w.roman] || (pk && pics[pk])) return;
+            used[q.w.word] = 1; heads[h] = 1; said[q.w.roman] = 1; if (pk) pics[pk] = 1;
             if (again[q.w.word]) againN++; else if (due[q.w.word]) dueN++;
             got.push(q);
           });
@@ -662,7 +662,7 @@
       if (way === 'jodi') {
         list = take(n, wordy ? any : pictured);
         if (list.length < 3) return;
-        var ps = !wordy && list.every(picOf), left = lex.filter(function (q) { return !used[q.word] && !heads[glossHead(q)]; });
+        var ps = !wordy && list.every(picOf), left = lex.filter(function (q) { return !used[q.word] && !heads[glossHead(q)] && !said[q.roman]; });
         var d = shuffle(left).filter(function (q) { var p1 = picOf(q); return ps ? p1 && !pics[p1.key] : gloss(q).length < 26; })[0];
         steps.push({ way: 'jodi', items: list, pics: ps, extra: d || null, quiet: wordy });
         return;

@@ -354,6 +354,8 @@ check('map', 'L2’s map is map-data.js’s, byte for byte, and no boundary chan
     const w = await want(p), look = async () => { const s = await snap(); looked++; if (s.bad.length) throw new Error('not map-data.js’s, or not still: ' + s.bad.slice(0, 4)); if (s.n !== s.all) throw new Error(s.n + ' of ' + s.all + ' states drawn'); if (!first) first = s.rows; else s.rows.forEach((r, k) => { if (r !== first[k]) throw new Error('a boundary changed: ' + first[k] + ' → ' + r); }); };
     if (w && w.k === 'home') { await look(); await p.keyboard.press('ArrowDown'); await look(); await answer(p, i % 2 === 0); await look(); await p.waitForTimeout(250); await look(); } else await answer(p, true);
     await aage(p); await p.waitForTimeout(60);
+    /* a quick Aage after a miss: the elephant is back in the sea and stays there. It used to walk on into the next question and stand on a state, and a tap there was taken as a tap on the elephant */
+    const next = await want(p); if (w && w.k === 'home' && next && next.k === 'home') { await p.waitForTimeout(500); const at = await p.evaluate(() => { const m = new DOMMatrix(document.querySelector('.pc-map .pc-ele, .pc-ele').style.transform), b = document.querySelector('.pc-board, .pc-india').getBoundingClientRect(); return [m.e, m.f, b.width, b.height]; }); if (at[0] > at[2] * .3) throw new Error('the elephant walked on into the next question: ' + at.map(Math.round)); }
   }
   if (looked < 12) throw new Error('looked only ' + looked + ' times');
 });

@@ -480,6 +480,7 @@ check('rounds', 'Shabd: nine languages, five levels, both kinds of word, two age
       const ws = R.words.map(w => w.word), last = R.steps[R.steps.length - 1], fam = kind === 'parivaar';
       items += ws.length;
       if (ws.length < 8 || ws.length > 12 || new Set(ws).size !== ws.length) bad(who, 'met ' + ws.join(' '));
+      if (new Set(R.words.map(w => w.roman)).size !== ws.length) bad(who, 'two words of the round are said alike: ' + R.words.map(w => w.roman).join(' / '));
       if (!fam && new Set(R.words.map(w => head(w.en))).size !== ws.length) bad(who, 'two words of the round mean the same: ' + R.words.map(w => w.en).join(' / '));
       if (!/^all/.test(last.way) || last.items.length !== ws.length) bad(who, 'no last board with every word on it');
       if (pre && !fam && R.words.some(w => !S.pic(w))) bad(who, 'a word with no picture: ' + R.words.find(w => !S.pic(w)).en);
@@ -507,6 +508,10 @@ check('rounds', 'Shabd: nine languages, five levels, both kinds of word, two age
         }
       });
     }
+    /* two words said alike are never on one board. Kannada has two annas, a brother and cooked rice; in the whole pack they meet once in a few hundred rounds, so they are dealt here from a pack of twenty */
+    { const K = window.IND_PACKS.kn, an = K.lexicon.filter(w => w.roman === 'anna'), few = Object.assign({}, K, { lexicon: an.concat(K.lexicon.filter(w => w.roman !== 'anna').slice(0, 18)) }); let met = 0; if (an.length !== 2) bad('kn', 'the two annas have gone from the pack, and this looks at nothing');
+      for (let level = 1; level <= 5; level++) for (let k = 0; k < 30; k++) { const R = S.round(few, level, { kind: 'words' }); if (!R) continue; const two = L => L && L.filter(w => w && w.roman === 'anna').length > 1; if (R.words.some(w => w.roman === 'anna')) met++; if (two(R.words) || R.steps.some(s => two(s.opts) || two(s.items) || two((s.items || []).concat(s.extra || [])))) { bad(`kn twenty L${level}`, 'both annas on one board'); break; } }
+      if (!met) bad('kn', 'neither anna was ever dealt'); }
     return { out, n, items, ways: Object.keys(seen).sort().join(' ') };
   }, PACKS);
   if (r.out.length) throw new Error(r.out.join(' · '));

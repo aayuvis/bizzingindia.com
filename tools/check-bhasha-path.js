@@ -154,6 +154,7 @@ async function openPack(browser, port, w, h) {
   await skipOnboarding(p);
   await p.evaluate(() => { location.hash = '#/bhasha'; });
   await p.waitForTimeout(500);
+  await p.waitForSelector('[data-act="pack"][data-id="hi"]', { timeout: 20000 });   /* the shelf itself, not a pause and a hope: CI's computer is slower than ours */
   await p.evaluate(() => [...document.querySelectorAll('[data-act="pack"]')]
     .find(e => e.getAttribute('data-id') === 'hi').click());
   await p.waitForTimeout(800);
@@ -209,6 +210,7 @@ check('advances', 'finishing a lesson moves the next-lesson card on', async ({ b
   await p.waitForTimeout(600);
   await p.evaluate(() => { location.hash = '#/bhasha'; });
   await p.waitForTimeout(400);
+  await p.waitForSelector('[data-act="pack"][data-id="hi"]', { timeout: 20000 });   /* the shelf itself, not a pause and a hope: CI's computer is slower than ours */
   await p.evaluate(() => [...document.querySelectorAll('[data-act="pack"]')]
     .find(e => e.getAttribute('data-id') === 'hi').click());
   await p.waitForTimeout(700);

@@ -55,10 +55,11 @@ through all of it on the same street.
 | `nagar-gate.js` | the rules of the stand at the gate, age one. Runs in Node |
 | `nagar-stand.js` | its screen, pictures `art/nagar/n1/` |
 | `nagar-stand4.js` | the night of the lake, age four. Its rules run in Node |
+| `nagar-herd.js`, `nagar-stand5.js` | the herd in the rice, age five: the rules (run in Node), and the screen. The one that is live |
 | `nagar-song.js`, `nagar-stand6.js` | Khusrau's song, age six: the rules (run in Node), and the screen |
 | `nagar-lights.js`, `nagar-stand8.js` | Shivaji's lights, age eight: the same two |
 | `nagar-wells.js`, `nagar-stand9.js` | Ahilyabai's wells, age nine: the same two |
-| `tools/lib/nagar-own.js` | the checks of the battles from age six on: one entry a battle, and the door, link and pages tested the same way for all |
+| `tools/lib/nagar-own.js` | the checks of the battles from age five on (three and eight are in `check-nagar.js`): one entry a battle, and the door, link and pages tested the same way for all |
 | `nagar.js` | the screens, the order of things, the save (`india.nagar.v1`) |
 | `nagar-art.js`, `art/nagar/` | rendered pictures and their anchors, `t/` for the shelf, `n4/` for age four. Generated: do not edit |
 
@@ -160,6 +161,23 @@ what Seleucus needs (something that stops horses) and what is worth asking for. 
 the long game; everybody else meets the night watch there. `check-nagar line` plays the days; `check-nagar play` holds the door, plays it by touch and by keys, and holds
 the page to its word: what it says will happen is what happens. `check-sabhyata march` opens the door for itself and meets it in the long game.
 
+## Age five: the herd in the rice
+
+Rules `nagar-herd.js` (plays in Node), screen `nagar-stand5.js`, words `STANDS[5]`, pictures `art/nagar/n5/`.
+
+**The story.** Rudrama Devi ruled the Kakatiya kingdom from Orugallu (Warangal) from about 1263 to 1289; her father, who had no son, chose her, and she ruled under a king's name,
+Rudra-deva Maharaja. People there built lakes, called tanks, to water their fields; Ramappa Lake (1213) still does. That is sourced. Whether she led her army in person is doubted, and the page
+says so. The elephants, the drummers and the five evenings are ours, and the last page also says that a wild elephant is dangerous and must never be approached.
+
+**What a child does.** The one battle that is live: a finger on the field, or an arrow held down, and her horse goes there. **A herd runs straight away from her horse**, so the child has to get
+behind it with the way home in front. A dashed ring round a herd is how near is near enough, a gold arrow is the way they would run now, white dots are the rice they are walking to, and a ring
+round a lamp is how much of that field is left. It can be stopped at any moment. New each evening: open ground; a way home in the corner; a mother with a calf, who turns on the horse if it comes
+too close; two herds, the second still among the trees; two herds that want to meet, and are then one ride but slower and much braver. Once in the battle the drummers stand where they are put, and
+nothing passes them. A herd still out when it is dark eats two fields.
+
+**How hard it is.** Riding where the gold ring says keeps nine fields; a finger that knows where to go but is a third of a second late keeps about seven and a half; one that taps every two seconds, under
+one; running after them, none. The same riding always ends the same way: equal steps, nothing random.
+
 ## Age six: Khusrau's song
 
 Rules `nagar-song.js` (plays in Node), screen `nagar-stand6.js`, words `STANDS[6]`, pictures `art/nagar/n6/`, maps from `tools/find-song.js`.
@@ -217,7 +235,7 @@ time, keeps one; wells anywhere, none.
 ## The battles, each with a link
 
 Owner, 25 Dec 2026: "give me the link to play battle 1 then 2 then 3". **Battles** on Sabhyata's first page lists every one whose door is open, and each has an
-address of its own: `#/game/sabhyata|battle1`, `battle2`, `battle3`, `battle4`, `battle6`, `battle8`, `battle9` (the number is the age). Played from there a battle never uses up the one at the end of its age.
+address of its own: `#/game/sabhyata|battle1`, `battle2`, `battle3`, `battle4`, `battle5`, `battle6`, `battle8`, `battle9` (the number is the age). Played from there a battle never uses up the one at the end of its age.
 An address whose battle is not built, or whose door is shut, opens the list. `check-nagar play` types each address.
 
 ## The long game's cities are this city
@@ -263,8 +281,8 @@ A save already in its second age that never met the gate meets it first.
 | 2 | the seven days of rain (`nagar-stand2.js`) |
 | 3 | five hundred elephants (`nagar-stand3.js`) when its door is open; until then the watch |
 | 4 | the night of the lake (`nagar-stand4.js`) |
-| 6, 8, 9 | Khusrau's song, Shivaji's lights, Ahilyabai's wells, each when its door is open; until then the watch |
-| 5, 7, 10 to 13 | the night watch |
+| 5, 6, 8, 9 | the herd in the rice, Khusrau's song, Shivaji's lights, Ahilyabai's wells, each when its door is open; until then the watch |
+| 7, 10 to 13 | the night watch |
 | small ones | a hungry herd, or a few grey scouts |
 
 **The night watch (both games; rules `nagar-watch.js`, screen `nagar-night.js`).** Fought on the streets of the child's own city, drawn by the city's
@@ -276,7 +294,7 @@ again. Mithu helps once. A herd is the same page with drums, and nobody is hurt.
 What is kept pays stories (up to about a seventh of what the age asks); what is lost is relit, and a herd eats some grain. Nothing is ever lost for good.
 `check-nagar watch` plays eighteen cities; `check-nagar play` and `check-sabhyata march, march-fight` play it by touch and by keys.
 
-## The next nine battles (a design; 6, 8 and 9 are built)
+## The next nine battles (a design; 5, 6, 8 and 9 are built)
 
 Owner, 25 Dec 2026: "Think of other battles like this but make them more diverse in gameplay." So ages 5 to 13 do not get the three roads again.
 **No two battles ask for the same kind of thinking.** What they share is what worked in the stand at the gate: one rule a child can say in a sentence;
@@ -297,7 +315,7 @@ the field shows what will happen before it does; five rounds, one new thing each
 With the four that exist (put in their road · turn the water · read their next move · be in two places) that is thirteen battles and thirteen ways to think.
 
 **Tried as bare rules** (25 Dec 2026, no pictures): the lights, 1,296 ways to light the posts and on a good map one is right, while chance brings home
-under 2 ships of 6. The song and the wells were tried the same way and are built (above). The other six have not been tried.
+under 2 ships of 6. The song and the wells were tried the same way and are built (above). The herd was tried with riders of six kinds and is built too. The other five have not been tried.
 
 **What binds them.** All are Katha, our own story round a real person; none may say the person did this. No enemy is a people: in 6 and 8 it is the mist and
 grey ships with nobody aboard. The walk to Dandi (11) never lets anybody strike back. **Lakshmibai (10) waits for a historian before a child sees it.**
@@ -305,7 +323,7 @@ Before writing words, find a source for each of these or leave it out: that Sind
 in Delhi in 1303 (a scholar says his own books leave the siege out); elephants moving stone for the Hampi tank (reported of another dam).
 The engine count and causes of the 2019 crash differ between reports, so battle 13 uses only the changes ISRO's chairman named.
 
-**Order.** 8, 6 and 9 first, because their rules were tried (done, 25 Dec 2026); then 5, 7 and 13; then 12 and 11; 10 when a historian has read it.
+**Order.** 8, 6 and 9 first, because their rules were tried (done, 25 Dec 2026); then 5 (done), 7 and 13; then 12 and 11; 10 when a historian has read it.
 
 ## Pictures and models
 
@@ -315,8 +333,8 @@ this game → Who made the models* (`CREDITS`). CC BY asks for that; `check-naga
 ## Open
 
 - A historian for the building names and drawings; a character artist for faces.
-- A battle of their own, with a known hero, for ages five, seven and ten to thirteen (*The next nine battles*). Until then they have the night watch.
-- A historian for Khusrau's song (age six), Shivaji's lights (eight) and Ahilyabai's wells (nine). Their doors are shut to children until one signs, or the owner opens them.
+- A battle of their own, with a known hero, for ages seven and ten to thirteen (*The next nine battles*). Until then they have the night watch.
+- A historian for the herd in the rice (age five), Khusrau's song (six), Shivaji's lights (eight) and Ahilyabai's wells (nine). Their doors are shut to children until one signs, or the owner opens them.
 - A historian for five hundred elephants (age three). Its door is shut to children until one signs, or the owner opens it.
 - A reader of the Puranas for the seven days of rain. It is open to every child by the owner's decision, and says on its first and last page that nobody has checked it.
 - A historian for the night of the lake (below). It is open to every child by the owner's decision, and says on its first and last page that no

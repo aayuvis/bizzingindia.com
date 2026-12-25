@@ -1,4 +1,4 @@
-/* Sabhyata, age four: the night of the lake (docs/35 §9). Two places need the king in one night: raiders in the
+/* Sabhyata, age four: the night of the lake (docs/35). Two places need the king in one night: raiders in the
    mountain pass, and the wall of the lake torn open by the rain. Both pictures are alive and both are held at once.
    Nothing is random. The whole night is written up before the first watch, and what will happen is on each picture
    before the child says go. Changing place costs a watch on the road (the riders are quick). The king cannot be in

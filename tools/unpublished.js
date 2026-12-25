@@ -4,7 +4,7 @@
    "where can we reduce size?"), and the first thing to go is what nobody can ever download.
 
    TODAY: the long game's old city board. Since 25 Dec 2026 every city of Sabhyata is drawn by the
-   short game's painter (nagar-town.js, docs/35 §9), so the board's tiles (art/kit) and
+   short game's painter (nagar-town.js, docs/35), so the board's tiles (art/kit) and
    the painted plates (art/sabhyata/dio) are loaded by nobody — except the few single
    pictures other games name in full (a cow, a boat, a teacher). The rule reads the app itself: a
    picture is left off only when no script or page that IS published says its path, and nothing is

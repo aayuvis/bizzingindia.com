@@ -1,4 +1,4 @@
-/* Sabhyata, the long game's cities on the short game's ground (docs/35 §9; owner, 25 Dec 2026: "the cities should look
+/* Sabhyata, the long game's cities on the short game's ground (docs/35; owner, 25 Dec 2026: "the cities should look
    like the short game cities with fixed areas for buildings… cities can expand").
    One plan for all thirty-one cities: seven plots by seven, the middle one kept for the great work. A city opens as three
    by three and each growth opens one more row and one more column, on the side the child chooses. The same nine kinds of

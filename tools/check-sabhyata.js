@@ -449,7 +449,7 @@ check('nextdec', 'the next-decision jump finds what is waiting', async ({ p }) =
 
 /* ------------------------------------------- PHASE 2: placement and terrain */
 
-/* THE CITY IS THE SHORT GAME'S CITY (docs/35 §9): fixed plots round a middle kept for the great work, drawn on one
+/* THE CITY IS THE SHORT GAME'S CITY (docs/35): fixed plots round a middle kept for the great work, drawn on one
    canvas by nagar-town.js. So a check asks the rules for plots, and taps a plot where the painter says it is. */
 const twoSpots = async (p, cid) => p.evaluate(cid => {
   const L = window.__SABDO.plots(cid), next = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1, pair = [], far = [];
@@ -3394,7 +3394,7 @@ check('jumps', 'nothing a child presses throws the screen away: the map, the bar
   if (bad.length) throw new Error(bad.join('\n         '));
 });
 
-/* ------------------------------------------------ THE MARCH (docs/35 §10) ------------------------------------------------ */
+/* ------------------------------------------------ THE MARCH (docs/35) ------------------------------------------------ */
 /* Owner, 25 Dec 2026: "I ended the first age in the long game and there was no battle no build up nothing and I am deep into
    second age and no action. Getting boring". Three ages followed by Mithu, in every age band: something is on the road by the
    third year, it is seen coming on the map and on the bell for at least three years, and no age turns before its own battle. */

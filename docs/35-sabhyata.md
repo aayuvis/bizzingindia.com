@@ -91,6 +91,24 @@ Rules for any stand with a real person in it:
    became of them afterwards, because raiders and neighbours can be the same people.
 4. **The choice that wins is a kindness or a trust, never more force**, and it comes from the source itself.
 
+## Age two: the seven days of rain
+
+Rules `nagar-rain.js` (plays in Node), screen `nagar-stand2.js`, words `data-nagar.js` `STANDS[2]`, sound `sfx.js` `rain()`, pictures `art/nagar/n2/`.
+
+**The story.** The cowherds of Braj thank the hill that feeds them; it rains for seven days; Krishna holds the hill up on one hand and
+everybody comes in under it. Told from the inside, as 🪔 Katha, with the Vishnu Purana's own words (Wilson, 1840) where words are quoted.
+
+**What a child does.** Calls Krishna, once. He comes, and is never steered, scored, bought or drawn: he is where the light is. Then, each day, the
+child draws ditches with a finger and real water follows them, so that nine families and herds have a dry way to the hill. One new thing each
+day (a second stream, a fallen tree, the river rising, rocks, a bank that slips). Everybody already under the hill lends a hand, so the more
+who come in, the more can be dug. The rain is the trouble and nobody is the enemy: Indra is named only on the last page, where the Purana has the two embrace.
+
+**What cannot go wrong.** Nobody is ever lost: whoever is cut off is fetched in the night, wet and safe. A day can be begun again. The old herder will show a way.
+Nothing is random. When the rain stops everybody walks out first, and then the hill is put back.
+
+**Its door.** `needs_review: true` and no `open`: only a tester meets it, and a child meets the night watch there instead. `open: {to:'everyone', by:'owner', on, who}`
+opens it, says so on its first and last page, and is never a sign-off. `check-nagar rain` plays the week eight ways; `check-nagar play` holds the door and plays it by touch and by keys.
+
 ## The long game's cities are this city
 
 Owner, 25 Dec 2026: "the cities should look like the short game cities with fixed areas for buildings… cities can expand…

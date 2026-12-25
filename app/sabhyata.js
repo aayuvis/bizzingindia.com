@@ -6077,7 +6077,7 @@
     }
 
     /* ================================================================
-       THE MARCH (docs/35 §10; owner, 25 Dec 2026: "there was no battle no build up nothing … getting boring")
+       THE MARCH (docs/35; owner, 25 Dec 2026: "there was no battle no build up nothing … getting boring")
        ================================================================
        Every age of the long game has a danger you can see coming and a battle you fight yourself, in your own city. A small
        one early on (a hungry herd, or a few grey scouts), then the age's own battle, and after that another small one every

@@ -43,6 +43,8 @@ for t in $SUITES; do
     echo "ok   ($(( $(date +%s) - start ))s)"
   else
     echo "FAIL"; echo "$out" | grep -v '^  ok' | tail -20 | sed 's/^/    /'; fail=1
+    # on CI, say it where anybody can read it: the log of a run needs a login, an annotation does not
+    if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::error title=$t::$(echo "$out" | grep -v '^  ok' | grep -v '^ *$' | tail -12 | cut -c1-300 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"; fi
   fi
 done
 if [ $fail -ne 0 ]; then echo; echo "THE GATE IS SHUT: fix what failed, then run it again."; exit 1; fi

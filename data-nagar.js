@@ -131,10 +131,12 @@
   var IRON = { name: 'The iron that does not rust', q: 'Two posts of iron', p: 'One is ordinary. The other was made by the best smiths of this age. Slide through the years and see.', does: 'It tells 1 story a season, for good', fact: 'delhi.more.0',
     years: ['The year they were made', '400 years later', '800 years later', '1,200 years later', '1,600 years later'], say: ['Both are new, and both shine.', 'Rain has been at the ordinary one.', 'It is red all over now, and flaking.', 'It is thin enough to snap.', 'One is dust. The other is still here.'] };
   /* THE STANDS WITH A REAL PERSON IN THEM. Everything a child reads there is here, with where it comes from.
-     needs_review: a historian has not read it. `open` is the owner's to set, { by: 'owner', on: 'date' }, and is never a
+     needs_review: a historian has not read it. `open` is the owner's to set, { to, by: 'owner', on: 'date', who }, and is never a
      sign-off: the page then says that nobody has checked it yet. Until one or the other, only a tester sees it. */
   var STANDS = {
-    4: { needs_review: true, open: null, name: 'The night of the lake', badge: '🪔 Katha, built on 📜 Itihaas', note: 'Not yet checked by a historian.',
+    4: { needs_review: true, name: 'The night of the lake',
+      /* the owner's decision on 25 Dec 2026 ("open the lake battle to everyone, like the gita"), never a sign-off */
+      open: { to: 'everyone', by: 'owner', on: '2026-12-25', who: 'a historian' }, badge: '🪔 Katha, built on 📜 Itihaas', note: 'Not yet checked by a historian.',
       h: 'Two places need the king tonight', p: ['It has rained for days. The wall of the lake Sudarshana has burst, and the town below it is wide awake. The same night, raiders are coming through the mountain pass.', 'You ride with Skandagupta. Send each company where it is needed most.'],
       place: ['Pass', 'Lake'], watch: ['Dusk', 'Midnight', 'Before dawn'],
       who: { shield: ['Shields'], archer: ['Archers'], horse: ['Horses'], eleph: ['Elephants'], town: ['Townspeople'], king: ['The king'] },

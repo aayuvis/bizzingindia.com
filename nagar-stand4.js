@@ -4,7 +4,7 @@
    before the child says go. Changing place costs a watch on the road (the riders are quick). The king cannot be in
    two places, so the whole battle turns on one thing: whom does he trust with the other? Every answer is a good one.
    Nobody is shown falling. The raiders are far off, without faces, and they turn and ride home.
-   The words and their sources are data-nagar.js STANDS[4]. CLOSED until a historian has read it (nagar.js, `may`). */
+   The words and their sources are data-nagar.js STANDS[4]. Opened by the owner on 25 Dec 2026, before a historian has read it (nagar.js, `may`). */
 (function (W) {
   'use strict';
   /* what each company is worth: at the pass, at the lake */

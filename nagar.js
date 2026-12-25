@@ -247,11 +247,12 @@
     /* tester mode is a setting on the device, switched by ?tester=1 (app.js): read it, never keep a second one */
     function tester() { try { return !!(W.IND_STORE && W.IND_STORE.loadDevice('tester', false) === true); } catch (e) { return false; } }
     function may(a) { var D = (N.STANDS || {})[a]; return !!D && (!D.needs_review || !!D.open || tester()); }
-    function lake(then) {
-      var D = N.STANDS[4], P = T.path + 'n4/', note = D.needs_review ? D.note + (D.open ? '' : ' Only testers can see this.') : '';
+    /* `early`: from the first page, before the story gets there. It is the same night, but it never uses up the one at the end of age four */
+    function lake(then, early) {
+      var D = N.STANDS[4], P = T.path + 'n4/', note = D.needs_review ? D.note + (D.open ? ' The family who made this app opened it anyway.' : ' Only testers can see this.') : '';
       card({ pic: P + 'king.webp', cover: 1, badge: D.badge, h: D.h, p: D.p, sm: note, go: ['Ride with the king', function () {
         unpane(); var e = pane('ng-stw', ''); sub.stand = W.IND_NAGAR_STAND4.make(e, { still: still, sfx: sfx, easy: easy, iron: !!G.s.iron, D: D, out: function () { unpane(); then(); } }, function (n) {
-          G.stood4 = Math.max(n, G.stood4 || 0); save(); unpane();
+          if (!early) G.stood4 = Math.max(n, G.stood4 || 0); save(); unpane();
           card({ pic: P + 'lake.webp', cover: 1, badge: D.badge, h: D.morning.h, p: ['You kept ' + n + ' of 9 lamps.'].concat(D.morning.p), go: ['What is true?', function () { card({ h: D.truth.h, html: '<ul class="ng-true">' + D.truth.yes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p><b>Ours:</b> ' + esc(D.truth.no) + '</p>', sm: 'Source: ' + D.sources.join('; ') + '. ' + note, go: ['Go on', function () { if (n > 4 && opts.stop) opts.stop({ id: 'nagar-lake', chapter: D.name }); then(); }] }); }] });
         }); sub.end = sub.stand.destroy;
       }], alt: [['Not tonight', then]] });
@@ -290,7 +291,7 @@
       shut(); unpane(); if (G) { town.show(G.s, { ground: A().ground, last: G.last, fresh: 1 }); } town.choose(false); town.hint(null); town.hold(null, null, null); hold = null; busy = false; G.on = 0; var s = G.s, a = A(), started = s.t > 0 || s.age > 1 || s.hands < 3 || G.hist.length, el = $('.ng-in .ng-side'), snd = !(W.IND_SFX_MUTED && W.IND_SFX_MUTED()), SI = (W.IND_STAGE || {}).icon; el.className = 'ng-side ng-home';
       $('.ng-in .ng-top').innerHTML = '<button class="ng-ib" data-act="go" data-v="play" aria-label="Leave Sabhyata for Play">' + icon('x') + '</button><span class="ng-sp"></span><button class="ng-ib gx-snd" data-bz-act="sound" aria-label="' + (snd ? 'Turn sound off' : 'Turn sound on') + '">' + (SI && SI.on ? SI[snd ? 'on' : 'off'] : icon(snd ? 'on' : 'off')) + '</button>'; $('.ng-callr').innerHTML = '';
       el.innerHTML = '<h1>Sabhyata</h1><p>' + (started ? 'Age ' + s.age + ' of 13. ' + a.city + ', with ' + many(s.F, 'family', 'families') + '.' : 'Build one city. Carry it through thirteen ages, and watch every building change.') + '</p>' + (G.hist.length ? '<div class="ng-ages" aria-hidden="true">' + N.AGES.slice(1).map(function (x, i) { return '<i class="' + (G.hist.some(function (h) { return h.age === i + 1; }) ? 'on' : '') + '"></i>'; }).join('') + '</div>' : '') +
-        '<button class="ng-go" data-a="play">' + (started ? 'Go on building' : 'Start') + '<small>' + (started ? 'It keeps your place' : 'About an hour for the first age. It keeps your place') + '</small></button><div class="ng-row">' + (G.hist.length ? '<button class="ng-b" data-a="lookback">Look back</button>' : '') + '<button class="ng-b" data-act="game" data-id="sabhyatalong">The long game</button><button class="ng-b" data-a="about">About this game</button>' + (started ? '<button class="ng-b" data-a="wipe">Start again</button>' : '') + (tester() ? '<button class="ng-b" data-a="jump">Open an age</button>' + (N.STANDS ? '<button class="ng-b" data-a="lake">The night of the lake</button>' : '') : '') + '</div>'; cv.setAttribute('aria-label', a.city);
+        '<button class="ng-go" data-a="play">' + (started ? 'Go on building' : 'Start') + '<small>' + (started ? 'It keeps your place' : 'About an hour for the first age. It keeps your place') + '</small></button><div class="ng-row">' + (G.hist.length ? '<button class="ng-b" data-a="lookback">Look back</button>' : '') + '<button class="ng-b" data-act="game" data-id="sabhyatalong">The long game</button><button class="ng-b" data-a="about">About this game</button>' + (started ? '<button class="ng-b" data-a="wipe">Start again</button>' : '') + (may(4) ? '<button class="ng-b" data-a="lake">' + N.STANDS[4].name + '</button>' : '') + (tester() ? '<button class="ng-b" data-a="jump">Open an age</button>' : '') + '</div>'; cv.setAttribute('aria-label', a.city);
     }
     /* the same plots, age after age: what this whole game is for */
     function lookback() {
@@ -321,7 +322,7 @@
       if (a === 'next') next(); else if (a === 'play') open(); else if (a === 'out') { G.turning = 0; save(); title(); } else if (a === 'lamps') lamps(); else if (a === 'about') about(); else if (a === 'lookback') lookback(); else if (a === 'speak') speak(told); else if (a === 'turned') turned();
       else if (a === 'call') { var c = call(); if (c) c.f(); } else if (a === 'undo') undo(); else if (a === 'tip') tip();
       else if (a === 'wipe') card({ h: 'Start again from the empty plain?', p: ['Your ' + (G.hist.length ? many(G.hist.length, 'finished age') + ' and ' : '') + 'city will go.'], go: ['Keep my city', title], alt: [['Start again', function () { begin(); save(); title(); }]], esc: title });
-      else if (a === 'lake') lake(title);
+      else if (a === 'lake') lake(title, 1);
       else if (a === 'jump') card({ h: 'Open an age', html: '<div class="ng-row" style="flex-wrap:wrap">' + N.AGES.slice(1).map(function (x, i) { return '<button class="ng-b" style="flex:1 1 90px" data-o="' + i + '">' + (i + 1) + ' ' + x.city + '</button>'; }).join('') + '</div>', pick: function (k) { shut(); jump(k + 1); }, close: 1 });
     }
     function undo() { if (!back.length || busy) return; G = JSON.parse(back.pop()); hold = null; town.show(G.s); town.hold(null, null, null); say('Taken back.'); save(); coach(); side(); }

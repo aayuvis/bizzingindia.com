@@ -217,6 +217,38 @@ again. Mithu helps once. A herd is the same page with drums, and nobody is hurt.
 What is kept pays stories (up to about a seventh of what the age asks); what is lost is relit, and a herd eats some grain. Nothing is ever lost for good.
 `check-nagar watch` plays eighteen cities; `check-nagar play` and `check-sabhyata march, march-fight` play it by touch and by keys.
 
+## The next nine battles (a design, not built)
+
+Owner, 25 Dec 2026: "Think of other battles like this but make them more diverse in gameplay." So ages 5 to 13 do not get the three roads again.
+**No two battles ask for the same kind of thinking.** What they share is what worked in the stand at the gate: one rule a child can say in a sentence;
+the field shows what will happen before it does; five rounds, one new thing each, and the fifth the hard one; nine to keep; try again; nothing random.
+
+| age | battle | what you do | the one rule | the fifth round |
+|---|---|---|---|---|
+| 5 | Rudrama Devi and the herd in the rice | **drive** (live, by finger or arrows) | the herd runs from her horse | two herds that join if they meet |
+| 6 | Khusrau's song over Delhi | **surround** | mist creeps to every roof beside it; a roof that sings is safe; fence it in and it lifts | mist from three sides |
+| 7 | Krishnadevaraya's boulders, Hampi | **push** | a boulder an elephant pushes rolls until something stops it | one boulder has to stop another |
+| 8 | Shivaji's lights, Sindhudurg | **lure** | every ship sails to the nearest light: grey ones on to the rocks, friends home | the friends come in among them |
+| 9 | Ahilyabai's wells | **connect** | a traveller can walk three squares without water | four parties on the road, and only four wells |
+| 10 | Lakshmibai rides out, Jhansi | **slip past** | a lantern sees straight ahead; you move, then they do | somebody small to bring with you |
+| 11 | The walk to Dandi | **keep in step** (rhythm) | every village that joins makes the line longer and the step harder | the song changes, and nobody stops |
+| 12 | Swaminathan's wheat | **find out** | cross two plants, look at the seed, work out which will stand in the wind | a drought and a storm in one season |
+| 13 | The landing | **land it** (live) | every push costs fuel; after a crash you change one thing | the engine that gave out last time |
+
+With the four that exist (put in their road · turn the water · read their next move · be in two places) that is thirteen battles and thirteen ways to think.
+
+**Tried as bare rules** (25 Dec 2026, no pictures): the lights, 1,296 ways to light the posts and on a good map one is right, while chance brings home
+under 2 ships of 6; the song, 43 of 64 roofs kept by thinking ahead, 25 by singing wherever the mist is, 15 by singing anywhere; the wells, about one choice in a
+thousand serves all four roads. The other six have not been tried.
+
+**What binds them.** All are Katha, our own story round a real person; none may say the person did this. No enemy is a people: in 6 and 8 it is the mist and
+grey ships with nobody aboard. The walk to Dandi (11) never lets anybody strike back. **Lakshmibai (10) waits for a historian before a child sees it.**
+Before writing words, find a source for each of these or leave it out: that Sindhudurg is entered by a channel between rocks (not found on 25 Dec 2026); that Khusrau was
+in Delhi in 1303 (a scholar says his own books leave the siege out); elephants moving stone for the Hampi tank (reported of another dam).
+The engine count and causes of the 2019 crash differ between reports, so battle 13 uses only the changes ISRO's chairman named.
+
+**Order.** 8, 6 and 9 first, because their rules are tried; then 5, 7 and 13; then 12 and 11; 10 when a historian has read it.
+
 ## Pictures and models
 
 Rendered in Blender for this game. Every model by somebody else is credited in `app/art/nagar/CREDITS.md` and in the game, *About
@@ -225,7 +257,7 @@ this game → Who made the models* (`CREDITS`). CC BY asks for that; `check-naga
 ## Open
 
 - A historian for the building names and drawings; a character artist for faces.
-- A battle of their own, with a known hero, for ages three and five to thirteen. Until then they have the night watch.
+- A battle of their own, with a known hero, for ages five to thirteen (*The next nine battles*). Until then they have the night watch.
 - A historian for five hundred elephants (age three). Its door is shut to children until one signs, or the owner opens it.
 - A reader of the Puranas for the seven days of rain. It is open to every child by the owner's decision, and says on its first and last page that nobody has checked it.
 - A historian for the night of the lake (below). It is open to every child by the owner's decision, and says on its first and last page that no

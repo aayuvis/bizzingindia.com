@@ -3575,7 +3575,7 @@
       var wr = (DATA.raids || []).filter(function (r) { return r.id === G.warn.raid; })[0];
       return { r: wr, left: Math.max(0, G.warn.at - G.t), need: (wr ? wr.str : 5) + Math.floor(G.era / 3) + (keyCity(id) ? 2 : 0) };
     }
-    function priceHTML(c) { return Object.keys(c).filter(function (k) { return c[k]; }).map(function (k) { return '<u>' + c[k] + '</u>' + nic(k); }).join('') || 'Free'; }
+    function priceHTML(c) { return Object.keys(c).filter(function (k) { return c[k]; }).map(function (k, i, all) { return all.length > 2 ? '<span class="pr"><u>' + c[k] + '</u>' + nic(k) + '</span>' : '<u>' + c[k] + '</u>' + nic(k); }).join('') || 'Free'; }   /* a price in three parts keeps each number with its picture and may take two lines */
     function plain(c) { return Object.keys(c).filter(function (k) { return c[k]; }).map(function (k) { return c[k] + ' ' + WORD9[k]; }).join(', ') || 'free'; }
     /* the nine buildings, as the short game's shelf shows them */
     function shelfHTML(id) {

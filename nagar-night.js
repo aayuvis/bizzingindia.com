@@ -1,4 +1,4 @@
-/* Sabhyata: the night watch, the screen (docs/35 §10; its rules are nagar-watch.js). The child's own city at night, drawn by
+/* Sabhyata: the night watch, the screen (docs/35; its rules are nagar-watch.js). The child's own city at night, drawn by
    the city's own painter, with the Grey Army on its streets. One thing to do: put a lantern on a corner. Before the child
    says go, the page shows who will be stopped and which lamps would go out. Both games open it. */
 (function (W) {

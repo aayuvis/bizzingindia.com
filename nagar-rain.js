@@ -1,4 +1,4 @@
-/* Sabhyata, age two: the seven days of rain (docs/35 §9). This file is the land, the water and the walking, and nothing
+/* Sabhyata, age two: the seven days of rain (docs/35, the seven days of rain). This file is the land, the water and the walking, and nothing
    that draws: tools/check-nagar.js plays it in Node. nagar-stand2.js is the picture and the screen.
    Water runs downhill and nothing here is random. Every day one thing changes, told that morning; a ditch is the only
    tool. A family or a herd walks as soon as there is a dry way to the hill. Whoever cannot get there by evening waits,

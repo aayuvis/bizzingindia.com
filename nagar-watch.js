@@ -1,4 +1,4 @@
-/* Sabhyata: the night watch (docs/35 §10). The battle of every age that has none of its own, fought on the streets of the
+/* Sabhyata: the night watch (docs/35). The battle of every age that has none of its own, fought on the streets of the
    child's OWN city: what was built, and where, decides it. These are its rules; no DOM, no chance. The same city always
    meets the same night, and what will happen is on the page before the child says go.
 

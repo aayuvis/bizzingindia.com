@@ -113,6 +113,13 @@
   function canClear(s, c) { var x = at(s, c); return !over(s) && x && x.p !== 'gate' && !(x.p === 'home' && of(s, 'home').length < 2) ? '' : 'no'; }
   function clear(s, c) { var x = at(s, c); s.b = s.b.filter(function (y) { return y !== x; }); s.B++; return x; }
 
+  /* NOBODY IS EVER STUCK (owner, 25 Dec 2026: "I need wood to build and there is no wood"). A yard makes building stuff and
+     costs building stuff, so a town that spent its last could never build again. Now one work fetches two by hand, whenever
+     there is too little to build with: a yard's price for one work, and the next work builds the yard */
+  var HAND = 2;
+  function canFetch(s) { return !over(s) && s.hands > 0 && s.B < 4; }
+  function fetch(s) { s.hands--; s.B += HAND; return s; }
+
   /* what this spot is worth: codes the page turns into words. + is good, - is a warning */
   function worth(s, p, c) {
     var o = [], x = at(s, c), re = x && x.p === p;
@@ -216,7 +223,7 @@
     KINDS.forEach(function (p) { for (var i = 0; i < 25; i++) { var c = [i / 5 | 0, i % 5]; if (can(s, p, c)) continue; var z = Object.assign({}, s, { b: s.b.slice() }); put(z, p, c); var v = value(z) + worth(s, p, c).filter(function (w) { return w[0][0] === '+'; }).length * .4; if (v > bv) { bv = v; best = { p: p, at: c }; } } });
     return best;
   }
-  var api = { P: P, KINDS: KINDS, NEXT: NEXT, AGE: AGE, WATER: WATER, start: start, can: can, put: put, canClear: canClear, clear: clear, worth: worth, step: step, lamps: lamps, tip: tip, value: value,
+  var api = { P: P, KINDS: KINDS, NEXT: NEXT, AGE: AGE, WATER: WATER, start: start, can: can, put: put, canClear: canClear, canFetch: canFetch, fetch: fetch, HAND: HAND, clear: clear, worth: worth, step: step, lamps: lamps, tip: tip, value: value,
     of: of, at: at, near: near, room: room, rooms: rooms, wcap: wcap, gcap: gcap, working: working, kind: kind, year: year, dryYear: dryYear, over: over, len: len, now: now, old: old, learned: learned, change: change, IDEAS: IDEAS, ready: ready, fam: fam, able: able, give: give, high: high, bank: bank, water: water };
   W.IND_NAGAR_RULES = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

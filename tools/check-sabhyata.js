@@ -3305,6 +3305,12 @@ check('look-city', 'a long-game city is the short game\'s page: the same picture
     await p.evaluate(() => { document.querySelector('.ng [data-sab-act="people"]').click(); document.querySelector('.ng [data-sab-act="calls"]').click(); }); await p.waitForTimeout(300); await judge('things to do', '.sab-calllist');
     await p.evaluate(() => { document.querySelector('[data-sab-act="callshut"]').click(); document.querySelector('.ng [data-sab-act="leave"]').click(); const G = window.__SABG(); G.era = 2; const q = G.sites.pataliputra; q.found = true; q.zzz = false; q.seen = true; q.lv = 4; q.grown = ['s', 'e', 'n']; G.warn = { id: 'pataliputra', raid: window.IND_SABHYATA.raids.find(r => r.era[0] <= 2 && r.era[1] >= 2).id, at: G.t + 5, lead: 7 }; window.__SABDO.act('pataliputra', 'city'); }); await p.waitForTimeout(900);
     await judge('a city with trouble coming', '.ng-top, .ng-warn, .ng-side, .ng-call');
+    /* a price is whole on its card, the dearest great work's three parts too (one was cut off at both edges, 25 Dec 2026) */
+    for (const id of ['dholavira', 'pataliputra', 'agra', 'sriharikota']) {
+      const cut = await p.evaluate(async id => { const D = window.__SABDO, G = window.__SABG(), q = G.sites[id], b = document.querySelector('.ng [data-sab-act="leave"]'); if (b) b.click(); G.warn = null; q.found = true; q.zzz = false; q.her = false; q.seen = true; q.mon = false; q.monB = null; q.lv = 4; q.grown = ['s', 'e', 'n']; D.act(id, 'city'); await new Promise(z => setTimeout(z, 350));
+        return [...document.querySelectorAll('.ng-shelf .ng-p')].filter(c => { const r = c.getBoundingClientRect(); return [...c.querySelectorAll('em, em *, b')].some(e => { const x = e.getBoundingClientRect(); return x.width && (x.left < r.left - .5 || x.right > r.right + .5 || x.bottom > r.bottom + .5 || x.top < r.top - .5); }); }).map(c => c.textContent); }, id);
+      if (cut.length) F(`${id}: cut off on its card: ${cut.join(' | ')}`);
+    }
   });
   /* calm: everyone stands where they are, and is still there */
   const p = await lookBoot(browser, port, 1280, 800, false, true); await lookSeed(p); await p.evaluate(() => window.__SABDO.act('dholavira', 'city')); await p.waitForTimeout(900);

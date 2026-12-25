@@ -37,6 +37,9 @@ function evolve() {
     ids.forEach(i => { const f = path.join(APP, 'art/nagar', i + '.webp'); if (!S[i] || !fs.existsSync(f)) return e.push(`${i}: no picture`); const h = require('crypto').createHash('md5').update(fs.readFileSync(f)).digest('hex'); if (seen[h]) e.push(`${i} is the same picture as ${seen[h]}`); seen[h] = i; if (!/^p\d|cart/.test(i) && !fs.existsSync(path.join(APP, 'art/nagar/t', i + '.webp'))) e.push(`${i}: nothing for the shelf`); });
     const f = ((N.AGES[a].f || {})[p] || [])[0]; if (!f) e.push(`age ${a}: the ${p} has no name of its own`);
   }
+  /* a picture that is there and empty is a blank card on a child's shelf (tank8, 25 Dec 2026): every file is whole */
+  const whole = d => fs.readdirSync(d, { withFileTypes: true }).forEach(f => { const q = path.join(d, f.name); if (f.isDirectory()) return whole(q); const b = fs.readFileSync(q); if (b.length < 400 || b.toString('latin1', 0, 4) !== 'RIFF' || b.toString('latin1', 8, 12) !== 'WEBP' || b.readUInt32LE(4) + 8 !== b.length) e.push(`${path.relative(APP, q)} is broken (${b.length} bytes)`); });
+  whole(path.join(APP, 'art/nagar'));
   for (const p of R.KINDS) { if (p === 'gate') continue; const n = new Set(N.AGES.slice(1).map(a => a.f[p][0])); if (n.size < 11) e.push(`${p}: only ${n.size} different names in thirteen ages`); }
   const b = [['home', [1, 1]], ['home', [3, 3]], ['field', [2, 2]], ['tank', [0, 0]]].map(x => ({ p: x[0], at: x[1], f: 1 }));
   for (let a = 2; a <= 13; a++) {

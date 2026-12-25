@@ -110,6 +110,12 @@ Nothing is random. When the rain stops everybody walks out first, and then the h
 the end of age two, and it is age two's battle in the long game. Its first and last page say that nobody who reads the Puranas has checked it. `needs_review` stays
 true until somebody signs, by name; take `open` away and the doors shut, and the night watch stands there instead. `check-nagar rain` plays the week eight ways; `check-nagar play` holds the door and plays it by touch and by keys.
 
+## The battles, each with a link
+
+Owner, 25 Dec 2026: "give me the link to play battle 1 then 2 then 3". **Battles** on Sabhyata's first page lists every one whose door is open, and each has an
+address of its own: `#/game/sabhyata|battle1`, `battle2`, `battle4` (the number is the age). Played from there a battle never uses up the one at the end of its age.
+An address whose battle is not built, or whose door is shut, opens the list. `check-nagar play` types each address.
+
 ## The long game's cities are this city
 
 Owner, 25 Dec 2026: "the cities should look like the short game cities with fixed areas for buildings… cities can expand…

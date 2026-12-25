@@ -333,7 +333,7 @@
      collection"). #/verses/kural|kural-7 is the Kural with verse 7 first; #/chart/hi|क is the
      chart opened on क; #/nani/q.morning-first is that question to ask. The focus is split off
      HERE, once, so view.arg keeps meaning exactly what it always meant to every other line. */
-  var FOCUS_VIEWS = { verses: 1, chart: 1, pack: 1, state: 1, era: 1, festival: 1, story: 1, nani: 1, rishtey: 1, epic: 1, gullygame: 1 };
+  var FOCUS_VIEWS = { verses: 1, chart: 1, pack: 1, state: 1, era: 1, festival: 1, story: 1, nani: 1, rishtey: 1, epic: 1, gullygame: 1, game: 1 };   /* a game may open on one thing of its own: #/game/sabhyata|battle2 */
   var FOCUS_ONLY = { nani: 1, rishtey: 1 };      /* screens with no argument of their own */
   function mkView(n, a) {
     var v = { name: n, arg: a };
@@ -9133,7 +9133,8 @@
         return true;
       };
       try {
-        td = g.engine(host, { id: g.id, stage: stage, setup: val, again: (S.miss && S.miss[g.id] || []).slice(), met: Object.keys((S.met || {})[g.id] || {}), skin: (S.skin || {})[g.id] || null, level: lv ? level : (level || 1), band: gameBand(),
+        var at = view.name === 'game' && !view.focusDone && view.focus || null; view.focusDone = true;   /* once: drawn again, the game opens as it always does */
+        td = g.engine(host, { id: g.id, focus: at, stage: stage, setup: val, again: (S.miss && S.miss[g.id] || []).slice(), met: Object.keys((S.met || {})[g.id] || {}), skin: (S.skin || {})[g.id] || null, level: lv ? level : (level || 1), band: gameBand(),
                               scope: null, answer: answer, stop: stop, calm: !!dev.calm, reduced: reduced }, done);
         opened = true;
         if (round.over) killEngine();          /* an engine that said done before it returned */

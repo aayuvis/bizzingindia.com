@@ -663,7 +663,7 @@
       var h = D.createElement('span'), a = rel(tilesEl), b = rel(slate), drag = /^(matra|word)$/.test(it.kind); h.className = 'ak-hand'; h.setAttribute('aria-hidden', 'true'); h.innerHTML = HAND; root.appendChild(h);
       var x0 = a.x + a.w / 2 - 20, y0 = a.y + a.h / 2 - 10, x1 = drag ? b.x + b.w / 2 : x0, y1 = drag ? b.y + b.h * 0.62 : y0;
       /* between the blocks, so that it names none of them, and where it covers no letter */
-      var ls = [].map.call(tilesEl.querySelectorAll('.ak-t'), function (e) { var b = e.parentNode, q = laid(b); return { x: q.x + (b.offsetWidth - e.offsetWidth) / 2, w: e.offsetWidth, y: q.y - b.offsetHeight * 0.1, h: b.offsetHeight * 1.2 }; }), best = 1e9;
+      var ls = [].map.call(tilesEl.querySelectorAll('.ak-t'), function (e) { var b = e.parentNode, q = laid(b), g = D.createRange(), t, r = b.getBoundingClientRect(), c = r.width ? b.offsetWidth / r.width : 1; g.selectNodeContents(e); t = g.getBoundingClientRect(); return { x: q.x + (t.left - r.left) * c, w: t.width * c, y: q.y + (t.top - r.top) * c, h: t.height * c }; }), best = 1e9;   /* measured, not guessed: a block still rising carries its letter with it, at its own size */
       /* the likely gaps first; wide letters (Telugu) can fill all of those, so then every place there is, smaller at the last */
       var near = [[0.5, 0.8, 0.9, 0.333, 0.667, 0.2, 0.1], [0.5, 0.333, 0.667]], far = [[], []], i;
       for (i = 0; i <= 25; i++) far[0].push(i / 25); for (i = 0; i <= 20; i++) far[1].push(i / 20);

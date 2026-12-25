@@ -79,13 +79,16 @@ the wall puts out that road's lamps. The Grey Army is the Forgetting in the shap
 - **It never has to be explained, because the field says it.** With a thing in the hand every open square shows what it would do there
   (−4, −2, 0); on every thing that stands, what it will do; at the foot of each road, *Held* or *2 get through*; on the button, how
   many lamps. What the page says is what happens (`check-nagar play`), and nothing is random (`gate`).
-- Four charges (three in the easy game), one new thing at a time; the first is one elephant, one road and a hand that points.
+- Five charges (three in the easy game), one new thing at a time; the first is one elephant, one road and a hand that points.
+- **The fifth is the hard one** (owner, 25 Dec 2026: "can be made more difficult in the 5th round"). A second battalion walks one square behind the
+  first. Animals and water meet them both, but a wall falls to whoever hits it first, so what matters is the order down the road. Of the 633,096 ways to
+  put all seven things down, 15 hold it without calling Pashupati. "Show me one" opens there after one try; the charge can be tried again as often as wanted.
   After a charge that went wrong it says who got through and what stops them, and the charge can be played again with its lamps back.
 - While they walk, what is still in the tray can be put down in front of them, and Pashupati can be called: he comes, every animal
   counts double for that charge, and he is never steered. Once; twice with the seal (short game) or a watch in the city (long game).
   The cube weights, or a road to a neighbour, cut one more wall.
 - By tapping, by dragging, or by keys (1–6 a thing, arrows and Enter a square, N lets them come, C calls, H shows one).
-- Shown each move it keeps 9 lamps; reading only the numbers keeps about 6; anywhere at all about 1; nothing 0. A change to a wave
+- Shown each move it keeps 9 lamps; reading only the numbers keeps about 6 of 9 after four charges and about 4 after the fifth; anywhere at all almost none; nothing 0. A change to a wave
   must keep that (`check-nagar gate`).
 
 **The night of the lake** (`nagar-stand4.js`, words in `data-nagar.js` `STANDS[4]`). Skandagupta has two places to hold in one

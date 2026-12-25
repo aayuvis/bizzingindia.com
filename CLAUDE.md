@@ -121,6 +121,11 @@ The short version:
   game (`LOOKS`, nowhere else), one dark button, no set-up page inside an engine (`setup` on the registration),
   nothing scrolls. What a child missed is handed to the next round (`opts.again`) and the start page keeps a long
   count (`set`), never a streak. `check-stage` measures every game at five sizes, day and night.
+- **Sabhyata is one city through thirteen ages, and every building changes with the age** (docs/35, owner 25 Dec
+  2026): `nagar*.js` and `art/nagar/`; the old engine is `sabhyatalong`, reached only from its first page. Nine kinds ×
+  thirteen ages, each with its own picture and name; learn one by hand and the neighbours copy it; the child keeps one
+  building unchanged at each turn. Nothing is random, no enemy is a people (in either game), facts are paths into
+  `data-sabhyata.js`. `check-nagar` holds it.
 - **Medals, sound and the game frame** (docs/26): medals only from what the app saw, each
   celebrated once; the stage gives every game a how-to, sound, motion and an end page;
   `sfx.js` makes its sounds (no audio files) under the one mute; every lock says how to open.

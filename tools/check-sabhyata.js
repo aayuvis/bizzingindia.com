@@ -63,7 +63,7 @@ async function boot(browser, port) {
   await skipOnboarding(p);
   await p.waitForTimeout(400);
   await p.click('[data-bz=tab][data-v="khel"]'); await p.waitForTimeout(250);
-  await p.click('.ghero'); await p.waitForTimeout(900);
+  await p.evaluate(() => { location.hash = '#/game/sabhyatalong'; }); await p.waitForTimeout(900);
   /* the start screen offers three lengths (master C.4 #6); these checks are about the long
      game's systems, so they choose it — the campaign and the bands have their own checks */
   const ov = await p.$('#sab-ovhost [data-sab-act="mode"][data-m="long"]') || await p.$('#sab-ovhost .sab-btn');
@@ -245,7 +245,7 @@ check('monument', 'C3/C4: a finished monument stands on the kit board, shows on 
   await p.evaluate(() => window.__SABDO.turn()); await p.waitForTimeout(400);   /* a turn saves */
   await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(400);
   await p.click('[data-bz=tab][data-v="khel"]').catch(() => p.evaluate(() => window.BI.go('khel')));
-  await p.waitForTimeout(300); await p.click('.ghero'); await p.waitForTimeout(900);
+  await p.waitForTimeout(300); await p.evaluate(() => { location.hash = '#/game/sabhyatalong'; }); await p.waitForTimeout(900);
   const ov = await p.$('#sab-ovhost .sab-btn'); if (ov) { await ov.click(); await p.waitForTimeout(250); }
   const kept = await p.evaluate(() => window.__SABG && window.__SABG().sites.dholavira.mon);
   if (!kept) throw new Error('a reload rolled the monument back');
@@ -1886,7 +1886,7 @@ async function bootPhone(browser, port, w, h) {
   await p.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'networkidle' });
   await skipOnboarding(p);
   await p.waitForTimeout(400);
-  await p.evaluate(() => { location.hash = '#/game/sabhyata'; });
+  await p.evaluate(() => { location.hash = '#/game/sabhyatalong'; });
   await p.waitForFunction(() => typeof window.__SABG === 'function', null, { timeout: 20000 });
   await p.waitForTimeout(700);
   const ov = await p.$('#sab-ovhost [data-sab-act="mode"][data-m="long"]') || await p.$('#sab-ovhost .sab-btn');
@@ -2104,7 +2104,7 @@ async function bootBare(browser, port, w, h) {
   await p.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'networkidle' });
   await skipOnboarding(p);
   await p.waitForTimeout(400);
-  await p.evaluate(() => { location.hash = '#/game/sabhyata'; });
+  await p.evaluate(() => { location.hash = '#/game/sabhyatalong'; });
   await p.waitForFunction(() => typeof window.__SABG === 'function', null, { timeout: 20000 });
   await p.waitForTimeout(700);
   return { ctx, p, errs };
@@ -2137,7 +2137,7 @@ check('start-screen', 'C.4 #6: the start screen offers the campaign first, then 
   try {
     const r = await p.evaluate(() => {
       const bs = [...document.querySelectorAll('#sab-ovhost [data-sab-act="mode"]')];
-      const reg = (window.IND_GAMES || []).find(g => g.id === 'sabhyata');
+      const reg = (window.IND_GAMES || []).find(g => g.id === 'sabhyatalong');
       return { modes: bs.map(b => b.getAttribute('data-m')), texts: bs.map(b => b.innerText.replace(/\s+/g, ' ')),
                first: (document.querySelector('#sab-ovhost .sab-btn') || {}).getAttribute ? document.querySelector('#sab-ovhost .sab-btn').getAttribute('data-m') : null,
                minutes: reg && reg.minutes };
@@ -2336,11 +2336,14 @@ check('camp-facts', 'every chapter\'s facts, in every chapter, resolve to data-s
   if (r.length) throw new Error(r.slice(0, 5).join('; ') + (r.length > 5 ? ` (+${r.length - 5})` : ''));
 });
 
-/* E3: the data's raids table carries human raids (war-bands, armies, sea-raiders). No chapter
-   may name one, and the engine's own threat pool must refuse one even if a chapter did. */
-check('camp-raids', 'E3: no chapter\'s raidPool names a human raid, every raid it names exists, and a scripted raid is in its own pool', async ({ p }) => {
+/* NO ARMY OF PEOPLE COMES TO THE GATE (owner, 24 Dec 2026): the raids table holds beasts, weather and the
+   mist, in every age, and every age still has something to face. The engine refuses a human one besides. */
+check('camp-raids', 'no raid in the game is an army of people, every age still has one to face, every raid a chapter names exists, and a scripted raid is in its own pool', async ({ p }) => {
   const r = await p.evaluate(() => {
     const C = window.IND_SABHYATA_CAMPAIGN, R = window.IND_SABHYATA.raids, bad = [];
+    R.forEach(x => { if (['beast', 'nature', 'mist'].indexOf(x.kind) < 0) bad.push(x.id + ' is a raid of kind ' + x.kind);
+      if (/\b(army|armies|raiders?|war-?bands?|invaders?|kingdom’?'?s?)\b/i.test([x.what, x.warn, x.fended].join(' '))) bad.push(x.id + ' speaks of an army of people'); });
+    for (let e = 0; e < 13; e++) if (!R.some(x => x.era[0] <= e && e <= x.era[1])) bad.push('age ' + (e + 1) + ' has nothing to face');
     C.chapters.forEach(c => {
       (c.raidPool || []).forEach(id => {
         const x = R.find(y => y.id === id);
@@ -2353,11 +2356,12 @@ check('camp-raids', 'E3: no chapter\'s raidPool names a human raid, every raid i
     });
     /* and the engine refuses a human raid even when a chapter names one */
     const c5 = C.chapters.find(x => x.n === 5), was = c5.raidPool.slice();
-    c5.raidPool.push('searaid');
+    R.push({ id: 'zz-army', era: [0, 12], hits: 'kala', str: 1, kind: 'human', what: '', warn: '', fended: '' });
+    c5.raidPool.push('zz-army');
     window.__SABDO.chapter(5);
     const pool = window.__SABDO.threats();
-    c5.raidPool = was;
-    if (pool.indexOf('searaid') >= 0) bad.push('the engine let a human raid into a chapter');
+    c5.raidPool = was; R.pop();
+    if (pool.indexOf('zz-army') >= 0) bad.push('the engine let a human raid into a chapter');
     return bad;
   });
   if (r.length) throw new Error(r.join('; '));
@@ -2368,7 +2372,7 @@ check('camp-raids', 'E3: no chapter\'s raidPool names a human raid, every raid i
    lamp-map row that no reviewer has checked it. Without that record it stays shut. */
 check('camp-open', 'flagged chapters the owner opened start for a non-tester and say "Not yet checked by a reviewer"; a flagged chapter without the owner\'s record stays shut', async ({ p }) => {
   const r = await p.evaluate(async () => {
-    const eng = window.IND_GAMES.find(g => g.id === 'sabhyata').engine, host = document.getElementById('gamehost');
+    const eng = window.IND_GAMES.find(g => g.id === 'sabhyatalong').engine, host = document.getElementById('gamehost');
     host.innerHTML = '';
     window.__sabTd = eng(host, { band: '11-12', tester: false, answer: () => {}, stop: () => true }, () => {});
     await new Promise(res => setTimeout(res, 150));
@@ -2408,7 +2412,7 @@ check('camp-open', 'flagged chapters the owner opened start for a non-tester and
    Kalinga (its riddle about the promise is not asked, the rock's card is the elephant). */
 check('camp-age', 'ages 4–7: chapters 4–13 stay shut and say "for 8 and up"; chapter 3 plays with the Edicts learned, no tree, and never a word of Kalinga', async ({ p }) => {
   const r = await p.evaluate(async () => {
-    const eng = window.IND_GAMES.find(g => g.id === 'sabhyata').engine, host = document.getElementById('gamehost');
+    const eng = window.IND_GAMES.find(g => g.id === 'sabhyatalong').engine, host = document.getElementById('gamehost');
     host.innerHTML = '';
     window.__sabTd = eng(host, { band: '4-7', tester: false, answer: () => {}, stop: () => true }, () => {});
     await new Promise(res => setTimeout(res, 150));
@@ -2570,7 +2574,7 @@ check('camp-shrine', 'ch 8: Harmandir Sahib and the Taj are never a monument to 
 
 check('bands', 'C.4 #5: the age band decides what is on — 4–7 explore, road and wake, Sochna and three ages; 8–10 adds buildings, quests and Vidya', async ({ p }) => {
   const r = await p.evaluate(async () => {
-    const eng = window.IND_GAMES.find(g => g.id === 'sabhyata').engine, out = {};
+    const eng = window.IND_GAMES.find(g => g.id === 'sabhyatalong').engine, out = {};
     for (const band of ['4-7', '8-10', '11-12']) {
       if (window.__sabTd) window.__sabTd();
       const host = document.getElementById('gamehost');
@@ -3230,7 +3234,7 @@ check('live-still', 'reduced motion and Calm: carts are drawn parked on their ro
         await p.reload({ waitUntil: 'networkidle' });
       }
       await p.waitForTimeout(300);
-      await p.evaluate(() => { location.hash = '#/game/sabhyata'; });
+      await p.evaluate(() => { location.hash = '#/game/sabhyatalong'; });
       await p.waitForFunction(() => typeof window.__SABG === 'function', null, { timeout: 20000 });
       await p.waitForTimeout(500);
       const ov = await p.$('#sab-ovhost [data-sab-act="mode"][data-m="long"]') || await p.$('#sab-ovhost .sab-btn');
@@ -3410,7 +3414,7 @@ async function lookBoot(browser, port, w, h, night, reduced) {
     await p.evaluate(() => { const b = document.querySelector('[data-bz=theme]'); if (b) b.click(); }); await p.waitForTimeout(300);
     if (!await p.evaluate(() => document.documentElement.getAttribute('data-mode') === 'night')) throw new Error('night never came, so this proves nothing');
   }
-  await p.evaluate(() => { location.hash = '#/game/sabhyata'; });
+  await p.evaluate(() => { location.hash = '#/game/sabhyatalong'; });
   await p.waitForFunction(() => typeof window.__SABG === 'function', null, { timeout: 30000 }); await p.waitForTimeout(700);
   return p;
 }

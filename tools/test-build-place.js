@@ -37,7 +37,7 @@ async function boot(b, v) {
   await skipOnboarding(p);
   await p.waitForTimeout(450);
   await p.click('[data-bz=tab][data-v="khel"]').catch(()=>{}); await p.waitForTimeout(350);
-  await p.click('.ghero').catch(()=>{}); await p.waitForTimeout(900);
+  await p.evaluate(() => { location.hash = '#/game/sabhyatalong'; }); await p.waitForTimeout(900);
   await shut(p);
   return { p, errs };
 }

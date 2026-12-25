@@ -508,27 +508,17 @@ window.IND_SABHYATA = {
      child can meet without fear; each names what the rakshaks actually do. */
   /* WHAT COMES TO THE GATE, AGE BY AGE.
 
-     The house rule holds and is the reason this table exists at all: a raid is
-     dust on the horizon and a banner, never a painted people. No face, no
-     costume, no enemy a child could point at in a classroom. Faith is never
-     the threat. Where a force is named it is named as history names it — the
-     Hunas, the Mongol raids, Timur's army, Nadir Shah's — and the naming is
-     the teaching: these things happened to cities that then rebuilt.
-
-     Two ages carry the editorial policy's colonial-violence flag (docs/05 §6).
-     Until a named human reviewer signs their human threats off, those ages
-     face only what nobody argues about: fire, storm, famine and sickness.
+     Beasts, weather, fire, sickness and the mist. NO ARMY OF PEOPLE, in any age (owner, 24 Dec
+     2026): the table used to carry ten human raids — rival kingdoms, the Hunas, the Mongols, Timur,
+     Nadir Shah — and a child in Dholavira met "a rival kingdom's army", for which there is no
+     evidence at all. The Forgetting is the only enemy a child fights here; what happened between
+     real peoples belongs to a story with a source and a reviewer, not to a counter at a gate.
+     `check-sabhyata camp-raids` fails if a row of kind 'human' ever comes back.
 
        era   which age it belongs to        str  how hard it presses
-       hits  which store it empties         warn the banner it flies
-
-     Sources are the standard record: Skandagupta's Bhitari pillar inscription
-     for the Huna wars; Barani and Amir Khusrau for the Mongol raids on Delhi;
-     the Timur campaign of 1398; Nadir Shah's of 1739; Sangam and Chola-era
-     accounts of coastal raiding; famine and epidemic commission reports for
-     the nineteenth century. */
+       hits  which store it empties         warn the banner it flies */
   raids: [
-    /* — the ages of nature and neighbours — */
+    /* — the first ages — */
     { id: 'boar',    era: [0, 2], hits: 'anna', str: 2, kind: 'beast',
       what: 'Wild boar are in the wheat at night', warn: 'Something is moving in the fields',
       fended: 'the rakshaks drum and wave torches till the boar trot back to the forest' },
@@ -543,53 +533,15 @@ window.IND_SABHYATA = {
       what: 'The river has come over its banks into the lanes',
       warn: 'The river is rising fast',
       fended: 'the rakshaks raise the bunds and carry the stores to high ground in time' },
-    { id: 'locust',  era: [1, 5], hits: 'anna', str: 3, kind: 'beast',
+    { id: 'locust',  era: [1, 7], hits: 'anna', str: 3, kind: 'beast',
       what: 'A locust cloud is settling on the fields', warn: 'A brown cloud is coming over the fields',
       fended: 'everyone under the rakshaks\u2019 lead beats pans and smokes the swarm onward' },
-    /* WEATHER, NOTHING MORE (master F, E3): the age of Delhi had no non-human row but the
-       locust and the mist, and a rising tower wants a storm. It names no year, no strike and
-       no town: a thunderstorm, which every age has had. */
-    { id: 'storm',   era: [5, 5], hits: 'kala', str: 5, kind: 'nature',
+    /* WEATHER, NOTHING MORE (master F, E3): a rising tower wants a storm. It names no year, no
+       strike and no town: a thunderstorm, which every age has had. */
+    { id: 'storm',   era: [5, 7], hits: 'kala', str: 5, kind: 'nature',
       what: 'A thunderstorm has broken over the town', warn: 'Thunder is rolling in',
       fended: 'the scaffolds are lashed down and the stores carried under roof before the lightning comes' },
-    { id: 'warband', era: [1, 2], hits: 'kala', str: 5, kind: 'human',
-      what: 'A rival janapada\u2019s war-band is at the boundary stone',
-      warn: 'Dust on the boundary road — a neighbouring janapada rides',
-      fended: 'the rakshaks hold the gate and the elders talk them back across the boundary' },
-    { id: 'rivalking',era: [2, 4], hits: 'kala', str: 6, kind: 'human',
-      what: 'A rival kingdom\u2019s army is camped a day away',
-      warn: 'A rival kingdom\u2019s standards are a day away',
-      fended: 'the walls are manned, the granary is deep, and the camp strikes its tents' },
-    { id: 'frontier',era: [2, 2], hits: 'kala', str: 6, kind: 'human',
-      what: 'Armies from the northwest frontier are on the royal road',
-      warn: 'Word from the northwest: an army is on the royal road',
-      fended: 'the frontier is held and the envoys are sent home with gifts instead' },
-    { id: 'huna',    era: [3, 3], hits: 'kala', str: 8, kind: 'human',
-      what: 'The Hunas ride from the northwest', warn: 'Riders from the northwest — the Hunas',
-      fended: 'the gates hold and the riders turn away, as Skandagupta\u2019s pillar remembers it' },
-    { id: 'searaid', era: [4, 6], hits: 'kala', str: 6, kind: 'human',
-      what: 'Raiders have come off the sea into the harbour',
-      warn: 'Strange sails on the horizon',
-      fended: 'the harbour chain goes up and the fishing fleet warns the town in time' },
-    { id: 'mongol',  era: [5, 5], hits: 'kala', str: 9, kind: 'human',
-      what: 'Mongol raiders are across the river', warn: 'The Mongol raiders are across the river',
-      fended: 'the city gates hold through the season and the raiders ride back north' },
-    { id: 'timur',   era: [5, 5], hits: 'katha', str: 11, kind: 'human',
-      what: 'Timur\u2019s army is at the gates', warn: 'Timur\u2019s army is three days away',
-      fended: 'the walls hold, the libraries are carried to the fort, and the city survives its worst year' },
-    { id: 'deccan',  era: [6, 6], hits: 'kala', str: 8, kind: 'human',
-      what: 'The Deccan kingdoms have made an alliance against this city',
-      warn: 'The Deccan kingdoms are gathering',
-      fended: 'the bazaars close, the fort holds, and the alliance falls out among itself' },
-    { id: 'nadir',   era: [7, 7], hits: 'katha', str: 10, kind: 'human',
-      what: 'Nadir Shah\u2019s army has entered the capital',
-      warn: 'An army out of the northwest is a week from the capital',
-      fended: 'the treasury is emptied into the fort and the city keeps its people' },
-    { id: 'revolt',  era: [7, 7], hits: 'kala', str: 6, kind: 'human',
-      what: 'The provinces at the edge have stopped sending revenue',
-      warn: 'The edge provinces are restless',
-      fended: 'the governors are heard out and the roads stay open' },
-    /* — the two flagged ages: nothing human until a reviewer signs it off — */
+    /* — the ages of the ports and the railways — */
     { id: 'fire',    era: [8, 9], hits: 'kala', str: 6, kind: 'nature',
       what: 'Fire has taken hold in the warehouses by the water',
       warn: 'Smoke over the warehouse quarter',
@@ -945,7 +897,7 @@ window.IND_SABHYATA = {
       more: ['In the Qutb courtyard stands an iron pillar cast many centuries earlier that has barely rusted — metalworkers still study how the old smiths managed it.',
              'Delhi is not one city but many stacked in one place — the walls of seven cities and more stand among its streets, each raised by a different age.',
              'Ibn Battuta, who had crossed half the known world, served years as a judge here and counted the city among the greatest he had seen.',
-             'The Qutb Minar itself grew in stages — begun by Aibak, finished by Iltutmish, mended after lightning by Tughlaq and Lodi hands — four dynasties in one tower.'
+             'The Qutb Minar itself grew in stages — begun by Aibak, finished by Iltutmish, mended after lightning by Tughlaq and Lodi hands — three dynasties in one tower.'
             ],
       asks: [{ q: 'What is strange about the iron pillar at the Qutb?', o: ['It has barely rusted in all these centuries', 'It floats above the ground', 'It hums at noon'] },
              { q: 'Why do people call Delhi many cities in one?', o: ['Age after age built its own city here', 'It has many airports', 'Its streets change names daily'] },

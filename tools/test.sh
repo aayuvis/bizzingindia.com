@@ -15,7 +15,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 REPO="${BIZZING_REPO:-$ROOT}"
 cd "$ROOT"
-SUITES="check-facts check-css-compat check-subpath check-trust check-rewards check-home check-family check-motivation
+SUITES="check-facts check-nagar check-css-compat check-subpath check-trust check-rewards check-home check-family check-motivation
         check-platform check-contrast check-onboard check-paath check-bhasha-path test-bhasha check-standard check-deploy check-feed check-names check-gita check-reading check-quiz
         check-games check-stage check-naksha check-panchang check-kaalnadi check-akshar check-katha check-ludo check-rangoli check-carrom check-pallanguzhi check-saga"
 [ "${1:-}" = "--full" ] && SUITES="$SUITES verify qc-paath check-sabhyata"

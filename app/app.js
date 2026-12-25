@@ -29,7 +29,7 @@
     saveHouse: function (h) { try { localStorage.setItem(this.HOUSE, JSON.stringify(h)); } catch (e) {} },
     kidKey: function (base, id) { id = id || this.house().active; return id === 'k1' ? base : base + '.' + id; },
     /* every key a child owns, so removing a child removes all of them */
-    KID_KEYS: ['bi_v1', 'india.sabhyata.v2', 'india.rangoli.lvl', 'india.gyanpati.v1', 'india.ludo.v1',
+    KID_KEYS: ['bi_v1', 'india.sabhyata.v2', 'india.nagar.v1', 'india.rangoli.lvl', 'india.gyanpati.v1', 'india.ludo.v1',
       'carrom.gattu', 'carrom.matches', 'carrom.pulled', 'carrom.slid', 'pz.gattu', 'pz.open', 'pz.coached'],
     kids: function () {
       var h = this.house(), self = this;
@@ -146,7 +146,7 @@
     restore: function (o) {
       if (!o || typeof o !== 'object') return false;
       if (o.kind === 'bizzing-india-household' && o.house && o.keys) {
-        var self = this, ok = /^(bi_v1|india\.sabhyata\.v2|india\.rangoli\.lvl|india\.gyanpati\.v1|india\.ludo\.v1)(\.k\d+)?$/;
+        var self = this, ok = /^(bi_v1|india\.sabhyata\.v2|india\.nagar\.v1|india\.rangoli\.lvl|india\.gyanpati\.v1|india\.ludo\.v1)(\.k\d+)?$/;
         this.house().order.forEach(function (id) { self.KID_KEYS.forEach(function (b) {
           try { localStorage.removeItem(self.kidKey(b, id)); } catch (e) {} }); });
         Object.keys(o.keys).forEach(function (k) { if (ok.test(k)) try { localStorage.setItem(k, o.keys[k]); } catch (e) {} });
@@ -2290,7 +2290,7 @@
         '<span class="tiny muted">the people of this age \u2014 open the age to meet them</span></div>' : '') +
       '</div>' +
       '<button class="tsab" data-act="game" data-id="sabhyata">' +
-      '<b>\ud83c\udfdb Sabhyata</b><span>The whole river of time, playable \u2014 wake the land one lamp at a time</span>' +
+      '<b>\ud83c\udfdb Sabhyata</b><span>One city, thirteen ages. Every building changes.</span>' +
       '<em>Play \u2192</em></button>';
   }
 
@@ -6314,7 +6314,8 @@
     statehunt:   { tag: 'Naksha', c: '#13A892', c2: '#0E8A78', sub: 'which state is it?' },
     festival:    { tag: 'Utsav',  c: '#E8A33D', c2: '#C8891B', sub: 'festivals through the year' },
     jataka:      { tag: 'Katha',  c: '#7B52E0', c2: '#5E39C4', sub: 'find the lesson in the tale' },
-    sabhyata:    { sub: 'grow India’s first cities' },
+    sabhyata:    { sub: 'one city, thirteen ages' },
+    sabhyatalong: { sub: 'every age, every city, raids and all' },
     gyanpati:    { sub: 'the quiz ladder, easy to hard' },
     shabd:       { sub: 'words in your family’s language' },
     ludo:        { sub: 'race four tokens home' },
@@ -6385,16 +6386,14 @@
       var list = grp.games.slice();
       if (list[0] && list[0].id !== 'sabhyata') out += '<h2 class="lk-h2">' + esc(grp.head) + '</h2>' + (grp.fun ? '<p class="lk-note">' + esc(grp.note) + '</p>' : '');
       /* THE HERO STALL. Sabhyata is the fair's big wheel — it gets the top of the
-         page as a full-width living banner: the Kashi diorama with drifting mist,
-         a cart crossing, an explorer waiting, lamps breathing. One tap plays. */
+         page as a full-width banner: the same street in three ages (docs/35). One tap plays. */
       if (list[0] && list[0].id === 'sabhyata') {
         var sab = list.shift();
         out += '<div class="gtop"><button class="ghero" data-act="game" data-id="sabhyata"' +
-          ' aria-label="Play Sabhyata — grow the first cities of India">' +
-          '<img class="gh-bg" src="art/sabhyata/dio/kashi.jpg" alt="">' +
-          '<img class="gh-walk" src="art/sabhyata/sp/explorer.png" alt="">' +
-          '<span class="gh-body"><b>Sabhyata</b><span class="gh-blurb">Grow the first cities of India</span>' +
-          '<span class="btn">Play · ' + (sab.minutes || 12) + ' min</span></span></button>' + list.map(cover).join('') + '</div>';
+          ' aria-label="Play Sabhyata. Build one city and carry it through thirteen ages">' +
+          '<img class="gh-bg" src="art/nagar/hero.webp" alt="">' +
+          '<span class="gh-body"><b>Sabhyata</b><span class="gh-blurb">One city, thirteen ages. Every building changes.</span>' +
+          '<span class="btn">Play · about an hour</span></span></button>' + list.map(cover).join('') + '</div>';
         return;
       }
       if (list.length) out += '<div class="gshelf' + (grp.fun ? ' gfun' : '') + '">' + list.map(function (g) { return cover(g, 0, 0, grp.fun); }).join('') + '</div>';
@@ -8922,7 +8921,7 @@
 
   /* THE GAMES THAT TEACH (games spec §1.2): only these pay, only for a reported first-try right —
      never for finishing, time or dice. Legacy ids stay until replaced; heritage games never pay. */
-  var TEACHES = ['gyanpati', 'shabd', 'naksha', 'panchang', 'kaalnadi', 'akshar', 'katha', 'sabhyata', 'saga', 'rangoli',
+  var TEACHES = ['gyanpati', 'shabd', 'naksha', 'panchang', 'kaalnadi', 'akshar', 'katha', 'sabhyata', 'sabhyatalong', 'saga', 'rangoli',
                  /* legacy, until their replacements are released */ 'statehunt', 'festival', 'jataka'];
   function teachesGame(g) {
     return !!g && HERITAGE.indexOf(g.id) < 0 && g.teaches !== false && (g.teaches === true || TEACHES.indexOf(g.id) >= 0);
@@ -9125,7 +9124,7 @@
       /* A CHAPTER FINISHED IS A STOP (games spec §1.2): `stop` 5, once per chapter per child,
          for a teaching game's own milestone — Sabhyata's lamps of Mithu's Lamps. Never for a round. */
       var stop = function (r) {
-        var key = g.id + ':' + String((r && r.id) || '');
+        var key = (g.id === 'sabhyatalong' ? 'sabhyata' : g.id) + ':' + String((r && r.id) || '');   /* the long game's chapters were paid under its old name */
         if (!teach || !r || !r.id) return false;
         S.stops = S.stops || {};
         if (S.stops[key]) return false;

@@ -45,7 +45,7 @@ const { skipOnboarding } = require('./lib/onboard');
   await skipOnboarding(p);
   await p.waitForTimeout(350);
   await p.click('[data-bz=tab][data-v="khel"]'); await p.waitForTimeout(250);
-  await p.click('.ghero'); await p.waitForTimeout(650);
+  await p.evaluate(() => { location.hash = '#/game/sabhyatalong'; }); await p.waitForTimeout(650);
   const shut = async () => { for (let i=0;i<5;i++){const bt=await p.$('#sab-ovhost .sab-btn'); if(!bt)return; await bt.click().catch(()=>{}); await p.waitForTimeout(170);} };
   await shut();
   await p.evaluate(() => {

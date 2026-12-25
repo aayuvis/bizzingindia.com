@@ -93,7 +93,7 @@ async function place(p, cx, cy) {
   await skipOnboarding(p);
   await p.waitForTimeout(400);
   await p.click('[data-bz=tab][data-v="khel"]'); await p.waitForTimeout(250);
-  await p.click('.ghero'); await p.waitForTimeout(700);
+  await p.evaluate(() => { location.hash = '#/game/sabhyatalong'; }); await p.waitForTimeout(700);
   const over = await p.$('#sab-ovhost .sab-btn'); if (over) { await over.click(); await p.waitForTimeout(250); }
   /* give her coin to build with */
   await p.evaluate(() => { const g=window.__SABG(); g.res.anna=400; g.res.kala=400; g.res.katha=400; });

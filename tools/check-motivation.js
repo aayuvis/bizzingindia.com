@@ -102,7 +102,7 @@ check('games', 'every game: a start page with its how-to, its character and Play
   /* an engine still in review opens only in tester mode (docs/32): walk them all there */
   await p.evaluate(() => window.BI.Store.saveDevice('tester', true));
   for (const id of ids) {
-    if (id === 'sabhyata') continue;          /* a full-screen game window with its own coach */
+    if (/^sabhyata/.test(id)) continue;          /* a full-screen game window with its own coach */
     await p.evaluate(i => window.BI.go('game', i), id); await p.waitForTimeout(400);
     const t = await p.evaluate(() => { const s = document.querySelector('.gm-start'); return s ? { how: (s.querySelector('.gf-how') || {}).textContent || '', name: (s.querySelector('h1') || {}).textContent || '',
       keys: (s.querySelector('.gm-keys') || {}).textContent || '', go: !!s.querySelector('[data-gmh="start"]'), face: !!s.querySelector('.gx-pal img') } : null; });
@@ -195,7 +195,7 @@ check('hub', 'Play is the one painted hub: #/mela and #/khel are it, a game goes
    GOOD news is classed `warm`, which the frame read as a wrong answer (and sounded as one).
    Measured the way a player sees it: the game's box, every frame, through real actions. */
 check('still', 'the frame never moves a game: Sabhyata stays the whole window through its actions, with no wrong-answer sound', async ({ p }) => {
-  await p.evaluate(() => window.BI.go('game', 'sabhyata'));
+  await p.evaluate(() => window.BI.go('game', 'sabhyatalong'));
   await p.waitForFunction(() => window.__SABDO && document.getElementById('sabwrap'), null, { timeout: 20000 });
   await p.waitForTimeout(700);
   await p.evaluate(() => { const b = document.querySelector('#sab-ovhost .sab-btn'); if (b) b.click(); });

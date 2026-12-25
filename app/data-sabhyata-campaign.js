@@ -38,7 +38,7 @@
             game too).
      ch 5   Mamallapuram is "across on the other coast", not "up the coast"; no monsoon craft
             beyond the age's own aha; Rome only in told lines.
-     ch 6   no height, no dates for the stages or the lightning; the four dynasties only as
+     ch 6   no height, no dates for the stages or the lightning; the three dynasties only as
             builders, in the data's words.
      ch 7   no goods of the bazaar but pearls and gems; "a restless realm is pushed harder" (untrue).
      ch 8   no Taj years, no founding year for Amritsar; the Taj and Harmandir Sahib are never
@@ -411,7 +411,7 @@ window.IND_SABHYATA_CAMPAIGN = {
         note: 'Hira is made up. Delhi is real.' },
       /* THE TOWER, THE PILLAR AND THE STACKED CITIES — and nothing else (reviewer flag): the
          complex's contested history is not told here, in any band */
-      hook: 'Delhi isn’t one city — it’s many, stacked in one place, each age raising its own. In this age a fluted stone tower goes up, taller than anything in the land. But nothing great is instant: the tower grew in stages — begun by one ruler, finished by another, mended after lightning by builders from two more dynasties. Four dynasties in one tower! Hira has carried stone his whole life. Let’s raise the Minar — and keep its builders fed.',
+      hook: 'Delhi isn’t one city — it’s many, stacked in one place, each age raising its own. In this age a fluted stone tower goes up, taller than anything in the land. But nothing great is instant: the tower grew in stages — begun by one ruler, finished by another, mended after lightning by builders from two more dynasties. Three dynasties in one tower! Hira has carried stone his whole life. Let’s raise the Minar — and keep its builders fed.',
       hookRefs: ['delhi.more.1', 'delhi.fact', 'delhi.more.3'],
       preset: {
         live: ['mamallapuram', 'thanjavur', 'konark', 'muziris', 'kashi', 'pataliputra'],
@@ -459,7 +459,7 @@ window.IND_SABHYATA_CAMPAIGN = {
           a: 'It has barely rusted in all these centuries', aRef: 'delhi.more.0',
           o: [ { t: 'It is hollow, like a pipe' }, { t: 'It was cast in a single night' } ] },
         { id: 'c6r2', site: 'delhi', q: 'The Qutb Minar grew in stages. Builders from how many dynasties worked on it?',
-          a: 'Four', aRef: 'delhi.more.3',
+          a: 'Three', aRef: 'delhi.more.3',
           o: [ { t: 'One' }, { t: 'Ten' } ] },
         { id: 'c6r3', site: 'delhi', q: 'Which world traveller served as a judge in Delhi?',
           a: 'Ibn Battuta', aRef: 'delhi.more.2',

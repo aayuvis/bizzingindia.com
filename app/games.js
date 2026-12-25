@@ -1780,7 +1780,9 @@
                    'Quick recall across maps, history, festivals, food and the epics.'],
     shabd:        ['Hear or read the word, then pick what it means.',
                    'Words in your family’s language, and what they mean.'],
-    sabhyata:     ['Build, grow and learn — each era asks for one thing.',
+    sabhyata:     ['Choose something to build, then tap a plot. Then bring on the next season.',
+                   'How building in India changed over thirteen ages, and how a city keeps water and grain.'],
+    sabhyatalong: ['Build, grow and learn — each era asks for one thing.',
                    'How India’s first cities grew, era by era.'],
     /* the cards coming in, one in for one out (games spec §3.1) — each engine may say it better
        with its own `how` / `practised` */

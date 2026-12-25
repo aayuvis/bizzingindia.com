@@ -54,11 +54,12 @@ const openCity = async (p, sid) => {
   await p.waitForTimeout(1200);
 };
 
-async function boot(browser, port) {
+async function boot(browser, port, war) {
   const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const errs = [];
   p.on('pageerror', e => errs.push('pageerror: ' + e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
+  if (!war) await p.addInitScript(() => { window.__SAB_PEACE = 1; });   /* the march and its battles have checks of their own */
   await p.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'networkidle' });
   await skipOnboarding(p);
   await p.waitForTimeout(400);
@@ -2079,6 +2080,7 @@ const followMithu = (p, n, stopAt) => p.evaluate(async ({ n, stopAt }) => {
     const g = G();
     if (stopAt === 'woke' && Object.keys(g.sites).some(id => id !== 'dholavira' && !g.sites[id].zzz && !g.sites[id].her)) break;
     if (g.camp && g.camp.done) break;
+    const F = window.__SABDO.fight(); if (F) { window.__SABDO.fightOver(6, 9); out.push('battle:' + F.f.k); continue; }   /* a battle is played by `march-fight`; here it is only gone through */
     const ro = document.querySelectorAll('#sab-ovhost [data-sab-act=criddle]');
     if (ro.length) { ro[0].click(); out.push('riddle'); continue; }
     const ob = document.querySelector('#sab-ovhost .sab-btn.go') || document.querySelector('#sab-ovhost .sab-btn');
@@ -2143,7 +2145,7 @@ check('mithu', 'S2: a new child following only Mithu wakes a city within 10 turn
 /* the check above follows him for ten turns; this one follows him to the end. On 24 Dec 2026 he was
    found sending the child from Sanchi to Ajanta and back for ever on turn 36, and, past that, beginning
    a monument already rising, opening the same shelf, founding a village where there was no land. */
-check('mithu-long', 'a child following only Mithu through the long game is never sent round in circles, and reaches the thirteenth age and an ending', async ({ browser, port }) => {
+check('mithu-long', 'a child following only Mithu through the long game is never sent round in circles, and reaches the thirteenth age and an ending, with a battle in every age', async ({ browser, port }) => {
   const { ctx, p, errs } = await bootBare(browser, port);
   try {
     await p.click('#sab-ovhost [data-m="long"]'); await p.waitForTimeout(400);
@@ -2159,6 +2161,7 @@ check('mithu-long', 'a child following only Mithu through the long game is never
     }
     if (!end) throw new Error('the ending was never reached: turn ' + (t + 1) + ' — ' + tail.join(' '));
     if (end.era !== 12) throw new Error('it ended in age ' + (end.era + 1) + ', not the thirteenth');
+    const fought = await p.evaluate(() => Object.keys(window.__SABDO.march().done).length); if (fought !== 13) throw new Error(`${fought} of the thirteen ages had a battle`);
     console.log('         the long game, following only Mithu: ' + (end.t + 1) + ' turns');
     if (errs.length) throw new Error(errs[0]);
   } finally { await ctx.close(); }
@@ -3391,6 +3394,53 @@ check('jumps', 'nothing a child presses throws the screen away: the map, the bar
   if (bad.length) throw new Error(bad.join('\n         '));
 });
 
+/* ------------------------------------------------ THE MARCH (docs/35 §10) ------------------------------------------------ */
+/* Owner, 25 Dec 2026: "I ended the first age in the long game and there was no battle no build up nothing and I am deep into
+   second age and no action. Getting boring". Three ages followed by Mithu, in every age band: something is on the road by the
+   third year, it is seen coming on the map and on the bell for at least three years, and no age turns before its own battle. */
+check('march', 'the long game: in every band a danger is on the road by year 3, it is seen for three years on the map and the bell, and no age turns before its battle', async ({ p, browser }) => {
+  const all = await Promise.all(['4-7', '8-10', '11-12'].map(async band => { const q = await browser.newPage(); await q.goto(p.url().split('#')[0], { waitUntil: 'networkidle' }); await skipOnboarding(q); await q.evaluate(() => { location.hash = '#/game/sabhyatalong'; }); await q.waitForFunction(() => typeof window.__SABG === 'function', null, { timeout: 25000 });
+    const r = await q.evaluate(async band => {
+      const eng = window.IND_GAMES.find(g => g.id === 'sabhyatalong').engine, host = document.getElementById('gamehost'), bad = []; if (window.__sabTd) window.__sabTd(); host.innerHTML = ''; window.__sabTd = eng(host, { band, calm: true, reduced: true }, () => {}); await new Promise(r => setTimeout(r, 120));
+      const D = window.__SABDO; D.mode(band === '4-7' ? 'short' : 'long'); let last = null, first = null, seen = {}, era = 0, big = {}, kinds = {}, until = Date.now() + 40000;
+      for (let i = 0; i < 9000 && era < 3 && !window.__SAB().won && Date.now() < until; i++) {
+        const S = window.__SAB(), F = D.foe(); if (S.era !== era) { if (!big[era]) bad.push('age ' + (era + 1) + ' turned without its battle'); era = S.era; continue; }
+        if (F && F !== last) { last = F; if (!first) first = [S.t, F.at]; if (F.at - S.t < 3 && !F.adv) bad.push(`${F.k}: only ${F.at - S.t} years' notice`); kinds[F.k] = 1; if (['herd', 'scout', 'gate', 'watch', 'lake', 'rain'].indexOf(F.k) < 0) bad.push('an enemy called ' + F.k); }
+        if (F && !S.overlay && F.at > S.t) { D.paint(); if (!document.querySelector('#sab-foe image, #sab-foe text')) bad.push(F.k + ' is not on the map'); const b = document.querySelector('.sab-railrow.foe .sab-railgo, .sab-foechip'); if (!b || !/year/.test(b.textContent)) bad.push('the bell does not say how far off it is'); seen[F.at - S.t] = 1; }
+        const go = document.querySelector('.sab-over [data-sab-act=fightgo]'); if (go) { const f = D.foe(); if (f.big) big[f.era] = 1; go.click(); if (!D.fight() || !document.querySelector('.sab-fight .ng-st')) { bad.push(f.k + ' cannot be fought'); break; } const t = S.t; D.turn(); if (window.__SAB().t !== t) bad.push('the years go on during a battle'); D.fightOver(7, 9); if (document.querySelector('.sab-fight')) bad.push('the battle stays on the screen'); continue; }
+        const ov = document.querySelector('.sab-over [data-sab-act=fightadv],.sab-over [data-sab-act=ovclose],.sab-over [data-sab-act=advgo]'); if (ov) { ov.click(); continue; } if (S.overlay) { const x = document.querySelector('.sab-over .sab-btn'); if (x) x.click(); } D.mithu();
+      }
+      if (era < 2) bad.push('only ' + (era + 1) + ' ages in the time'); if (!first || first[0] > 3 || first[1] > 6) bad.push('the first danger: raised in year ' + (first && first[0]) + ', here in year ' + (first && first[1])); if (!seen[3] || !seen[2] || !seen[1]) bad.push('it was not seen three, two and one year away');
+      if (band !== '4-7' && (!kinds.gate || !kinds.watch || !kinds.herd)) bad.push('the first ages were only ' + Object.keys(kinds).join());
+      /* a chapter of the campaign keeps its own dangers */
+      D.chapter(2); if (D.foe()) bad.push('the march has got into the campaign'); return bad;
+    }, band); await q.close(); return r.map(x => band + ': ' + x); }));
+  const r = all.flat(); if (r.length) throw new Error(r.slice(0, 6).join('; ') + (r.length > 6 ? ` (+${r.length - 6})` : ''));
+});
+
+check('march-fight', 'a battle of the long game, played: on a phone by touch and on a desk by the keys, in the child\'s own city; what was prepared is there, it pays for what was kept, and "Not tonight" and Escape both leave', async ({ browser, port }) => {
+  const bad = [];
+  await Promise.all([[390, 844, 1], [1280, 800, 0]].map(async ([w, h, touch]) => {
+    const c = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: !!touch, isMobile: !!touch, serviceWorkers: 'block' }), p = await c.newPage(), tag = touch ? 'touch' : 'keys', say = x => bad.push(tag + ': ' + x); p.on('pageerror', e => say(e.message));
+    await p.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'networkidle' }); await skipOnboarding(p); await p.evaluate(() => { location.hash = '#/game/sabhyatalong'; }); await p.waitForFunction(() => typeof window.__SABG === 'function' && document.querySelector('#sab-ovhost .sab-btn'), null, { timeout: 25000 });
+    const press = s => touch ? p.locator(s).first().tap() : p.locator(s).first().click(), look = f => p.evaluate(f);
+    /* age three, a city of its own, and the watch on the way */
+    await look(() => { const D = window.__SABDO; D.mode('long'); for (let i = 0; i < 4000 && window.__SAB().era < 2; i++) { const go = document.querySelector('.sab-over [data-sab-act=fightgo]'); if (go) { go.click(); D.fightOver(9, 9); continue; } const o = document.querySelector('.sab-over [data-sab-act=fightadv],.sab-over [data-sab-act=ovclose],.sab-over [data-sab-act=advgo]') || document.querySelector('.sab-over .sab-btn'); if (o) { o.click(); continue; } D.mithu(); } for (let i = 0; i < 30 && window.__SAB().overlay; i++) document.querySelector('.sab-over .sab-btn').click(); D.march().foe = null; D.raise(true, 3); D.act(window.__SABDO.sel() || D.foe().id, 'close'); D.paint(); }); await p.waitForTimeout(400);
+    await press(touch ? '.sab-foechip' : '.sab-railrow.foe .sab-railgo'); await p.waitForTimeout(250); const t = await p.locator('.sab-over .sab-card').textContent(); if (!/What will help/.test(t) || !/in 3 years/.test(t)) say('the bell does not say when, and what will help'); await press('[data-sab-act=foego]'); await p.waitForTimeout(700); if (!(await look(() => window.__SAB().city === window.__SABDO.foe().id))) say('"Go to" does not go there'); if (!(await p.$('.ng .sab-foebar'))) say('nothing in the city says that it is coming');
+    const n0 = await look(() => { const D = window.__SABDO, G = window.__SABG(), f = D.foe(), a = D.ready().n, j = G.sites[f.id].jobs; G.sites[f.id].jobs = Object.assign({}, j, { rakshak: ((j || {}).rakshak || 0) ? 0 : 1 }); const b = D.ready().n; G.sites[f.id].jobs = j; return [a, b]; }); if (Math.abs(n0[0] - n0[1]) !== 1) say(`somebody on watch changes nothing (${n0})`);
+    for (let i = 0; i < 8 && !(await p.$('[data-sab-act=fightgo]')); i++) { await look(() => { const o = document.querySelector('.sab-over [data-sab-act=ovclose]') || document.querySelector('.sab-over .sab-btn'); if (o) o.click(); else window.__SABDO.turn(); }); await p.waitForTimeout(120); } if (!(await p.$('[data-sab-act=fightgo]'))) { say('the year comes and nobody does'); return c.close(); }
+    const k0 = await look(() => window.__SABG().res.katha), want = await look(() => window.__SABDO.ready().n); if (touch) await press('[data-sab-act=fightgo]'); else await p.keyboard.press('Enter'); await p.waitForTimeout(600); const same = await look(() => { const f = window.__SABDO.fight(); return [f.s.q.st.b.length === window.__SABG().sites[f.f.id].kit.length + 1, f.s.q.o.n]; }); if (!same[0]) say('the battle is not in the child\'s own city'); if (same[1] !== want) say(`${want} lanterns were promised, and there are ${same[1]}`);
+    const fit = await look(() => { const s = document.querySelector('.sab-fight .ng-side'), out = []; if (s.scrollHeight > s.clientHeight + 1) out.push('the side is too tall'); document.querySelectorAll('.sab-fight button').forEach(b => { const r = b.getBoundingClientRect(); if (!b.hidden && r.width && (r.height < 44 || r.bottom > innerHeight + 1 || r.right > innerWidth + 1)) out.push(b.textContent + ' is off the screen or too small'); }); return out; }); fit.forEach(say);
+    for (let i = 0; i < 3; i++) { await p.waitForFunction(i => { const q = window.__SABDO.fight().s.q; return q.phase === 'plan' && q.i === i; }, i, { timeout: 15000 }).catch(() => say(`charge ${i + 1} never came`)); const at = await look(() => window.__SABDO.fight().s.q.best.at);
+      if (touch) for (const x of at) { const z = await p.evaluate(x => window.__SABDO.fight().s.spot(x), x); await p.touchscreen.tap(z[0], z[1]); } else { await p.keyboard.press('ArrowUp'); await p.keyboard.press('Space'); } if (await look(() => !Object.keys(window.__SABDO.fight().s.q.at).length)) say('no lantern could be put down'); if (touch) await press('.sab-fight [data-s=go]'); else await p.keyboard.press('n'); await p.waitForTimeout(80); }
+    await p.waitForFunction(() => window.__SABDO.fight().s.q.phase === 'end', null, { timeout: 15000 }).catch(() => say('the night never ended')); const kept = await look(() => { const q = window.__SABDO.fight().s.q; return [window.IND_NAGAR_WATCH.count(q), q.all]; }); if (touch) await press('.sab-fight [data-s=go]'); else await p.keyboard.press('n'); await p.waitForTimeout(250);
+    const end = await p.locator('.sab-over .sab-card').textContent(); if (!end.includes(`${kept[0]} of ${kept[1]} lamps kept`)) say(`the morning does not say ${kept.join(' of ')}`); const k1 = await look(() => window.__SABG().res.katha); if (kept[0] && !(k1 > k0)) say('a night that was held pays nothing'); if (!/own story/.test(end)) say('it does not say that the Grey Army is ours'); await press('.sab-over .sab-btn'); if (await look(() => window.__SABDO.march().done[2] == null)) say('the battle was not kept');
+    /* the two ways out */
+    await look(() => { const D = window.__SABDO; D.raise(false, 0); D.arrive(); }); await press('[data-sab-act=fightno]'); await p.waitForTimeout(100); if (await look(() => !!window.__SABDO.foe())) say('"Not tonight" does not end it'); await press('.sab-over .sab-btn'); await look(() => { const D = window.__SABDO; D.raise(false, 0); D.arrive(); }); await press('[data-sab-act=fightgo]'); await p.waitForTimeout(200); await p.keyboard.press('Escape'); await p.waitForTimeout(150); if (await p.$('.sab-fight')) say('Escape does not leave the battle');
+    await c.close();
+  })); if (bad.length) throw new Error(bad.slice(0, 6).join('; '));
+});
+
 async function main() {
   const only = process.argv.includes('--only')
     ? process.argv[process.argv.indexOf('--only') + 1] : null;
@@ -3401,7 +3451,7 @@ async function main() {
   let pass = 0, fail = 0;
   for (const c of CHECKS) {
     if (only && only.split(',').indexOf(c.id) < 0) continue;   /* --only a,b,c runs a batch */
-    const ctx = await boot(browser, port);
+    const ctx = await boot(browser, port, /^march/.test(c.id));
     ctx.browser = browser; ctx.port = port;
     try {
       await c.fn(ctx);

@@ -111,11 +111,39 @@ long game are drawn by it. The free-placement board (docs/18) and the painted pl
 - **The ground is the real place's**: a river plain, the sea, Dholavira's salt flat, or rock (`LAND`). Water is always on the near side.
 - **Old saves come across** (`NC.carry`): each building of an old city becomes the nearest of the nine, on a plot, and nothing that was
   paid for is lost; a city that shrinks keeps what stands outside its ground, dimmed, until it grows back.
-- **Dangers** arrive in both games. Short: age one has a flood in year two, a dry year in year three, then the gate; every later age has one danger in its second
-  year, told a year ahead. Long: the first warning comes at about year 30 and the danger lands 7 years later (13 with a watch tower); then about one every 30 years.
+- **Dangers and battles**: see the march, below.
 
 `check-sabhyata` holds it: `twoSpots, adjacency, preview` (the promise is the payout), `grow-dir, city-grow, live-grow` (the ground), `city-room, city-hold,
 city-frame` (every plot answers a finger on three screens), `look-city, look-panel, jumps` (the page), `live-city, live-still` (its life).
+
+## The march, and the night watch
+
+Owner, 25 Dec 2026: *"I ended the first age in the long game and there was no battle no build up nothing and I am deep into second age and no
+action. Getting boring."* It was true: the first danger came at turn 30, only for ages 11 to 12, and settled itself in a line of text.
+
+**The march (long game, free play, every band; `sabhyata.js`, THE MARCH).** Every age has a small danger about year 4 and its own battle about
+year 8; after that another small one about every ten years. Each is on the road for three years first: it walks across the map toward its
+city, the bell and the city's own page say how far off it is, evening falls a little earlier over the city, and a list says **what will help**.
+Every tick on that list changes the battle (somebody on watch: one more lantern; a road: one more; a yard stops one who walks past). **No age
+turns before its battle**, so it can never be missed; "Not tonight" always leaves, and the age still turns. A campaign chapter keeps its own dangers.
+A save already in its second age that never met the gate meets it first.
+
+| age | its battle |
+|---|---|
+| 1 | the Grey Army at the gate (`nagar-stand.js`) |
+| 2 | the seven days of rain when its door is open (`nagar-stand2.js`), else the night watch |
+| 4 | the night of the lake (`nagar-stand4.js`) |
+| 3, 5 to 13 | the night watch |
+| small ones | a hungry herd, or a few grey scouts |
+
+**The night watch (both games; rules `nagar-watch.js`, screen `nagar-night.js`).** Fought on the streets of the child's own city, drawn by the city's
+own painter. The Grey Army comes in groups by the streets to the middle; every lamp it passes goes out. A lantern on a corner stops two of every
+group that passes it, so one lantern where two ways meet does the work of two. The page says who is stopped and which lamps would go out before
+the child presses go, and it is never wrong. Three charges, no chance: the same city meets the same night. In the morning the lamps are lit
+again. Mithu helps once. A herd is the same page with drums, and nobody is hurt.
+
+What is kept pays stories (up to about a seventh of what the age asks); what is lost is relit, and a herd eats some grain. Nothing is ever lost for good.
+`check-nagar watch` plays eighteen cities; `check-nagar play` and `check-sabhyata march, march-fight` play it by touch and by keys.
 
 ## Pictures and models
 
@@ -125,6 +153,7 @@ this game → Who made the models* (`CREDITS`). CC BY asks for that; `check-naga
 ## Open
 
 - A historian for the building names and drawings; a character artist for faces.
-- Stands in ages two, three and five to thirteen. Until then those ages hold their troubles with what the city has kept.
+- A battle of their own, with a known hero, for ages three and five to thirteen. Until then they have the night watch.
+- A reader of the Puranas for the seven days of rain. Its door is shut to children until the owner opens it or somebody signs.
 - A historian for the night of the lake (below). It is open to every child by the owner's decision, and says on its first and last page that no
   historian has checked it. A signature takes the line away.

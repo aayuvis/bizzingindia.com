@@ -134,6 +134,20 @@
      needs_review: a historian has not read it. `open` is the owner's to set, { to, by: 'owner', on: 'date', who }, and is never a
      sign-off: the page then says that nobody has checked it yet. Until one or the other, only a tester sees it. */
   var STANDS = {
+    2: { needs_review: true, name: 'Seven days of rain', badge: '🪔 Katha: as it is told', note: 'Not yet checked by a reader of the Puranas.', by: 'somebody who knows these books',
+      h: 'The sky has gone the colour of iron', p: ['The cowherds of Braj have thanked the hill that feeds them, Govardhan, and now it is raining as if a river were falling. Their herds and wagons are scattered over the whole plain.', 'Call Krishna. Then help everybody in.'],
+      go0: 'Go to Braj', call: 'Call Krishna', come: 'Come in, quickly', lift: 'He puts one hand under the hill.', quote: '“…enter without delay, and fear not that the mountain will fall.”',
+      begin: 'The streams are filling. There is one person to ask.', aria: 'The plain of Braj from above, with the hill at the top and the river at the bottom. Drag to dig a ditch. By keys: the arrows move the spade, Space puts it in the ground, H asks for help, U starts the day again, N lets the night come',
+      who: { cows: 'The cows', potter: 'The potter’s family', calves: 'The calves', cart: 'The wagon', family: 'The weaver’s family', buffalo: 'The buffaloes', drum: 'The drummers', babies: 'The mothers', elders: 'The grandparents' },
+      day: ['The water cuts the cows off. Start on the stream and draw a ditch down to the old dry bed.', 'A second stream, from the other side. Lead it down before it crosses the plain.', 'A tree has come down across the left-hand bed. Dig a way round it.', 'The river is rising, and new water runs along the foot of the hill. Turn it aside.', 'Rocks have slipped into the right-hand bed. Dig round them.', 'In the night the bank slid into your ditch. Find the water another way.', 'The hardest day, and the grandparents are still out. One more stream to turn.'],
+      easy: { 2: 'An easier day. The calves and the wagon are ready. Is their way dry?', 4: 'The buffaloes are ready. Look for water on their way.' },
+      clear: 'Let the night come when you like.', tired: 'Everybody’s arms are tired. Let the night come, or start this day again.', ask: 'The old herder draws a line on the ground: “I would dig there.”', spade: ['The spade is in the ground. Move, and it digs.', 'The spade is up.'],
+      fetch: '{who}: the river was too close. The cowherds went out with lamps and brought them in, wet and safe.', last: 'The last night. Everybody is under the hill.', night: ['Somebody starts a song under the hill. The rain goes on.', 'The cows are milked, and everybody has a cup.', 'The children ask if his arm is tired. He laughs.', 'They have put their own sticks under the hill, to help him hold it.', 'It is warm and crowded, and it smells of cows.', 'Six nights. Nobody is frightened any more.'],
+      stop: 'Listen. It has stopped.', end: ['All nine came in dry, and nobody was left outside.', '{n} came in dry, and the rest were fetched. Nobody was left outside.', 'They all came in soaked, and they all came in. You can try the ditches again.'],
+      morning: { h: 'He puts the hill back where it was', p: ['Seven days he held it, and he could have held it alone. In the way many families tell it, the cowherds put their own sticks under it all the same.', 'The day after Diwali, many families build a small hill of food and walk round it to say thank you. Yours may do something else. Ask.'] },
+      truth: { h: 'What is told, and what is ours', yes: ['The Bhagavata Purana, the Harivamsha and the Vishnu Purana all tell it: seven days of rain, one hand under the hill, and room for every family, herd and wagon.', 'In the Vishnu Purana the rain is Indra’s, and at the end he and Krishna embrace as friends.', 'At Mamallapuram, by the sea in Tamil Nadu, the whole scene was carved into a rock about 1,350 years ago. Under the hill, somebody is calmly milking a cow.', 'One of his names, Giridhar, means the one who holds up the hill.'],
+        no: 'The ditches, the nine groups and the numbers are our game. We do not draw Krishna in it: he is where the light is. You can see him in the story, The Hill That Became an Umbrella.' },
+      sources: ['Vishnu Purana, book 5, chapters 11 and 12, translated by H. H. Wilson (1840), where the words in quotation marks come from', 'Bhagavata Purana, book 10, chapters 24 to 27', 'UNESCO World Heritage List no. 249, Group of Monuments at Mahabalipuram (Krishna Mandapa)'] },
     4: { needs_review: true, name: 'The night of the lake',
       /* the owner's decision on 25 Dec 2026 ("open the lake battle to everyone, like the gita"), never a sign-off */
       open: { to: 'everyone', by: 'owner', on: '2026-12-25', who: 'a historian' }, badge: '🪔 Katha, built on 📜 Itihaas', note: 'Not yet checked by a historian.',
@@ -153,5 +167,13 @@
   };
   /* the people whose models are in the pictures, CC BY 4.0: with their links in art/nagar/CREDITS.md */
   var CREDITS = [['Asian Elephant', 'Dhruvin743'], ['Elephant', 'Sandeep Kakani'], ['Broken Elephant Statue at Hampi', 'renderman47'], ['Rhino Animation Walk', 'GremorySaiyan'], ['Tiger', 'Nyilonelycompany'], ['Big Fat Bull Rigged Test Frame', 'Nyilonelycompany'], ['Carabao', 'salarchana55'], ['Charkha', 'Aplis'], ['Animated Rigged Horse With Saddle', 'ayanahmadbutt'], ['Small swan', 'darwinmuseum.ru']];
-  W.IND_NAGAR = { needs_review: true, KIND: KIND, AGES: A, TROUBLE: TROUBLE, MAP: MAP, SEAL: SEAL, IDEAS: IDEAS, IRON: IRON, STANDS: STANDS, CREDITS: CREDITS };
+  /* THE NIGHT WATCH: ours, and it says so. Nobody real is in it, and it claims nothing about any age */
+  var WATCH = {
+    badge: '🪔 Katha: our own story', h: 'The Forgetting comes by night',
+    p: ['Grey soldiers are on the road to {city}. There is nobody inside the armour. They walk the streets to the middle of the city, and every lamp they pass goes out.', 'Put your lantern bearers on the right corners.'],
+    morning: { h: 'Morning', p: ['The lamps that went out are lit again, one from another. That is how a city remembers.'] },
+    truth: 'The Grey Army is our own story. No real army is meant.'
+  };
+
+  W.IND_NAGAR = { needs_review: true, KIND: KIND, AGES: A, TROUBLE: TROUBLE, MAP: MAP, SEAL: SEAL, IDEAS: IDEAS, IRON: IRON, STANDS: STANDS, WATCH: WATCH, CREDITS: CREDITS };
 })(window);

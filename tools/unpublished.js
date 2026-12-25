@@ -3,38 +3,32 @@
    the live site (the repo keeps them). GitHub Pages stops at 1 GB published (owner, 4 Oct 2026:
    "where can we reduce size?"), and the first thing to go is what nobody can ever download.
 
-   TODAY: the city kit's vector traces of pieces that also have a PNG master. kit.js prefers the
-   PNG (`K.prefer = 'png'`), so for those pieces the SVG is never asked for — 408 files, 27 MB.
-   Tile pieces are kept: K.src sends a tile to its SVG whatever K.prefer says, and the network
-   and ground variants (v0–v2, m0–m15) are SVG-only. The rule reads kit.js itself: flip
-   K.prefer to 'svg' and this list is empty, so a deploy can never drop a file the app wants.
+   TODAY: the long game's old city board. Since 25 Dec 2026 every city of Sabhyata is drawn by the
+   short game's painter (nagar-town.js, docs/35 §9), so the board's engine, its data and its tiles
+   (art/kit) and the painted plates (art/sabhyata/dio) are loaded by nobody — except the few single
+   pictures other games name in full (a cow, a boat, a teacher). The rule reads the app itself: a
+   picture is left off only when no script or page that IS published says its path, and nothing is
+   left off at all if index.html loads the old board again.
 
    node tools/unpublished.js          paths relative to app/, one per line
    node tools/unpublished.js --sum    how many, how big */
 'use strict';
 const fs = require('fs'), path = require('path');
 const APP = path.join(__dirname, '..', 'app');
+const BOARD = ['kit.js', 'kit-demo.html', 'city-kit-data.js', 'data-kit-cities.js', 'data-kit-build.js', 'data-plates.js',
+  'kit-art-manifest.js', 'kit-svg-manifest.js', 'kit-tile-manifest.js', 'kit-ground-manifest.js', 'sabhyata-dio-manifest.js'];
+const walk = d => fs.existsSync(path.join(APP, d)) ? fs.readdirSync(path.join(APP, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]) : [];
 
 function list() {
-  const kit = fs.readFileSync(path.join(APP, 'kit.js'), 'utf8');
-  if (!/K\.prefer = 'png';/.test(kit) || !/if \(tile\) return 'art\/kit\/' \+ id \+ '\/' \+ face \+ '\.svg';/.test(kit)) return [];
-  global.window = {};
-  for (const f of ['kit-art-manifest.js', 'kit-tile-manifest.js']) {
-    const p = path.join(APP, f);
-    if (fs.existsSync(p)) { delete require.cache[p]; require(p); }
-  }
-  const PNG = window.IND_KIT_ART || {}, TILE = window.IND_KIT_TILES || {};
-  const out = [];
-  for (const id of Object.keys(PNG)) {
-    if (TILE[id]) continue;
-    const dir = path.join(APP, 'art', 'kit', id);
-    if (!fs.existsSync(dir)) continue;
-    for (const f of fs.readdirSync(dir)) {
-      const m = f.match(/^(\d+)\.svg$/);
-      if (m && fs.existsSync(path.join(dir, m[1] + '.png'))) out.push('art/kit/' + id + '/' + f);
-    }
-  }
-  return out.sort();
+  const off = BOARD.filter(f => fs.existsSync(path.join(APP, f)));
+  const html = fs.readFileSync(path.join(APP, 'index.html'), 'utf8');
+  if (off.some(f => html.includes('"' + f + '"') || html.includes('"' + f + '?'))) return [];
+  const text = fs.readdirSync(APP).filter(f => /\.(js|html|css|webmanifest|json)$/.test(f) && !off.includes(f) && !/^sw-precache/.test(f))
+    .map(f => fs.readFileSync(path.join(APP, f), 'utf8')).join('\n');
+  const named = new Set(text.match(/art\/(?:kit|sabhyata\/dio)\/[\w./-]+/g) || []);
+  /* a path put together in code ('art/kit/' + id) could be anything: then the folder stays whole */
+  const built = d => new RegExp("['\"`]" + d.replace('/', '\\/') + "\\/['\"`$]").test(text);
+  return off.concat(...['art/kit', 'art/sabhyata/dio'].map(d => built(d) ? [] : walk(d).filter(f => !named.has(f)))).sort();
 }
 module.exports = { list };
 

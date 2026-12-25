@@ -9,6 +9,10 @@ carries the engine.
 
 ---
 
+> **The city, from inside, is docs/35 now** (25 Dec 2026). Wherever this page speaks of the board, the shelf tabs, the plates, the
+> compass, turning the view or walking folk drawn on it, read docs/35, *The long game's cities are this city*. The map, the ages, the
+> goals, the roads and the campaign are still as written here.
+
 ## 1. Why this game is shaped the way it is
 
 The obvious version of this game — start ancient, paint the map your colour, defeat the

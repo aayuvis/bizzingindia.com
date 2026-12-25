@@ -63,7 +63,7 @@ async function boot(browser, port) {
   await skipOnboarding(p);
   await p.waitForTimeout(400);
   await p.click('[data-bz=tab][data-v="khel"]'); await p.waitForTimeout(250);
-  await p.evaluate(() => { location.hash = '#/game/sabhyatalong'; }); await p.waitForTimeout(900);
+  await p.evaluate(() => { location.hash = '#/game/sabhyatalong'; }); await p.waitForFunction(() => typeof window.__SABG === 'function' && document.querySelector('#sab-ovhost .sab-btn'), null, { timeout: 25000 }).catch(() => {}); await p.waitForTimeout(500);
   /* the start screen offers three lengths (master C.4 #6); these checks are about the long
      game's systems, so they choose it — the campaign and the bands have their own checks */
   const ov = await p.$('#sab-ovhost [data-sab-act="mode"][data-m="long"]') || await p.$('#sab-ovhost .sab-btn');
@@ -82,7 +82,7 @@ const check = (id, what, fn) => CHECKS.push({ id, what, fn });
    pixels, day and night, the way check-contrast measures the app (tools/lib/contrast.js) — and
    the open card must stop above the Build handle, which it used to run over. */
 const { measureView } = require('./lib/contrast');
-check('cardtext', 'every line on every city card reads at AA, day and night; an open card never covers Build', async ({ p }) => {
+check('cardtext', 'every line on every city card reads at AA, day and night; on a desk an open card never covers Agla Saal', async ({ p }) => {
   /* day or night is set FIRST: switching it redraws the app, and the game starts again at its
      first screen — so the city is entered afresh for each */
   const enter = async mode => {
@@ -116,10 +116,10 @@ check('cardtext', 'every line on every city card reads at AA, day and night; an 
       await unroll.evaluate(e => e.remove()); await p.waitForTimeout(60);
       if (!m.checked) bad.push(`${mode}/${k}: nothing measured`);
       m.fails.forEach(f => bad.push(`${mode}/${k}: "${f.t}" ${f.ratio}:1 (needs ${f.need}) ${f.tag}`));
-      const lap = await p.evaluate(() => { const c = document.querySelector('.sab-calllist.iscard'), d = document.querySelector('.sab-dhandle');
+      const lap = await p.evaluate(() => { const c = document.querySelector('.sab-calllist.iscard'), d = document.querySelector('.ng .ng-go');
         if (!c || !d || !d.offsetParent) return 0; const a = c.getBoundingClientRect(), b = d.getBoundingClientRect();
         return a.left < b.right && b.left < a.right ? Math.max(0, Math.round(a.bottom - b.top)) : 0; });
-      if (lap > 0) bad.push(`${mode}/${k}: the open card covers Build by ${lap}px`);
+      if (lap > 0) bad.push(`${mode}/${k}: the open card covers Agla Saal by ${lap}px`);
       await p.evaluate(() => { const b = document.querySelector('[data-sab-act=callback]'); if (b) b.click(); });
       await p.waitForTimeout(250);
     }
@@ -128,11 +128,12 @@ check('cardtext', 'every line on every city card reads at AA, day and night; an 
   await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(500);
   await p.evaluate(() => { const r = document.querySelector('.sab-callrow[data-c="about"]'); if (r) r.click(); });
   await p.waitForTimeout(450);
-  const ph = await p.evaluate(() => { const c = document.querySelector('.sab-calllist.iscard'), d = document.querySelector('.sab-dhandle');
+  const ph = await p.evaluate(() => { const c = document.querySelector('.sab-calllist.iscard'), d = document.querySelector('.ng .ng-go');
     if (!c) return { none: true }; const a = c.getBoundingClientRect(), b = d && d.offsetParent ? d.getBoundingClientRect() : null;
-    return { lap: b && a.left < b.right && b.left < a.right ? Math.round(a.bottom - b.top) : 0, over: Math.round(a.right - innerWidth) }; });
+    const x = c.querySelector('[data-sab-act=callshut]').getBoundingClientRect(); void b;
+    return { lap: x.height < 44 || x.top < 0 || x.bottom > innerHeight ? 1 : 0, over: Math.round(a.right - innerWidth) }; });
   if (ph.none) bad.push('phone: the telling card did not open');
-  else { if (ph.lap > 0) bad.push(`phone: the open card covers Build by ${ph.lap}px`); if (ph.over > 0) bad.push(`phone: the card runs ${ph.over}px off the screen`); }
+  else { if (ph.lap > 0) bad.push('phone: the sheet cannot be closed with one tap'); if (ph.over > 0) bad.push(`phone: the card runs ${ph.over}px off the screen`); }
   if (bad.length) throw new Error(bad.slice(0, 8).join(' · ') + (bad.length > 8 ? ` (+${bad.length - 8})` : ''));
 });
 
@@ -230,15 +231,15 @@ check('citycards', 'C1: a card opened inside a city is on top and visible; closi
   if (!(r.w > 50 && r.h > 50)) throw new Error(`the card inside the city is ${r.w}×${r.h} — invisible`);
   if (!r.top) throw new Error('the card inside the city is underneath something');
   await closeCard(p); await p.waitForTimeout(250);
-  const t = await p.evaluate(() => { const b = document.querySelector('.sab-cityturn [data-sab-act="turn"]'); return b ? b.disabled : null; });
+  const t = await p.evaluate(() => { const b = document.querySelector('.ng .ng-go[data-sab-act="turn"]'); return b ? b.disabled : null; });
   if (t !== false) throw new Error('Agla Saal is still dead after the card closed (' + t + ')');
 });
 
-check('monument', 'C3/C4: a finished monument stands on the kit board, shows on the map, and survives a reload', async ({ p, port }) => {
+check('monument', 'C3/C4: a finished monument stands in the middle of its city, shows on the map, and survives a reload', async ({ p, port }) => {
   await p.evaluate(() => { const q = window.__SABG().sites.dholavira; q.lv = 3; q.mon = true; q.monB = null; });
   await openCity(p, 'dholavira');
-  const inCity = await p.evaluate(() => !!document.querySelector('.sab-monstand'));
-  if (!inCity) throw new Error('the monument is not drawn on the city board');
+  const inCity = await p.evaluate(() => { const t = window.__SABDO.town(); return !!t && /^mon-dholavira\|\|\|$/.test(t.seen().great); });
+  if (!inCity) throw new Error('the finished monument does not stand on the city\'s middle plot');
   await p.evaluate(() => { const b = document.querySelector('[data-sab-act="leave"]'); if (b) b.click(); }); await p.waitForTimeout(400);
   const onMap = await p.evaluate(() => { const g = document.querySelector('#sab-dholavira .sab-mb'); return g && g.style.display !== 'none'; });
   if (!onMap) throw new Error('the map shows no monument at Dholavira');
@@ -447,32 +448,16 @@ check('nextdec', 'the next-decision jump finds what is waiting', async ({ p }) =
 
 /* ------------------------------------------- PHASE 2: placement and terrain */
 
-/* find two dry, empty, buildable cells that are neighbours, and two that are far
-   apart, so the check is about ARRANGEMENT and never about terrain luck */
+/* THE CITY IS THE SHORT GAME'S CITY (docs/35 §9): fixed plots round a middle kept for the great work, drawn on one
+   canvas by nagar-town.js. So a check asks the rules for plots, and taps a plot where the painter says it is. */
 const twoSpots = async (p, cid) => p.evaluate(cid => {
-  const T = (x, y) => window.__SABDO.terrain(cid, x, y);
-  const C = window.IND_KIT_CITIES[cid];
-  const dry = [];
-  for (let y = 0; y < C.gh; y++) for (let x = 0; x < C.gw; x++)
-    if (T(x, y) === 'land') dry.push([x, y]);
-  const pair = [];
-  for (const [x, y] of dry) {
-    if (T(x + 1, y) === 'land') { pair.push([x, y], [x + 1, y]); break; }
-  }
-  /* THE FIRST CUT OF THIS TOOK THE FIRST TWO DRY CELLS MORE THAN SIX AWAY, which in
-     scan order are neighbours of each other -- so "apart" was also side by side and
-     the check said placement did not matter while the engine was working fine. The
-     two distant cells have to be distant from EACH OTHER too. */
-  const far = [];
-  for (const [x, y] of dry) {
-    const fromPair = Math.abs(x - pair[0][0]) + Math.abs(y - pair[0][1]);
-    if (fromPair <= 6) continue;
-    if (far.some(([fx, fy]) => Math.abs(x - fx) + Math.abs(y - fy) <= 4)) continue;
-    far.push([x, y]);
-    if (far.length === 2) break;
-  }
+  const L = window.__SABDO.plots(cid), next = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1, pair = [], far = [];
+  for (const a of L) for (const b of L) if (!pair.length && next(a, b)) pair.push(a, b);
+  for (const a of L) for (const b of L) if (!far.length && Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) > 2) far.push(a, b);
   return { pair, far };
 }, cid);
+/* a real tap on one plot, at the point of the page the town says it stands on */
+const tapPlot = async (p, x, y) => { const s = await p.evaluate(([x, y]) => window.__SABDO.town().spot([x, y]), [x, y]); await p.mouse.click(s[0], s[1]); await p.waitForTimeout(140); };
 
 check('adjacency', 'the same two workshops are worth more side by side than apart', async ({ p }) => {
   const spots = await twoSpots(p, 'dholavira');
@@ -481,7 +466,7 @@ check('adjacency', 'the same two workshops are worth more side by side than apar
   const r = await p.evaluate(({ pair, far }) => {
     const G = window.__SABG();
     const q = G.sites.dholavira;
-    const put = cells => { q.kit = cells.map(c => ({ p: 'bd-har-bead', x: c[0], y: c[1] })); };
+    const put = cells => { q.kit = cells.map(c => ({ p: 'beads', x: c[0], y: c[1] })); };
     put(far);
     const apart = window.__SABDO.kity('dholavira');
     put(pair);
@@ -498,12 +483,12 @@ check('preview', 'the plot preview and the payout agree exactly', async ({ p }) 
   const r = await p.evaluate(({ pair }) => {
     const G = window.__SABG();
     const q = G.sites.dholavira;
-    q.kit = [{ p: 'bd-har-bead', x: pair[0][0], y: pair[0][1] }];
+    q.kit = [{ p: 'beads', x: pair[0][0], y: pair[0][1] }];
     const before = window.__SABDO.kity('dholavira');
     /* what the game PROMISES this plot is worth */
-    const pv = window.__SABDO.adjPrev('dholavira', 'bd-har-bead', pair[1][0], pair[1][1]);
+    const pv = window.__SABDO.adjPrev('dholavira', 'beads', pair[1][0], pair[1][1]);
     /* what it actually pays once built */
-    q.kit.push({ p: 'bd-har-bead', x: pair[1][0], y: pair[1][1] });
+    q.kit.push({ p: 'beads', x: pair[1][0], y: pair[1][1] });
     const after = window.__SABDO.kity('dholavira');
     q.kit = [];
     const real = { anna: after.anna - before.anna, kala: after.kala - before.kala,
@@ -533,23 +518,19 @@ check('rivers', 'a city on a river is fed by it, and no boundary is drawn', asyn
   if (!r.off) throw new Error('every site counts as riverine, so the bonus says nothing');
 });
 
-check('grow-dir', 'growth reaches further on the side the player chose', async ({ p }) => {
+check('grow-dir', 'growth opens a row and a column on the side the child chose, and the city is always a square round its great work', async ({ p }) => {
   const r = await p.evaluate(() => {
-    const G = window.__SABG();
-    const C = window.IND_KIT_CITIES.dholavira;
-    const q = G.sites.dholavira;
-    q.grown = [];
-    /* a cell due east, far enough out to be past the plain radius */
-    const reach = window.IND_KIT_BUILD.reach[q.lv] || 5;
-    const cell = [C.centre[0] + reach + 2, C.centre[1]];
-    const before = window.__SABDO.reachTo('dholavira', cell[0], cell[1]);
-    q.grown = ['e'];
-    const after = window.__SABDO.reachTo('dholavira', cell[0], cell[1]);
-    q.grown = [];
-    return { before, after, reach };
+    const D = window.__SABDO, q = window.__SABG().sites.dholavira, out = {}; q.ask = 0;
+    q.lv = 1; q.grown = []; out.first = D.open('dholavira');
+    for (const d of ['n', 'e', 's', 'w']) { q.lv = 2; q.grown = [d]; out[d] = D.open('dholavira'); }
+    q.ask = 1; out.asked = D.open('dholavira'); q.ask = 0;
+    out.sizes = [1, 2, 3, 4, 5].map(l => { q.lv = l; q.grown = []; return D.plots('dholavira').length; });
+    q.lv = 1; q.grown = []; return out;
   });
-  if (!(r.after > r.before))
-    throw new Error(`choosing east changed nothing (${r.before} -> ${r.after}) — growth is still a circle`);
+  const [x0, y0, x1, y1] = r.first, want = { n: [x0 - 1, y0 - 1, x1, y1], e: [x0 - 1, y0, x1, y1 + 1], s: [x0, y0, x1 + 1, y1 + 1], w: [x0, y0 - 1, x1 + 1, y1] };
+  for (const d of Object.keys(want)) if (String(r[d]) !== String(want[d])) throw new Error(`growing ${d} opened ${r[d]}, wanted ${want[d]}`);
+  if (String(r.asked) !== String(r.first)) throw new Error('a growth not yet pointed has already opened its ground');
+  if (String(r.sizes) !== '8,15,24,35,48') throw new Error('the plots by level are ' + r.sizes + ', wanted 8, 15, 24, 35, 48');
 });
 
 /* ------------------------------------------------ PHASE 3: the two trees */
@@ -601,10 +582,10 @@ check('eureka', 'doing the thing shortens the learning of it', async ({ p }) => 
     const cold = window.__SABDO.techDur(plough);
     const pct0 = window.__SABDO.eureka(plough);
     /* sow the fields the boost asks for */
-    const field = window.IND_KIT_BUILD.items.find(i => i.g === 'field');
+    const at = window.__SABDO.plots('dholavira');
     G.sites.dholavira.kit = [];
     for (let i = 0; i < plough.boost.n; i++)
-      G.sites.dholavira.kit.push({ p: field.p, x: i, y: 0 });
+      G.sites.dholavira.kit.push({ p: 'field', x: at[i][0], y: at[i][1], f: 1 });
     const warm = window.__SABDO.techDur(plough);
     const pct1 = window.__SABDO.eureka(plough);
     G.sites.dholavira.kit = [];
@@ -1165,7 +1146,7 @@ check('digest', 'what happened is kept, not overwritten', async ({ p }) => {
     const G = window.__SABG();
     G.log = [];
     G.res.anna = 400; G.res.kala = 400; G.res.katha = 400;
-    window.__SABDO.act('dholavira', 'grow');
+    window.__SABDO.act('dholavira', 'grow'); window.__SABDO.growTo('dholavira', 's');
     const after = window.__SABDO.digestLog().length;
     /* and it is capped, so a long game cannot grow it without bound */
     for (let i = 0; i < 80; i++) window.__SABDO.turn();
@@ -1212,26 +1193,17 @@ check('sound-optional', 'sound never blocks a verb and is silent under reduced m
 
 /* ------------------------ the three the tally caught me having skipped */
 
-check('goodgate', 'a thing cannot be built from stuff the realm cannot reach', async ({ p }) => {
+check('roadpay', 'nothing on the shelf waits for a road, but a market pays more once one reaches the city', async ({ p }) => {
   const r = await p.evaluate(() => {
-    const gated = window.IND_KIT_BUILD.items.find(i => i.needsGood);
-    if (!gated) return { none: true };
-    const G = window.__SABG();
-    /* reach nothing */
-    Object.keys(G.sites).forEach(id => { G.sites[id].zzz = true; G.sites[id].found = false; });
-    G.sites.dholavira.zzz = false; G.sites.dholavira.found = true; G.routes = [];
-    const locked = window.__SABDO.goodLock(gated);
-    /* now reach the thing it needs */
-    const D = window.IND_SABHYATA;
-    const src = D.sites.find(x => window.__SABDO.good(x.id) === gated.needsGood);
-    G.sites[src.id].zzz = false; G.sites[src.id].found = true;
-    G.routes = [['dholavira', src.id]];
-    const freed = window.__SABDO.goodLock(gated);
-    return { part: gated.p, needs: gated.needsGood, locked, freed };
+    const G = window.__SABG(), D = window.__SABDO, q = G.sites.dholavira, sum = y => y.anna + y.kala + y.katha;
+    G.routes = []; q.kit = []; D.settle();
+    const free = window.IND_NAGAR_CITIES.ITEMS.filter(it => !D.plots('dholavira').some(c => !D.canPlace('dholavira', it.p, c[0], c[1]))).map(it => it.p);
+    const o = G.sites.lothal; o.found = true; o.zzz = false;
+    const at = (kit, road) => { q.kit = kit; G.routes = road ? [['dholavira', 'lothal']] : []; D.settle(); return sum(D.yieldLedger('dholavira').y); }, M = [{ p: 'market', x: 2, y: 2, f: 1 }];
+    return { free, alone: at(M, 0) - at([], 0), road: at(M, 1) - at([], 1) };
   });
-  if (r.none) throw new Error('no catalogue item is gated on a good at all');
-  if (!r.locked) throw new Error(`${r.part} was buildable with no road reaching ${r.needs}`);
-  if (r.freed) throw new Error(`${r.part} stayed locked after a road reached ${r.needs}`);
+  if (r.free.length) throw new Error('with no road these cannot be built at all: ' + r.free.join(', '));
+  if (!(r.road > r.alone)) throw new Error(`the market paid ${r.alone} alone and ${r.road} with a road — the road buys nothing`);
 });
 
 check('sisters', 'the shared meter counts all of India and only goes up', async ({ p }) => {
@@ -1313,7 +1285,7 @@ check('city-turn', 'a year can be spent without leaving the city', async ({ p })
   await openCity(p, 'dholavira');
   const r = await p.evaluate(() => {
     const inCity = !!window.__SAB().city;
-    const btn = document.querySelector('.sab-cityturn [data-sab-act="turn"]');
+    const btn = document.querySelector('.ng .ng-go[data-sab-act="turn"]');
     if (!btn) return { inCity, found: false };
     const box = btn.getBoundingClientRect();
     const t0 = window.__SAB().t;
@@ -1321,7 +1293,7 @@ check('city-turn', 'a year can be spent without leaving the city', async ({ p })
     return { inCity, found: true, t0, t1: window.__SAB().t,
              stillIn: !!window.__SAB().city,
              w: Math.round(box.width), h: Math.round(box.height),
-             coins: [...document.querySelectorAll('.sab-cityres .sab-chip')].filter(c => { const q = c.getBoundingClientRect(); return q.width > 40 && q.top >= 0 && q.bottom <= innerHeight && q.right <= innerWidth && /\d/.test(c.textContent); }).length };
+             coins: [...document.querySelectorAll('.ng-res .ng-r')].filter(c => { const q = c.getBoundingClientRect(); return q.width > 40 && q.top >= 0 && q.bottom <= innerHeight && q.right <= innerWidth && /\d/.test(c.textContent); }).length };
   });
   if (!r.inCity) throw new Error('the city never opened, so this proves nothing');
   if (!r.found) throw new Error('no Agla Saal inside the city — the city is a dead end in Sochna');
@@ -1334,10 +1306,10 @@ check('city-turn', 'a year can be spent without leaving the city', async ({ p })
      bottom centre, which on a phone is where Grow already is — it wrapped to two rows
      and sat under the button. An overlap is invisible to every other check here. */
   const clash = await p.evaluate(() => {
-    const strip = document.querySelector('.sab-cityturn');
+    const strip = document.querySelector('.ng .ng-go');
     const r1 = strip.getBoundingClientRect();
     const hit = [];
-    document.querySelectorAll('.sab-grow,.sab-dhandle,.sab-leave,[data-sab-act="kitzoom"]').forEach(el => {
+    document.querySelectorAll('.ng .sab-grow, .ng [data-sab-act="people"], .ng [data-sab-act="leave"], .ng-shelf').forEach(el => {
       const r2 = el.getBoundingClientRect();
       if (r2.width < 1) return;
       const over = !(r2.right < r1.left || r2.left > r1.right ||
@@ -1348,12 +1320,9 @@ check('city-turn', 'a year can be spent without leaving the city', async ({ p })
        the button carries a min-height for the finger, so comparing its box to a line
        of text fires on a perfectly good button. The label's own height against its own
        line-height is the only thing that answers "did this wrap". */
-    const lbl = strip.querySelector('[data-sab-act="turn"] .lbl') ||
-                strip.querySelector('[data-sab-act="turn"]');
-    const cs = getComputedStyle(lbl);
-    const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.3;
-    return { hit, lblH: lbl.getBoundingClientRect().height, lh,
-             tall: lbl.getBoundingClientRect().height > lh * 1.7 };
+    /* the button says its name on one line, and what the year is on the next */
+    const lines = document.createRange(); lines.selectNodeContents(strip.firstChild); const n = new Set([...lines.getClientRects()].map(q => Math.round(q.top))).size;
+    return { hit, tall: n !== 1 };
   });
   if (clash.hit.length) throw new Error('the city turn strip sits on: ' + clash.hit.join(', '));
   if (clash.tall) throw new Error('the Agla Saal label wrapped onto a second line');
@@ -1714,7 +1683,7 @@ check('colour-roles', 'the colour that means "press this" is not the colour that
       const cs = getComputedStyle(el);
       return cs.display !== 'none' && cs.visibility !== 'hidden';
     };
-    const go = [...document.querySelectorAll('#sab-turn,.sab-act.go,.sab-btn.go,.sab-cityturn')]
+    const go = [...document.querySelectorAll('#sab-turn,.sab-act.go,.sab-btn.go,.ng-go')]
       .find(vis);
     const out = { go: go ? rgb(go) : null, found: {} };
     const grab = (sel, name) => {
@@ -2041,27 +2010,19 @@ check('phone-city', 'inside a city on a phone, Agla Saal is under the right thum
   const bad = [];
   for (const [w, h] of [[390, 844], [320, 568]]) {
     const { ctx, p } = await bootPhone(browser, port, w, h);
-    await p.evaluate(() => window.__SABDO.act('dholavira', 'city'));
-    await p.waitForTimeout(1200);
+    await p.evaluate(() => window.__SABDO.act('dholavira', 'city')); await p.waitForTimeout(1000);
     const r = await p.evaluate(() => {
-      const box = sel => { const el = document.querySelector(sel); if (!el) return null; const q = el.getBoundingClientRect();
-        return q.width ? { l: q.left, t: q.top, r: q.right, b: q.bottom, w: q.width, h: q.height } : null; };
-      const turn = box('.sab-cityturn .sab-act'), parts = { strip: box('.sab-cityturn'), grow: box('.sab-grow'),
-        build: box('.sab-dhandle'), zoom: box('.sab-kitbar'), leave: box('.sab-leave'), name: box('.sab-nameplate') };
-      const hit = [];
-      const keys = Object.keys(parts).filter(k => parts[k]);
-      keys.forEach((a, i) => keys.slice(i + 1).forEach(b => { const A = parts[a], B = parts[b];
-        if (Math.min(A.r, B.r) - Math.max(A.l, B.l) > 2 && Math.min(A.b, B.b) - Math.max(A.t, B.t) > 2) hit.push(a + '/' + b); }));
-      return { inCity: !!window.__SAB().city, turn, hit };
+      const box = sel => { const el = document.querySelector(sel); if (!el) return null; const q = el.getBoundingClientRect(); return q.width ? { l: q.left, t: q.top, r: q.right, b: q.bottom, h: q.height } : null; };
+      const parts = { turn: box('.ng-go'), grow: box('.sab-grow'), people: box('.ng-act [data-sab-act="people"]'), leave: box('.ng [data-sab-act="leave"]'), name: box('.ng-ttl'), list: box('.sab-bell'), lamps: box('.ng-lb'), sound: box('.ng [data-bz-act="sound"]'), shelf: box('.ng-shelf'), say: box('.ng-sayr'), purse: box('.ng-res') };
+      const hit = [], keys = Object.keys(parts).filter(k => parts[k]);
+      keys.forEach((a, i) => keys.slice(i + 1).forEach(b => { const A = parts[a], B = parts[b]; if (Math.min(A.r, B.r) - Math.max(A.l, B.l) > 2 && Math.min(A.b, B.b) - Math.max(A.t, B.t) > 2) hit.push(a + '/' + b); }));
+      return { inCity: !!window.__SAB().city, turn: parts.turn, hit, off: keys.filter(k => parts[k].r > innerWidth + 1 || parts[k].b > innerHeight + 1 || parts[k].l < -1), pic: document.querySelector('.ng-pic').getBoundingClientRect().height };
     });
     if (!r.inCity) { bad.push(`${w}x${h}: the city did not open`); await ctx.close(); continue; }
     if (!r.turn) bad.push(`${w}x${h}: no Agla Saal in the city`);
-    else {
-      if ((r.turn.l + r.turn.r) / 2 < w * 0.5 || (r.turn.t + r.turn.b) / 2 < h * 0.7)
-        bad.push(`${w}x${h}: Agla Saal is at ${Math.round(r.turn.l)},${Math.round(r.turn.t)} — out of the right thumb's reach`);
-      if (r.turn.h < 48) bad.push(`${w}x${h}: Agla Saal is ${Math.round(r.turn.h)}px tall`);
-    }
-    if (r.hit.length) bad.push(`${w}x${h}: overlapping — ${r.hit.join(', ')}`);
+    else { if ((r.turn.l + r.turn.r) / 2 < w * 0.5 || (r.turn.t + r.turn.b) / 2 < h * 0.7) bad.push(`${w}x${h}: Agla Saal is at ${Math.round(r.turn.l)},${Math.round(r.turn.t)} — out of the right thumb's reach`); if (r.turn.h < 48) bad.push(`${w}x${h}: Agla Saal is ${Math.round(r.turn.h)}px tall`); }
+    if (r.hit.length) bad.push(`${w}x${h}: overlapping — ${r.hit.join(', ')}`); if (r.off.length) bad.push(`${w}x${h}: off the screen — ${r.off.join(', ')}`);
+    if (r.pic < h * .3) bad.push(`${w}x${h}: the picture of the city is ${Math.round(r.pic)}px tall`);
     await ctx.close();
   }
   if (bad.length) throw new Error(bad.join('; '));
@@ -2122,7 +2083,7 @@ const followMithu = (p, n, stopAt) => p.evaluate(async ({ n, stopAt }) => {
     if (ro.length) { ro[0].click(); out.push('riddle'); continue; }
     const ob = document.querySelector('#sab-ovhost .sab-btn.go') || document.querySelector('#sab-ovhost .sab-btn');
     if (ob) { if (/lamp-map/.test(ob.textContent)) break; ob.click(); out.push('card'); continue; }
-    const m = document.querySelector('.sab-npgoal') && window.__SAB().city ? document.querySelector('.sab-npgoal') : document.getElementById('sab-advise');
+    const m = document.querySelector('.ng-call') && window.__SAB().city ? document.querySelector('.ng-call') : document.getElementById('sab-advise');
     if (!m) { out.push('no mithu'); break; }
     out.push('mithu:' + window.__SABDO.advise().act);
     m.click();
@@ -2494,7 +2455,7 @@ const playChapter = (p, n) => p.evaluate(async n => {
       const qb = [...document.querySelectorAll('[data-sab-act="quiz"]')].find(x => x.getAttribute('data-o') === ans);
       if (qb) { qb.click(); continue; }
     }
-    const m = document.querySelector('.sab-npgoal') && st.city ? document.querySelector('.sab-npgoal') : document.getElementById('sab-advise');
+    const m = document.querySelector('.ng-call') && st.city ? document.querySelector('.ng-call') : document.getElementById('sab-advise');
     if (!m) { log.push('no mithu'); break; }
     log.push(D.advise().act);
     m.click();
@@ -2601,82 +2562,47 @@ check('bands', 'C.4 #5: the age band decides what is on — 4–7 explore, road 
   if (!c.bld || !c.raids || !c.sea) throw new Error('11–12 is not everything: ' + JSON.stringify(c));
 });
 
-/* the cells a child may build on, and how many of them a finger can reach right now */
-const reachOnScreen = p => p.evaluate(() => {
-  const D = window.__SABDO, id = window.__SAB().city, G = window.__SABG();
-  const inr = document.getElementById('sab-kitinner'), view = document.getElementById('sab-view');
-  if (!inr || !view) return { none: true };
-  const r = inr.getBoundingClientRect(), k = parseFloat(inr.getAttribute('data-k')) || 1;
-  const cells = D.legal(id); let seen = 0;
-  cells.forEach(c => {
-    const px = D.cellPx(id, c[0], c[1]), x = r.left + px.x * k, y = r.top + px.y * k;
-    if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return;
-    const el = document.elementFromPoint(x, y);
-    if (el && view.contains(el)) seen++;          /* on the board, not under the HUD */
-  });
-  /* the middle of the free view: a tap there must not be "too far out" */
-  const vr = view.getBoundingClientRect();
-  return { cells: cells.length, seen, line: !!(document.querySelector('.sab-reachline path') || {}).getAttribute,
-           lineLen: ((document.querySelector('.sab-reachline path') || { getAttribute: () => '' }).getAttribute('d') || '').length,
-           z: G.kitZ };
-});
-check('city-frame', 'C5: a city opens on its heart with at least 80% of its legal build cells on screen, inside a visible reach outline — desktop and phone', async ({ browser, port }) => {
+check('city-frame', 'C5: every plot of a city is on its picture and answers a finger, at the first level and the last — desk, phone upright, phone on its side', async ({ browser, port }) => {
   const bad = [];
-  for (const [w, h] of [[1280, 800], [390, 844]]) {
+  for (const [w, h] of [[1280, 800], [390, 844], [844, 390]]) {
     const { ctx, p } = await bootBare(browser, port, w, h);
     try {
       await p.click('#sab-ovhost [data-m="long"]'); await p.waitForTimeout(300);
-      for (const id of ['dholavira', 'lothal']) {
-        await p.evaluate(id => { const G = window.__SABG(); const q = G.sites[id]; q.found = true; q.zzz = false; window.__SABDO.act(id, 'city'); }, id);
-        await p.waitForTimeout(900);
-        const m = await reachOnScreen(p);
-        if (m.none) { bad.push(`${w}: ${id} did not open on its board`); continue; }
-        const share = m.seen / m.cells;
-        if (share < 0.8) bad.push(`${w}: ${id} shows ${m.seen} of ${m.cells} buildable cells (${Math.round(share * 100)}%) at ${m.z * 100}%`);
-        if (!m.line || m.lineLen < 40) bad.push(`${w}: ${id} has no reach outline`);
-        await p.evaluate(() => { const b = document.querySelector('[data-sab-act="leave"]'); if (b) b.click(); });
-        await p.waitForTimeout(300);
+      for (const [id, lv] of [['dholavira', 1], ['lothal', 5]]) {
+        await p.evaluate(([id, lv]) => { const q = window.__SABG().sites[id]; q.found = true; q.zzz = false; q.lv = lv; q.ask = 0; window.__SABDO.act(id, 'city'); }, [id, lv]); await p.waitForTimeout(800);
+        const m = await p.evaluate(id => { const t = window.__SABDO.town(), cv = document.getElementById('sab-town'), L = window.__SABDO.plots(id), a = t.spot(L[0]), b = t.spot([L[0][0] + 1, L[0][1]]);
+          return { n: L.length, out: L.filter(c => { const s = t.spot(c), el = document.elementFromPoint(s[0], s[1]); return !(el === cv || (el && el.closest('.ng-pic'))) || String(t.hit({ clientX: s[0], clientY: s[1] })) !== String(c); }).length, wide: 2 * Math.abs(a[0] - b[0]) }; }, id);
+        if (m.out) bad.push(`${w}x${h}: ${m.out} of ${id}'s ${m.n} plots cannot be tapped`);
+        if (m.wide < 44) bad.push(`${w}x${h}: a plot of ${id} at level ${lv} is ${Math.round(m.wide)}px wide`);
+        await p.evaluate(() => document.querySelector('.ng [data-sab-act="leave"]').click()); await p.waitForTimeout(250);
       }
     } finally { await ctx.close(); }
   }
   if (bad.length) throw new Error(bad.join('; '));
 });
 
-check('city-hold', 'C6: holding a piece keeps Rotate and Put back on screen, the view still pans, and the keys are shown on a desktop', async ({ p }) => {
+check('city-hold', 'C6: a building in the hand says what each plot would earn, by finger and by keys, and one button or Escape puts it away', async ({ p }) => {
   await p.evaluate(() => { const G = window.__SABG(); G.res.anna = 500; G.res.kala = 500; });
   await openCity(p, 'dholavira');
-  await p.evaluate(() => { const b = document.querySelector('[data-sab-act="kitopen"]'); if (b) b.click(); });
-  await p.waitForTimeout(250);
-  await p.evaluate(() => { const t = document.querySelector('[data-sab-act="kitpick"]:not([disabled])'); if (t) t.click(); });
-  await p.waitForTimeout(300);
-  const r = await p.evaluate(() => {
-    const hit = sel => { const b = document.querySelector(sel); if (!b) return 'missing';
-      const q = b.getBoundingClientRect(); if (!q.width) return 'hidden';
-      const el = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
-      return el && b.contains(el) ? 'ok' : 'covered by ' + (el ? el.className : 'nothing'); };
-    return { bar: !!document.querySelector('.sab-holdbar'), rot: hit('.sab-holdbar [data-sab-act="kitturnp"]'),
-             put: hit('.sab-holdbar [data-sab-act="kitdrop"]'), keys: ((document.querySelector('.sab-holdbar .keys') || {}).textContent || '') };
-  });
-  if (!r.bar) throw new Error('picking a piece shows no holding bar');
-  if (r.rot !== 'ok') throw new Error('Rotate: ' + r.rot);
-  if (r.put !== 'ok') throw new Error('Put back: ' + r.put);
-  if (!/Enter/.test(r.keys) || !/R/.test(r.keys) || !/Esc/.test(r.keys)) throw new Error('the keys are not shown: "' + r.keys + '"');
-  /* drag the board while holding: it must pan */
-  /* from a patch of bare board — pressing the scaffold is pressing a button, not the ground */
-  const v = await p.evaluate(() => { const view = document.getElementById('sab-view'), q = view.getBoundingClientRect();
-    let at = null;
-    for (let fy = 0.35; fy < 0.8 && !at; fy += 0.05) for (let fx = 0.2; fx < 0.8 && !at; fx += 0.05) {
-      const x = q.left + q.width * fx, y = q.top + q.height * fy, el = document.elementFromPoint(x, y);
-      if (el && view.contains(el) && !el.closest('[data-sab-act]')) at = { x, y };
-    }
-    return { x: at ? at.x : q.left + q.width / 2, y: at ? at.y : q.top + q.height / 2, s: [view.scrollLeft, view.scrollTop] }; });
-  await p.mouse.move(v.x, v.y); await p.mouse.down();
-  for (let i = 1; i <= 6; i++) await p.mouse.move(v.x - i * 25, v.y - i * 15);
-  await p.mouse.up(); await p.waitForTimeout(200);
-  const s2 = await p.evaluate(() => [document.getElementById('sab-view').scrollLeft, document.getElementById('sab-view').scrollTop]);
-  if (s2[0] === v.s[0] && s2[1] === v.s[1]) throw new Error('with a piece in hand, dragging the board does not pan it');
-  const still = await p.evaluate(() => !!document.querySelector('.sab-holdbar'));
-  if (!still) throw new Error('a drag dropped the piece');
+  await p.click('.ng-p.field'); await p.waitForTimeout(200);
+  const r = await p.evaluate(() => ({ on: document.querySelector('.ng-p.field').getAttribute('aria-pressed'), put: !!document.querySelector('.ng [data-sab-act="kitdrop"]'), say: document.querySelector('.ng-say').textContent, h: window.__SABDO.hold() }));
+  if (r.on !== 'true' || !r.h || r.h.p !== 'field') throw new Error('a tap on the shelf put nothing in the hand');
+  if (!r.put) throw new Error('nothing on the screen puts it away');
+  if (!r.h.best) throw new Error('no plot is pointed at as the best');
+  const n0 = await p.evaluate(() => window.__SABG().sites.dholavira.kit.length);
+  await p.keyboard.press('ArrowUp'); await p.waitForTimeout(80); await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(80);
+  const k = await p.evaluate(() => document.querySelector('.ng-say').textContent);
+  if (!/plot \d/i.test(k) || !/(\+\d|already|middle)/.test(k)) throw new Error('the keys walk the plots without a word: "' + k + '"');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(120);
+  if (await p.evaluate(() => !!window.__SABDO.hold())) throw new Error('Escape did not put it away');
+  if (!await p.evaluate(() => window.__SAB().city)) throw new Error('Escape with something in the hand left the city');
+  await p.keyboard.press('2'); await p.waitForTimeout(100); await p.click('.ng [data-sab-act="kitdrop"]'); await p.waitForTimeout(100);
+  if (await p.evaluate(() => !!window.__SABDO.hold())) throw new Error('Put away left it in the hand');
+  /* and by keys alone: 2 picks the field, the best plot is under the finger, Enter builds */
+  await p.keyboard.press('2'); await p.waitForTimeout(100);
+  for (let i = 0; i < 8 && await p.evaluate(() => window.__SABDO.hold()); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(120); if (await p.evaluate(n => window.__SABG().sites.dholavira.kit.length > n, n0)) break; await p.keyboard.press(['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowDown'][i % 4]); await p.waitForTimeout(60); }
+  const n1 = await p.evaluate(() => window.__SABG().sites.dholavira.kit.length);
+  if (n1 !== n0 + 1) throw new Error(`the keyboard built ${n1 - n0} buildings`);
 });
 
 /* every button on screen answers its own centre, and is a thumb wide */
@@ -2701,86 +2627,42 @@ const hitAll = (p, where) => p.evaluate(where => {
   });
   return bad;
 }, where);
-check('city-hits', 'C7/S6: every button in a city answers a tap at its centre and is ≥ 44 px — shelf shut and open, desktop and phone, built and painted', async ({ browser, port }) => {
+check('city-hits', 'C7/S6: every button in a city answers a tap at its centre and is ≥ 44 px — building, people, growing and things to do, desktop and phone', async ({ browser, port }) => {
   const bad = [];
-  for (const [w, h] of [[1280, 800], [390, 844]]) {
+  for (const [w, h] of [[1280, 800], [390, 844], [844, 390]]) {
     const { ctx, p } = await bootBare(browser, port, w, h);
     try {
       await p.click('#sab-ovhost [data-m="long"]'); await p.waitForTimeout(300);
-      await p.evaluate(() => { const G = window.__SABG(); G.res.anna = 500; G.res.kala = 500; G.res.katha = 500;
-        G.sites.dholavira.kit = [{ p: 'hs-hut-round', x: 6, y: 6 }]; window.__SABDO.act('dholavira', 'city'); });
-      await p.waitForTimeout(900);
-      bad.push(...await hitAll(p, w + ' kit'));
-      await p.evaluate(() => { const b = document.querySelector('[data-sab-act="kitopen"]'); if (b) b.click(); });
-      await p.waitForTimeout(300);
-      bad.push(...await hitAll(p, w + ' kit+shelf'));
-      await p.evaluate(() => { const b = document.querySelector('[data-sab-act="leave"]'); if (b) b.click(); });
-      await p.waitForTimeout(300);
-      /* a painted city: Pataliputra, one age on */
-      await p.evaluate(() => { const G = window.__SABG(); G.era = 2; const q = G.sites.pataliputra; q.found = true; q.zzz = false; q.seen = true;
-        window.__SABDO.act('pataliputra', 'city'); });
-      await p.waitForTimeout(900);
-      bad.push(...await hitAll(p, w + ' painted'));
+      await p.evaluate(() => { const G = window.__SABG(); G.res.anna = 500; G.res.kala = 500; G.res.katha = 500; window.__SABDO.act('dholavira', 'city'); }); await p.waitForTimeout(800);
+      bad.push(...await hitAll(p, w + ' building'));
+      await p.evaluate(() => document.querySelector('.ng [data-sab-act="people"]').click()); await p.waitForTimeout(200); bad.push(...await hitAll(p, w + ' people'));
+      await p.evaluate(() => { document.querySelector('.ng [data-sab-act="people"]').click(); document.querySelector('.sab-grow').click(); }); await p.waitForTimeout(400); bad.push(...await hitAll(p, w + ' growing'));
+      await p.evaluate(() => { document.querySelector('.ng-dir').click(); }); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector('.ng [data-sab-act="leave"]').click()); await p.waitForTimeout(250);
+      /* a city of a later age, one with its great work standing */
+      await p.evaluate(() => { const G = window.__SABG(); G.era = 2; const q = G.sites.pataliputra; q.found = true; q.zzz = false; q.seen = true; q.lv = 3; q.mon = true; window.__SABDO.act('pataliputra', 'city'); }); await p.waitForTimeout(800);
+      bad.push(...await hitAll(p, w + ' pataliputra'));
     } finally { await ctx.close(); }
   }
   if (bad.length) throw new Error(bad.slice(0, 30).join('; ') + (bad.length > 30 ? ` (+${bad.length - 30} more)` : ''));
 });
 
-check('payoff', 'C8/E.5: a placement floats its yield and threads its neighbours; the piece card lists base + each bonus with its reason; Agla Saal leaves a one-line report; the goal strip is on screen', async ({ p }) => {
-  /* two dry cells side by side, inside the reach (the payout's own legal list) */
-  const spots = await p.evaluate(() => {
-    const D = window.__SABDO, L = D.legal('dholavira'), ok = {}; L.forEach(c => { ok[c[0] + ',' + c[1]] = 1; });
-    const land = (x, y) => ok[x + ',' + y] && D.terrain('dholavira', x, y) === 'land';
-    const d = window.IND_KIT.def('bd-har-bead').d, Lx = d[0] || 1, By = d[1] || 1;
-    const fits = (x, y) => { for (let a = 0; a < Lx; a++) for (let b = 0; b < By; b++) if (!land(x + a, y + b)) return false; return true; };
-    for (const [x, y] of L) if (fits(x, y) && fits(x + Lx, y)) return { pair: [[x, y], [x + Lx, y]] };
-    return { pair: [] };
-  });
-  if (spots.pair.length < 2) throw new Error('no adjacent pair of cells to test with');
-  await p.evaluate(({ pair }) => { const G = window.__SABG(); G.res.anna = 500; G.res.kala = 500;
-    G.sites.dholavira.kit = [{ p: 'bd-har-bead', x: pair[0][0], y: pair[0][1] }]; }, spots);
+check('payoff', 'C8/E.5: a placement floats its yield off its plot; the building\'s card lists its own work and each bonus with its reason; Agla Saal leaves a one-line report', async ({ p }) => {
+  const spots = await twoSpots(p, 'dholavira'); if (spots.pair.length < 2) throw new Error('no two plots side by side to test with');
+  await p.evaluate(({ pair }) => { const G = window.__SABG(); G.res.anna = 500; G.res.kala = 500; G.sites.dholavira.kit = [{ p: 'beads', x: pair[0][0], y: pair[0][1], f: 1 }]; }, spots);
   await openCity(p, 'dholavira');
-  /* place the second workshop beside the first, through the real tap path */
-  const placed = await p.evaluate(({ pair }) => new Promise(res => {
-    const t = document.querySelector('[data-sab-act="kitopen"]'); if (t) t.click();
-    setTimeout(() => {
-      const tab = document.querySelector('[data-sab-act="kittab"][data-g="work"]'); if (tab) tab.click();
-      const tile = document.querySelector('[data-sab-act="kitpick"][data-p="bd-har-bead"]'); if (tile) tile.click();
-      setTimeout(() => {
-        const inr = document.getElementById('sab-kitinner'), r = inr.getBoundingClientRect(), k = parseFloat(inr.getAttribute('data-k'));
-        const px = window.__SABDO.cellPx('dholavira', pair[1][0], pair[1][1]);
-        const x = r.left + px.x * k, y = r.top + px.y * k;
-        const seen = { float: '', thread: false };
-        const obs = new MutationObserver(() => {
-          const f = document.querySelector('.sab-float'); if (f) seen.float = f.textContent;
-          if (document.querySelector('#sab-threads line')) seen.thread = true;
-        });
-        obs.observe(document.getElementById('sab-floats'), { childList: true, subtree: true });
-        inr.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: x, clientY: y }));
-        setTimeout(() => { obs.disconnect(); res({ seen, n: window.__SABG().sites.dholavira.kit.length }); }, 300);
-      }, 200);
-    }, 200);
-  }), spots);
-  if (placed.n !== 2) throw new Error('the second workshop was not placed (' + placed.n + ' pieces)');
-  if (!/\+\d/.test(placed.seen.float)) throw new Error('placing it floated no yield: "' + placed.seen.float + '"');
-  if (!placed.seen.thread) throw new Error('placing it beside another workshop drew no thread to it');
-  /* its card: base and the bonus with the rule's own words */
-  const card = await p.evaluate(({ pair }) => {
-    const D = window.__SABDO; document.querySelector('[data-sab-act="kitdrop"]') && document.querySelector('[data-sab-act="kitdrop"]').click();
-    const inr = document.getElementById('sab-kitinner'), r = inr.getBoundingClientRect(), k = parseFloat(inr.getAttribute('data-k'));
-    const px = D.cellPx('dholavira', pair[1][0], pair[1][1]);
-    inr.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + px.x * k, clientY: r.top + px.y * k }));
-    const led = document.querySelector('#sab-ovhost .sab-pledger');
-    return led ? led.innerText : '';
-  }, spots);
-  if (!/its own work/.test(card) || !/Workshops beside workshops/.test(card)) throw new Error('the piece card does not list base + bonus with its reason: "' + card.replace(/\s+/g, ' ').slice(0, 120) + '"');
-  /* Agla Saal leaves a one-line report, never a modal; the goal strip is always there */
+  await p.click('.ng-p.beads'); await p.waitForTimeout(150);
+  await tapPlot(p, ...spots.pair[1]); if (await p.evaluate(() => window.__SABG().sites.dholavira.kit.length) < 2) await tapPlot(p, ...spots.pair[1]);
+  const s = await p.evaluate(() => ({ n: window.__SABG().sites.dholavira.kit.length, seen: window.__SABDO.town().seen(), say: document.querySelector('.ng-say').textContent }));
+  if (s.n !== 2) throw new Error('the second workshop was not placed (' + s.n + ' buildings)');
+  if (!(s.seen.float.reduce((a, b) => a + b, 0) >= 2)) throw new Error('placing it beside another floated ' + JSON.stringify(s.seen.float));
+  if (!s.seen.dust) throw new Error('it landed without dust');
+  await tapPlot(p, ...spots.pair[1]);
+  const card = await p.evaluate(() => (document.querySelector('#sab-ovhost .ng-gains') || {}).innerText || '');
+  if (!/every year/.test(card) || !/Two workshops learn from each other/.test(card)) throw new Error('the card does not list base + bonus with its reason: "' + card.replace(/\s+/g, ' ').slice(0, 120) + '"');
   await closeCard(p); await p.waitForTimeout(150);
-  await p.evaluate(() => { const b = document.querySelector('[data-sab-act="leave"]'); if (b) b.click(); });
-  await p.waitForTimeout(250);
+  await p.evaluate(() => { const b = document.querySelector('.ng [data-sab-act="leave"]'); if (b) b.click(); }); await p.waitForTimeout(250);
   const rep = await p.evaluate(() => { window.__SABDO.turn(); window.__SABDO.paint();
-    return { line: (document.querySelector('#sab-report .sab-report') || {}).innerText || '', modal: !!document.querySelector('#sab-ovhost .sab-card'),
-             goal: (document.getElementById('sab-goal') || {}).innerText || '' }; });
+    return { line: (document.querySelector('#sab-report .sab-report') || {}).innerText || '', modal: !!document.querySelector('#sab-ovhost .sab-card'), goal: (document.getElementById('sab-goal') || {}).innerText || '' }; });
   if (!/[+-]\d|no change/.test(rep.line)) throw new Error('Agla Saal left no turn report: "' + rep.line + '"');
   if (!/lamps/.test(rep.goal) || !/next/.test(rep.goal)) throw new Error('the goal strip is missing: "' + rep.goal + '"');
 });
@@ -2794,29 +2676,23 @@ check('opening', 'C9: the first city nets at least +1 grain a turn, and is not "
   if (r.k.restless) throw new Error('a lone first city is called restless');
 });
 
-check('city-grow', 'D.1 #9: next-level pieces wait locked with their level; growing shows an Unlocked card; a compass stands on the board; Grow never tells Dholavira\'s story in another city; the board\'s camera is "View"', async ({ p }) => {
-  await p.evaluate(() => { const G = window.__SABG(); G.res.anna = 500; G.res.kala = 500; const q = G.sites.lothal; q.found = true; q.zzz = false; });
+check('city-grow', 'D.1 #9: Grow is pressed, the arrows stand on the picture, one is chosen, the new plots open and glow, and the great work waits with its level', async ({ p }) => {
+  await p.evaluate(() => { const G = window.__SABG(); G.res.anna = 500; G.res.kala = 500; const q = G.sites.lothal; q.found = true; q.zzz = false; q.lv = 1; });
   await openCity(p, 'lothal');
-  const r = await p.evaluate(() => {
-    const b = document.querySelector('[data-sab-act="kitopen"]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click();
-    const tabs = [...document.querySelectorAll('[data-sab-act="kittab"]')].map(t => t.getAttribute('data-g'));
-    let locked = 0;
-    for (const g of tabs) { const t = document.querySelector(`[data-sab-act="kittab"][data-g="${g}"]`); t.click();
-      locked += [...document.querySelectorAll('.sab-tile.next')].filter(x => /level 2/.test(x.innerText)).length; }
-    const view = (document.querySelector('[data-sab-act="kitturn"]') || {}).innerText || '';
-    return { locked, compass: !!document.querySelector('.sab-compass svg'), view };
-  });
-  if (!r.locked) throw new Error('no next-level piece is shown locked with its level');
-  if (!r.compass) throw new Error('no compass on the board');
-  if (!/view/i.test(r.view) || /turn/i.test(r.view)) throw new Error('the camera button still reads "' + r.view + '"');
-  await p.evaluate(() => { const g = document.querySelector('.sab-grow[data-sab-act="grow"]'); if (g) g.click(); });
-  await p.waitForTimeout(250);
-  const d = await p.evaluate(() => (document.querySelector('#sab-ovhost') || {}).innerText || '');
-  if (/Dholavira/.test(d)) throw new Error('Lothal\'s grow card tells Dholavira\'s story');
-  await p.evaluate(() => { const b = document.querySelector('#sab-ovhost [data-sab-act="growdir"]'); if (b) b.click(); });
-  await p.waitForTimeout(250);
-  const u = await p.evaluate(() => (document.querySelector('#sab-ovhost h3') || {}).textContent || '');
-  if (!/Unlocked/.test(u)) throw new Error('growing showed no Unlocked card (saw "' + u + '")');
+  const gate = await p.evaluate(() => (document.querySelector('.ng-p.gate') || {}).textContent || '');
+  if (!/level 3/i.test(gate)) throw new Error('the great work does not say the level it waits for: "' + gate + '"');
+  await p.click('.sab-grow'); await p.waitForTimeout(400);
+  const a = await p.evaluate(() => { const box = document.querySelector('.ng-pic').getBoundingClientRect(); return { dirs: [...document.querySelectorAll('.ng-dir')].filter(b => { const q = b.getBoundingClientRect(), h = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return q.width >= 44 && q.left >= box.left && q.right <= box.right && h && b.contains(h); }).length,
+    say: document.querySelector('.ng-say').textContent, n: window.__SABDO.plots('lothal').length, card: !!document.querySelector('#sab-ovhost .sab-card') }; });
+  if (a.dirs !== 4) throw new Error(a.dirs + ' of the 4 arrows can be pressed on the picture');
+  if (a.card) throw new Error('growing put a card over the city');
+  if (/Dholavira/.test(a.say) || !/Lothal/.test(a.say)) throw new Error('Lothal\'s growing speaks of another city: "' + a.say + '"');
+  if (a.n !== 8) throw new Error('the ground opened before a side was chosen');
+  await p.click('.ng-dir'); await p.waitForTimeout(120);
+  const b = await p.evaluate(() => ({ n: window.__SABDO.plots('lothal').length, lit: window.__SABDO.town().seen().lit, left: document.querySelectorAll('.ng-dir').length }));
+  if (b.n !== 15) throw new Error(`the city has ${b.n} plots after growing, wanted 15`);
+  if (b.lit !== 7) throw new Error(`${b.lit} plots glow, wanted the 7 new ones`);
+  if (b.left) throw new Error('the arrows stayed after one was pressed');
 });
 
 check('desk-enter', 'E.6 #10 / D.2 d: a desktop chooses a city and sees "Enter <city>"; every built city\'s monument stands on dry land', async ({ p }) => {
@@ -2824,10 +2700,8 @@ check('desk-enter', 'E.6 #10 / D.2 d: a desktop chooses a city and sees "Enter <
     window.__SABDO.act('dholavira', 'close');
     const g = document.getElementById('sab-dholavira'); ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach(t => g.dispatchEvent(new MouseEvent(t, { bubbles: true })));
     const b = document.querySelector('#sab-sheet .sab-enter');
-    const wet = Object.keys(window.IND_KIT_CITIES || {}).filter(id => {
-      const m = window.__SABDO.monCell(id); if (!m) return true;
-      return [[0, 0], [1, 0], [0, 1], [1, 1]].some(d => window.__SABDO.terrain(id, m[0] + d[0], m[1] + d[1]) !== 'land');
-    });
+    /* the great work has the middle plot of every city, and no city's middle is water */
+    const wet = window.IND_SABHYATA.sites.map(z => z.id).filter(id => window.__SABDO.terrain(id, 3, 3) !== 'land' || window.__SABDO.plots(id).some(c => c[0] === 3 && c[1] === 3));
     return { text: b ? b.innerText : '', vis: b ? b.getBoundingClientRect().width > 0 : false, wet };
   });
   if (!r.vis || !/Enter Dholavira/.test(r.text)) throw new Error('the desktop sheet has no "Enter Dholavira" door');
@@ -2839,64 +2713,46 @@ check('desk-enter', 'E.6 #10 / D.2 d: a desktop chooses a city and sees "Enter <
    "if I don't have the resources I should see that building as grayed or crossed out… the cities
    are too small… I should be able to expand… a goal to look forward to." */
 
-check('shelf-afford', 'a piece the purse cannot pay for is greyed with its shortfall written on it, and a tap on it says why; pieces of later levels wait 🔒 with their level', async ({ p }) => {
+check('shelf-afford', 'a building the purse cannot pay for is faded with its price in red, and a tap on it says what is short', async ({ p }) => {
   await p.evaluate(() => { const G = window.__SABG(); G.res.anna = 5; G.res.kala = 3; });
   await openCity(p, 'dholavira');
-  const r = await p.evaluate(() => {
-    const b = document.querySelector('[data-sab-act="kitopen"]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click();
-    const out = { poor: 0, said: 0, locked: 0, picked: false, feed: '' };
-    for (const t of [...document.querySelectorAll('[data-sab-act="kittab"]')].map(x => x.getAttribute('data-g'))) {
-      document.querySelector(`[data-sab-act="kittab"][data-g="${t}"]`).click();
-      document.querySelectorAll('.sab-tile.poor').forEach(x => { out.poor++; if (/needs \d+ more/.test(x.innerText)) out.said++; });
-      out.locked += [...document.querySelectorAll('.sab-tile.next')].filter(x => /🔒\s*level \d/.test(x.innerText)).length;
-    }
-    document.querySelector('[data-sab-act="kittab"][data-g="work"]').click();
-    const poor = document.querySelector('.sab-tile.poor[data-sab-act="kitpick"]');
-    if (poor) { poor.click(); out.picked = !!document.querySelector('.sab-holdbar'); out.feed = document.getElementById('sab-feed').textContent; }
-    return out;
-  });
-  if (!r.poor) throw new Error('with an empty purse nothing on the shelf is greyed');
-  if (r.said !== r.poor) throw new Error(`${r.poor - r.said} greyed pieces do not say what they are short of`);
-  if (r.picked) throw new Error('a piece the purse cannot pay for was picked up anyway');
-  if (!/needs \d+ more/.test(r.feed)) throw new Error('tapping an unaffordable piece said nothing: "' + r.feed + '"');
-  if (!r.locked) throw new Error('no piece of a later level waits locked with its level');
+  const r = await p.evaluate(() => { const S = [...document.querySelectorAll('.ng-shelf .ng-p')], dear = S.filter(b => b.classList.contains('dear')), b = document.querySelector('.ng-p.beads'); b.click();
+    return { all: S.length, dear: dear.length, dead: dear.filter(x => x.disabled).length, held: !!window.__SABDO.hold(), say: document.querySelector('.ng-say').textContent }; });
+  if (r.all !== 9) throw new Error('the shelf shows ' + r.all + ' kinds, not the short game\'s nine');
+  if (r.dear < 7) throw new Error('with an empty purse only ' + r.dear + ' of the shelf is faded');
+  if (r.dead) throw new Error('a faded building cannot even be asked why');
+  if (r.held) throw new Error('a building the purse cannot pay for was picked up anyway');
+  if (!/\d+ more/.test(r.say)) throw new Error('tapping it said nothing of what is short: "' + r.say + '"');
 });
 
-check('city-room', 'a level-1 city has room for at least 8 pieces, and the held piece shows every cell it may stand on, with the best one named', async ({ p }) => {
-  const r = await p.evaluate(() => {
-    const G = window.__SABG(), D = window.__SABDO, q = G.sites.dholavira, keep = q.kit;
-    G.res.anna = G.res.kala = 9999; q.lv = 1; q.kit = [];
-    let n = 0;
-    /* measured with the bead workshop, the biggest everyday piece of the age, not a 1x1 hut */
-    for (const [x, y] of D.legal('dholavira')) {
-      if (D.canPlace('dholavira', 'bd-har-bead', x, y)) continue;
-      q.kit.push({ p: 'bd-har-bead', x, y }); n++;
-    }
-    q.kit = keep;
-    return { n, cells: D.legal('dholavira').length, was: 89 };
-  });
-  /* "the cities are too small": at reach 7 a level-1 Dholavira had 89 buildable cells */
-  if (r.cells < 115) throw new Error(`a level-1 Dholavira has ${r.cells} buildable cells — no bigger than before the owner's note (${r.was})`);
-  if (r.n < 8) throw new Error(`a level-1 Dholavira has room for ${r.n} workshops — the owner asked for 8–10 pieces at least`);
-  await p.evaluate(() => { const G = window.__SABG(); G.res.anna = 500; G.res.kala = 500; G.sites.dholavira.kit = []; });
+check('old-save', 'a long game saved before the fixed plots opens in the new city: every building is carried onto a plot, none lost, none doubled, and the years and the stores are as they were', async ({ browser, port }) => {
+  /* the save is a real one, written by the version that was live on 25 Dec 2026 */
+  const old = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'sabhyata-save-before-plots.json'), 'utf8')), was = JSON.parse(old['india.sabhyata.v2']);
+  const { ctx, p, errs } = await bootBare(browser, port);
+  try {
+    await p.addInitScript(o => { if (sessionStorage.oldSave) return; sessionStorage.oldSave = 1; for (const k in o) localStorage.setItem(k, o[k]); }, old);   /* put there before the game starts: a game left open saves over it on the way out */
+    await p.evaluate(() => { location.hash = '#/'; }); await p.waitForTimeout(200); await p.reload({ waitUntil: 'networkidle' });
+    await p.evaluate(() => { location.hash = '#/game/sabhyatalong'; }); await p.waitForFunction(() => typeof window.__SABG === 'function' && window.__SABG(), null, { timeout: 20000 }); await p.waitForTimeout(500);
+    await p.click('#sab-ovhost .sab-btn'); await p.waitForTimeout(300);
+    const r = await p.evaluate(() => { const D = window.__SABDO, G = window.__SABG(), out = {}; ['dholavira', 'lothal', 'rakhigarhi'].forEach(id => { const q = G.sites[id], P = D.plots(id).map(String), at = q.kit.map(b => b.x + ',' + b.y); out[id] = { lv: q.lv, n: q.kit.length, off: at.filter(c => !P.includes(c)).length, twice: at.length - new Set(at).size, bld: q.bld, mon: !!q.mon }; }); return { out, t: G.t, res: G.res }; });
+    const S = was.sites || was.G.sites, bad = []; if (r.t !== (was.t != null ? was.t : was.G.t)) bad.push('the year changed to ' + r.t);
+    for (const id in r.out) { const o = r.out[id], q = S[id]; if (o.lv !== q.lv) bad.push(id + ' was level ' + q.lv + ', is ' + o.lv); if (o.n < q.kit.length) bad.push(id + ' had ' + q.kit.length + ' buildings, has ' + o.n); if (o.off || o.twice) bad.push(id + ': ' + o.off + ' off the plots, ' + o.twice + ' on a taken one'); for (const k in q.bld || {}) if (q.bld[k] && !o.bld[k]) bad.push(id + ' lost its ' + k); if (!!q.mon !== o.mon) bad.push(id + ' lost its great work'); }
+    if (bad.length) throw new Error(bad.join(' · ')); if (errs.length) throw new Error(errs[0]);
+  } finally { await ctx.close(); }
+});
+check('city-room', 'a first-level city has eight plots and the last level forty-eight; the best plot is pointed at, and two taps build there', async ({ p }) => {
+  const r = await p.evaluate(() => { const D = window.__SABDO, q = window.__SABG().sites.dholavira, was = [q.lv, q.kit]; q.lv = 1; q.kit = []; const n1 = D.plots('dholavira').length, bad = D.plots('dholavira').filter(c => D.canPlace('dholavira', 'home', c[0], c[1])).length, mid = D.canPlace('dholavira', 'home', 3, 3); q.lv = 5; const n5 = D.plots('dholavira').length; q.lv = was[0]; q.kit = was[1]; q.kit.length = Math.min(q.kit.length, 3); return { n1, n5, bad, mid }; });
+  if (r.n1 !== 8 || r.n5 !== 48) throw new Error(`the plots run from ${r.n1} to ${r.n5}, wanted 8 to 48`);
+  if (r.bad) throw new Error(r.bad + ' open plots refuse a home');
+  if (!r.mid) throw new Error('a home can be built on the plot of the great work');
+  await p.evaluate(() => { const G = window.__SABG(); G.res.anna = 500; G.res.kala = 500; });
   await openCity(p, 'dholavira');
-  const g = await p.evaluate(() => new Promise(res => {
-    const b = document.querySelector('[data-sab-act="kitopen"]'); if (b) b.click();
-    setTimeout(() => {
-      document.querySelector('[data-sab-act="kittab"][data-g="home"]').click();
-      const t = document.querySelector('[data-sab-act="kitpick"][data-p="hs-har-mud"]'); if (t) t.click();
-      setTimeout(() => {
-        const cells = document.querySelectorAll('.sab-glow .sab-glowc').length, best = !!document.querySelector('.sab-glow .sab-glowbest');
-        const tag = (document.querySelector('.sab-bestpin') || {}).textContent || '';
-        const n0 = window.__SABG().sites.dholavira.kit.length;
-        const pb = document.querySelector('[data-sab-act="kitbest"]'); if (pb) pb.click();
-        setTimeout(() => res({ cells, best, tag, placed: window.__SABG().sites.dholavira.kit.length - n0 }), 200);
-      }, 250);
-    }, 250);
-  }));
-  if (g.cells < 8) throw new Error(`holding a home lights ${g.cells} cells`);
-  if (!g.best || !/\+|best/.test(g.tag)) throw new Error('no best spot is named on the board');
-  if (g.placed !== 1) throw new Error('"Place it" did not set the piece on the best spot');
+  const n0 = await p.evaluate(() => window.__SABG().sites.dholavira.kit.length);
+  await p.click('.ng-p.tank'); await p.waitForTimeout(150);
+  const b = await p.evaluate(() => window.__SABDO.hold() && window.__SABDO.hold().best); if (!b) throw new Error('nothing is pointed at');
+  await tapPlot(p, b[0], b[1]); if (await p.evaluate(() => window.__SABDO.hold())) await tapPlot(p, b[0], b[1]);
+  const got = await p.evaluate(b => { const q = window.__SABG().sites.dholavira; return { n: q.kit.length, at: (q.kit.find(z => z.x === b[0] && z.y === b[1]) || {}).p }; }, b);
+  if (got.n !== n0 + 1 || got.at !== 'tank') throw new Error(`tapping the best plot built ${got.n - n0}, and ${got.at} stands there`);
 });
 
 check('village', 'a grown city founds a village on open land: a dot and a road on the map, a little more grain and craft — and no boundary drawn anywhere', async ({ p }) => {
@@ -2944,7 +2800,7 @@ check('age-goal', 'each age names its pressure and goal on a calm clock in the g
     ['lothal', 'kalibangan'].forEach(id => { const q = G.sites[id]; q.found = true; q.zzz = false; q.lv = 2; });
     G.sites.dholavira.lv = 2;
     G.routes = [['dholavira', 'lothal']];
-    G.sites.lothal.kit = [{ p: 'wa-har-well', x: 3, y: 3 }];
+    G.sites.lothal.kit = [{ p: 'tank', x: 2, y: 2, f: 1 }];
     G.res.anna = 100; G.res.kala = 100;
     G.goal.due = G.t + 1;
     D.turn();
@@ -2955,8 +2811,8 @@ check('age-goal', 'each age names its pressure and goal on a calm clock in the g
     const b = document.querySelector('#sab-ovhost .sab-btn'); if (b) b.click();
     /* now meet it: three joined, two wells, the grain in store */
     G.routes = [['dholavira', 'lothal'], ['lothal', 'kalibangan']];
-    G.sites.kalibangan.kit = [{ p: 'wa-har-well', x: 15, y: 11 }];
-    G.res.anna = 400; G.sites.dholavira.bld.granary = true; G.sites.lothal.bld.granary = true;
+    G.sites.kalibangan.kit = [{ p: 'tank', x: 2, y: 2, f: 1 }]; G.sites.lothal.kit.push({ p: 'store', x: 3, y: 2, f: 1 }); G.sites.dholavira.kit.push({ p: 'store', x: 4, y: 4, f: 1 });
+    G.res.anna = 400;
     D.turn();
     out.met = G.goal.met; out.can = !!document.querySelector('#sab-adv:not([hidden])') || D.advise().act === 'advance';
     const b2 = document.querySelector('#sab-ovhost .sab-btn'); if (b2) b2.click();
@@ -3026,142 +2882,35 @@ const offRoad = p => p.evaluate(() => [...document.querySelectorAll('#sab-carts 
   return { i: +el.getAttribute('data-i'), sea: el.classList.contains('sab-sail'), d, t, x, y };
 }));
 
-check('live-city', 'E.2/#13: a working building shows its working state on its own drawing (smoke where a karigar works, light on the water); a new piece settles once; a grown city fills its outskirts; a monument glows; a sleeping city does none of it', async ({ p }) => {
+check('live-city', 'E.2/#13: a city lives — people walk it, a kiln smokes, a new building lands once in its dust, the great work rises in three stages and then stands, and a sleeping city is dusk', async ({ p }) => {
   await liveWorld(p);
-  const setup = await p.evaluate(() => {
-    const G = window.__SABG(), D = window.__SABDO, q = G.sites.dholavira, K = window.IND_KIT;
-    q.lv = 1; q.mon = false; q.kit = [];
-    const legal = D.legal('dholavira').sort((a, b) => K.reach('dholavira', a[0], a[1]) - K.reach('dholavira', b[0], b[1]));
-    const put = part => { for (const [x, y] of legal) if (!D.canPlace('dholavira', part, x, y)) { q.kit.push({ p: part, x, y, f: 0 }); return part + '@' + x + ',' + y; } return null; };
-    const kiln = put('bd-kiln'), well = put('wa-har-well'), home = put('hs-har-mud');
-    q.jobs = null; D.paint();
-    return { kiln, well, home };
-  });
-  if (!setup.kiln || !setup.well) throw new Error('could not set a kiln and a well down in Dholavira: ' + JSON.stringify(setup));
-  await p.evaluate(() => { const q = window.__SABG().sites.dholavira; q.jobs = null; });
-  await enterCity(p, 'dholavira');
-  const look = (kiln, well) => p.evaluate(([kiln, well]) => {
-    const near = (a, b) => Math.abs(a.left - b.left) < 1.5 && Math.abs(a.top - b.top) < 1.5 && Math.abs(a.width - b.width) < 1.5 && Math.abs(a.height - b.height) < 1.5;
-    const smoke = document.querySelector('[data-live="smoke"][data-at="' + kiln + '"]');
-    const water = document.querySelector('[data-live="water"][data-at="' + well + '"]');
-    const kimg = [...document.querySelectorAll('img.kit-p[data-kit="bd-kiln"]')][0];
-    const box = smoke && smoke.closest('.sab-lv');
-    const sr = smoke && smoke.getBoundingClientRect(), kr = kimg && kimg.getBoundingClientRect();
-    return {
-      smoke: !!smoke, water: !!water,
-      /* the box the smoke stands in IS the kiln's painting, measured by the browser */
-      boxOnArt: !!(box && kimg && near(box.getBoundingClientRect(), kr)),
-      smokeOverKiln: !!(sr && kr && sr.left >= kr.left && sr.left <= kr.right && sr.top >= kr.top - 2 && sr.top <= kr.top + kr.height * 0.4),
-      pe: [...document.querySelectorAll('.sab-live, .sab-live *, .sab-lv, .sab-lv *, .sab-outskirts *')].filter(el => getComputedStyle(el).pointerEvents !== 'none').length
-    };
-  }, [kiln, well]);
-  /* a karigar at the kiln: it smokes */
-  await p.evaluate(() => { const q = window.__SABG().sites.dholavira; q.jobs.karigar = 1; q.jobs.kisan = Math.max(0, q.jobs.kisan - 1); window.__SABDO.paint(); });
-  await p.evaluate(() => { const b = document.querySelector('[data-sab-act="kitzoom"][data-d="1"]'); if (b) b.click(); });
-  await p.waitForFunction(() => {
-    const k = document.querySelector('img.kit-p[data-kit="bd-kiln"]'), z = document.querySelector('.sab-lv .sz');
-    return k && k.complete && k.naturalWidth && z && z.complete && z.naturalWidth;
-  }, null, { timeout: 15000 }).catch(() => {});
-  const on = await look(setup.kiln, setup.well);
-  if (!on.smoke) throw new Error('a kiln with a karigar at it shows no smoke');
-  if (!on.water) throw new Error('a well in a living city shows no light on its water');
-  if (!on.boxOnArt) throw new Error('the smoke is not anchored on the kiln\'s own drawing');
-  if (!on.smokeOverKiln) throw new Error('the smoke does not rise from the top of the kiln');
-  if (on.pe) throw new Error(on.pe + ' living-layer elements take taps (they must be pointer-events:none)');
-  /* nobody at the bench: no smoke, the water still shines */
-  await p.evaluate(() => { const q = window.__SABG().sites.dholavira; q.jobs.kisan += q.jobs.karigar; q.jobs.karigar = 0; const b = document.querySelector('[data-sab-act="kitzoom"][data-d="-1"]'); if (b) b.click(); });
-  await p.waitForTimeout(300);
-  const off = await look(setup.kiln, setup.well);
-  if (off.smoke) throw new Error('an empty kiln still smokes — smoke must mean somebody is working');
-  if (!off.water) throw new Error('the water stopped shining when the kiln emptied');
-  /* a piece set down by the real tap path settles once, and a repaint later it is just standing */
-  const placed = await p.evaluate(() => new Promise(res => {
-    const D = window.__SABDO, G = window.__SABG();
-    const b = document.querySelector('[data-sab-act="kitopen"]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click();
-    setTimeout(() => {
-      const tab = document.querySelector('[data-sab-act="kittab"][data-g="home"]'); if (tab) tab.click();
-      const t = document.querySelector('[data-sab-act="kitpick"][data-p="hs-har-mud"]'); if (t) t.click();
-      setTimeout(() => {
-        const n0 = G.sites.dholavira.kit.length;
-        const pb = document.querySelector('[data-sab-act="kitbest"]'); if (pb) pb.click();
-        setTimeout(() => {
-          const fresh = document.querySelectorAll('img.kit-p.kit-new').length, dust = document.querySelectorAll('[data-live="new"]').length;
-          setTimeout(() => {
-            D.paint();
-            const x = document.querySelector('[data-sab-act="kitzoom"][data-d="1"]'); if (x) x.click();
-            setTimeout(() => res({ placed: G.sites.dholavira.kit.length - n0, fresh, dust, later: document.querySelectorAll('img.kit-p.kit-new').length }), 150);
-          }, 1000);
-        }, 60);
-      }, 250);
-    }, 250);
-  }));
-  if (placed.placed !== 1) throw new Error('could not place a home through the tap path');
-  if (placed.fresh !== 1 || !placed.dust) throw new Error(`a new piece did not settle (${placed.fresh} settling, ${placed.dust} dust)`);
-  if (placed.later) throw new Error('a piece kept settling after it had landed — the animation replays on a repaint');
-  /* grown, and a monument raised: the outskirts fill in and the monument glows */
-  const grown = await p.evaluate(() => new Promise(res => {
-    const G = window.__SABG(), q = G.sites.dholavira;
-    const outskirts1 = document.querySelectorAll('[data-live="outskirt"]').length;
-    q.lv = 3; q.mon = true; q.monB = null;
-    window.__SABDO.paint();
-    const x = document.querySelector('[data-sab-act="kitzoom"][data-d="-1"]'); if (x) x.click();
-    setTimeout(() => {
-      const o3 = [...document.querySelectorAll('img[data-live="outskirt"]')];
-      const glow = document.querySelectorAll('[data-live="monglow"]').length;
-      /* nothing in the outskirts stands inside the reach the child builds on */
-      res({ outskirts1, outskirts3: o3.length, glow });
-    }, 200);
-  }));
-  if (grown.outskirts1) throw new Error('a level-1 city already has outskirts');
-  if (grown.outskirts3 < 4) throw new Error(`a level-3 city shows ${grown.outskirts3} homes in its outskirts`);
-  if (!grown.glow) throw new Error('a finished monument casts no glow on its board');
-  /* asleep: nothing works */
-  const asleep = await p.evaluate(() => new Promise(res => {
-    const q = window.__SABG().sites.dholavira; q.jobs.karigar = 1; q.zzz = true;
-    const x = document.querySelector('[data-sab-act="kitzoom"][data-d="1"]'); if (x) x.click();
-    setTimeout(() => { const n = document.querySelectorAll('[data-live="smoke"],[data-live="water"],[data-live="lamp"],[data-live="outskirt"]').length; q.zzz = false; res(n); }, 200);
-  }));
-  if (asleep) throw new Error(`a sleeping city still shows ${asleep} working-state elements`);
+  await p.evaluate(() => { const G = window.__SABG(), q = G.sites.dholavira; q.lv = 3; q.ask = 0; q.mon = false; q.monB = null; q.kit = [{ p: 'kiln', x: 2, y: 2, f: 1 }, { p: 'home', x: 3, y: 2, f: 1 }, { p: 'home', x: 4, y: 2, f: 1 }]; G.res.anna = 400; G.res.kala = 400; });
+  await enterCity(p, 'dholavira'); await p.waitForTimeout(900);
+  const seen = () => p.evaluate(() => window.__SABDO.town().seen()), a = await seen();
+  if (a.people < 4) throw new Error(a.people + ' people walk a big town');
+  if (!a.dust) throw new Error('a working kiln shows no smoke');
+  if (a.dusk) throw new Error('an awake city is dark');
+  /* a building set down lands once: born on this repaint, simply standing on the next */
+  await p.evaluate(() => { window.__SABDO.build('dholavira', 'field'); window.__SABDO.repaint(); }); const b1 = await seen(); await p.waitForTimeout(1800); await p.evaluate(() => window.__SABDO.repaint()); const b2 = await seen();
+  if (b1.landing !== 1) throw new Error(b1.landing + ' buildings land after one is built'); if (b2.landing) throw new Error('it lands again on every repaint');
+  /* the great work: the plinth, three stages of scaffold, the finished thing */
+  const st = await p.evaluate(() => { const G = window.__SABG(), D = window.__SABDO, q = G.sites.dholavira, pic = () => { D.repaint(); return D.town().seen().great; }, o = [pic()]; q.monB = { at: G.rt, dur: 12 }; o.push(pic()); q.monB = { at: G.rt - 5, dur: 12 }; o.push(pic()); q.monB = { at: G.rt - 10, dur: 12 }; o.push(pic()); q.monB = null; q.mon = true; o.push(pic()); return o; });
+  if (new Set(st).size !== 5) throw new Error('the great work does not change as it rises: ' + st.join(' → '));
+  await p.evaluate(() => { window.__SABG().sites.dholavira.zzz = true; window.__SABDO.repaint(); }); await p.waitForTimeout(900);
+  if (!((await seen()).dusk > .3)) throw new Error('a sleeping city looks awake');
+  await p.evaluate(() => { window.__SABG().sites.dholavira.zzz = false; window.__SABDO.repaint(); });
 });
 
-check('live-grow', 'E.2/#13: growing is a moment — once the Unlocked card is put away, the land the growth reached lights (and only that land), the homes it raised settle, and a repaint later all of it is simply standing', async ({ p }) => {
-  await p.evaluate(() => { const G = window.__SABG(); G.res.anna = 900; G.res.kala = 900; window.__SABDO.act('dholavira', 'close'); });
+check('live-grow', 'E.2/#13: growing is a moment — the new plots glow, and only those; a little later they simply lie there; and Undo gives the growth back', async ({ p }) => {
+  await p.evaluate(() => { const G = window.__SABG(); G.res.anna = 900; G.res.kala = 900; G.sites.dholavira.lv = 1; window.__SABDO.act('dholavira', 'close'); });
   await enterCity(p, 'dholavira');
-  const opened = await p.evaluate(() => window.__SAB().city);
-  if (opened !== 'dholavira') throw new Error('could not enter Dholavira (' + opened + ')');
-  const r = await p.evaluate(() => new Promise(res => {
-    const G = window.__SABG(), K = window.IND_KIT, q = G.sites.dholavira, out = {};
-    const reachBefore = {};
-    window.__SABDO.legal('dholavira').forEach(c => { reachBefore[c[0] + ',' + c[1]] = 1; });
-    window.__SABDO.act('dholavira', 'grow');
-    setTimeout(() => {
-      const b = document.querySelector('#sab-ovhost [data-sab-act="growdir"][data-d="s"]'); if (b) b.click();
-      setTimeout(() => {
-        out.card = /Unlocked/.test((document.querySelector('#sab-ovhost') || {}).textContent || '');
-        out.underCard = document.querySelectorAll('[data-live="newland"]').length;
-        const c = document.querySelector('#sab-ovhost [data-sab-act="ovclose"]'); if (c) c.click();
-        const cells = [...document.querySelectorAll('[data-live="newland"]')];
-        out.lit = cells.length;
-        out.settling = document.querySelectorAll('img.kit-p.kit-new').length;
-        /* every lit cell is land the city may build on now and could not before */
-        const legalNow = {}; window.__SABDO.legal('dholavira').forEach(c2 => { legalNow[c2[0] + ',' + c2[1]] = 1; });
-        out.newLegal = Object.keys(legalNow).filter(k => !reachBefore[k]).length;
-        setTimeout(() => {
-          const x = document.querySelector('[data-sab-act="kitzoom"][data-d="1"]'); if (x) x.click();
-          out.later = document.querySelectorAll('[data-live="newland"], img.kit-p.kit-new').length;
-          out.lv = q.lv;
-          res(out);
-        }, 2800);
-      }, 300);
-    }, 300);
-  }));
-  if (r.lv !== 2) throw new Error('the city did not grow (level ' + r.lv + ')');
-  if (!r.card) throw new Error('growing showed no Unlocked card');
-  if (r.underCard) throw new Error('the new land lit underneath the Unlocked card, where nobody can see it');
-  if (!r.lit) throw new Error('the land the growth reached did not light when the card was put away');
-  if (r.lit > r.newLegal + 12) throw new Error(`${r.lit} cells lit for ${r.newLegal} newly buildable — the light is not on the new land`);
-  if (!r.settling) throw new Error('the homes the growth raised did not settle into place');
-  if (r.later) throw new Error(`${r.later} growth effects are still playing a repaint later`);
+  if (await p.evaluate(() => window.__SAB().city) !== 'dholavira') throw new Error('could not enter Dholavira');
+  const n0 = await p.evaluate(() => window.__SABDO.plots('dholavira').length);
+  await p.click('.sab-grow'); await p.waitForTimeout(250); await p.click('.ng-dir[data-d="s"]'); await p.waitForTimeout(100);
+  const a = await p.evaluate(() => ({ n: window.__SABDO.plots('dholavira').length, lit: window.__SABDO.town().seen().lit }));
+  if (a.lit !== a.n - n0) throw new Error(`${a.lit} plots glow for ${a.n - n0} new ones`);
+  await p.waitForTimeout(3000); const l = await p.evaluate(() => { window.__SABDO.repaint(); return window.__SABDO.town().seen().lit; });
+  if (l) throw new Error(l + ' plots still glow a repaint later');
 });
 
 check('live-carts', 'E.3/#14: every road between two living places carries a cart standing on the road the engine drew; busier roads carry more; a road between two ports carries sails; a road to a sleeping town carries nothing', async ({ p }) => {
@@ -3260,24 +3009,22 @@ check('live-still', 'reduced motion and Calm: carts are drawn parked on their ro
       if (JSON.stringify(again) !== JSON.stringify(map.carts)) throw new Error(how + ': a parked cart moved');
       /* inside the city: its life is drawn and nothing moves */
       await p.evaluate(() => {
-        const G = window.__SABG(), D = window.__SABDO, q = G.sites.dholavira, K = window.IND_KIT;
-        q.lv = 3; q.kit = [];
-        const legal = D.legal('dholavira').sort((a, b) => K.reach('dholavira', a[0], a[1]) - K.reach('dholavira', b[0], b[1]));
-        for (const part of ['bd-kiln', 'wa-har-well']) for (const [x, y] of legal) if (!D.canPlace('dholavira', part, x, y)) { q.kit.push({ p: part, x, y, f: 0 }); break; }
+        const G = window.__SABG(), q = G.sites.dholavira;
+        q.lv = 3; q.kit = [{ p: 'kiln', x: 2, y: 2, f: 1 }, { p: 'tank', x: 3, y: 2, f: 1 }, { p: 'home', x: 4, y: 2, f: 1 }];
         q.jobs = null;
       });
       await enterCity(p, 'dholavira');
-      await p.evaluate(() => { const q = window.__SABG().sites.dholavira; q.jobs.karigar = 1; q.jobs.kisan = Math.max(0, q.jobs.kisan - 1); const b = document.querySelector('[data-sab-act="kitzoom"][data-d="1"]'); if (b) b.click(); });
-      await p.waitForTimeout(500);
-      const city = await p.evaluate(() => {
-        const host = document.getElementById('sabwrap').parentNode;
-        return { smoke: document.querySelectorAll('[data-live="smoke"]').length, water: document.querySelectorAll('[data-live="water"]').length,
-                 glow: document.querySelectorAll('[data-live="monglow"]').length, fresh: document.querySelectorAll('.kit-new,[data-live="new"]').length,
+      await p.waitForTimeout(400);
+      const city = await p.evaluate(async () => {
+        const host = document.getElementById('sabwrap').parentNode, cv = document.getElementById('sab-town'), a = cv.toDataURL(), t = window.__SABDO.town().seen();
+        window.__SABDO.build('dholavira', 'field'); window.__SABDO.repaint(); const b = window.__SABDO.town().seen(); await new Promise(z => setTimeout(z, 700)); const c = cv.toDataURL(); await new Promise(z => setTimeout(z, 400));   /* its picture may still be on its way: first it arrives, then nothing moves */
+        return { people: t.people, still: t.still, landing: b.landing + b.float.length + b.dust, held: c === cv.toDataURL(), drew: a !== c,
                  anims: host.getAnimations({ subtree: true }).map(a => (a.animationName || a.transitionProperty || '?') + ' on ' + (a.effect && a.effect.target ? (a.effect.target.getAttribute('class') || a.effect.target.tagName) : '?')),
                  running: window.__SABLIVE().running };
       });
-      if (!city.smoke || !city.water || !city.glow) throw new Error(how + ': the city\'s life is not drawn when still: ' + JSON.stringify(city));
-      if (city.fresh) throw new Error(how + ': a piece settles under ' + how);
+      if (city.people < 3 || !city.drew) throw new Error(how + ': the city\'s life is not drawn when still: ' + JSON.stringify(city));
+      if (city.landing || !city.still) throw new Error(how + ': a new building moves under ' + how);
+      if (!city.held) throw new Error(how + ': the picture of the city moves');
       if (city.anims.length) throw new Error(how + ': in the city, ' + city.anims.length + ' things animate, e.g. ' + city.anims.slice(0, 3).join('; '));
       if (city.running) throw new Error(how + ': the rAF loop runs inside the city');
     } finally { await p.close(); }
@@ -3422,14 +3169,12 @@ async function lookBoot(browser, port, w, h, night, reduced) {
 const lookSeed = p => p.evaluate(() => {
   const m = document.querySelector('[data-sab-act="mode"][data-m="long"]'); if (m) m.click();
   const ob = document.querySelector('#sab-ovhost .sab-btn'); if (ob) ob.click();
-  const G = window.__SABG(), D = window.__SABDO, K = window.IND_KIT;
+  const G = window.__SABG(), D = window.__SABDO;
   ['lothal', 'kalibangan', 'rakhigarhi'].forEach(id => { const s = G.sites[id]; s.found = true; s.zzz = false; s.seen = true; s.lv = 2; });
   G.sites.dholavira.seen = true; G.res = { anna: 300, kala: 300, katha: 90 };
   G.routes = [['dholavira', 'lothal'], ['lothal', 'kalibangan'], ['kalibangan', 'rakhigarhi']];
-  const q = G.sites.dholavira; q.lv = 3; q.kit = q.kit || [];
-  const legal = D.legal('dholavira').sort((a, b) => K.reach('dholavira', a[0], a[1]) - K.reach('dholavira', b[0], b[1]));
-  ['hs-har-court', 'hs-har-mud', 'bd-har-bead', 'bd-kiln', 'wa-har-well', 'hs-har-two', 'hs-har-mud', 'bd-har-store', 'hs-har-room', 'bd-har-bead', 'hs-har-mud', 'hs-har-stone'].forEach((part, n) => {
-    for (let i = (n * 3) % legal.length; i < legal.length; i++) if (!D.canPlace('dholavira', part, legal[i][0], legal[i][1])) { q.kit.push({ p: part, x: legal[i][0], y: legal[i][1], f: n % 4 }); break; } });
+  const q = G.sites.dholavira; q.lv = 3; q.grown = ['s', 'e']; q.ask = 0; q.kit = [];
+  const L = D.plots('dholavira'); ['home', 'home', 'field', 'tank', 'beads', 'kiln', 'home', 'store', 'field', 'tree', 'market', 'home', 'beads', 'home', 'field'].forEach((part, n) => { const c = L[n + (n > 7 ? 3 : 0)]; q.kit.push({ p: part, x: c[0], y: c[1], f: 1 }); });
   D.paint();
 });
 /* what a child can see and press inside `scope`: every word at 13px or more, every control 44 by 44
@@ -3548,59 +3293,39 @@ check('look-map', 'the map: few large controls, one filled button that says what
   });
 });
 
-check('look-city', 'the city is the window and larger than it; what can be built stands on it; people walk it; at night it is lit; and every word reads', async ({ browser, port }) => {
-  await lookEach(browser, port, async ({ p, F, judge, name, night }) => {
-    await lookSeed(p); await p.evaluate(() => window.__SABDO.act('dholavira', 'city')); await p.waitForTimeout(1300);
-    await judge('the city', '.sab-ctop, .sab-kitbar, .sab-npgoal, .sab-cbar, .sab-kitpins', { pan: '.sab-scafbtn' });
-    const c = await p.evaluate(() => {
-      const v = document.getElementById('sab-view'), r = v.getBoundingClientRect(), l = v.scrollLeft, t = v.scrollTop; v.scrollLeft = l + 130; v.scrollTop = t + 60;
-      const moved = Math.abs(v.scrollLeft - l) + Math.abs(v.scrollTop - t); v.scrollLeft = l; v.scrollTop = t;
-      const land = document.querySelector('.kit-land'), lr = land && land.getBoundingClientRect(), dk = document.querySelector('.sab-dusk');
-      return { share: r.width * r.height / innerWidth / innerHeight, wide: v.scrollWidth / v.clientWidth, tall: v.scrollHeight / v.clientHeight, moved,
-        covers: !!lr && lr.left <= 1 && lr.right >= innerWidth - 1 && lr.top <= r.top + 1 && lr.bottom >= innerHeight - 1,
-        sites: document.querySelectorAll('.sab-sitebtn').length, ghosts: document.querySelectorAll('.sab-siteghost').length,
-        folk: document.querySelectorAll('.sab-walk').length, going: [...document.querySelectorAll('.sab-walk')].filter(w => w.getAnimations().some(a => a.playState === 'running')).length,
-        dusk: !!dk && getComputedStyle(dk).display !== 'none', lit: [...document.querySelectorAll('.sab-lampg')].filter(x => getComputedStyle(x).display !== 'none').length }; });
-    if (c.share < .8) F(`the city is ${Math.round(c.share * 100)}% of the window`);
-    if (c.wide * c.tall < 1.8) F(`the city is ${c.wide.toFixed(2)} by ${c.tall.toFixed(2)} windows — nothing to walk out into`);
-    if (c.moved < 100) F('a finger 130px long moves the city ' + Math.round(c.moved) + 'px');
-    if (!c.covers) F('bare page shows round the land');
-    if (c.sites < (name === 'desk' ? 3 : 1) || c.sites !== c.ghosts) F(c.sites + ' places to build stand on the city, ' + c.ghosts + ' of them drawn');
-    if (c.folk < 6 || c.going < c.folk) F(c.going + ' of ' + c.folk + ' people are on their way');
-    if (night !== c.dusk || (night ? c.lit < 6 : c.lit)) F(night ? 'night has ' + (c.dusk ? '' : 'no dusk and ') + c.lit + ' lit homes' : 'it is dusk by day');
-    await p.evaluate(() => document.querySelector('.sab-dhandle').click()); await p.waitForTimeout(350); await judge('the shelf', '.sab-drawer');
-    await p.evaluate(() => { document.querySelector('.sab-drawer .sab-dclose').click(); document.querySelector('[data-sab-act="calls"]').click(); }); await p.waitForTimeout(300); await judge('things to do', '.sab-calllist');
-    await p.evaluate(() => { document.querySelector('[data-sab-act="callshut"]').click(); document.querySelector('.sab-leave').click(); const G = window.__SABG(); G.era = 2; const q = G.sites.pataliputra; q.found = true; q.zzz = false; q.seen = true; q.lv = 2; window.__SABDO.act('pataliputra', 'city'); });
-    await p.waitForTimeout(900);
-    const n = await p.evaluate(() => { const v = document.getElementById('sab-view').getBoundingClientRect(), h = document.querySelector('.sab-hero').getBoundingClientRect(); return { covers: h.left <= 1 && h.right >= innerWidth - 1 && h.top <= v.top + 1 && h.bottom >= innerHeight - 1, plots: document.querySelectorAll('.sab-plot').length }; });
-    if (!n.covers) F('the painted city does not fill its window'); if (!n.plots) F('no plots stand on the painted city');
-    await judge('a painted city', '.sab-ctop, .sab-npgoal, .sab-cbar');
+check('look-city', 'a long-game city is the short game\'s page: the same picture, the same nine kinds, the same purse — whole on every screen, day and night, and every word reads', async ({ browser, port }) => {
+  await lookEach(browser, port, async ({ p, F, judge }) => {
+    await lookSeed(p); await p.evaluate(() => window.__SABDO.act('dholavira', 'city')); await p.waitForTimeout(1100);
+    await judge('the city', '.ng-top, .ng-side, .ng-call');
+    const c = await p.evaluate(() => { const cv = document.getElementById('sab-town'), r = cv.getBoundingClientRect(), g = cv.getContext('2d'), kinds = new Set(); for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) { const d = g.getImageData(cv.width * i / 12 | 0, cv.height * j / 12 | 0, 1, 1).data; kinds.add((d[0] >> 4) + ',' + (d[1] >> 4) + ',' + (d[2] >> 4)); }
+      return { share: r.width * r.height / innerWidth / innerHeight, colours: kinds.size, shelf: [...document.querySelectorAll('.ng-shelf .ng-p')].length, pics: [...document.querySelectorAll('.ng-shelf img.pc')].filter(i => i.naturalWidth).length, folk: window.__SABDO.town().seen().people, long: document.querySelector('.ng-say').textContent.length }; });
+    if (c.share < .42) F(`the picture is ${Math.round(c.share * 100)}% of the window`); if (c.colours < 14) F('the picture of the city is ' + c.colours + ' colours — it was not drawn');
+    if (c.shelf !== 9 || c.pics !== 9) F(`${c.shelf} kinds on the shelf, ${c.pics} with a picture`); if (c.folk < 3) F(c.folk + ' people walk the streets'); if (c.long > 120) F('it says ' + c.long + ' letters at once');
+    await p.evaluate(() => document.querySelector('.ng [data-sab-act="people"]').click()); await p.waitForTimeout(250); await judge('the people', '.ng-side');
+    await p.evaluate(() => { document.querySelector('.ng [data-sab-act="people"]').click(); document.querySelector('.ng [data-sab-act="calls"]').click(); }); await p.waitForTimeout(300); await judge('things to do', '.sab-calllist');
+    await p.evaluate(() => { document.querySelector('[data-sab-act="callshut"]').click(); document.querySelector('.ng [data-sab-act="leave"]').click(); const G = window.__SABG(); G.era = 2; const q = G.sites.pataliputra; q.found = true; q.zzz = false; q.seen = true; q.lv = 4; q.grown = ['s', 'e', 'n']; G.warn = { id: 'pataliputra', raid: window.IND_SABHYATA.raids.find(r => r.era[0] <= 2 && r.era[1] >= 2).id, at: G.t + 5, lead: 7 }; window.__SABDO.act('pataliputra', 'city'); }); await p.waitForTimeout(900);
+    await judge('a city with trouble coming', '.ng-top, .ng-warn, .ng-side, .ng-call');
   });
   /* calm: everyone stands where they are, and is still there */
   const p = await lookBoot(browser, port, 1280, 800, false, true); await lookSeed(p); await p.evaluate(() => window.__SABDO.act('dholavira', 'city')); await p.waitForTimeout(900);
-  const st = await p.evaluate(() => { const w = [...document.querySelectorAll('.sab-walk')]; return [w.length, w.filter(x => x.getAnimations({ subtree: true }).some(a => a.playState === 'running')).length]; });
+  const st = await p.evaluate(async () => { const cv = document.getElementById('sab-town'), a = cv.toDataURL(), s = window.__SABDO.town().seen(); await new Promise(z => setTimeout(z, 500)); return [s.people, s.still, a === cv.toDataURL()]; });
   await p.context().close();
-  if (st[0] < 6 || st[1]) throw new Error(`under reduced motion ${st[0]} people stand in the city and ${st[1]} of them still move`);
+  if (st[0] < 3 || !st[1] || !st[2]) throw new Error(`under reduced motion ${st[0]} people stand in the city, and the picture ${st[2] ? 'is' : 'is not'} still`);
 });
 
-check('look-panel', 'a building\'s panel is a picture, what it costs, what it gives and one button — and the building is up where you tapped within a tenth of a second', async ({ browser, port }) => {
+check('look-panel', 'two taps build — the picture answers within a tenth of a second — and a tap on what stands there opens its card: a picture, what it gives, one filled button', async ({ browser, port }) => {
   await lookEach(browser, port, async ({ p, F, judge }) => {
-    await lookSeed(p); await p.evaluate(() => window.__SABDO.act('dholavira', 'city')); await p.waitForTimeout(1300);
-    const open = await p.evaluate(() => { const b = document.querySelector('.sab-sitebtn'), q = b.getBoundingClientRect(); window.__tap = [q.left + q.width / 2, q.top + q.height / 2]; const t0 = performance.now(); b.click(); const c = document.querySelector('#sab-ovhost .sab-card'); return { ms: performance.now() - t0, up: !!c, part: b.getAttribute('data-p') }; });
-    if (!open.up) { F('a tap on a site opens nothing'); return; }
-    await p.waitForTimeout(400);
-    const s = await judge('the panel', '#sab-ovhost .sab-over');
-    const c = await p.evaluate(() => { const v = document.querySelector('#sab-ovhost .sab-card'), im = v.querySelector('img'), r = v.getBoundingClientRect(); return { pic: im && im.naturalWidth && im.getBoundingClientRect().height, led: v.querySelector('.sab-ledger').innerText, letters: v.innerText.length, fits: v.scrollHeight <= v.clientHeight + 2 || r.height <= innerHeight, h: r.height / innerHeight }; });
-    if (!(c.pic >= 60)) F('the panel has no picture'); if (!/Costs[\s\S]*\d/.test(c.led) || !/Gives/.test(c.led)) F('the panel does not say what it costs and gives: ' + c.led.replace(/\s+/g, ' '));
-    if (s.filled.length !== 1) F(s.filled.length + ' filled buttons on the panel'); if (c.letters > 260) F(c.letters + ' letters on a panel');
-    const b = await p.evaluate(() => { const G = window.__SABG(), n = G.sites.dholavira.kit.length, b2 = document.querySelector('[data-sab-act="buildsite"]'), x = b2.getAttribute('data-x'), y = b2.getAttribute('data-y'), part = b2.getAttribute('data-p'), kala = G.res.kala + G.res.anna;
-      const t0 = performance.now(); b2.click(); document.body.offsetHeight; const ms = performance.now() - t0;
-      const fl = document.querySelector('.sab-float'), f = fl && fl.getBoundingClientRect(), field = Object.keys(G.sites.dholavira.tiles || {}).indexOf(x + ',' + y) >= 0;
-      const drawn = field || !!document.querySelector('.sab-kitinner img.kit-p[data-key="p' + part + '@' + x + ',' + y + '"]');
-      return { ms, grew: G.sites.dholavira.kit.length - n, paid: kala - G.res.kala - G.res.anna, shut: !document.querySelector('#sab-ovhost .sab-card'), drawn, far: f ? Math.round(Math.hypot(f.left + f.width / 2 - window.__tap[0], f.top + f.height / 2 - window.__tap[1])) : -1, says: fl ? fl.textContent : '' }; });
-    if (b.grew !== 1 || !(b.paid > 0) || !b.shut) F(`Build it here built ${b.grew}, took ${b.paid}, and the panel is ${b.shut ? 'shut' : 'still up'}`);
-    if (!b.drawn) F('the new building is not drawn'); if (b.far < 0) F('nothing rises from the new building'); else if (b.far > 140) F('the answer appears ' + b.far + 'px from where the child tapped');
-    if (open.ms > 100 || b.ms > 100) { const again = await p.evaluate(() => { const ms = []; for (let i = 0; i < 3; i++) { const t0 = performance.now(); window.__SABDO.paint(); ms.push(performance.now() - t0); } return Math.min(...ms); }); if (again > 100) F(`it answers in ${Math.round(Math.max(open.ms, b.ms))}ms`); }
+    await lookSeed(p); await p.evaluate(() => window.__SABDO.act('dholavira', 'city')); await p.waitForTimeout(1100);
+    const at = await p.evaluate(() => { document.querySelector('.ng-p.home').click(); return window.__SABDO.hold() && window.__SABDO.hold().best; }); if (!at) { F('a tap on the shelf points at no plot'); return; }
+    const tap = () => p.evaluate(at => { const t = window.__SABDO.town(), cv = document.getElementById('sab-town'), s = t.spot(at), o = { bubbles: true, cancelable: true, clientX: s[0], clientY: s[1], pointerId: 1, isPrimary: true, button: 0 }, t0 = performance.now(); cv.dispatchEvent(new PointerEvent('pointerdown', o)); cv.dispatchEvent(new PointerEvent('pointerup', o)); cv.dispatchEvent(new MouseEvent('click', o)); return performance.now() - t0; }, at);
+    const b0 = await p.evaluate(() => { const G = window.__SABG(); return [G.sites.dholavira.kit.length, G.res.anna + G.res.kala]; }); let ms = await tap(); if (await p.evaluate(() => !!window.__SABDO.hold())) ms = Math.max(ms, await tap());
+    const b1 = await p.evaluate(() => { const G = window.__SABG(); return [G.sites.dholavira.kit.length, G.res.anna + G.res.kala, window.__SABDO.town().seen()]; });
+    if (b1[0] !== b0[0] + 1 || !(b1[1] < b0[1])) F(`two taps built ${b1[0] - b0[0]} and took ${b0[1] - b1[1]}`); if (!b1[2].still && !b1[2].landing) F('the new building does not land');
+    if (ms > 100) { const again = await p.evaluate(() => { const v = []; for (let i = 0; i < 3; i++) { const t0 = performance.now(); window.__SABDO.repaint(); v.push(performance.now() - t0); } return Math.min(...v); }); if (again > 100) F(`it answers in ${Math.round(ms)}ms`); }
+    await tap(); await p.waitForTimeout(400);
+    const s = await judge('the card', '#sab-ovhost .sab-over');
+    const c = await p.evaluate(() => { const v = document.querySelector('#sab-ovhost .sab-card'); if (!v) return null; const im = v.querySelector('img'); return { pic: im && im.naturalWidth && im.getBoundingClientRect().height, gives: v.querySelectorAll('.ng-gain').length, letters: v.innerText.length }; });
+    if (!c) { F('a tap on a building opens nothing'); return; } if (!(c.pic >= 60)) F('the card has no picture'); if (!c.gives) F('the card does not say what it gives'); if (c.letters > 330) F(c.letters + ' letters on a card'); if (s.filled.length !== 1) F(s.filled.length + ' filled buttons on the card');
   });
 });
 
@@ -3627,16 +3352,16 @@ check('jumps', 'nothing a child presses throws the screen away: the map, the bar
     window.__lost = () => Object.keys(window.__keep).map(k => [k, window.__keep[k].filter(e => !e.isConnected).length, window.__keep[k].length]).filter(x => x[1]); });
   const step = async (what, marks, act, allow) => {
     const r = await p.evaluate(async ({ marks, act }) => {
-      window.__mark(marks); const v = document.getElementById('sab-view'), at = v ? [v.scrollLeft, v.scrollTop] : null, svg = document.querySelector('#sab-stage svg'), vb = svg && svg.getAttribute('viewBox');
-      const flash = []; const mo = new MutationObserver(l => l.forEach(m => m.removedNodes.forEach(n => { if (n.nodeType === 1 && (n.id === 'sab-stage' || n.id === 'sabwrap' || (n.classList && (n.classList.contains('sab-city') || n.classList.contains('sab-bar') || n.classList.contains('sab-kitboard'))))) flash.push(n.id || n.className); })));
+      window.__mark(marks); const v = document.getElementById('sab-town'), spot = () => { const t = window.__SABDO.town(), s = t && t.spot([3, 3]); return s ? s : [0, 0]; }, at = v ? spot() : null, svg = document.querySelector('#sab-stage svg'), vb = svg && svg.getAttribute('viewBox');
+      const flash = []; const mo = new MutationObserver(l => l.forEach(m => m.removedNodes.forEach(n => { if (n.nodeType === 1 && (n.id === 'sab-stage' || n.id === 'sabwrap' || (n.classList && (n.classList.contains('sab-city') || n.classList.contains('sab-bar') || n.classList.contains('sab-ng'))))) flash.push(n.id || n.className); })));
       mo.observe(document.getElementById('gamehost') || document.body, { childList: true, subtree: true });
       const hash = location.hash, len = history.length; (0, eval)('(' + act + ')')(); await new Promise(z => setTimeout(z, 420)); mo.disconnect();
-      const v2 = document.getElementById('sab-view');
-      return { lost: window.__lost(), flash, moved: at && v2 ? Math.round(Math.hypot(v2.scrollLeft - at[0], v2.scrollTop - at[1])) : 0, map: !v && vb !== svg.getAttribute('viewBox'), routed: hash !== location.hash };
+      const v2 = document.getElementById('sab-town');
+      return { lost: window.__lost(), flash, moved: at && v2 ? Math.round(Math.hypot(spot()[0] - at[0], spot()[1] - at[1])) : 0, map: !v && vb !== svg.getAttribute('viewBox'), routed: hash !== location.hash };
     }, { marks, act: String(act) });
     r.lost.forEach(l => { if (l[1] > ((allow || {})[l[0]] || 0)) bad.push(`${what}: ${l[1]} of ${l[2]} of the ${l[0]} were thrown away and drawn again`); });
     if (r.flash.length) bad.push(`${what}: ${r.flash[0]} was taken off the screen`);
-    if (r.moved > 2) bad.push(`${what}: the city jumped ${r.moved}px`); if (r.map) bad.push(what + ': the map jumped'); if (r.routed) bad.push(what + ': the page went somewhere else');
+    if (r.moved > 2 && !(allow || {}).drawsBack) bad.push(`${what}: the city jumped ${r.moved}px`); if (r.map) bad.push(what + ': the map jumped'); if (r.routed) bad.push(what + ': the page went somewhere else');
   };
   const MAP = { map: '#sab-stage, #sab-stage svg', land: '#sab-stage path.sab-terr', towns: '#sab-sites > g', bar: '.sab-bar, .sab-bar .sab-chip', Mithu: '.sab-coach' };
   await step('Agla Saal', MAP, () => document.getElementById('sab-turn').click());
@@ -3646,16 +3371,15 @@ check('jumps', 'nothing a child presses throws the screen away: the map, the bar
   await step('the menu', MAP, () => { document.getElementById('sab-menu').click(); document.getElementById('sab-menu').click(); });
   await step('a chip', MAP, () => { document.querySelector('.sab-bar [data-sab-act="resmean"]').click(); document.querySelector('#sab-ovhost [data-sab-act="ovclose"]').click(); });
   await p.evaluate(() => { window.__SABG().res = { anna: 300, kala: 300, katha: 90 }; window.__SABDO.act('dholavira', 'city'); }); await p.waitForTimeout(1300);
-  const CITY = { city: '.sab-city, #sab-view, .sab-kitboard, .kit-land', buildings: '.sab-kitinner img.kit-p', people: '.sab-walk', band: '.sab-ctop, .sab-cityres .sab-chip' };
-  await step('a repaint', CITY, () => window.__SABDO.paint());
-  await step('opening the shelf', CITY, () => document.querySelector('.sab-dhandle').click());
-  await step('a shelf of another kind', CITY, () => document.querySelector('[data-sab-act="kittab"][data-g="home"]').click());
-  await step('picking a piece up', CITY, () => document.querySelector('[data-sab-act="kitpick"]:not([disabled])').click());
-  await step('setting it down', CITY, () => document.querySelector('[data-sab-act="kitbest"]').click(), { people: 2 });
-  await step('putting it back', CITY, () => { const b = document.querySelector('[data-sab-act="kitdrop"]'); if (b) b.click(); });
-  await step('a site\'s panel, and building', CITY, () => { document.querySelector('.sab-sitebtn').click(); document.querySelector('[data-sab-act="buildsite"]').click(); }, { people: 2 });
-  await step('things to do', CITY, () => { document.querySelector('[data-sab-act="calls"]').click(); document.querySelector('.sab-callrow[data-c="about"]').click(); document.querySelector('[data-sab-act="callshut"]').click(); });
-  await step('Agla Saal inside the city', CITY, () => document.querySelector('.sab-cityturn [data-sab-act="turn"]').click(), { people: 2 });
+  const CITY = { picture: '#sab-town', page: '.sab-ng, .ng-in, .ng-pic, .ng-side', band: '.ng-top, .ng-res, .ng-res .ng-r', shelf: '.ng-shelf' }, OPEN = { picture: CITY.picture, page: CITY.page, band: CITY.band };
+  await step('a repaint', CITY, () => window.__SABDO.repaint());
+  await step('picking a building up', CITY, () => document.querySelector('.ng-p.home').click());
+  await step('setting it down', CITY, () => { const D = window.__SABDO; D.build('dholavira', 'home'); D.repaint(); });
+  await step('putting one back', CITY, () => { document.querySelector('.ng-p.field').click(); document.querySelector('.ng [data-sab-act="kitdrop"]').click(); });
+  await step('the people, and back', OPEN, () => { document.querySelector('.ng [data-sab-act="people"]').click(); document.querySelector('.ng [data-sab-act="people"]').click(); });
+  await step('things to do', CITY, () => { document.querySelector('.ng [data-sab-act="calls"]').click(); document.querySelector('.sab-callrow[data-c="about"]').click(); document.querySelector('[data-sab-act="callshut"]').click(); });
+  await step('growing', CITY, () => { document.querySelector('.sab-grow').click(); document.querySelector('.ng-dir').click(); }, { drawsBack: 1 });   /* the one press that moves the view, and it glides */
+  await step('Agla Saal inside the city', CITY, () => document.querySelector('.ng .ng-go').click());
   if (p.errs.length) bad.push(p.errs[0]);
   await p.context().close();
   if (bad.length) throw new Error(bad.join('\n         '));

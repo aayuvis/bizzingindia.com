@@ -95,7 +95,7 @@ fi
 
 # WHAT THE APP NEVER ASKS FOR STAYS OFF THE LIVE SITE (owner, 4 Oct 2026: "where can we reduce
 # size?" -- GitHub Pages stops at 1 GB). tools/unpublished.js names each such file and why
-# (today: 408 city-kit vector traces shadowed by the PNG the game loads, 27 MB). The repo keeps
+# (today: the long game's old city board, 85 MB). The repo keeps
 # them; only the published tree drops them, and the rule reads the app's own code, so a file
 # the app starts asking for is published again without anyone remembering to come back here.
 OFF=$(node tools/unpublished.js)

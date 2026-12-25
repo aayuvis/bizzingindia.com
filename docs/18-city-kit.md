@@ -1,5 +1,9 @@
 # 18 — The City Kit
 
+> **Retired from the game on 25 Dec 2026** (docs/35, *The long game's cities are this city*). No screen draws with the kit any more:
+> its engine, data and tiles stay in the repo and are left off the live site by `tools/unpublished.js`, except the few single
+> pictures other games name (a cow, a boat, a teacher). What follows is the record of how it was built.
+
 The parts list for rendering Sabhyata's cities as composed SVG instead of painted plates.
 
 **291 units**, twelve categories. Nothing is drawn yet — this is the list the drawing works from.

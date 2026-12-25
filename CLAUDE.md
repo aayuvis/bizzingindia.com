@@ -124,8 +124,10 @@ The short version:
 - **Sabhyata is one city through thirteen ages, and every building changes with the age** (docs/35, owner 25 Dec
   2026): `nagar*.js` and `art/nagar/`; the old engine is `sabhyatalong`, reached only from its first page. Nine kinds ×
   thirteen ages, each with its own picture and name; learn one by hand and the neighbours copy it; the child keeps one
-  building unchanged at each turn. Nothing is random, no enemy is a people (in either game; the one stand that meets a real raid, age four's *night of the lake*, is closed to children until a historian signs it or the owner opens it: `STANDS`, docs/35), facts are paths into
-  `data-sabhyata.js`. `check-nagar` holds it.
+  building unchanged at each turn. **The long game's 31 cities are this same city** (owner, 25 Dec 2026):
+  one painter, one page, one shelf of nine, fixed plots round a middle kept for the great work; a city opens at 8 plots and
+  grows to 48, a row and a column at a time, on the side the child points at (`nagar-cities.js`). Never a second city system. Nothing is random, no enemy is a people (in either game; the one stand that meets a real raid, age four's *night of the lake*, is closed to children until a historian signs it or the owner opens it: `STANDS`, docs/35), facts are paths into
+  `data-sabhyata.js`. `check-nagar` holds the short game, `check-sabhyata` the long one's cities.
 - **Medals, sound and the game frame** (docs/26): medals only from what the app saw, each
   celebrated once; the stage gives every game a how-to, sound, motion and an end page;
   `sfx.js` makes its sounds (no audio files) under the one mute; every lock says how to open.

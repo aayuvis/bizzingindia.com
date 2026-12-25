@@ -50,7 +50,9 @@ through all of it on the same street.
 |---|---|
 | `nagar-rules.js` | the arithmetic, and Mithu's advice. Runs in Node |
 | `data-nagar.js` | thirteen ages: names, roads, troubles, the seal |
-| `nagar-town.js` | the town on its canvas |
+| `nagar-town.js` | the town on its canvas, for both games |
+| `nagar-cities.js` | the long game's thirty-one cities on fixed plots: what each kind costs and gives, the open ground, the land, old saves. Runs in Node |
+| `sabhyata.js` | the long game: the map, the ages, the roads, and the city's page |
 | `nagar-stand.js` | the stand of age one |
 | `nagar-stand4.js` | the night of the lake, age four. Its rules run in Node |
 | `nagar.js` | the screens, the order of things, the save (`india.nagar.v1`) |
@@ -86,6 +88,32 @@ Rules for any stand with a real person in it:
 3. **Nobody is shown falling.** Raiders are far off, without faces, and ride home. No word for killing. The last page says what
    became of them afterwards, because raiders and neighbours can be the same people.
 4. **The choice that wins is a kindness or a trust, never more force**, and it comes from the source itself.
+
+## The long game's cities are this city
+
+Owner, 25 Dec 2026: "the cities should look like the short game cities with fixed areas for buildings… cities can expand…
+currently it looks like playing two different games." So there is one city, used by both games, and all thirty-one cities of the
+long game are drawn by it. The free-placement board (docs/18) and the painted plates are gone from the game.
+
+- **The page** is the short game's: the picture, the purse, the shelf of nine, one dark button. `IND_NAGAR_STYLES` puts its styles
+  in for both; `nagar-town.js` paints both. The long game adds only what it alone has: the to-do list, the people, Grow.
+- **The plan** is seven plots by seven, with the middle one kept for the great work. A city opens as three by three (8 plots) and each
+  growth opens one more row and one more column on the side the child points at, with arrows that stand on the picture:
+  8 → 15 → 24 → 35 → 48 plots. The view draws back as the ground opens. Nothing is ever placed off a plot.
+- **The nine kinds** and their thirteen forms are the same pictures under the same names. What a building gives comes from what stands beside it
+  (`ADJ` in `nagar-cities.js`): two workshops side by side, a home beside its field, a tree beside homes. The best plot is ringed.
+- **The great work** is the city's own monument: a plinth from the first day, then the thing itself rising inside its scaffold
+  in three stages, then the thing. Where the place is one of worship or mourning that a child should not "build" (`monAllowed`), it stands from the start.
+- **Buildings change with the age here too.** When an age turns, a child changes one building by hand at half price; the others of its
+  kind follow when the year turns. An old one still works.
+- **The ground is the real place's**: a river plain, the sea, Dholavira's salt flat, or rock (`LAND`). Water is always on the near side.
+- **Old saves come across** (`NC.carry`): each building of an old city becomes the nearest of the nine, on a plot, and nothing that was
+  paid for is lost; a city that shrinks keeps what stands outside its ground, dimmed, until it grows back.
+- **Dangers** arrive in both games. Short: age one has a flood in year two, a dry year in year three, then the gate; every later age has one danger in its second
+  year, told a year ahead. Long: the first warning comes at about year 30 and the danger lands 7 years later (13 with a watch tower); then about one every 30 years.
+
+`check-sabhyata` holds it: `twoSpots, adjacency, preview` (the promise is the payout), `grow-dir, city-grow, live-grow` (the ground), `city-room, city-hold,
+city-frame` (every plot answers a finger on three screens), `look-city, look-panel, jumps` (the page), `live-city, live-still` (its life).
 
 ## Pictures and models
 

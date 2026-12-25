@@ -515,6 +515,8 @@
     '.mch.next{background:var(--g2);color:var(--gi)}',
     /* ============================== THE CITY, THE WHOLE WINDOW */
     /* ---- a city: the short game's page (nagar.js), and the few things only this game has on it ---- */
+    '.sab-foeway{stroke:#4B4F63;fill:none;stroke-linecap:round}.sab-foemist{fill:url(#sabgrey)}.sab-foepill{fill:#14161A}.sab-foet{fill:#FFFDF8;font:800 14px var(--body,sans-serif)}#sab-foe [data-sab-act]{cursor:pointer}',
+    '.sab-foechip{display:none}@media (max-width:599px){.gm .sab-goal .sab-foechip{display:inline-flex;align-items:center;background:#14161A;color:#FFFDF8;border:0;font:inherit;cursor:pointer}.sab-railrow.foe{display:none!important}}@media (max-height:520px) and (min-width:600px){.gm .sab-rail{width:176px}.gm .sab-railrow .sab-railgo{font-size:14px;padding:6px 4px 6px 12px}}.sab-foeis{filter:brightness(.5) saturate(1.3)}.sab-railrow.foe,.sab-railrow.foe .sab-railgo{background:#14161A!important}.sab-railrow.foe .sab-railgo,.sab-railrow.foe .sab-railx{color:#FFFDF8!important}.ng .sab-foebar{text-align:left;cursor:pointer;pointer-events:auto;background:#14161A!important;color:#FFFDF8!important}.ng .sab-foebar span,.ng .sab-foebar b{color:#FFFDF8}.ng .sab-foebar i{font-style:normal}@media (max-width:699px),(max-height:520px){.ng .sab-foebar{display:flex;gap:8px;align-items:center;min-height:44px;padding:5px 15px!important}.ng .sab-foebar b,.ng .sab-foebar span{font-size:15px;white-space:nowrap}.ng .sab-foebar i{display:none}}.sab-ready{list-style:none;margin:0;padding:0;display:grid;gap:8px}.sab-ready li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}.sab-ready i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 3px rgba(20,22,26,.3);font-style:normal;font-weight:900;display:grid;place-items:center}.sab-ready li.ok i{background:#FFC233;color:#14161A;box-shadow:none}.sab-kept{font-weight:700;font-size:18px}.sab-kept b{font-size:52px;font-weight:900;letter-spacing:-.05em;line-height:.9}.sab-won{font-weight:800}',
     '.ng .ng-p.wait img.pc{opacity:.5}.sab-ng .ng-ttl i{font-style:normal}.sab-ng .ng-pic>canvas{cursor:pointer}.sab-ng.holding .ng-pic>canvas{cursor:copy}',
     '.ng .ng-top .sab-bell{min-height:46px;border-radius:16px;background:var(--card);padding:0 14px 0 11px;font-size:15px}.ng .ng-top .sab-bell.hot{background:var(--gold);color:#14161A}.ng .ng-top .sab-bell u{min-width:24px;height:24px;line-height:24px;padding:0 6px;border-radius:12px;font-size:14px;background:#14161A;color:#fff}',
     '.ng-warn{position:absolute;z-index:2;top:calc(70px + env(safe-area-inset-top));left:12px;max-width:min(420px,calc(100% - 24px));background:#8C2F1C;color:#fff;border-radius:18px;padding:9px 16px;font-size:16px;line-height:1.25;font-weight:800}.ng-warn b,.ng-warn span{display:block}.ng-warn span{font-size:14px;font-weight:700}.ng-warn.ready{background:#1E6B2B}',
@@ -1826,6 +1828,7 @@
     function goalHTML() {
       var g = goalParts(), l = g.lamps.split('/');
       return '<span class="sab-ghead">' + esc(g.head) + '</span>' +
+        (foe() ? '<button class="sab-gchip sab-foechip" data-sab-act="foe"><b>' + esc(foeName(foe())) + '</b>&nbsp;' + esc(foeLeft(foe())) + '</button>' : '') +
         '<span class="sab-gchip' + (l[0] === l[1] ? ' ok' : '') + '" title="places of this age awake">' + (l[0] === l[1] ? '✓ ' : '🪔') + '<span><b>' + l[0] + '</b> of ' + l[1] + ' lamps</span></span>' +
         (g.katha ? '<span class="sab-gchip" title="katha this age asks before it can turn">📜<b>' + g.katha + '</b></span>' : '') +
         (g.roads ? '<span class="sab-gchip" title="places on a road">🛤<span><b>' + g.roads + '</b> on roads</span></span>' : '') +
@@ -3627,6 +3630,7 @@
         '<button class="ng-lb" data-key="lb" data-sab-act="citylamps" aria-label="' + cityLamps(id).filter(function (g) { return g[0]; }).length + ' of ' + cityLamps(id).length + ' lamps lit in this city. See them">' + cityLamps(id).map(function (g) { return '<i class="ng-l' + (g[0] ? ' on' : '') + '"></i>'; }).join('') + '</button>' +
         '<button class="ng-ib gx-snd" data-key="snd" data-bz-act="sound" aria-label="' + (snd ? 'Turn sound off' : 'Turn sound on') + '">' + (si ? si[snd ? 'on' : 'off'] : ic(snd ? 'sound' : 'mute', 22)) + '</button></div>';
       var alarm = th ? '<div class="ng-warn sab-alarm' + (dfn.total >= th.need ? ' ready' : '') + '" data-key="alarm" role="status"><b>' + esc(th.r ? th.r.warn : 'Something is coming') + '</b><span>In ' + th.left + (th.left === 1 ? ' year' : ' years') + ' · ' + dfn.total + ' of ' + th.need + ' on watch' + (dfn.help ? ', ' + dfn.help + ' from your neighbours' : '') + '</span></div>' : '';
+      var fo = foe(), fr = fo && fo.id === id ? readyFor(fo) : null; if (fr && !th) alarm = '<button class="ng-warn sab-alarm sab-foebar" data-key="foe" data-sab-act="foe"><b>' + esc(foeName(fo) + ' ' + foeLeft(fo)) + '</b><span>' + (fr.list.length ? fr.list.filter(function (x) { return x[0]; }).length + ' of ' + fr.list.length + ' ready<i>. See what will help</i>' : 'See what is coming') + '</span></button>';
       var dirs = ways.map(function (d) { return '<button class="ng-dir" data-key="dir' + d.id + '" data-sab-act="growdir" data-d="' + d.id + '" data-c="' + id + '" aria-label="Grow ' + d.name + (d.y > 0 ? ', toward the water' : ', away from the water') + '"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ARROW4[d.id] + '"/></svg></button>'; }).join('');
       var glint = (DATA.treasures || {})[id] && !G.tre[id] && !q.zzz ? '<button class="sab-trespot" data-key="tre" data-sab-act="khazana" aria-label="Something glints here. Look closer"><span class="glint">✦</span></button>' : '';
       var call = q.ask ? '' : '<button class="ng-call" data-key="call" data-sab-act="advise" aria-label="Mithu: ' + esc(words(ad.why)) + ' Press to do it"><img class="face" src="art/mithu.webp" alt=""><span>' + esc(ad.label) + '</span></button>';
@@ -3690,7 +3694,7 @@
       if (justOpen) { town.lit(justOpen); justOpen = null; }
       if (justBuilt) { if (!fresh2) town.grew(justBuilt); justBuilt = null; }
       if (q.copied && q.copied.at === G.t) { town.copy(q.copied.c, q.copied.was); delete q.copied; }
-      holdUp(); town.dusk(q.zzz ? .55 : 0);
+      var fo = foe(); holdUp(); town.dusk(q.zzz ? .55 : fo && fo.id === city ? Math.max(0, .36 - .12 * (fo.at - G.t)) : 0);   /* the evening comes nearer with them */
     }
     /* the thing in the hand, the plot under the finger, and the one plot worth pointing at */
     function holdUp() {
@@ -4503,6 +4507,7 @@
            one soft wash with no edge anywhere, because nothing outside this map is being drawn */
         '<defs><linearGradient id="sabsea" gradientUnits="userSpaceOnUse" x1="0" y1="330" x2="0" y2="640">' +
           '<stop class="sab-o1" offset="0"/><stop class="sab-o2" offset="1"/></linearGradient>' +
+          '<radialGradient id="sabgrey"><stop offset="0" stop-color="#6E6B85" stop-opacity=".85"/><stop offset=".55" stop-color="#8A87A0" stop-opacity=".5"/><stop offset="1" stop-color="#8A87A0" stop-opacity="0"/></radialGradient>' +
           '<radialGradient id="sabhole"><stop offset=".58" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>' +
         '<rect class="sab-sea" x="-3000" y="-3000" width="7000" height="7100" fill="url(#sabsea)"/>' +
         /* one neutral wash for every state — terrain, not territory. Nothing here is
@@ -4542,6 +4547,7 @@
         '<g id="sab-carts"></g>' +
         '<g id="sab-explorers"></g>' +
         '<g id="sab-sites">' + SITES.map(siteSVG).join('') + '</g>' +
+        '<g id="sab-foe"></g>' +
         '<g id="sab-fx" pointer-events="none"></g>' +
         '</svg>';
     }
@@ -4679,6 +4685,7 @@
     function revealedBox() {
       var pts = SITES.filter(onMap).map(function (x) { return [x.x, x.y]; });
       G.explorers.forEach(function (ex) { pts.push([ex.x, ex.y]); });
+      var fo = foe(); if (fo && byId[fo.id]) { var fz = foeSpot(fo); pts.push([fz[1], fz[2]]); }
       if (!pts.length) pts = [[500, 550]];
       var xs = pts.map(function (q2) { return q2[0]; }), ys = pts.map(function (q2) { return q2[1]; });
       var M2 = 150;                       /* breathing room past the last lamp */
@@ -5034,7 +5041,8 @@
       /* WORST FIRST, and only what is actually live */
       var rail = D.getElementById('sab-rail');
       if (rail) {
-        var items = [];
+        var items = [], fo = foe();
+        if (fo) items.push({ p: 0, k: 'foe:' + fo.at + ':' + fo.id, act: 'foe', t: foeName(fo) + ' · ' + nameOf(byId[fo.id]) + ' ' + foeLeft(fo) });
         if (G.warn && byId[G.warn.id]) {
           var dw = defenceOf(G.warn.id);
           /* SHORT ENOUGH TO READ AT A GLANCE. A rail row that wraps and then truncates
@@ -5062,8 +5070,8 @@
         items = items.filter(function (i2) { return !(G.hushed || {})[i2.k]; })
                      .sort(function (a9, b9) { return a9.p - b9.p; }).slice(0, 4);
         patch(rail, items.map(function (i3) {
-          return '<div class="sab-railrow p' + i3.p + '">' +
-            '<button class="sab-railgo" data-sab-act="railgo" data-g="' + (i3.go || '') + '">' +
+          return '<div class="sab-railrow p' + i3.p + (i3.act === 'foe' ? ' foe' : '') + '">' +
+            '<button class="sab-railgo" data-sab-act="' + (i3.act || 'railgo') + '" data-g="' + (i3.go || '') + '">' +
             esc(i3.t) + '</button>' +
             '<button class="sab-railx" data-sab-act="hush" data-k="' + esc(i3.k) + '" aria-label="Dismiss">✕</button>' +
             '</div>';
@@ -5568,7 +5576,7 @@
     }
     function paintAll() {
       resSign(ageNow());
-      paintHud(); SITES.forEach(paintSite); paintRoutes(); paintVillages(); paintFog(); paintExplorers();
+      paintHud(); SITES.forEach(paintSite); paintRoutes(); paintVillages(); paintFog(); paintExplorers(); paintFoe();
       paintSheet(); paintFeed(); paintGuide();
       /* which names are worth showing changes when a place wakes or is selected, not
          only when the view moves — so the declutter runs on every repaint too */
@@ -5983,7 +5991,8 @@
     }
     var advAsked = false;
     function advance() {
-      if (!canAdvance()) return;
+      if (!canAdvance() || fight) return;
+      if (bigWaits()) { arrive(true); return; }   /* no age turns before its battle */
       /* SAY IT BEFORE IT HAPPENS: a city about to become a memory is named, with the one thing
          that would keep it (a monument), and the child chooses — never a trap sprung after */
       var plan = foldPlan(G.era + 1);
@@ -6007,6 +6016,7 @@
       var ea = artOf(AHA_ART[G.era]);
       G.era++; G.score += 50;
       goalInit(true);                 /* the new age names its own pressure and clock */
+      if (marchOn()) { march().t0 = G.t; march().n = 0; march().foe = null; }
       void ea;
       var next = ERAS[G.era];
       /* no coin for a new age: one pay door, and it is for learning (games spec §1.2) */
@@ -6066,16 +6076,126 @@
       paintAll();
     }
 
+    /* ================================================================
+       THE MARCH (docs/35 §10; owner, 25 Dec 2026: "there was no battle no build up nothing … getting boring")
+       ================================================================
+       Every age of the long game has a danger you can see coming and a battle you fight yourself, in your own city. A small
+       one early on (a hungry herd, or a few grey scouts), then the age's own battle, and after that another small one every
+       few years. It walks across the map for three years first, the bell says how far off it is, and what will help is a list
+       whose ticks change the battle. An age never turns before its battle. Every enemy is a herd or the Forgetting: nobody's
+       ancestors. Nothing is random, nothing is lost for good, and a chapter of the campaign keeps its own dangers. */
+    var fight = null, MLEAD = 3, NG = W.IND_NAGAR || {};
+    function marchOn() { return !!(W.IND_NAGAR_NIGHT && NG.WATCH) && !G.camp && !G.won && !W.__SAB_PEACE; }   /* the last is a check's, for a check about something else */
+    function march() { return G.march || (G.march = { t0: G.t, n: G.t > 0 ? 1 : 0, last: 0, done: {}, foe: null, held: 0 }); }
+    function foe() { return marchOn() && march().foe || null; }
+    function marchTo(not) {
+      var L = SITES.filter(function (x) { return found(x.id) && awake(x.id) && !isHer(x.id) && inScope(x); }).sort(function (a, b) { return liveKit(b.id).length - liveKit(a.id).length || a.id.localeCompare(b.id); });
+      return L.length > 1 && L[0].id === not && liveKit(L[1].id).length > 2 ? L[1] : L[0] || null;
+    }
+    /* a save that is already in its second age and never met the gate meets it first */
+    function bigEra() { var m = march(); return G.era === 1 && m.done[0] == null ? 0 : G.era; }
+    function standOpen(a) { var d = (NG.STANDS || {})[a]; return !!d && (!d.needs_review || !!d.open || !!(W.IND_STORE && W.IND_STORE.loadDevice && W.IND_STORE.loadDevice('tester', false) === true)); }
+    function kindOfFoe(big) { var e = bigEra(); return !big ? ((march().n + G.era) % 2 ? 'scout' : 'herd') : e === 0 ? 'gate' : e === 1 && standOpen(2) ? 'rain' : e === 3 && standOpen(4) ? 'lake' : 'watch'; }
+    function raise(big, lead) {
+      var m = march(), k = kindOfFoe(big), to = marchTo(big ? null : m.where); if (!to) return null;
+      m.foe = { id: to.id, k: k, big: big ? 1 : 0, era: big ? bigEra() : G.era, at: G.t + lead, lead: Math.max(1, lead) }; m.where = to.id; return m.foe;
+    }
+    var OMEN = {
+      herd: ['Broken branches at the edge of the forest. A hungry herd is on its way to {c}.', 'Big round footprints in the wheat near {c}.', 'The herd is one night away from {c}.'],
+      rain: ['The sky over {c} is the wrong colour.', 'The cows of {c} will not lie down.', 'Tomorrow it will rain on {c}, and it will not stop.'],
+      grey: ['Travellers say the lamps are going out along the road to {c}.', 'Grey shapes were seen from the roofs of {c} at dusk.', 'One more year. The grey is at the fields of {c}.']
+    };
+    function omen(f) { var L = OMEN[f.k] || OMEN.grey, i = Math.max(0, Math.min(2, L.length - (f.at - G.t))); return L[i].replace('{c}', nameOf(byId[f.id])); }
+    function foeName(f) { return f.k === 'herd' ? 'Elephants' : f.k === 'rain' ? 'The great rain' : f.k === 'scout' ? 'Grey scouts' : 'Grey Army'; }
+    function foeLeft(f) { var n = Math.max(0, f.at - G.t); return n === 0 ? 'here' : n === 1 ? 'next year' : 'in ' + n + ' years'; }
+    /* once a turn */
+    function marchTick() {
+      if (!marchOn()) return; var m = march(), f = m.foe, since = G.t - m.t0;
+      if (f) { if (!awake(f.id) || isHer(f.id)) { var to = marchTo(); if (!to) { m.foe = null; return; } f.id = to.id; } if (f.at > G.t) { tnote(foeName(f) + ' ' + foeLeft(f)); say(omen(f), 'mist'); } return; }
+      var c = marchTo(); if (!c) return;
+      if (m.done[bigEra()] == null) { if (m.n < 1 ? since >= 1 && liveKit(c.id).length > 2 : since >= 4) f = raise(m.n >= 1, MLEAD); }
+      else if (G.t - m.last >= 7) f = raise(false, MLEAD);
+      if (f) { blip('no'); say(omen(f), 'mist'); if (!city) fitFound(); }   /* and the map turns to look */
+    }
+    /* what the child has done that will matter tonight, and what it does there */
+    function readyFor(f) {
+      var id = f.id, L = [], guard = sysOn('jobs') && jobsOf(id).rakshak + jobsOf(id).dwarpal + jobsOf(id).dhanurdhar > 0, road = connected(id) && G.routes.length > 0, yards = liveKit(id).filter(function (b) { return b.p === 'kiln'; }).length, gate = f.k === 'gate';
+      if (f.k === 'rain' || f.k === 'lake') return { n: 0, list: [] };
+      if (sysOn('jobs')) L.push([guard, 'Somebody on watch', (gate ? 'wakes one tired animal' : 'one more lantern') + (guard ? '' : '. In the city, press People')]);
+      if (sysOn('road')) L.push([road, 'A road to a neighbour', gate ? 'help on every side' : 'one more lantern']);
+      if (!gate && f.k !== 'herd') L.push([yards > 0, yards > 1 ? yards + ' yards' : 'A yard', 'stops one soldier who walks past']);
+      return { n: 3 + (guard ? 1 : 0) + (road ? 1 : 0), guard: guard, road: road, list: L };
+    }
+    function readyHTML(f) { var r = readyFor(f); return r.list.length ? '<ul class="sab-ready">' + r.list.map(function (x) { return '<li class="' + (x[0] ? 'ok' : '') + '"><i aria-hidden="true">' + (x[0] ? '✓' : '') + '</i><span><b>' + esc(x[1]) + '</b> ' + esc(x[2]) + '</span></li>'; }).join('') + '</ul>' : ''; }
+    function foeArt(f) { return '<img class="sab-cardart" src="art/nagar/' + (f.k === 'lake' ? 'n4/king' : f.k === 'rain' ? 'n2/storm' : f.k === 'herd' ? 'herd' : 'watch') + '.webp" alt="">'; }
+    /* the bell on the map and in the city: how far, and what would help */
+    function foeCard() {
+      var f = foe(); if (!f || fight) return; var n = nameOf(byId[f.id]);
+      showOverlay(foeArt(f) + '<div class="mono">' + esc(foeName(f) + ' · ' + foeLeft(f)) + '</div><h3>' + (f.k === 'herd' ? 'A herd is coming to ' + esc(n) : f.k === 'rain' ? 'A storm is coming to ' + esc(n) : 'The Forgetting is coming to ' + esc(n)) + '</h3><p>' + esc(f.k === 'herd' ? 'They want the grain. Drums and lanterns turn them round, and nobody is hurt.' : f.k === 'rain' ? 'Seven days of it. You will be the one who digs.' : f.k === 'gate' ? 'Grey soldiers, with nobody inside the armour. You will meet them at the gate.' : 'Grey soldiers, with nobody inside the armour. You will meet them in your own streets.') + '</p>' + (readyFor(f).list.length ? '<p><b>What will help</b></p>' + readyHTML(f) : '') +
+        '<div class="row"><button class="sab-btn go" data-sab-act="foego">' + (city === f.id ? 'Get ready' : 'Go to ' + esc(n)) + '</button><button class="sab-btn" data-sab-act="ovclose">Back</button></div>');
+    }
+    /* it is here. `adv`: the child was turning the age, and the age waits for this */
+    function arrive(adv) {
+      var f = foe(); if (fight || overlay || dead) return false;
+      if (adv && (!f || !f.big)) f = raise(true, 0); if (!f || !adv && f.at > G.t) return false; if (adv) f.adv = adv === 2 ? 2 : 1;
+      var n = nameOf(byId[f.id]), D0 = f.k === 'lake' ? NG.STANDS[4] : f.k === 'rain' ? NG.STANDS[2] : null; hold = null; blip('turn');
+      showOverlay(foeArt(f) + '<div class="mono">' + esc(D0 ? D0.badge : f.k === 'herd' ? 'Tonight at ' + n : NG.WATCH.badge) + '</div><h3>' + esc(D0 ? D0.h : f.k === 'herd' ? 'The herd is at the fields' : f.k === 'gate' ? 'The Grey Army is at the gate of ' + n : f.k === 'scout' ? 'Grey scouts in the streets of ' + n : 'The Forgetting comes to ' + n) + '</h3>' +
+        (D0 ? D0.p : f.k === 'herd' ? ['Hungry elephants have smelled the grain of ' + n + '. Put your drummers where they will meet them.'] : f.k === 'gate' ? ['It is the Forgetting, in the shape of an army. There is nobody inside the armour. If it passes the gate, people will forget what this city knew.'] : [(f.adv === 2 ? 'One last night. ' : f.adv ? 'The age cannot turn until this night is over. ' : '') + 'They walk the streets to the middle of the city, and every lamp they pass goes out.', 'Put your lantern bearers on the right corners.']).map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + readyHTML(f) +
+        (D0 && D0.needs_review ? '<p class="tiny">' + esc(D0.note + (D0.open ? ' The family who made this app opened it anyway.' : ' Only testers can see this.')) + '</p>' : '') +
+        '<div class="row"><button class="sab-btn go" data-sab-act="fightgo">' + (f.k === 'herd' ? 'Take the drums' : f.k === 'gate' ? 'Stand at the gate' : f.k === 'rain' ? esc(D0.go0) : f.k === 'lake' ? 'Ride with the king' : 'Take the watch') + '</button><button class="sab-btn" data-sab-act="fightno">Not tonight</button></div>', 'sab-foecard');
+      return true;
+    }
+    function bigWaits() { return marchOn() && march().done[bigEra()] == null && !!marchTo(); }
+    function fightGo() {
+      var f = foe(); if (!f || fight) return; showOverlay(null); W.IND_NAGAR_STYLES(); var id = f.id, r = readyFor(f), easy = BAND === '4-7', el = D.createElement('div'), st = townState(id), o = { still: STILL, sfx: function (k) { try { if (W.IND_SFX) W.IND_SFX.play(k); } catch (e) {} }, easy: easy, where: nameOf(byId[id]), out: function () { fightOver(0, 1, 1); } };
+      el.className = 'ng sab-fight'; el.setAttribute('data-keep', '1'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', foeName(f) + ' at ' + o.where); D.getElementById('sabwrap').appendChild(el); dropTown();
+      var end = function (n, m) { fightOver(n, m); }, nine = function (n) { fightOver(n, 9); }, s;
+      if (f.k === 'gate') { o.seal = r.guard; o.cubes = r.road; s = W.IND_NAGAR_STAND.make(el, o, nine); }
+      else if (f.k === 'lake') { o.iron = true; o.D = NG.STANDS[4]; s = W.IND_NAGAR_STAND4.make(el, o, nine); }
+      else if (f.k === 'rain') { o.D = NG.STANDS[2]; s = W.IND_NAGAR_STAND2.make(el, o, nine); }
+      else { o.st = st; o.n = f.k === 'herd' ? Math.max(2, r.n - 1) : r.n; o.herd = f.k === 'herd'; o.waves = f.k === 'watch' ? 0 : 1; o.seed = G.t; o.paint = { opts: { rules: TOWN_RULES }, show: function (v) { v.show(st, { last: 'winter' }); } }; s = W.IND_NAGAR_NIGHT.make(el, o, function (x) { end(x.lit, x.all); }); }
+      fight = { el: el, s: s, f: f };
+    }
+    function fightOver(n, all, left) {
+      var F = fight, f = F ? F.f : foe(), m = march(); if (!f) return; if (F) { fight = null; try { F.s.destroy(); } catch (e) {} if (F.el.parentNode) F.el.parentNode.removeChild(F.el); }
+      var share = left ? 0 : n / all, pay2 = left ? 0 : Math.round(((ERAS[f.era].katha || 750) * (f.big ? .14 : .05) + 5) * share), eaten = f.k === 'herd' && !left ? Math.min(Math.floor(G.res.anna * .3), (all - n) * 2) : f.k === 'herd' ? Math.floor(G.res.anna * .15) : 0, nm = nameOf(byId[f.id]);
+      m.foe = null; m.n++; m.last = G.t; if (f.big) m.done[f.era] = share; if (share === 1) { m.held++; G.sites[f.id].held = (G.sites[f.id].held || 0) + 1; }
+      G.res.katha += pay2; G.score += Math.round((f.big ? 30 : 12) * share); G.res.anna = Math.max(0, G.res.anna - eaten); saveSoon();
+      var D0 = f.k === 'lake' ? NG.STANDS[4] : f.k === 'rain' ? NG.STANDS[2] : null, go = '<div class="row"><button class="sab-btn go" data-sab-act="' + (f.adv === 1 ? 'fightadv' : 'ovclose') + '">' + (f.adv === 1 ? 'Turn the age' : 'Go on') + '</button></div>';
+      if (left) showOverlay('<h3>' + (f.k === 'herd' ? 'The herd ate and went home' : 'The city kept its doors shut') + '</h3><p>' + (f.k === 'herd' ? eaten + ' grain is gone. They will be back one day.' : 'Grey went up and down the streets until dawn. In the morning people lit the lamps again, one from another.') + '</p>' + go);
+      else showOverlay((D0 ? '<img class="sab-cardart" src="art/nagar/' + (f.k === 'lake' ? 'n4/lake' : 'n2/morning') + '.webp" alt="">' : '') + '<div class="sab-kept"><b>' + n + '</b> of ' + all + (f.k === 'herd' ? ' plots safe' : ' lamps kept') + '</div><h3>' + esc(D0 ? D0.morning.h : share === 1 ? nm + ' held. All of it.' : share > .5 ? nm + ' stands' : nm + ' is still here') + '</h3>' +
+        (D0 ? D0.morning.p : [f.k === 'herd' ? (eaten ? 'They ate ' + eaten + ' grain. ' : '') + 'The herd is back in the forest, and nobody is hurt.' : share === 1 ? 'Not one lamp went out. They will tell this story for years.' : 'The lamps that went out are lit again, one from another. That is how a city remembers.']).map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') +
+        (pay2 ? '<p class="sab-won">+' + pay2 + ' ' + ICON.katha + ' for the story of this night</p>' : '') + (D0 ? '<ul class="sab-ready">' + D0.truth.yes.map(function (x) { return '<li class="ok"><i aria-hidden="true">✓</i><span>' + esc(x) + '</span></li>'; }).join('') + '</ul><p><b>Ours:</b> ' + esc(D0.truth.no) + '</p><p class="tiny">Source: ' + esc(D0.sources.join('; ')) + '. ' + esc(D0.note) + '</p>' : f.k === 'herd' ? '' : '<p class="tiny">' + esc(NG.WATCH.truth) + '</p>') + go);
+      if (share > .5) { fxAt(byId[f.id].x, byId[f.id].y, 'utsav'); blip('utsav'); } paintAll(); if (city) paintCity();
+    }
+    /* from whichever side is emptiest, so they never stand on a neighbour; and a map that is fitted is fitted round them too */
+    function foeSpot(f) {
+      var s = byId[f.id], best = null, i;
+      for (i = 0; i < 12; i++) { var a = i * Math.PI / 6, ax = Math.cos(a), ay = Math.sin(a) * .85, px2 = s.x + ax * 130, py2 = s.y + ay * 130, room = Math.min(160, Math.max(0, px2 - 40), Math.max(0, 960 - px2), Math.max(0, py2 - 40), Math.max(0, 1060 - py2)); SITES.forEach(function (o) { if (o !== s && onMap(o)) room = Math.min(room, Math.hypot(o.x - px2, (o.y - py2) * 1.3)); }); room += ay > .1 ? 25 : ay < -.1 ? -25 : 0; if (!best || room > best[0] + 1) best = [room, ax, ay]; }
+      var u = 230 * Math.max(.46, Math.min(1, (f.at - G.t) / f.lead)); return [0, s.x + best[1] * u, s.y + best[2] * u, best[1]];
+    }
+    /* THE MARCH ON THE MAP: they come out of the mist, a third of the way nearer every year */
+    function paintFoe() {
+      var g = D.getElementById('sab-foe'); if (!g) return; var f = foe(); if (!f || !byId[f.id]) { patch(g, ''); return; }
+      var s = byId[f.id], k = pxUnit(), herd = f.k === 'herd', P = 'art/nagar/w/', z0 = foeSpot(f), x = z0[1], y = z0[2], flip = z0[3] < 0 ? 1 : -1;
+      var L = herd ? [['ele0_f', -34, 0, 68, 51], ['ele1_f', 20, 16, 56, 42]] : [['spear_f', -56, -6, 44, 61], ['spear_f', 20, -10, 44, 61], ['banner_f', -8, -10, 62, 89], ['shield_f', -26, 10, 47, 63]];
+      patch(g, '<path d="M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'L' + s.x + ' ' + s.y + '" class="sab-foeway" style="stroke-width:' + (3 * k).toFixed(2) + ';stroke-dasharray:' + (3 * k).toFixed(2) + ' ' + (8 * k).toFixed(2) + '"/>' +
+        '<g class="sab-exwalk" data-key="foe" style="transition:transform .9s ease;transform:translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)"><g class="k" transform="scale(' + k.toFixed(3) + ')" data-sab-act="foe" role="button" aria-label="' + esc(foeName(f) + ', ' + foeLeft(f)) + '"><ellipse cy="4" rx="96" ry="44" class="sab-foemist"/>' + (f.k === 'rain' ? '<text class="sab-foet" y="2" text-anchor="middle" style="font-size:34px">⛈️</text>' : '<g' + (herd ? '' : ' class="sab-foeis"') + ' transform="scale(' + flip + ',1)">' + L.map(function (z) { return '<image href="' + P + z[0] + '.webp" x="' + z[1] + '" y="' + (z[2] - z[4] + 12) + '" width="' + z[3] + '" height="' + z[4] + '"/>'; }).join('') + '</g>') +
+        '<g transform="translate(0,48)"><rect x="-52" y="-13" width="104" height="26" rx="13" class="sab-foepill"/><text class="sab-foet" y="5" text-anchor="middle">' + esc(foeLeft(f)) + '</text></g></g></g>');
+    }
+
     function maybeEnd() {
       /* never over the top of an open card: waking the LAST lamp shows that place's
          own fact, and the ending was painting straight over it — the one story a
          child had waited twenty lamps for, swallowed by the applause. The close
          button calls back here, so the ending is only ever deferred, not lost. */
-      if (overlay) return;
+      if (overlay || fight) return;
       if (G.won || G.camp) return;
+      if (arrive()) return;
       /* THE SHORT GAME ENDS where it said it would: three ages, every place of the third awake */
       if (maxEra() < ERAS.length - 1) {
         if (G.era < maxEra() || !eraDone()) return;
+        if (bigWaits()) { arrive(2); return; }
         G.won = true; G.roads = ['short']; wipe();
         showOverlay(mascot('mithu', 'happy', 100) +
           '<div class="mono">The short game · three ages lit</div>' +
@@ -6089,6 +6209,7 @@
       if (G.era < ERAS.length - 1) return;
       var roads = victoriesWon();
       if (!roads.length) return;
+      if (bigWaits()) { arrive(2); return; }   /* the last age has its night too */
       G.won = true; G.roads = roads; wipe();
       /* no coin here: one pay door, for learning (games spec §1.2) */
       var vnames = roads.map(function (r5) {
@@ -6160,7 +6281,7 @@
         return (DATA.raids || []).filter(function (r2) { return allow.indexOf(r2.id) >= 0 && r2.kind !== 'human'; });
       }
       return (DATA.raids || []).filter(function (r2) {
-        return r2.era[0] <= G.era && G.era <= r2.era[1];
+        return r2.era[0] <= G.era && G.era <= r2.era[1] && !(marchOn() && r2.kind !== 'nature');   /* the herd and the mist are played by hand now */
       });
     }
     /* DUST ON THE HORIZON. The city is named, the banner is named, and the
@@ -6455,8 +6576,9 @@
       /* A CARD ON SCREEN STOPS THE WORLD, ALWAYS. Everything else is only a
          default: `forced` is Agla Saal, and a turn asked for from inside a city
          is the whole point of Sochna — you plan in the city, then spend the turn. */
-      if (overlay) return;
+      if (overlay || fight) return;
       if (!forced && (pause || city || techOpen)) return;
+      if (foe() && G.t >= foe().at) { arrive(); return; }
       /* past here the turn is really happening: the undo window closes, and nothing
          inside the turn may open a new one (see undoPoint) */
       tickSeq++; inTick = true;
@@ -6572,9 +6694,11 @@
          faces. Rakshaks fend a raid off completely, and the fending is always
          gentle — drums, torches, lanterns, mended fences. */
       if (G.warn && G.t >= G.warn.at) { strikeNow(); }
-      else if (!G.warn && sysOn('raids') && G.t - G.lastraid >= T.raidEvery && !(G.calmUntil > G.t)) {   /* ahimsa holds */
+      else if (!G.warn && !foe() && sysOn('raids') && G.t - G.lastraid >= T.raidEvery && !(G.calmUntil > G.t)) {   /* ahimsa holds */
         raiseWarning();
       }
+
+      marchTick();
 
       /* AKAL — the rains fail somewhere. Impersonal like everything else that
          tests this world: the fields halve until the clouds come back, a
@@ -7282,6 +7406,11 @@
           overlay = null; VZ = { x: 0, y: 0, w: 1000, h: 1100 };
           shell(); bindHud(); zlevel = 1; fitFound(true); say('A new dawn at Dholavira.', 'warm'); return; }
         if (a === 'ovclose') { showOverlay(null); paintAll(); if (city) paintCity(); maybeEnd(); return; }
+        if (a === 'foe') { foeCard(); return; }
+        if (a === 'foego') { var f0 = foe(); showOverlay(null); if (f0 && city !== f0.id) { sel = f0.id; act('city'); } else { paintAll(); if (city) paintCity(); } return; }
+        if (a === 'fightgo') { fightGo(); return; }
+        if (a === 'fightno') { showOverlay(null); fightOver(0, 1, 1); return; }
+        if (a === 'fightadv') { showOverlay(null); paintAll(); advance(); save(G); return; }
         if (a === 'advgo') { showOverlay(null); advance(); save(G); return; }
         if (a === 'advno') { advAsked = false; showOverlay(null); paintAll(); return; }
         if (a === 'finish') {
@@ -7353,6 +7482,7 @@
     function onKey(e) {
       if (dead) return;
       var eat = function () { e.preventDefault(); e.stopPropagation(); };
+      if (fight) { if (e.key === 'Escape') { eat(); if (!fight.s.key(e)) fight.s.out(); } else if (fight.s.key(e)) eat(); return; }
       /* THE TURN HAS A KEY, everywhere, even standing in a city — the house rule is
          that everything works by finger AND by key, and the turn is now the most
          used verb in the game. */
@@ -7473,11 +7603,11 @@
     }
     /* AGLA SAAL — next year. One turn, asked for, from wherever you are standing. */
     function stepTurn() {
-      if (G.won || dead || overlay) return;
+      if (G.won || dead || overlay || fight) return;
       blip('turn');
       tick(true);
       paintAll(); if (city) paintCity();
-      floatYields();
+      floatYields(); arrive();
     }
 
     /* WHAT IS WAITING ON A DECISION THAT CAN BE MISSED. Not the whole bell: a
@@ -7607,7 +7737,7 @@
     G.darshan = G.darshan || {}; G.sutra = G.sutra || {}; G.tre = G.tre || {}; G.lastakal = G.lastakal || 0;
     G.lastdarshan = G.lastdarshan || 0; G.calmUntil = G.calmUntil || 0;
     G.villages = G.villages || [];
-    goalInit(false);
+    goalInit(false); march();
     SITES.forEach(function (s) {
       if (!G.sites[s.id]) G.sites[s.id] = { lv: 1, zzz: true, fade: -1, idle: 0, seen: false,
         found: false, bld: {}, mon: false, neg: 0, jobs: null, hero: null };
@@ -7738,6 +7868,7 @@
                   campParts: function () { return campParts(); }, campWon: campWon, campAdvise: function () { return advise(); },
                   epilogue: function () { return allLit() ? epilogueHTML() : null; }, monAllowed: monAllowed,
                   uncheckedLine: UNCHECKED,
+                  march: march, foe: foe, raise: raise, arrive: arrive, fight: function () { return fight; }, fightOver: fightOver, ready: function () { return foe() && readyFor(foe()); },
                   sel: function () { return sel; } };
     W.__SAB = function () {
       return { t: G.t, rt: G.rt, won: !!G.won, pause: pause, dead: dead,
@@ -7762,7 +7893,7 @@
     W.addEventListener('pagehide', onHide);
 
     return function teardown() {
-      dead = true;
+      dead = true; if (fight) { try { fight.s.destroy(); } catch (e9) {} fight = null; }
       /* the window goes back to being a page — including when the game is left from
          inside a full city, which used to leave the page unable to scroll */
       D.body.classList.remove('sab-mapfull');

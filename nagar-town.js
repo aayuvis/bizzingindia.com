@@ -35,6 +35,7 @@
     var fl = [], puffs = [], ppl = [], late = [], glow = [], born = {}, clock = 0, t = 0, wet = .1, wetTo = .1, tint = [0, 0, 0], tintTo = [0, 0, 0], dusk = 0, duskTo = 0, raf = 0, dead = false, lastT = 0, ease = null, draws = 0, V = { k: 1, x: 0, y: 0, d: 1 }, CW = 1, CH = 1;
     var DUST = soft(214, 178, 140), SMOKE = soft(120, 108, 112), GOLD = soft(255, 214, 120);
     var kid = 'c' + (cv.id || ''), key = function (c) { return c[0] + ',' + c[1]; };
+    var PEN = { g: g, at: function (c) { return at(c); }, img: img, px: function (n) { return px(n); }, U: U, soft: soft, font: function (n) { font(n); }, round: function (x, y, w, h, r) { round(x, y, w, h, r); }, get k() { return V.k; }, get w() { return CW; }, get h() { return CH; }, get x() { return V.x; }, get y() { return V.y; } };
     /* the open plots, and the middle of the plan */
     function rect() { return s && s.rect || [0, 0, 4, 4]; }
     function mid() { return s && s.rect ? 3 : 2; }
@@ -48,10 +49,10 @@
         /* a city that grows: its own open ground fills the picture, never closer than three and a half plots across, and the view draws back as it opens */
         var q4 = s.rect, n4 = Math.max(3.5, q4[2] - q4[0] + 1), m4 = at([(q4[0] + q4[2]) / 2, (q4[1] + q4[3]) / 2]), t4 = m4[1] - n4 * 60 - 40, b4 = m4[1] + n4 * 60 + (q4[3] === 6 ? 96 : 34);
         s.b.forEach(function (x) { var q = ART.s[pic(x, null, last)]; if (q) t4 = Math.min(t4, at(x.at)[1] - q[3] * K - 8); });
-        var k4 = Math.min(CW / (n4 * 240 + 40), h / (b4 - t4)); var N4 = { k: k4, x: CW / 2 - m4[0] * k4, y: pad[0] * d + (h - (b4 + t4) * k4) / 2, d: d };
+        var k4 = Math.min(CW / ((n4 * 240 + 40) * (o.wide || 1)), h / ((b4 - t4) * (o.wide || 1))); var N4 = { k: k4, x: CW / 2 - m4[0] * k4, y: pad[0] * d + (h - (b4 + t4) * k4) / 2, d: d };
         if (draws) { ease = [{ k: V.k, x: V.x, y: V.y }, N4, 0]; draws = 0; } else { ease = null; V = N4; } draw(); if (o.sized) o.sized(); return;
       }
-      var k = Math.min(CW / 1236, h / (984 - top)); V = { k: k, x: CW / 2 - 800 * k, y: pad[0] * d + (h - (984 + top) * k) / 2 - 0, d: d }; draw();
+      var k = Math.min(CW / (1236 * (o.wide || 1)), h / ((984 - top) * (o.wide || 1))); V = { k: k, x: CW / 2 - 800 * k, y: pad[0] * d + (h - (984 + top) * k) / 2 - 0, d: d }; draw();
     }
     function px(n) { return n * V.d / V.k; }        /* n screen pixels, in the picture's own units */
     function spr(n, x, y, sy, a) { var q = ART.s[n], m = img(n); if (!q || !m.ok) return; g.globalAlpha = a; g.drawImage(m, x - q[2] * K, y - q[3] * K * sy, q[0] * K, q[1] * K * sy); g.globalAlpha = 1; }
@@ -103,9 +104,10 @@
       });
       if (ghost) Q.push([cur[0] + cur[1] + .01, function () { var q = at(cur); spr(pic({ p: hold, f: s.age, at: cur }, s, last), q[0], q[1], 1, .78); }]);
       ppl.forEach(function (w) { Q.push([w.x + w.y, function () { var q = at([Math.max(s.rect ? -.5 : s.age === 1 ? .6 : -.5, w.x), w.y]); spr(w.i, q[0], q[1] + (still ? 0 : -Math.abs(Math.sin(w.w)) * 2.2), 1, 1); }]); });
+      if (o.extra) o.extra(Q, PEN);      /* the night watch puts its own people on these streets (nagar-night.js) */
       Q.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (q) { q[1](); });
       puffs.forEach(function (w) { var f = w.t / w.l, r = w.r * (1 + f * 1.6); g.globalAlpha = Math.max(0, w.a * Math.sin(Math.min(1, f * 1.15) * 3.14)); g.drawImage(w.k, w.x - r, w.y - r, r * 2, r * 2); }); g.globalAlpha = 1;
-      lay('#7f93bd', tint[0], 'multiply'); lay('#ffd9a0', tint[1], 'multiply'); lay('#c9a27a', tint[2], 'multiply'); lay('#241930', dusk, 'source-over');
+      lay('#7f93bd', tint[0], 'multiply'); lay('#ffd9a0', tint[1], 'multiply'); lay('#c9a27a', tint[2], 'multiply'); lay('#241930', dusk, 'source-over'); if (o.over) o.over(PEN);
       if (tint[0] > .05 && !still) { g.strokeStyle = 'rgba(226,236,255,' + .42 * tint[0] + ')'; g.lineWidth = 1.7; g.beginPath(); for (i = 0; i < 260; i++) { var rx = (i * 137.5 + t * 210) % (WW + 200) - 100, ry = (i * 263.1 + t * (1250 + i % 5 * 90)) % (HH + 80) - 40; g.moveTo(rx, ry); g.lineTo(rx + 7, ry + 34); } g.stroke(); }
       /* a workplace with nobody to work in it says so, on itself */
       if (!o.bare) { var on = R.working(s); s.b.forEach(function (x) { if (!R.P[x.p].w || on.indexOf(x) >= 0) return; var q = at(x.at), r = Math.max(24, px(14)); g.fillStyle = '#14161A'; g.beginPath(); g.arc(q[0], q[1] - 6, r, 0, 7); g.fill(); var m = img('i-family'); if (m.ok) g.drawImage(m, q[0] - r * .95, q[1] - 6 - r * .8, r * 1.6, r * 1.6); g.fillStyle = '#FFC233'; font(r * 1.15); g.textAlign = 'center'; g.fillText('?', q[0] + r * .52, q[1] - 4); }); }
@@ -141,7 +143,7 @@
       puffs.forEach(function (p) { p.t += dt; p.x += (p.vx || 0) * dt; p.y += (p.vy || 0) * dt; }); puffs = puffs.filter(function (p) { return p.t < p.l; }); fl.forEach(function (f) { f.t += dt; }); fl = fl.filter(function (f) { return f.t < f.l; });
     }
     /* thirty pictures a second is plenty for a town at rest, and kind to an old phone */
-    function loop(n) { if (dead) return; raf = W.requestAnimationFrame(loop); var busy = ease || fl.length || late.length || glow.length || puffs.length > 6 || Math.abs(dusk - duskTo) > .01; if (n - lastT < (busy ? 14 : 31)) return; step(Math.min(.05, (n - lastT) / 1000 || 0)); lastT = n; draw(); }
+    function loop(n) { if (dead) return; raf = W.requestAnimationFrame(loop); if (o.tick) o.tick(Math.min(.05, (n - lastT) / 1000 || 0)); var busy = o.busy || ease || fl.length || late.length || glow.length || puffs.length > 6 || Math.abs(dusk - duskTo) > .01; if (n - lastT < (busy ? 14 : 31)) return; step(Math.min(.05, (n - lastT) / 1000 || 0)); lastT = n; draw(); }
     function kick() { if (still && s) { wet = wetTo; tint = tintTo.slice(); dusk = duskTo; late.forEach(function (l) { l[1](); }); late = []; fl = []; puffs = []; } draw(); }
     function dust(c, n) { if (still) return; var q = at(c); for (var i = 0; i < n; i++) puffs.push({ k: DUST, x: q[0] + (rnd() - .5) * 170, y: q[1] + (rnd() - .2) * 50, vx: (rnd() - .5) * 60, vy: -12 - rnd() * 16, r: 18 + rnd() * 16, a: .5, t: 0, l: .9 + rnd() * .5 }); }
     function hit(e) { var r = cv.getBoundingClientRect(), x = ((e.clientX - r.left) * V.d - V.x) / V.k, y = ((e.clientY - r.top) * V.d - V.y) / V.k, b = null, d = 1.12, z0 = rect(), i, j; for (i = z0[0]; i <= z0[2]; i++) for (j = z0[1]; j <= z0[3]; j++) { var q = at([i, j]), z = Math.abs(x - q[0]) / 118 + Math.abs(y - q[1]) / 59; if (z < d) { d = z; b = [i, j]; } } return b; }

@@ -63,6 +63,23 @@
     } catch (e) { dead = true; }
     return true;
   }
-  var api = { play: play, KINDS: Object.keys(SET), played: [] };
+  /* rain, for a picture that has rain in it: soft noise, made here, as loud as asked (0 to 1; 0 stops it). It goes
+     through the same bus as everything else, so the one mute and the one volume reach it. Calm mode never asks */
+  var wet = null, soft = 0;
+  function rain(v) {
+    soft = v || 0; if (!armed || dead || !W.IND_AUDIO) return;
+    try {
+      var AC = W.IND_AUDIO.ctx(), out = W.IND_AUDIO.fxOut(), i, d, b, n, lo, hi; if (!AC || !out) return;
+      if (!wet && soft) {
+        b = AC.createBuffer(1, AC.sampleRate * 3, AC.sampleRate); d = b.getChannelData(0); for (i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        n = AC.createBufferSource(); n.buffer = b; n.loop = true; lo = AC.createBiquadFilter(); lo.type = 'lowpass'; lo.frequency.value = 1500; hi = AC.createBiquadFilter(); hi.type = 'highpass'; hi.frequency.value = 260;
+        wet = { g: AC.createGain(), n: n }; wet.g.gain.value = 0.0001; n.connect(hi); hi.connect(lo); lo.connect(wet.g); wet.g.connect(out); n.start();
+        wet.timer = setInterval(level, 400);
+      }
+      level(); if (wet && !soft) { var w = wet; wet = null; clearInterval(w.timer); w.g.gain.setTargetAtTime(0.0001, AC.currentTime, 0.5); setTimeout(function () { try { w.n.stop(); } catch (e) {} }, 2600); }
+    } catch (e) { wet = null; }
+    function level() { if (wet) wet.g.gain.setTargetAtTime(W.IND_SFX_MUTED && W.IND_SFX_MUTED() ? 0.0001 : 0.045 * soft + 0.0001, W.IND_AUDIO.ctx().currentTime, 0.6); }
+  }
+  var api = { play: play, rain: rain, KINDS: Object.keys(SET), played: [] };
   W.IND_SFX = api;
 })(window);

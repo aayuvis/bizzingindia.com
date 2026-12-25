@@ -134,7 +134,9 @@
      needs_review: a historian has not read it. `open` is the owner's to set, { to, by: 'owner', on: 'date', who }, and is never a
      sign-off: the page then says that nobody has checked it yet. Until one or the other, only a tester sees it. */
   var STANDS = {
-    2: { needs_review: true, name: 'Seven days of rain', badge: '🪔 Katha: as it is told', note: 'Not yet checked by a reader of the Puranas.', by: 'somebody who knows these books',
+    2: { needs_review: true, name: 'Seven days of rain',
+      /* the owner's decision on 25 Dec 2026 ("open the seven days to everyone, like the gita"), never a sign-off */
+      open: { to: 'everyone', by: 'owner', on: '2026-12-25', who: 'a reader of the Puranas' }, badge: '🪔 Katha: as it is told', note: 'Not yet checked by a reader of the Puranas.', by: 'somebody who knows these books',
       h: 'The sky has gone the colour of iron', p: ['The cowherds of Braj have thanked the hill that feeds them, Govardhan, and now it is raining as if a river were falling. Their herds and wagons are scattered over the whole plain.', 'Call Krishna. Then help everybody in.'],
       go0: 'Go to Braj', call: 'Call Krishna', come: 'Come in, quickly', lift: 'He puts one hand under the hill.', quote: '“…enter without delay, and fear not that the mountain will fall.”',
       begin: 'The streams are filling. There is one person to ask.', aria: 'The plain of Braj from above, with the hill at the top and the river at the bottom. Drag to dig a ditch. By keys: the arrows move the spade, Space puts it in the ground, H asks for help, U starts the day again, N lets the night come',

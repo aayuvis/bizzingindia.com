@@ -106,8 +106,9 @@ who come in, the more can be dug. The rain is the trouble and nobody is the enem
 **What cannot go wrong.** Nobody is ever lost: whoever is cut off is fetched in the night, wet and safe. A day can be begun again. The old herder will show a way.
 Nothing is random. When the rain stops everybody walks out first, and then the hill is put back.
 
-**Its door.** `needs_review: true` and no `open`: only a tester meets it, and a child meets the night watch there instead. `open: {to:'everyone', by:'owner', on, who}`
-opens it, says so on its first and last page, and is never a sign-off. `check-nagar rain` plays the week eight ways; `check-nagar play` holds the door and plays it by touch and by keys.
+**Its door.** **The owner opened it on 25 Dec 2026** ("open the seven days to everyone, like the gita"): it is on Sabhyata's first page for every child, at
+the end of age two, and it is age two's battle in the long game. Its first and last page say that nobody who reads the Puranas has checked it. `needs_review` stays
+true until somebody signs, by name; take `open` away and the doors shut, and the night watch stands there instead. `check-nagar rain` plays the week eight ways; `check-nagar play` holds the door and plays it by touch and by keys.
 
 ## The long game's cities are this city
 
@@ -149,7 +150,7 @@ A save already in its second age that never met the gate meets it first.
 | age | its battle |
 |---|---|
 | 1 | the Grey Army at the gate (`nagar-stand.js`) |
-| 2 | the seven days of rain when its door is open (`nagar-stand2.js`), else the night watch |
+| 2 | the seven days of rain (`nagar-stand2.js`) |
 | 4 | the night of the lake (`nagar-stand4.js`) |
 | 3, 5 to 13 | the night watch |
 | small ones | a hungry herd, or a few grey scouts |
@@ -172,6 +173,6 @@ this game → Who made the models* (`CREDITS`). CC BY asks for that; `check-naga
 
 - A historian for the building names and drawings; a character artist for faces.
 - A battle of their own, with a known hero, for ages three and five to thirteen. Until then they have the night watch.
-- A reader of the Puranas for the seven days of rain. Its door is shut to children until the owner opens it or somebody signs.
+- A reader of the Puranas for the seven days of rain. It is open to every child by the owner's decision, and says on its first and last page that nobody has checked it.
 - A historian for the night of the lake (below). It is open to every child by the owner's decision, and says on its first and last page that no
   historian has checked it. A signature takes the line away.

@@ -9,6 +9,9 @@
 #
 #   bash tools/test.sh           the gate (~15 min)
 #   bash tools/test.sh --full    plus the long walks: verify, qc-paath, check-sabhyata
+#   bash tools/test.sh --part 2/6   every sixth check, from the second: CI runs all six side by side, because the whole
+#                                suite in one job outgrew its hour and was cut off with no verdict (25 Dec 2026)
+#   bash tools/test.sh --list [--part 2/6]   say which checks, and run nothing
 #   BIZZING_REPO=/path/to/repo bash tools/test.sh   test a snapshot of the tree, record it
 #                                                    against that repository
 set -uo pipefail
@@ -18,7 +21,19 @@ cd "$ROOT"
 SUITES="check-facts check-nagar check-css-compat check-subpath check-trust check-rewards check-home check-family check-motivation
         check-platform check-contrast check-onboard check-paath check-bhasha-path test-bhasha check-standard check-deploy check-feed check-names check-gita check-reading check-quiz
         check-games check-stage check-naksha check-panchang check-kaalnadi check-akshar check-katha check-ludo check-rangoli check-carrom check-pallanguzhi check-saga"
-[ "${1:-}" = "--full" ] && SUITES="$SUITES verify qc-paath check-sabhyata"
+PART=""; LIST=0
+while [ $# -gt 0 ]; do case "$1" in
+  --full) SUITES="$SUITES verify qc-paath check-sabhyata";;
+  --part) PART="${2:-}"; shift;;
+  --list) LIST=1;;
+  *) echo "test.sh: what is $1?"; exit 2;;
+esac; shift; done
+if [ -n "$PART" ]; then
+  case "$PART" in [1-9]/[1-9]) ;; *) echo "test.sh: --part wants 2/6, not '$PART'"; exit 2;; esac
+  i=0; P=""; for t in $SUITES; do [ $((i % ${PART#*/} + 1)) -eq "${PART%/*}" ] && P="$P $t"; i=$((i + 1)); done; SUITES="$P"
+  [ -n "$SUITES" ] || { echo "test.sh: part $PART holds nothing"; exit 2; }
+fi
+if [ $LIST -eq 1 ]; then for t in $SUITES; do echo "$t"; done; exit 0; fi
 fail=0
 for t in $SUITES; do
   if [ ! -f "tools/$t.js" ]; then echo "MISSING tools/$t.js"; fail=1; continue; fi
@@ -31,6 +46,9 @@ for t in $SUITES; do
   fi
 done
 if [ $fail -ne 0 ]; then echo; echo "THE GATE IS SHUT: fix what failed, then run it again."; exit 1; fi
+
+# a part is not the whole: only the whole suite may open the gate
+if [ -n "$PART" ]; then echo; echo "Part $PART passed."; exit 0; fi
 
 # record exactly what passed: the tree ids of app/ and tools/ as they are on disk here
 IDX=$(mktemp -u)

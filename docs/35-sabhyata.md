@@ -33,7 +33,8 @@ through all of it on the same street.
 
 ## Rules that bind
 
-1. **No enemy is a people.** Raids by human armies are out of both games. Troubles are fire, flood, storm, cyclone,
+1. **No enemy is a people.** Raids by human armies are out of both games. (The one stand that meets a real raid, the night of
+   the lake, is closed to children until a historian signs it.) Troubles are fire, flood, storm, cyclone,
    drought, heat, locusts, elephants, and the mist. `check-nagar words`, `check-sabhyata camp-raids`.
 2. **Nothing is random.** The same choices give the same city. `check-nagar rules`.
 3. **It can always be won**: an adviser that sees what the child sees lights every lamp of every age, and a town that
@@ -50,13 +51,49 @@ through all of it on the same street.
 | `nagar-rules.js` | the arithmetic, and Mithu's advice. Runs in Node |
 | `data-nagar.js` | thirteen ages: names, roads, troubles, the seal |
 | `nagar-town.js` | the town on its canvas |
-| `nagar-stand.js` | the stand |
+| `nagar-stand.js` | the stand of age one |
+| `nagar-stand4.js` | the night of the lake, age four. Its rules run in Node |
 | `nagar.js` | the screens, the order of things, the save (`india.nagar.v1`) |
-| `nagar-art.js`, `art/nagar/` | 146 rendered pictures and their anchors, `t/` for the shelf. Generated: do not edit |
+| `nagar-art.js`, `art/nagar/` | rendered pictures and their anchors, `t/` for the shelf, `n4/` for age four. Generated: do not edit |
 
 Keys: 1–9 choose · arrows move · Enter builds · N next season · M asks Mithu · U undoes · Esc puts it down.
+
+## Age four: an idea, the iron, and the night of the lake
+
+**An idea** (open to all). As the age begins a child takes one of three, for good: *a sign for nothing* (changing a building
+costs 1 less), *books, copied out* (a storyteller tells 1 more) or *the length of the year* (a watered field gives 1 more).
+**The iron** (open to all). From the fourth season: two posts of iron, and a slider through 1,600 years. One turns to dust.
+The other tells a story a season, for good. The real pillar stands in Delhi, and the page says that meeting it here is ours.
+
+**The night of the lake** (`nagar-stand4.js`, words in `data-nagar.js` `STANDS[4]`). Skandagupta has two places to hold in one
+night: a mountain pass, and the burst wall of the lake Sudarshana. Three watches (two for ages 4 to 7), the whole night's needs
+written up from the start, five companies and the king. Changing place costs a watch on the road, except for the horses. A watch
+short at the lake makes the hole wider. The king adds 2 where he stands, and once he may **trust somebody with the lake**:
+somebody who tells the truth, somebody calm, or somebody the town loves. `check-nagar lake` plays every plan there is: the king
+alone never keeps all nine lamps (the best is eight), and any of the three can.
+
+What it rests on, all from Fleet's *Corpus Inscriptionum Indicarum* III (1888), and nothing from memory: the Junagadh rock (no. 14)
+for the lake that burst at night, the people awake all night, the king who thought for days and nights about whom to trust,
+Parnadatta and Chakrapalita, the two months of work, the hundred cubits and the swans; the Bhitari pillar (no. 13) for the night on
+the bare ground and the Hunas; the Eran boar (no. 36) for the temple in a Huna king's first year. **Ours, and said so on the last
+page:** that both fell on one night, the companies, the numbers, the choice.
+
+Rules for any stand with a real person in it:
+
+1. **Closed until a historian signs** (`needs_review`), or the owner opens it (`open: { by: 'owner' }`), which is never a sign-off:
+   the page then says nobody has checked it. A tester (`?tester=1`) has it on the first page. `check-nagar play` holds the door.
+2. **The hero has no face.** We do not know it. Seen from behind, small, by banner and parasol.
+3. **Nobody is shown falling.** Raiders are far off, without faces, and ride home. No word for killing. The last page says what
+   became of them afterwards, because raiders and neighbours can be the same people.
+4. **The choice that wins is a kindness or a trust, never more force**, and it comes from the source itself.
+
+## Pictures and models
+
+Rendered in Blender for this game. Every model by somebody else is credited in `app/art/nagar/CREDITS.md` and in the game, *About
+this game → Who made the models* (`CREDITS`). CC BY asks for that; `check-nagar words` holds the two lists together.
 
 ## Open
 
 - A historian for the building names and drawings; a character artist for faces.
-- The stand is in age one only. Later ages hold their troubles with what the city has kept.
+- Stands in ages two, three and five to thirteen. Until then those ages hold their troubles with what the city has kept.
+- A historian for the night of the lake (below). Until one signs, or the owner opens it, no child can reach it.

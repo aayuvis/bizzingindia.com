@@ -75,7 +75,7 @@ own pixels.
   — in `.git/bizzing-gate`. `deploy.sh` reports whether HEAD is that tree, and **no longer waits
   for it** (owner, 3 Oct 2026: every push comes from one chat, and twenty minutes of suite before
   every deploy was a gate slowing going live). The checks for what changed run before a deploy;
-- **CI** (`.github/workflows/test.yml`) runs the whole `tools/test.sh` on every push to the branch,
+- **CI** (`.github/workflows/test.yml`) runs the whole of `tools/test.sh`, in six parts side by side (`--part 1/6` … `6/6`), on every push to the branch,
   on GitHub's Chromium — that is now where the full suite is held, and a red run is fixed forward.
 - **A deploy never rolls back another branch's deploy.** gh-pages is shared: on 2 October the
   family shell went live from one branch and, four hours later, a Sabhyata deploy from another

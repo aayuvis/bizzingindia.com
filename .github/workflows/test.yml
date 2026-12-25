@@ -13,9 +13,15 @@ on:
   pull_request:
 
 jobs:
-  gate:
+  # Every check, in six parts side by side: one job for all of them outgrew its hour on 25 Dec 2026 and was cancelled
+  # push after push, which looks like nothing and says nothing. A part that fails does not stop the others.
+  part:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,4 +31,11 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
-      - run: bash tools/test.sh
+      - run: bash tools/test.sh --part ${{ matrix.part }}/6
+  # the one verdict: red unless every part is green
+  gate:
+    needs: part
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.part.result }}" = success

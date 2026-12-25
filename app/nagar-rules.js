@@ -71,7 +71,10 @@
   /* the kinds whose new form this town has learned (one stands), and those still built the old way */
   function learned(s, p) { return s.age === 1 || s.b.some(function (x) { return x.p === p && now(s, x) && !x.keep; }); }
   function old(s) { return s.age === 1 ? [] : s.b.filter(function (x) { return x.p !== 'gate' && x.f !== s.age && !x.keep; }); }
-  function change(p) { return Math.max(1, Math.ceil(P[p].c / 2)); }
+  /* the ideas of the fourth age, one to a child, for good: zero (count it first: a change costs 1 less) · books (a storyteller
+     tells 1 more) · year (a field sown on the right day gives 1 more). And `iron`, once found: a story a season that never rusts */
+  var IDEAS = ['zero', 'books', 'year'];
+  function change(p, s) { return Math.max(1, Math.ceil(P[p].c / 2) - (s && s.idea === 'zero' ? 1 : 0)); }
 
   function start(o) {
     o = o || {};
@@ -81,7 +84,7 @@
     var b = (o.b || []).filter(function (x) { return x.p !== 'gate'; }).map(function (x) { return { p: x.p, at: x.at.slice(), f: x.f || 1, keep: x.keep || 0 }; });
     if (!b.some(function (x) { return x.p === 'home'; })) b.push({ p: 'home', at: free(b), f: o.age - 1, keep: 0 });
     if (!b.some(function (x) { return x.p === 'field'; })) b.push({ p: 'field', at: free(b), f: o.age - 1, keep: 0 });
-    var s = { age: o.age, gift: o.gift || '', t: 0, W: 0, G: 8 + (o.easy ? 4 : 0), B: 12 + (o.easy ? 4 : 0), K: 1, S: 2, F: 0, hands: 3, left: 0, dry: 0, held: null, easy: !!o.easy, b: b };
+    var s = { age: o.age, gift: o.gift || '', idea: o.idea || '', iron: o.iron ? 1 : 0, t: 0, W: 0, G: 8 + (o.easy ? 4 : 0), B: 12 + (o.easy ? 4 : 0), K: 1, S: 2, F: 0, hands: 3, left: 0, dry: 0, held: null, easy: !!o.easy, b: b };
     s.fam = Math.min(WATER[o.age].joy ? 18 : 15, Math.max(AGE[o.age].fam, 3 * of(s, 'home').length)); s.W = Math.min(wcap(s), 6); s.F = Math.min(6, Math.max(3, Math.min(o.F || 4, room(s)))); return s;
   }
   function free(b) { for (var i = 0; i < 25; i++) { var c = [(i * 7 + 12) % 25 / 5 | 0, (i * 7 + 12) % 5]; if (!b.some(function (x) { return x.at[0] === c[0] && x.at[1] === c[1]; })) return c; } return [2, 2]; }
@@ -96,14 +99,14 @@
     var x = at(s, c), q = P[p], re = x && x.p === p && old(s).indexOf(x) >= 0;
     if (x && !re) return 'taken';
     if (s.hands < 1) return 'hands';
-    if (re) return s.B < change(p) ? 'B' : '';
+    if (re) return s.B < change(p, s) ? 'B' : '';
     if (p === 'gate' && of(s, 'gate').length) return 'one';
     if (s.B < q.c) return 'B'; if (s.K < (q.k || 0)) return 'K'; if (s.S < (q.s || 0)) return 'S';
     return '';
   }
   function put(s, p, c) {
     var q = P[p], x = at(s, c); s.hands--;
-    if (x) { s.B -= change(p); s.b = s.b.map(function (y) { return y === x ? { p: p, at: x.at, f: s.age, keep: 0 } : y; }); return at(s, c); }
+    if (x) { s.B -= change(p, s); s.b = s.b.map(function (y) { return y === x ? { p: p, at: x.at, f: s.age, keep: 0 } : y; }); return at(s, c); }
     s.B -= q.c; s.K -= q.k || 0; s.S -= q.s || 0; x = { p: p, at: c.slice(), f: s.age, keep: 0 }; s.b.push(x); return x;
   }
   /* take one down: a plot back and one of what it was made of. Never the last home, never the great work */
@@ -144,6 +147,7 @@
       s.held = ready(s); s.trial = { id: T.id, held: s.held };
       if (!s.held) { var L = T.lose; if (s.easy) L = { G: L.G >> 1, B: L.B >> 1, K: L.K >> 1, S: L.S >> 1, F: L.F ? 1 : 0 }; ['G', 'B', 'K', 'S'].forEach(function (r) { if (L[r]) s[r] = Math.max(0, s[r] - L[r]); }); s.tLost = L.F || 0; }
     }
+    if (s.iron) s.S += 1;
     s.b.forEach(function (x) {
       var n;
       if (x.keep) { s.S += 1; say(x, 'S', 1); }
@@ -151,7 +155,7 @@
       if (!isOn(x)) return;
       if (x.p === 'kiln') { n = 5 + (now(s, x) ? 2 : 0); s.B += n; say(x, 'B', n); }
       if (x.p === 'beads') { n = 1 + (near(s, x.at, 'market') ? 1 : 0) + (now(s, x) ? 1 : 0); s.K += n; say(x, 'K', n); }
-      if (x.p === 'tree') { n = 1 + (near(s, x.at, 'home') ? 1 : 0) + (now(s, x) ? 1 : 0); s.S += n; say(x, 'S', n); }
+      if (x.p === 'tree') { n = 1 + (near(s, x.at, 'home') ? 1 : 0) + (now(s, x) ? 1 : 0) + (s.idea === 'books' ? 1 : 0); s.S += n; say(x, 'S', n); }
     });
     if (k === 'rains') {
       of(s, 'tank').forEach(function (x) { var nw = now(s, x), n = dry && !(nw && wa.sure) ? 1 : 4 + (bank(s, x.at) ? 2 : 0) + (nw ? wa.catch || 0 : 0); s.W += n; say(x, 'W', n); });
@@ -162,7 +166,7 @@
     if (k === 'winter') {
       of(s, 'field').forEach(function (x) {
         if (!isOn(x)) return; var n = 1, freeW = has(s, 'all') || has(s, 'next') && near1(s, x.at, 'tank');
-        if (freeW || s.W > 0) { if (!freeW) s.W--; n = 3 + (near(s, x.at, 'tank') ? 1 : 0) + (bank(s, x.at) ? 1 : 0) + (now(s, x) ? 1 : 0) + (s.gift === 'plough' ? 1 : 0); }
+        if (freeW || s.W > 0) { if (!freeW) s.W--; n = 3 + (near(s, x.at, 'tank') ? 1 : 0) + (bank(s, x.at) ? 1 : 0) + (now(s, x) ? 1 : 0) + (s.gift === 'plough' ? 1 : 0) + (s.idea === 'year' ? 1 : 0); }
         s.G += n; say(x, 'G', n);
       });
       of(s, 'market').forEach(function (x) {
@@ -213,6 +217,6 @@
     return best;
   }
   var api = { P: P, KINDS: KINDS, NEXT: NEXT, AGE: AGE, WATER: WATER, start: start, can: can, put: put, canClear: canClear, clear: clear, worth: worth, step: step, lamps: lamps, tip: tip, value: value,
-    of: of, at: at, near: near, room: room, rooms: rooms, wcap: wcap, gcap: gcap, working: working, kind: kind, year: year, dryYear: dryYear, over: over, len: len, now: now, old: old, learned: learned, change: change, ready: ready, fam: fam, able: able, give: give, high: high, bank: bank, water: water };
+    of: of, at: at, near: near, room: room, rooms: rooms, wcap: wcap, gcap: gcap, working: working, kind: kind, year: year, dryYear: dryYear, over: over, len: len, now: now, old: old, learned: learned, change: change, IDEAS: IDEAS, ready: ready, fam: fam, able: able, give: give, high: high, bank: bank, water: water };
   W.IND_NAGAR_RULES = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

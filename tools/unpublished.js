@@ -4,8 +4,8 @@
    "where can we reduce size?"), and the first thing to go is what nobody can ever download.
 
    TODAY: the long game's old city board. Since 25 Dec 2026 every city of Sabhyata is drawn by the
-   short game's painter (nagar-town.js, docs/35 §9), so the board's engine, its data and its tiles
-   (art/kit) and the painted plates (art/sabhyata/dio) are loaded by nobody — except the few single
+   short game's painter (nagar-town.js, docs/35 §9), so the board's tiles (art/kit) and
+   the painted plates (art/sabhyata/dio) are loaded by nobody — except the few single
    pictures other games name in full (a cow, a boat, a teacher). The rule reads the app itself: a
    picture is left off only when no script or page that IS published says its path, and nothing is
    left off at all if index.html loads the old board again.
@@ -28,7 +28,10 @@ function list() {
   const named = new Set(text.match(/art\/(?:kit|sabhyata\/dio)\/[\w./-]+/g) || []);
   /* a path put together in code ('art/kit/' + id) could be anything: then the folder stays whole */
   const built = d => new RegExp("['\"`]" + d.replace('/', '\\/') + "\\/['\"`$]").test(text);
-  return off.concat(...['art/kit', 'art/sabhyata/dio'].map(d => built(d) ? [] : walk(d).filter(f => !named.has(f)))).sort();
+  /* PICTURES ONLY. The board's own scripts sit at the top of the live site, beside the Schedule app's
+     files, and deploy.sh refuses to take any top-level name away because it cannot tell whose it was.
+     That guard is worth more than eleven small files nobody loads, so they stay published. */
+  return [].concat(...['art/kit', 'art/sabhyata/dio'].map(d => built(d) ? [] : walk(d).filter(f => !named.has(f)))).sort();
 }
 module.exports = { list };
 

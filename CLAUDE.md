@@ -129,7 +129,9 @@ The short version:
   grows to 48, a row and a column at a time, on the side the child points at (`nagar-cities.js`). Never a second city system. Nothing is random, no enemy is a people (in either game; age four's *night of the lake*, which meets a real raid, was opened to every child by the owner on 25 Dec 2026 before a historian had read it, "like the gita", never a sign-off, and says so on the page: `STANDS`, docs/35; age two's *seven days of rain*, where Krishna is called and never steered or drawn, was opened the same day in the same way, before a reader of the Puranas had; age three's *five hundred elephants*, where Chandragupta
   and Chanakya stand in Seleucus's road and then make a treaty, is built and shut to children until a historian signs or the owner opens it), facts are paths into
   `data-sabhyata.js`. **Every age of the long game has a danger seen coming for three years and a battle the child fights in their own city, and no
-  age turns before it** (owner, 25 Dec 2026, "getting boring"; docs/35 *The march*; `check-sabhyata march`). `check-nagar` holds the short game, `check-sabhyata` the long one's cities.
+  age turns before it** (owner, 25 Dec 2026, "getting boring"; docs/35 *The march*; `check-sabhyata march`). **A battle is things put
+  in their road, and the field itself says what each will do before it happens** (owner, 25 Dec 2026, "I dont understand what
+  is happening"; age one's stand is the pattern: `nagar-gate.js`, `check-nagar gate`). `check-nagar` holds the short game, `check-sabhyata` the long one's cities.
 - **Medals, sound and the game frame** (docs/26): medals only from what the app saw, each
   celebrated once; the stage gives every game a how-to, sound, motion and an end page;
   `sfx.js` makes its sounds (no audio files) under the one mute; every lock says how to open.

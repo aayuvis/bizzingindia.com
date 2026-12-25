@@ -26,10 +26,9 @@ through all of it on the same street.
   Age one: the great gate, families, nobody leaving in the dry year, the stand at the gate.
 - The road (one an age): three stops, two ways each, both work; a real place and a sourced fact at the end.
 - Three riddles an age, from the campaign, each with its source. A miss shows the answer and why, and holds.
-- The seal is brushed out of the mud in age one, and wakes a tired animal at the stand.
-- **The stand**: a battle inside the game. The Grey Army is the Forgetting in the shape of an army, with nobody inside
-  the armour. Elephant, rhino, buffalo and tiger each answer one kind of line; Pashupati may be called once and is
-  never steered.
+- The seal is brushed out of the mud in age one, and with it Pashupati can be called twice at the stand.
+- **The stand at the gate**: a battle inside the game, and *the child puts things in their road* (owner, 25 Dec 2026: "I dont
+  understand what is happening… we place strategic resources in the line of the upcoming battalion"). See *Age one* below.
 
 ## Rules that bind
 
@@ -53,7 +52,8 @@ through all of it on the same street.
 | `nagar-town.js` | the town on its canvas, for both games |
 | `nagar-cities.js` | the long game's thirty-one cities on fixed plots: what each kind costs and gives, the open ground, the land, old saves. Runs in Node |
 | `sabhyata.js` | the long game: the map, the ages, the roads, and the city's page |
-| `nagar-stand.js` | the stand of age one |
+| `nagar-gate.js` | the rules of the stand at the gate, age one. Runs in Node |
+| `nagar-stand.js` | its screen, pictures `art/nagar/n1/` |
 | `nagar-stand4.js` | the night of the lake, age four. Its rules run in Node |
 | `nagar.js` | the screens, the order of things, the save (`india.nagar.v1`) |
 | `nagar-art.js`, `art/nagar/` | rendered pictures and their anchors, `t/` for the shelf, `n4/` for age four. Generated: do not edit |
@@ -66,6 +66,27 @@ Keys: 1–9 choose · arrows move · Enter builds · N next season · M asks Mit
 costs 1 less), *books, copied out* (a storyteller tells 1 more) or *the length of the year* (a watered field gives 1 more).
 **The iron** (open to all). From the fourth season: two posts of iron, and a slider through 1,600 years. One turns to dust.
 The other tells a story a season, for good. The real pillar stands in Delhi, and the page says that meeting it here is ours.
+
+**Age one: the stand at the gate** (rules `nagar-gate.js`, screen `nagar-stand.js`, pictures `art/nagar/n1/`). The child is behind the
+wall of Dholavira, nine lamps on it. Three roads come over the plain, four squares on each, and a battalion of the Grey Army on each
+road: so many soldiers, with the number over them. What stands on a square meets them there, and the number goes down. Who is left at
+the wall puts out that road's lamps. The Grey Army is the Forgetting in the shape of an army, with nobody inside the armour.
+
+- What there is to put down: elephant (best for shields), buffalo (runners), rhino (archers), tiger (mist walkers): four of its own
+  kind, two of the others. A wall takes one and holds them in a heap, so whoever is right behind it counts double. The reservoir's
+  water fills one row over all three roads. Runners jump walls; mist walkers go through walls and water; arrows scare every
+  animal but the rhino, unless it is right behind a wall.
+- **It never has to be explained, because the field says it.** With a thing in the hand every open square shows what it would do there
+  (−4, −2, 0); on every thing that stands, what it will do; at the foot of each road, *Held* or *2 get through*; on the button, how
+  many lamps. What the page says is what happens (`check-nagar play`), and nothing is random (`gate`).
+- Four charges (three in the easy game), one new thing at a time; the first is one elephant, one road and a hand that points.
+  After a charge that went wrong it says who got through and what stops them, and the charge can be played again with its lamps back.
+- While they walk, what is still in the tray can be put down in front of them, and Pashupati can be called: he comes, every animal
+  counts double for that charge, and he is never steered. Once; twice with the seal (short game) or a watch in the city (long game).
+  The cube weights, or a road to a neighbour, cut one more wall.
+- By tapping, by dragging, or by keys (1–6 a thing, arrows and Enter a square, N lets them come, C calls, H shows one).
+- Shown each move it keeps 9 lamps; reading only the numbers keeps about 6; anywhere at all about 1; nothing 0. A change to a wave
+  must keep that (`check-nagar gate`).
 
 **The night of the lake** (`nagar-stand4.js`, words in `data-nagar.js` `STANDS[4]`). Skandagupta has two places to hold in one
 night: a mountain pass, and the burst wall of the lake Sudarshana. Three watches (two for ages 4 to 7), the whole night's needs

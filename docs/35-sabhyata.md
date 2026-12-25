@@ -34,7 +34,7 @@ through all of it on the same street.
 ## Rules that bind
 
 1. **No enemy is a people.** Raids by human armies are out of both games. (The one stand that meets a real raid, the night of
-   the lake, is closed to children until a historian signs it.) Troubles are fire, flood, storm, cyclone,
+   the lake, was opened by the owner before a historian had read it, and says so.) Troubles are fire, flood, storm, cyclone,
    drought, heat, locusts, elephants, and the mist. `check-nagar words`, `check-sabhyata camp-raids`.
 2. **Nothing is random.** The same choices give the same city. `check-nagar rules`.
 3. **It can always be won**: an adviser that sees what the child sees lights every lamp of every age, and a town that
@@ -83,7 +83,9 @@ page:** that both fell on one night, the companies, the numbers, the choice.
 Rules for any stand with a real person in it:
 
 1. **Closed until a historian signs** (`needs_review`), or the owner opens it (`open: { by: 'owner' }`), which is never a sign-off:
-   the page then says nobody has checked it. A tester (`?tester=1`) has it on the first page. `check-nagar play` holds the door.
+   the page then says nobody has checked it. **The owner opened the night of the lake on 25 Dec 2026** ("open the lake battle to everyone,
+   like the gita"): it is on Sabhyata's first page for every child, and at the end of age four, where it belongs. Played early it does not
+   use up that one. `needs_review` stays true until a named historian signs; take `open` away and both doors shut. `check-nagar play` holds it.
 2. **The hero has no face.** We do not know it. Seen from behind, small, by banner and parasol.
 3. **Nobody is shown falling.** Raiders are far off, without faces, and ride home. No word for killing. The last page says what
    became of them afterwards, because raiders and neighbours can be the same people.
@@ -124,4 +126,5 @@ this game → Who made the models* (`CREDITS`). CC BY asks for that; `check-naga
 
 - A historian for the building names and drawings; a character artist for faces.
 - Stands in ages two, three and five to thirteen. Until then those ages hold their troubles with what the city has kept.
-- A historian for the night of the lake (below). Until one signs, or the owner opens it, no child can reach it.
+- A historian for the night of the lake (below). It is open to every child by the owner's decision, and says on its first and last page that no
+  historian has checked it. A signature takes the line away.

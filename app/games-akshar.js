@@ -664,16 +664,22 @@
       var x0 = a.x + a.w / 2 - 20, y0 = a.y + a.h / 2 - 10, x1 = drag ? b.x + b.w / 2 : x0, y1 = drag ? b.y + b.h * 0.62 : y0;
       /* between the blocks, so that it names none of them, and where it covers no letter */
       var ls = [].map.call(tilesEl.querySelectorAll('.ak-t'), function (e) { var b = e.parentNode, q = laid(b); return { x: q.x + (b.offsetWidth - e.offsetWidth) / 2, w: e.offsetWidth, y: q.y - b.offsetHeight * 0.1, h: b.offsetHeight * 1.2 }; }), best = 1e9;
-      [58, 42].some(function (z) {
-        return [0.5, 0.8, 0.9, 0.333, 0.667, 0.2, 0.1].some(function (fx) {
-          return [0.5, 0.333, 0.667].some(function (fy) {
+      /* the likely gaps first; wide letters (Telugu) can fill all of those, so then every place there is, smaller at the last */
+      var near = [[0.5, 0.8, 0.9, 0.333, 0.667, 0.2, 0.1], [0.5, 0.333, 0.667]], far = [[], []], i;
+      for (i = 0; i <= 25; i++) far[0].push(i / 25); for (i = 0; i <= 20; i++) far[1].push(i / 20);
+      [[58, near], [42, near], [42, far], [32, far]].some(function (c) {
+        var z = c[0];
+        return c[1][0].some(function (fx) {
+          return c[1][1].some(function (fy) {
             var x = a.x + a.w * fx - z / 2 + (z > 50 ? 9 : 0), y = a.y + a.h * fy - z * 0.2, over = 0;
+            if (x < 0 || x + z > root.offsetWidth || y + z > root.offsetHeight) return false;
             ls.forEach(function (q) { over += Math.max(0, Math.min(x + z, q.x + q.w) - Math.max(x, q.x)) * Math.max(0, Math.min(y + z, q.y + q.h * 0.8) - Math.max(y, q.y + q.h * 0.2)); });
             if (over < best - 1) { best = over; x0 = x; y0 = y; h.style.width = h.style.height = z + 'px'; }
             return over < 1;
           });
         });
       });
+      if (best >= 1) { h.remove(); return; }   /* no room at all: a hint that hides a letter is worse than none */
       if (!drag) { x1 = x0; y1 = y0; }
       h.style.transform = 'translate(' + x0 + 'px,' + y0 + 'px)';
       var gone = function () { if (h.parentNode) h.remove(); };

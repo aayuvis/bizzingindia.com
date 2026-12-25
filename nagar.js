@@ -113,8 +113,14 @@
     function coach() { tipAt = null; if (!busy && !R.over(G.s) && (easy || G.s.age === 1 && G.s.t === 0)) tipAt = R.tip(G.s); town.hint(tipAt && (!hold || hold === tipAt.p) ? tipAt.at : null); }
     function pick(p) {
       if (busy || R.over(G.s)) return; hold = hold === p ? null : p; sfx('tap'); var f = form(p), s = G.s; coach(); town.hold(hold, null, tipAt && (!hold || hold === tipAt.p) ? tipAt.at : null);
-      if (hold) { var nw = s.age > 1 && p !== 'gate' && R.of(s, p).length && !R.learned(s, p); say(nw ? f.n + '. Tap an old one to change it, for ' + R.change(p, s) + ' ' + word('B') + '. The others will copy it.' : f.n + '. ' + does(p) + '. ' + (p === 'gate' ? 'Tap a plot.' : 'Gold plots are best.')); } side();
+      if (hold) { var nw = s.age > 1 && p !== 'gate' && R.of(s, p).length && !R.learned(s, p); say(s.B < (nw ? R.change(p, s) : R.P[p].c) && !(p === 'gate' && R.of(s, 'gate').length) ? short(p) : nw ? f.n + '. Tap an old one to change it, for ' + R.change(p, s) + ' ' + word('B') + '. The others will copy it.' : f.n + '. ' + does(p) + '. ' + (p === 'gate' ? 'Tap a plot.' : 'Gold plots are best.')); } side();
     }
+    /* too little to build with: what it costs, what there is, and the two ways to more */
+    function short(p) {
+      var s = G.s, b = word('B'), c = s.age > 1 && p !== 'gate' && R.of(s, p).length && !R.learned(s, p) ? R.change(p, s) : R.P[p].c, y = R.of(s, 'kiln'), on = R.working(s).some(function (x) { return x.p === 'kiln'; }), yn = low(form('kiln', y.length ? y[0].f : s.age).n);
+      return form(p).n + ': ' + c + ' ' + b + ', and you have ' + s.B + '. ' + (on ? 'Your ' + yn + ' makes more when the season turns' : y.length ? 'Nobody works in your ' + yn + ' yet, because there are too few families' : (/s$/.test(form('kiln').n) && !/ss$/.test(form('kiln').n) ? '' : 'A ') + (/s$/.test(form('kiln').n) ? cap(yn) : yn) + ' makes some every season') + (R.canFetch(s) ? ', or get ' + R.HAND + ' by hand now.' : s.hands ? '.' : ', and a new season brings 3 new works.');
+    }
+    function fetch() { if (busy || !R.canFetch(G.s)) return; snap(); G.s = R.fetch(Object.assign({}, G.s)); sfx('sab-build'); town.show(G.s); say(R.HAND + ' ' + word('B') + ', brought in by hand. You have ' + G.s.B + '.'); save(); coach(); side(); }
     /* what a kind does in this age, in one short line */
     function does(p) {
       var a = s_(), nw = G.s.age > 1, f = form(p); if (f.extra) return f.extra; var gift = G.s.gift;
@@ -123,7 +129,7 @@
     function s_() { return A(); }
     function snap() { back.push(JSON.stringify(G)); if (back.length > 12) back.shift(); }
     function build(c) {
-      if (busy || !c) return; if (!hold) return look(c); var p = hold, no = R.can(G.s, p, c); if (no) { sfx('sab-no'); say(why(no) + '.', 1); town.hold(hold, c); return; }
+      if (busy || !c) return; if (!hold) return look(c); var p = hold, no = R.can(G.s, p, c); if (no) { sfx('sab-no'); say(no === 'B' ? short(p) : why(no) + '.', 1); side(); town.hold(hold, c); return; }
       snap(); var s = G.s, was = R.at(s, c), first = s.age > 1 && p !== 'gate' && !R.learned(s, p), n = was ? R.of(s, p).filter(function (x) { return x !== was && x.f !== s.age && !x.keep; }).length : 0, w = R.worth(s, p, c); s = G.s = Object.assign({}, s, { b: s.b.slice() }); R.put(s, p, c); hold = null; town.show(s); town.hold(null, null, null); town.grew(c); sfx(p === 'gate' ? 'unlock' : 'sab-build');
       say(p === 'gate' ? fact(A().great) : first && was ? form(p).n + ', built the new way.' + (n ? ' When the season turns, the other ' + (n === 1 ? 'one' : n) + ' will change too.' : '') : w[0] && w[0][0] !== '+first' ? worthy(w[0]) + '.' : form(p).n + '. ' + does(p) + '.'); save(); coach(); side();
     }
@@ -154,12 +160,13 @@
 
     /* ---- one thing at a time happens: a road, a riddle, something in the ground ---- */
     function call() {
-      var s = G.s, t = s.t, c = CAM(s.age), who = (c.guide || {}).name || 'Mithu', n = Object.keys(G.ask).length, at = s.age === 1 ? [1, 5, 7] : [1, 3, 5]; if (R.over(s)) return null; if (s.age === 4 && !s.idea && t < 2) return { id: 'idea', t: 'Choose one new idea', pic: T.path + 'i-story.webp', f: idea };
+      var s = G.s, t = s.t, c = CAM(s.age), who = (c.guide || {}).name || 'Mithu', n = Object.keys(G.ask).length, at = s.age === 1 ? [1, 5, 7] : [1, 3, 5]; if (R.over(s)) return null;
+      if (R.canFetch(s) && (s.B < 2 || hold && s.B < (s.age > 1 && hold !== 'gate' && R.of(s, hold).length && !R.learned(s, hold) ? R.change(hold, s) : R.P[hold].c))) return { id: 'fetch', t: 'Get ' + R.HAND + ' ' + word('B') + ' by hand: 1 work', pic: pic('B'), f: fetch }; if (s.age === 4 && !s.idea && t < 2) return { id: 'idea', t: 'Choose one new idea', pic: T.path + 'i-story.webp', f: idea };
       if (t >= 2 && !G.road) return { id: 'road', t: who + ' is ready to leave', pic: T.path + 'cart.webp', f: road }; if (s.age === 1 && t >= 4 && !G.dig) return { id: 'dig', t: 'Something in the riverbank', pic: T.path + 't-seal.webp', f: dig };
       if (s.age === 4 && !s.idea) return { id: 'idea', t: 'Choose one new idea', pic: T.path + 'i-story.webp', f: idea }; if (s.age === 4 && t >= 4 && !s.iron) return { id: 'iron', t: 'Two posts of iron', pic: T.path + 'n4/t-iron.webp', f: iron };
       if (n < 3 && t >= at[n]) return { id: 'ask', t: who + ' has a question', pic: T.path + 'i-story.webp', f: riddle }; return null;
     }
-    function event() { var c = call(); if (c && !G.said && !over) { G.said = 1; save(); c.f(); } else side(); }
+    function event() { var c = call(); if (c && c.id !== 'fetch' && !G.said && !over) { G.said = 1; save(); c.f(); } else side(); }
 
     /* ---- a page over the town ---- */
     function card(o) {
@@ -326,7 +333,7 @@
       else if (a === 'jump') card({ h: 'Open an age', html: '<div class="ng-row" style="flex-wrap:wrap">' + N.AGES.slice(1).map(function (x, i) { return '<button class="ng-b" style="flex:1 1 90px" data-o="' + i + '">' + (i + 1) + ' ' + x.city + '</button>'; }).join('') + '</div>', pick: function (k) { shut(); jump(k + 1); }, close: 1 });
     }
     function undo() { if (!back.length || busy) return; G = JSON.parse(back.pop()); hold = null; town.show(G.s); town.hold(null, null, null); say('Taken back.'); save(); coach(); side(); }
-    function tip() { var t = R.tip(G.s), q = trouble(); if (!t) { hold = null; town.hold(null, null, null); say(q && q.left === 0 && q.t.need.hands && G.s.hands ? 'Keep these works free. ' + q.q.name + ' is coming.' : G.s.hands ? 'Save what you have. ' + GO[R.kind(G.s)] + '.' : 'Nothing more to do this season. ' + GO[R.kind(G.s)] + '.'); side(); return; } tipAt = t; hold = t.p; sfx('tap'); town.hold(hold, null, t.at); var re = R.at(G.s, t.at); say(re ? 'Change this one to ' + an(form(t.p).n) + '. The others will copy it.' : cap(an(form(t.p).n)) + ' would do well here. ' + does(t.p) + '.'); side(); }
+    function tip() { var t = R.tip(G.s), q = trouble(); if (!t) { hold = null; town.hold(null, null, null); say(G.s.B < 2 && R.canFetch(G.s) ? 'You are out of ' + word('B') + '. Get some by hand, then build ' + an(form('kiln').n) + '.' : q && q.left === 0 && q.t.need.hands && G.s.hands ? 'Keep these works free. ' + q.q.name + ' is coming.' : G.s.hands ? 'Save what you have. ' + GO[R.kind(G.s)] + '.' : 'Nothing more to do this season. ' + GO[R.kind(G.s)] + '.'); side(); return; } tipAt = t; hold = t.p; sfx('tap'); town.hold(hold, null, t.at); var re = R.at(G.s, t.at); say(re ? 'Change this one to ' + an(form(t.p).n) + '. The others will copy it.' : cap(an(form(t.p).n)) + ' would do well here. ' + does(t.p) + '.'); side(); }
     function key(e) {
       if (dead || e.metaKey || e.ctrlKey || e.altKey || !root.isConnected) return; var k = e.key, f = document.activeElement;
       if (over || sub) {
@@ -344,7 +351,7 @@
 
     G = load(); if (G) { G.turning = 0; G.s.easy = easy; } else begin(); G.hist = G.hist || []; G.marks = G.marks || [];
     town = T.make(cv, { still: still, words: words, pop: function () { sfx('sab-grow'); } }); title();
-    W.__NAGAR = { get G() { return G; }, get town() { return town; }, get busy() { return busy; }, get over() { return over && over.el; }, get sub() { return sub; }, pick: pick, build: build, next: next, tip: tip, jump: jump, open: open, title: title, lookback: lookback, road: road, dig: dig, riddle: riddle, stand: stand, lake: lake, idea: idea, iron: iron, about: about, makers: makers, ending: ending, turn: turn, kept: kept, turned: turned, shut: function () { shut(); unpane(); }, set: function (f) { f(G); town.show(G.s, { ground: A().ground, last: G.last }); side(); } };
+    W.__NAGAR = { get G() { return G; }, get town() { return town; }, get busy() { return busy; }, get over() { return over && over.el; }, get sub() { return sub; }, pick: pick, build: build, next: next, tip: tip, fetch: fetch, jump: jump, open: open, title: title, lookback: lookback, road: road, dig: dig, riddle: riddle, stand: stand, lake: lake, idea: idea, iron: iron, about: about, makers: makers, ending: ending, turn: turn, kept: kept, turned: turned, shut: function () { shut(); unpane(); }, set: function (f) { f(G); town.show(G.s, { ground: A().ground, last: G.last }); side(); } };
     return function () { dead = true; timers.forEach(clearTimeout); unpane(); town.destroy(); document.removeEventListener('keydown', key); try { if (W.speechSynthesis) W.speechSynthesis.cancel(); } catch (e) {} };
   }
 

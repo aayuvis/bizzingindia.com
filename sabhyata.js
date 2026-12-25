@@ -6130,13 +6130,13 @@
     function readyFor(f) {
       var id = f.id, L = [], guard = sysOn('jobs') && jobsOf(id).rakshak + jobsOf(id).dwarpal + jobsOf(id).dhanurdhar > 0, road = connected(id) && G.routes.length > 0, yards = liveKit(id).filter(function (b) { return b.p === 'kiln'; }).length, gate = f.k === 'gate';
       if (own(f)) return { n: 0, list: [] };
-      if (sysOn('jobs')) L.push([guard, 'Somebody on watch', (gate ? 'wakes one tired animal' : 'one more lantern') + (guard ? '' : '. In the city, press People')]);
-      if (sysOn('road')) L.push([road, 'A road to a neighbour', gate ? 'help on every side' : 'one more lantern']);
+      if (sysOn('jobs')) L.push([guard, 'Somebody on watch', (gate ? 'Pashupati can be called twice' : 'one more lantern') + (guard ? '' : '. In the city, press People')]);
+      if (sysOn('road')) L.push([road, 'A road to a neighbour', gate ? 'one more wall of bricks' : 'one more lantern']);
       if (!gate && f.k !== 'herd') L.push([yards > 0, yards > 1 ? yards + ' yards' : 'A yard', 'stops one soldier who walks past']);
       return { n: 3 + (guard ? 1 : 0) + (road ? 1 : 0), guard: guard, road: road, list: L };
     }
     function readyHTML(f) { var r = readyFor(f); return r.list.length ? '<ul class="sab-ready">' + r.list.map(function (x) { return '<li class="' + (x[0] ? 'ok' : '') + '"><i aria-hidden="true">' + (x[0] ? '✓' : '') + '</i><span><b>' + esc(x[1]) + '</b> ' + esc(x[2]) + '</span></li>'; }).join('') + '</ul>' : ''; }
-    function foeArt(f) { return '<img class="sab-cardart" src="art/nagar/' + (own(f) ? own(f).card : f.k === 'herd' ? 'herd' : 'watch') + '.webp" alt="">'; }
+    function foeArt(f) { return '<img class="sab-cardart" src="art/nagar/' + (own(f) ? own(f).card : f.k === 'gate' ? 'n1/card' : f.k === 'herd' ? 'herd' : 'watch') + '.webp" alt="">'; }
     /* the bell on the map and in the city: how far, and what would help */
     function foeCard() {
       var f = foe(); if (!f || fight) return; var n = nameOf(byId[f.id]);
@@ -6149,7 +6149,7 @@
       if (adv && (!f || !f.big)) f = raise(true, 0); if (!f || !adv && f.at > G.t) return false; if (adv) f.adv = adv === 2 ? 2 : 1;
       var n = nameOf(byId[f.id]), D0 = own(f) ? NG.STANDS[own(f).a] : null; hold = null; blip('turn');
       showOverlay(foeArt(f) + '<div class="mono">' + esc(D0 ? D0.badge : f.k === 'herd' ? 'Tonight at ' + n : NG.WATCH.badge) + '</div><h3>' + esc(D0 ? D0.h : f.k === 'herd' ? 'The herd is at the fields' : f.k === 'gate' ? 'The Grey Army is at the gate of ' + n : f.k === 'scout' ? 'Grey scouts in the streets of ' + n : 'The Forgetting comes to ' + n) + '</h3>' +
-        (D0 ? D0.p : f.k === 'herd' ? ['Hungry elephants have smelled the grain of ' + n + '. Put your drummers where they will meet them.'] : f.k === 'gate' ? ['It is the Forgetting, in the shape of an army. There is nobody inside the armour. If it passes the gate, people will forget what this city knew.'] : [(f.adv === 2 ? 'One last night. ' : f.adv ? 'The age cannot turn until this night is over. ' : '') + 'They walk the streets to the middle of the city, and every lamp they pass goes out.', 'Put your lantern bearers on the right corners.']).map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + readyHTML(f) +
+        (D0 ? D0.p : f.k === 'herd' ? ['Hungry elephants have smelled the grain of ' + n + '. Put your drummers where they will meet them.'] : f.k === 'gate' ? ['It is the Forgetting, in the shape of an army. There is nobody inside the armour. Put animals, walls and water in its road, before it puts out the lamps of the city.'] : [(f.adv === 2 ? 'One last night. ' : f.adv ? 'The age cannot turn until this night is over. ' : '') + 'They walk the streets to the middle of the city, and every lamp they pass goes out.', 'Put your lantern bearers on the right corners.']).map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + readyHTML(f) +
         (D0 && D0.needs_review ? '<p class="tiny">' + esc(D0.note + (D0.open ? ' The family who made this app opened it anyway.' : ' Only testers can see this.')) + '</p>' : '') +
         '<div class="row"><button class="sab-btn go" data-sab-act="fightgo">' + (f.k === 'herd' ? 'Take the drums' : f.k === 'gate' ? 'Stand at the gate' : D0 ? esc(D0.go0) : 'Take the watch') + '</button><button class="sab-btn" data-sab-act="fightno">' + (D0 ? own(f).no : 'Not tonight') + '</button></div>', 'sab-foecard');
       return true;

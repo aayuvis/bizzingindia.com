@@ -261,7 +261,7 @@
        owner opens them (`open`), which is not a sign-off and is said on the page. A tester may always look */
     /* tester mode is a setting on the device, switched by ?tester=1 (app.js): read it, never keep a second one */
     function tester() { try { return !!(W.IND_STORE && W.IND_STORE.loadDevice('tester', false) === true); } catch (e) { return false; } }
-    function fights(a) { return a !== 1 && !(a < 5 && may(a)) && !later(a); }   /* no battle of its own yet: the night watch */
+    function fights(a) { return a !== 1 && !(a < 5 && may(a)) && !newer(a); }   /* no battle of its own yet: the night watch */
     function may(a) { var D = (N.STANDS || {})[a]; return !!D && (!D.needs_review || !!D.open || tester()); }
     /* `early`: from the first page, before the story gets there. It is the same night, but it never uses up the one at the end of age four */
     function lake(then, early) {
@@ -306,7 +306,7 @@
         }); sub.end = sub.stand.destroy;
       }], alt: [[D.not || 'Not tonight', then]] });
     }
-    function later(a) { return a > 4 && !!(N.STANDS[a] && W['IND_NAGAR_STAND' + a]) && may(a); }
+    function newer(a) { return a > 4 && !!(N.STANDS[a] && W['IND_NAGAR_STAND' + a]) && may(a); }
 
     /* every other age: the Forgetting walks the child's own streets by night (nagar-watch.js). `then(lit, all)` */
     function watch(then, early) {
@@ -325,18 +325,18 @@
       if (G.s.age === 2 && G.stood2 == null && may(2)) return rains(function () { if (G.stood2 == null) G.stood2 = 0; ending(); });
       if (G.s.age === 3 && G.stood3 == null && may(3)) return river(function () { if (G.stood3 == null) G.stood3 = 0; ending(); });
       if (G.s.age === 4 && G.stood4 == null && may(4)) return lake(function () { if (G.stood4 == null) G.stood4 = 0; ending(); });
-      if (later(G.s.age) && G['stood' + G.s.age] == null) return meet(G.s.age, function () { if (G['stood' + G.s.age] == null) G['stood' + G.s.age] = 0; ending(); });
+      if (newer(G.s.age) && G['stood' + G.s.age] == null) return meet(G.s.age, function () { if (G['stood' + G.s.age] == null) G['stood' + G.s.age] = 0; ending(); });
       if (fights(G.s.age) && !(G.watched && G.watched[G.s.age] != null)) return watch(function () { G.watched = G.watched || {}; if (G.watched[G.s.age] == null) G.watched[G.s.age] = 0; ending(); });
       var L = goals(), n = lit(), a = A(), last = G.s.age === LAST; keepHist(n); save(); sfx(n > 2 ? 'win' : 'finish'); if (n > 2 && opts.stop) opts.stop({ id: 'nagar' + G.s.age, chapter: a.city });
       card({ big: n + ' of 4', h: last ? 'India remembers' : n === 4 ? a.city + ' remembers everything' : n ? a.city + ' stands' : a.city + ' is still here', html: '<ul class="ng-goals" style="display:grid">' + L.map(function (g) { return '<li><i class="ng-l' + (g[0] ? ' on' : '') + '"></i><span>' + esc(g[1]) + '</span></li>'; }).join('') + '</ul>', p: [last ? 'Thirteen ages on the same twenty-five plots. Every one of them is still there to look at.' : ''],
-        go: last ? ['Look back at all of it', lookback] : ['On to ' + N.AGES[G.s.age + 1].city, turn], alt: [['Play this age again', again]].concat(G.s.age === 1 ? [['Stand at the gate again', function () { stand(); }]] : G.s.age === 2 && may(2) ? [['The seven days again', function () { rains(ending); }]] : G.s.age === 3 && may(3) ? [['Stand at the river again', function () { river(ending); }]] : G.s.age === 4 && may(4) ? [['Ride with the king again', function () { lake(ending); }]] : later(G.s.age) ? [[N.STANDS[G.s.age].again, function () { meet(G.s.age, ending); }]] : [['The night watch again', function () { watch(ending); }]]).concat(last ? [['First page', title]] : []) });
+        go: last ? ['Look back at all of it', lookback] : ['On to ' + N.AGES[G.s.age + 1].city, turn], alt: [['Play this age again', again]].concat(G.s.age === 1 ? [['Stand at the gate again', function () { stand(); }]] : G.s.age === 2 && may(2) ? [['The seven days again', function () { rains(ending); }]] : G.s.age === 3 && may(3) ? [['Stand at the river again', function () { river(ending); }]] : G.s.age === 4 && may(4) ? [['Ride with the king again', function () { lake(ending); }]] : newer(G.s.age) ? [[N.STANDS[G.s.age].again, function () { meet(G.s.age, ending); }]] : [['The night watch again', function () { watch(ending); }]]).concat(last ? [['First page', title]] : []) });
     }
     function keepHist(n) { var h = { age: G.s.age, b: G.s.b.map(function (x) { return { p: x.p, at: x.at, f: x.f, keep: x.keep }; }), F: G.s.F, l: n }; G.hist = G.hist.filter(function (x) { return x.age !== h.age; }).concat([h]).sort(function (x, y) { return x.age - y.age; }); }
     function again() { var h = G.hist, m = G.marks, s = JSON.parse(JSON.stringify(G.s0)); G = fresh(s); G.hist = h; G.marks = m; open(); }
     /* THE BATTLES, on the first page and each with a link of its own: #/game/sabhyata|battle1. Played from here a battle never uses up
        the one at the end of its age. A stand with its door shut (`may`) is not on the list, and its link opens the list */
     function battles() { var L = LIST(); card({ h: 'Battles', p: ['Each one is waiting at the end of its age too.'], ops: L.map(function (b) { return { t: b.n, sub: 'Age ' + b.a + ' · ' + b.s, f: function () { b.f(title, 1); } }; }), close: 1, esc: title }); }
-    function LIST() { return [{ a: 1, n: 'The gate of Dholavira', s: 'three roads, four animals and the Grey Army', f: gate }].concat(may(2) ? [{ a: 2, n: N.STANDS[2].name, s: 'Krishna, a hill and the rain', f: rains }] : [], may(3) ? [{ a: 3, n: N.STANDS[3].name, s: 'Chandragupta, Chanakya and a river', f: river }] : [], may(4) ? [{ a: 4, n: N.STANDS[4].name, s: 'Skandagupta, a pass and a lake', f: lake }] : [], Object.keys(N.STANDS).map(Number).filter(later).map(function (a) { return { a: a, n: N.STANDS[a].name, s: N.STANDS[a].line, f: function (then, early) { meet(a, then, early); } }; })); }
+    function LIST() { return [{ a: 1, n: 'The gate of Dholavira', s: 'three roads, four animals and the Grey Army', f: gate }].concat(may(2) ? [{ a: 2, n: N.STANDS[2].name, s: 'Krishna, a hill and the rain', f: rains }] : [], may(3) ? [{ a: 3, n: N.STANDS[3].name, s: 'Chandragupta, Chanakya and a river', f: river }] : [], may(4) ? [{ a: 4, n: N.STANDS[4].name, s: 'Skandagupta, a pass and a lake', f: lake }] : [], Object.keys(N.STANDS).map(Number).filter(newer).map(function (a) { return { a: a, n: N.STANDS[a].name, s: N.STANDS[a].line, f: function (then, early) { meet(a, then, early); } }; })); }
     function gate(then) { card({ pic: T.path + 'n1/card.webp', cover: 1, badge: '🪔 Katha: our own story', h: 'Something grey is on the plain', p: ['It is the Forgetting, in the shape of an army. There is nobody inside the armour. Put animals, walls and water in its road, before it puts out the lamps of the city.'], go: ['Stand at the gate', function () { stand(then); }], alt: [['Not tonight', then]] }); }
     function held(n, then) { card({ big: n + ' of 9', h: n === 9 ? 'Dholavira held. All of it' : n > 4 ? 'Dholavira stands' : 'Dholavira is still here', p: [n === 9 ? 'Not one lamp went out. They will tell this story for years.' : 'The lamps that went out are lit again, one from another. That is how a city remembers.'], go: ['Go on', then], alt: [['Stand there again', function () { stand(then); }]] }); }
     /* `then`: from the first page, before the story gets there */

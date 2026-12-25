@@ -55,6 +55,7 @@ through all of it on the same street.
 | `nagar-gate.js` | the rules of the stand at the gate, age one. Runs in Node |
 | `nagar-stand.js` | its screen, pictures `art/nagar/n1/` |
 | `nagar-stand4.js` | the night of the lake, age four. Its rules run in Node |
+| `nagar-lights.js`, `nagar-stand8.js` | Shivaji's lights, age eight: the rules (run in Node), and the screen |
 | `nagar.js` | the screens, the order of things, the save (`india.nagar.v1`) |
 | `nagar-art.js`, `art/nagar/` | rendered pictures and their anchors, `t/` for the shelf, `n4/` for age four. Generated: do not edit |
 
@@ -156,10 +157,32 @@ what Seleucus needs (something that stops horses) and what is worth asking for. 
 the long game; everybody else meets the night watch there. `check-nagar line` plays the days; `check-nagar play` holds the door, plays it by touch and by keys, and holds
 the page to its word: what it says will happen is what happens. `check-sabhyata march` opens the door for itself and meets it in the long game.
 
+## Age eight: Shivaji's lights
+
+Rules `nagar-lights.js` (plays in Node), screen `nagar-stand8.js`, words `data-nagar.js` `STANDS[8]`, pictures `art/nagar/n8/`, maps from `tools/find-lights.js`.
+
+**The story.** Shivaji had Sindhudurg built on a small island; the work began in 1664 and took about three years, with Hiroji Indulkar in charge, and there are wells of sweet
+water inside. That much is sourced. The lamps on the rocks, the grey ships and the five nights are ours, and the last page says so, and says that a real light by the sea must
+never be moved. He is seen from behind and says nothing: no line is put in his mouth. The grey ships have nobody aboard.
+
+**What a child does.** Lights lamps on the rocks, and puts them out again. **Every ship sails straight to the nearest light.** The harbour light is always on, so every ship comes
+home unless a lamp on a rock is nearer: a grey ship must end on the rocks, a friend must not. Every ship trails the line it will sail, with a tick or a cross where it ends, and
+turns its bow the moment a lamp is lit. Five nights, one new thing each: one lamp and one ship; a friend among them; two lamps; the **bell**, when everybody is half way and the
+lamps can be changed; and on the last night the tide is out at the bell, and rocks that were under the water stand above it.
+
+**What it costs.** A ship that ends in the wrong place puts out one of the fort's nine lamps. A friend on the rocks is always fetched, wet and safe. The pilot boat brings one
+friend home whatever the lamps say, once. *Show me one* names a lamp; on the last night only after one try. After a night that went badly the same night can be sailed again.
+
+**How hard it is**, measured by counting every arrangement: the nights are held by 1 of 4, 1 of 5, 1 of 16, 3 of 484 and 3 of 4,096. Shown each lamp, a child keeps nine; reading
+the lines without thinking of the bell keeps about four and a half; lamps anywhere, none. The last night cannot be held without changing a lamp at the bell.
+
+**Its door.** Shut to children until a historian signs `needs_review`, or the owner opens it (`open`); a tester meets it on the Battles list, at the end of age eight and in the
+long game. `check-nagar lights` plays every night; `check-nagar play` holds the door and plays it by touch and by keys (`--only play --play lights` runs that one alone).
+
 ## The battles, each with a link
 
 Owner, 25 Dec 2026: "give me the link to play battle 1 then 2 then 3". **Battles** on Sabhyata's first page lists every one whose door is open, and each has an
-address of its own: `#/game/sabhyata|battle1`, `battle2`, `battle3`, `battle4` (the number is the age). Played from there a battle never uses up the one at the end of its age.
+address of its own: `#/game/sabhyata|battle1`, `battle2`, `battle3`, `battle4`, `battle8` (the number is the age). Played from there a battle never uses up the one at the end of its age.
 An address whose battle is not built, or whose door is shut, opens the list. `check-nagar play` types each address.
 
 ## The long game's cities are this city
@@ -205,7 +228,8 @@ A save already in its second age that never met the gate meets it first.
 | 2 | the seven days of rain (`nagar-stand2.js`) |
 | 3 | five hundred elephants (`nagar-stand3.js`) when its door is open; until then the watch |
 | 4 | the night of the lake (`nagar-stand4.js`) |
-| 5 to 13 | the night watch |
+| 8 | Shivaji's lights (`nagar-stand8.js`) when its door is open; until then the watch |
+| 5 to 7, 9 to 13 | the night watch |
 | small ones | a hungry herd, or a few grey scouts |
 
 **The night watch (both games; rules `nagar-watch.js`, screen `nagar-night.js`).** Fought on the streets of the child's own city, drawn by the city's
@@ -217,7 +241,7 @@ again. Mithu helps once. A herd is the same page with drums, and nobody is hurt.
 What is kept pays stories (up to about a seventh of what the age asks); what is lost is relit, and a herd eats some grain. Nothing is ever lost for good.
 `check-nagar watch` plays eighteen cities; `check-nagar play` and `check-sabhyata march, march-fight` play it by touch and by keys.
 
-## The next nine battles (a design, not built)
+## The next nine battles (a design; 8 is built)
 
 Owner, 25 Dec 2026: "Think of other battles like this but make them more diverse in gameplay." So ages 5 to 13 do not get the three roads again.
 **No two battles ask for the same kind of thinking.** What they share is what worked in the stand at the gate: one rule a child can say in a sentence;
@@ -257,7 +281,8 @@ this game → Who made the models* (`CREDITS`). CC BY asks for that; `check-naga
 ## Open
 
 - A historian for the building names and drawings; a character artist for faces.
-- A battle of their own, with a known hero, for ages five to thirteen (*The next nine battles*). Until then they have the night watch.
+- A battle of their own, with a known hero, for ages five to seven and nine to thirteen (*The next nine battles*). Until then they have the night watch.
+- A historian for Shivaji's lights (age eight). Its door is shut to children until one signs, or the owner opens it.
 - A historian for five hundred elephants (age three). Its door is shut to children until one signs, or the owner opens it.
 - A reader of the Puranas for the seven days of rain. It is open to every child by the owner's decision, and says on its first and last page that nobody has checked it.
 - A historian for the night of the lake (below). It is open to every child by the owner's decision, and says on its first and last page that no

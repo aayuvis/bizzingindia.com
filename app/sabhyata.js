@@ -6100,10 +6100,11 @@
     var OWN = {
       rain: { a: 2, make: 'IND_NAGAR_STAND2', name: 'The great rain', card: 'n2/storm', after: 'n2/morning', to: 'A storm is coming to {c}', p: 'Seven days of it, the old people say, like the rain in the story of Braj. You will be the one who digs.', no: 'Not today', left: 'You listened to the rain from indoors', kept: ' in, and dry', won: 'these seven days', icon: '⛈️' },
       river: { a: 3, make: 'IND_NAGAR_STAND3', name: 'An army from the west', card: 'n3/river', after: 'n3/west', to: 'An army is coming to the river', p: 'Seleucus has marched it a very long way. You will stand in its road with the king, and then the two of you will talk.', no: 'Not today', left: 'The king stood at the river without you', kept: ' stores full', won: 'these three days', icon: '🐘' },
-      lake: { a: 4, make: 'IND_NAGAR_STAND4', iron: 1, name: 'Grey Army', card: 'n4/king', after: 'n4/lake', no: 'Not tonight', left: 'The king rode without you', kept: ' lamps kept', won: 'this night' }
+      lake: { a: 4, make: 'IND_NAGAR_STAND4', iron: 1, name: 'Grey Army', card: 'n4/king', after: 'n4/lake', no: 'Not tonight', left: 'The king rode without you', kept: ' lamps kept', won: 'this night' },
+      lights: { a: 8, make: 'IND_NAGAR_STAND8', name: 'Grey ships', card: 'n8/night', after: 'n8/morning', to: 'Grey ships are coming to the sea fort', p: 'Nobody is aboard them. You will stand on the wall of Sindhudurg, with the lamps, and the fishing boats are still out.', no: 'Not tonight', left: 'The lamps burned without you', kept: ' lamps kept', won: 'these five nights', icon: '⛵' }
     };
     function own(f) { return OWN[f.k] || null; }
-    function kindOfFoe(big) { var e = bigEra(); return !big ? ((march().n + G.era) % 2 ? 'scout' : 'herd') : e === 0 ? 'gate' : e === 1 && standOpen(2) ? 'rain' : e === 2 && standOpen(3) ? 'river' : e === 3 && standOpen(4) ? 'lake' : 'watch'; }
+    function kindOfFoe(big) { var e = bigEra(); return !big ? ((march().n + G.era) % 2 ? 'scout' : 'herd') : e === 0 ? 'gate' : e === 1 && standOpen(2) ? 'rain' : e === 2 && standOpen(3) ? 'river' : e === 3 && standOpen(4) ? 'lake' : e === 7 && standOpen(8) ? 'lights' : 'watch'; }
     function raise(big, lead) {
       var m = march(), k = kindOfFoe(big), to = marchTo(big ? null : m.where); if (!to) return null;
       m.foe = { id: to.id, k: k, big: big ? 1 : 0, era: big ? bigEra() : G.era, at: G.t + lead, lead: Math.max(1, lead) }; m.where = to.id; return m.foe;
@@ -6112,6 +6113,7 @@
       herd: ['Broken branches at the edge of the forest. A hungry herd is on its way to {c}.', 'Big round footprints in the wheat near {c}.', 'The herd is one night away from {c}.'],
       rain: ['The sky over {c} is the wrong colour.', 'The cows of {c} will not lie down.', 'Tomorrow it will rain on {c}, and it will not stop.'],
       river: ['Traders say an army has come over the mountains. It is a long way from {c}, for now.', 'The ferrymen of the great river have pulled their boats up on our side.', 'There are tents on the far bank. The king has sent to {c} for elephants.'],
+      lights: ['Fishermen near {c} saw sails with nobody under them.', 'The sea fort has asked {c} for oil. A great deal of oil.', 'The grey ships are one night away. The boats of {c} are still out.'],
       grey: ['Travellers say the lamps are going out along the road to {c}.', 'Grey shapes were seen from the roofs of {c} at dusk.', 'One more year. The grey is at the fields of {c}.']
     };
     function omen(f) { var L = OMEN[f.k] || OMEN.grey, i = Math.max(0, Math.min(2, L.length - (f.at - G.t))); return L[i].replace('{c}', nameOf(byId[f.id])); }

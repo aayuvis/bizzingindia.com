@@ -713,9 +713,10 @@
       var c = up(e.__p.cap), slim = !wee && w < 190 && w / h <= 1.5, say = e.__say && !slim ? 50 : 0, wide = !wee && w / h > 1.5, flat = wide && h < 118, pw = 0, fs = 16, tw;
       if (wide) {
         pw = Math.min((h - 10) * 1.3334, w * (flat ? .4 : .55)); tw = w - pw - 30 - (flat ? say : 0);
-        /* the picture gives way before a long word is cut */
-        while (pw > 44 && lines_(c, 15, tw, 800) > 9) { pw -= 4; tw += 4; }
-        fs = fit(c, tw, h - 16 - (flat ? 0 : say), Math.min(30, h * .19), 1.14, 800);
+        /* the picture gives way before a long word is cut, and until all the words are in at the smallest they may be */
+        var high = h - 16 - (flat ? 0 : say);
+        while (pw > 60 && (lines_(c, 15, tw, 800) > 9 || lines_(c, 14, tw, 800) * 14 * 1.14 > high)) { pw -= 4; tw += 4; }
+        fs = fit(c, tw, high, Math.min(30, h * .19), 1.14, 800);
       } else if (!wee) { tw = w - 24 - say; fs = fit(c, tw, Math.max(38, Math.min(h * (slim ? .5 : .34), h - 20 - (w - 10) * (slim ? .7 : .62))), Math.min(30, w * .075 + 5), 1.14, 800); }
       e.classList.toggle('wide', wide); e.classList.toggle('flat', flat); e.classList.toggle('wee', !!wee); e.classList.toggle('slim', slim);
       e.style.setProperty('--fs', fs + 'px'); e.style.setProperty('--pw', Math.round(pw) + 'px');

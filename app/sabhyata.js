@@ -6086,7 +6086,7 @@
        ancestors. Nothing is random, nothing is lost for good, and a chapter of the campaign keeps its own dangers. */
     var fight = null, MLEAD = 3, NG = W.IND_NAGAR || {};
     function marchOn() { return !!(W.IND_NAGAR_NIGHT && NG.WATCH) && !G.camp && !G.won && !W.__SAB_PEACE; }   /* the last is a check's, for a check about something else */
-    function march() { return G.march || (G.march = { t0: G.t, n: G.t > 0 ? 1 : 0, last: 0, done: {}, foe: null, held: 0 }); }
+    function march() { return G.march || (G.march = { t0: G.t, n: G.t > 0 ? 1 : 0, old: G.t > 6 ? 1 : 0, last: 0, done: {}, foe: null, held: 0 }); }
     function foe() { return marchOn() && march().foe || null; }
     function marchTo(not) {
       var L = SITES.filter(function (x) { return found(x.id) && awake(x.id) && !isHer(x.id) && inScope(x); }).sort(function (a, b) { return liveKit(b.id).length - liveKit(a.id).length || a.id.localeCompare(b.id); });
@@ -6113,7 +6113,7 @@
       if (!marchOn()) return; var m = march(), f = m.foe, since = G.t - m.t0;
       if (f) { if (!awake(f.id) || isHer(f.id)) { var to = marchTo(); if (!to) { m.foe = null; return; } f.id = to.id; } if (f.at > G.t) { tnote(foeName(f) + ' ' + foeLeft(f)); say(omen(f), 'mist'); } return; }
       var c = marchTo(); if (!c) return;
-      if (m.done[bigEra()] == null) { if (m.n < 1 ? since >= 1 && liveKit(c.id).length > 2 : since >= 4) f = raise(m.n >= 1, MLEAD); }
+      if (m.done[bigEra()] == null) { if (m.n < 1 ? since >= 1 && liveKit(c.id).length > 2 : m.old || since >= 4) f = raise(m.n >= 1, MLEAD); if (f) m.old = 0; }   /* `old`: a game saved before there were battles has waited long enough, so its first is on the road at once */
       else if (G.t - m.last >= 7) f = raise(false, MLEAD);
       if (f) { blip('no'); say(omen(f), 'mist'); if (!city) fitFound(); }   /* and the map turns to look */
     }
@@ -6148,7 +6148,7 @@
     function bigWaits() { return marchOn() && march().done[bigEra()] == null && !!marchTo(); }
     function fightGo() {
       var f = foe(); if (!f || fight) return; showOverlay(null); W.IND_NAGAR_STYLES(); var id = f.id, r = readyFor(f), easy = BAND === '4-7', el = D.createElement('div'), st = townState(id), o = { still: STILL, sfx: function (k) { try { if (W.IND_SFX) W.IND_SFX.play(k); } catch (e) {} }, easy: easy, where: nameOf(byId[id]), out: function () { fightOver(0, 1, 1); } };
-      el.className = 'ng sab-fight'; el.setAttribute('data-keep', '1'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', foeName(f) + ' at ' + o.where); D.getElementById('sabwrap').appendChild(el); dropTown();
+      el.className = 'ng sab-fight'; el.setAttribute('data-keep', '1'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', foeName(f) + ' at ' + o.where); var fl = D.getElementById('sab-floats'); if (fl) fl.textContent = ''; D.getElementById('sabwrap').appendChild(el); dropTown();
       var end = function (n, m) { fightOver(n, m); }, nine = function (n) { fightOver(n, 9); }, s;
       if (f.k === 'gate') { o.seal = r.guard; o.cubes = r.road; s = W.IND_NAGAR_STAND.make(el, o, nine); }
       else if (f.k === 'lake') { o.iron = true; o.D = NG.STANDS[4]; s = W.IND_NAGAR_STAND4.make(el, o, nine); }

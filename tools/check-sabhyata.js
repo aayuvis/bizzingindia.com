@@ -3412,6 +3412,8 @@ check('march', 'the long game: in every band a danger is on the road by year 3, 
       }
       if (era < 2) bad.push('only ' + (era + 1) + ' ages in the time'); if (!first || first[0] > 3 || first[1] > 6) bad.push('the first danger: raised in year ' + (first && first[0]) + ', here in year ' + (first && first[1])); if (!seen[3] || !seen[2] || !seen[1]) bad.push('it was not seen three, two and one year away');
       if (band !== '4-7' && (!kinds.gate || !kinds.watch || !kinds.herd)) bad.push('the first ages were only ' + Object.keys(kinds).join());
+      /* a game saved before there were battles, already in its second age, has waited long enough: the next year shows the gate, and three years on it is fought */
+      if (band !== '4-7') { D.mode('long'); window.__SAB_PEACE = 1; for (let i = 0; i < 4000 && window.__SAB().era < 1; i++) { const o = document.querySelector('.sab-over [data-sab-act=advgo]') || document.querySelector('.sab-over .sab-btn'); if (o) o.click(); else D.mithu(); } const shut = () => { for (let i = 0; i < 30 && window.__SAB().overlay && !document.querySelector('.sab-over [data-sab-act=fightgo]'); i++) document.querySelector('.sab-over .sab-btn').click(); }; shut(); delete window.__SABG().march; window.__SAB_PEACE = 0; const t0 = window.__SAB().t; D.turn(); shut(); const F = D.foe(); if (!F || F.k !== 'gate' || F.at - t0 > 5) bad.push('an old save in its second age waits for its battle: ' + (F ? F.k + ' in ' + (F.at - t0) + ' years' : 'nothing is coming')); }
       /* a chapter of the campaign keeps its own dangers */
       D.chapter(2); if (D.foe()) bad.push('the march has got into the campaign'); return bad;
     }, band); await q.close(); return r.map(x => band + ': ' + x); }));

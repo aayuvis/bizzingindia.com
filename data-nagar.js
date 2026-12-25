@@ -121,5 +121,35 @@
   var SEAL = { name: 'The seal with the horned figure', what: 'A stone seal smaller than a biscuit. Somebody sits on a low seat wearing a horned crown, and around them stand an elephant, a tiger, a rhinoceros and a buffalo.',
     who: 'Some people see Shiva here, as Pashupati, friend of all animals. Others do not. Nobody can be sure, because nobody can read the writing.',
     real: 'The real one was dug up at Mohenjo-daro in 1928–29 and is in the National Museum, New Delhi. Finding it at Dholavira is our story.', src: 'National Museum, New Delhi; J. Marshall, Mohenjo-daro and the Indus Civilization (1931)' };
-  W.IND_NAGAR = { needs_review: true, KIND: KIND, AGES: A, TROUBLE: TROUBLE, MAP: MAP, SEAL: SEAL };
+  /* THE IDEAS OF THE FOURTH AGE: a child takes one, for good (nagar-rules.js IDEAS). The fact under each is a path */
+  var IDEAS = {
+    zero: { name: 'A sign for nothing', does: 'Changing any building costs 1 less', why: 'With zero, every number has its place, and you can count a whole plan before you begin.', fact: 'who.aryabhata' },
+    books: { name: 'Books, copied out', does: 'Every storyteller tells 1 more story a season', why: 'Copy a book and two cities can read it at once.', fact: 'nalanda.more.1' },
+    year: { name: 'The length of the year', does: 'Every watered field gives 1 more grain', why: 'Count the days between one rains and the next, and you know when to sow.', fact: 'when.gupta.3' }
+  };
+  /* THE TREASURE OF THE FOURTH AGE: iron that does not rust. The real one stands in Delhi */
+  var IRON = { name: 'The iron that does not rust', q: 'Two posts of iron', p: 'One is ordinary. The other was made by the best smiths of this age. Slide through the years and see.', does: 'It tells 1 story a season, for good', fact: 'delhi.more.0',
+    years: ['The year they were made', '400 years later', '800 years later', '1,200 years later', '1,600 years later'], say: ['Both are new, and both shine.', 'Rain has been at the ordinary one.', 'It is red all over now, and flaking.', 'It is thin enough to snap.', 'One is dust. The other is still here.'] };
+  /* THE STANDS WITH A REAL PERSON IN THEM. Everything a child reads there is here, with where it comes from.
+     needs_review: a historian has not read it. `open` is the owner's to set, { by: 'owner', on: 'date' }, and is never a
+     sign-off: the page then says that nobody has checked it yet. Until one or the other, only a tester sees it. */
+  var STANDS = {
+    4: { needs_review: true, open: null, name: 'The night of the lake', badge: '🪔 Katha, built on 📜 Itihaas', note: 'Not yet checked by a historian.',
+      h: 'Two places need the king tonight', p: ['It has rained for days. The wall of the lake Sudarshana has burst, and the town below it is wide awake. The same night, raiders are coming through the mountain pass.', 'You ride with Skandagupta. Send each company where it is needed most.'],
+      place: ['Pass', 'Lake'], watch: ['Dusk', 'Midnight', 'Before dawn'],
+      who: { shield: ['Shields'], archer: ['Archers'], horse: ['Horses'], eleph: ['Elephants'], town: ['Townspeople'], king: ['The king'] },
+      say: ['Choose a company, then tap the pass or the lake.', 'Most of the raiders come now. Changing place takes a whole watch, but not for the horses.', 'The raiders are tired. The water is not.'],
+      go: 'The watch begins.', held: ['The pass holds', 'The hole gets smaller'], kept: ['The raiders turn for home.', 'The hole is smaller.'], lost: ['Some slip past in the dark.', 'The water tears the hole wider.'],
+      end: ['All nine lamps. The children will sing about this.', 'Morning, with {n} lamps still lit. The others are lit again from those.', 'A hard night, and the town is still here. You can ride again, knowing more.'],
+      trust: { q: 'Whom do you trust with the lake?', p: 'You cannot be in two places. What matters most in the person you choose?', name: 'Chakrapalita',
+        of: { truth: ['Somebody who tells the truth', 'Adds 2. Nobody loses a watch on the road'], calm: ['Somebody calm, who keeps their head', 'Adds 3 at the lake'], love: ['Somebody the town loves', 'Adds 2. The townspeople do 1 more'] },
+        real: 'The rock says the king thought for many days and nights about who should look after this land, and found just one man, Parnadatta. Parnadatta tested his own son, Chakrapalita, and gave him the city. It was Chakrapalita who had the lake mended.', src: 'the Junagadh rock inscription, translated by J. F. Fleet (1888), no. 14' },
+      morning: { h: 'The lake is whole again', p: ['It took two months of work. The rock says the new wall was a hundred cubits long, built to last for all time, with geese, herons and swans on the water.'] },
+      truth: { h: 'What is true, and what is ours', yes: ['A rock at Junagadh, in Gujarat, says the lake burst at night after long rain, and that the people stayed awake all night asking what to do.', 'A pillar at Bhitari says Skandagupta once spent a whole night on the bare ground, and that he fought the Hunas.', 'At Eran a temple was built in the first year of a Huna king, Toramana. People who come as raiders can stay as neighbours.'],
+        no: 'Putting both on one night is our story: the pillar does not say where or when he met the Hunas. So are the companies, the numbers and your choice. Nobody knows what any of them looked like.' },
+      sources: ['J. F. Fleet, Corpus Inscriptionum Indicarum III: Inscriptions of the Early Gupta Kings (1888): no. 14 Junagadh rock (Gupta years 136 to 138, about 455 to 458 CE), no. 13 Bhitari pillar, no. 36 Eran boar'] }
+  };
+  /* the people whose models are in the pictures, CC BY 4.0: with their links in art/nagar/CREDITS.md */
+  var CREDITS = [['Asian Elephant', 'Dhruvin743'], ['Elephant', 'Sandeep Kakani'], ['Broken Elephant Statue at Hampi', 'renderman47'], ['Rhino Animation Walk', 'GremorySaiyan'], ['Tiger', 'Nyilonelycompany'], ['Big Fat Bull Rigged Test Frame', 'Nyilonelycompany'], ['Carabao', 'salarchana55'], ['Charkha', 'Aplis'], ['Animated Rigged Horse With Saddle', 'ayanahmadbutt'], ['Small swan', 'darwinmuseum.ru']];
+  W.IND_NAGAR = { needs_review: true, KIND: KIND, AGES: A, TROUBLE: TROUBLE, MAP: MAP, SEAL: SEAL, IDEAS: IDEAS, IRON: IRON, STANDS: STANDS, CREDITS: CREDITS };
 })(window);

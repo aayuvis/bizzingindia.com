@@ -63,10 +63,10 @@
     };
   }
 
-  /* o: { still, img, sfx, seal, cubes, easy, icon } → done(lamps of 9) */
+  /* o: { still, sfx, seal, cubes, easy, out } → done(lamps of 9) */
   function Stand(host, o, done) {
     var q, run = 0, dead = false, timers = [], still = o.still, T = W.IND_NAGAR_TOWN;
-    host.innerHTML = '<div class="ng-st"><div class="ng-stpic"><canvas aria-hidden="true"></canvas><div class="ng-lanes"></div><p class="ng-chg"></p></div><div class="ng-side ng-stside"><p class="ng-lampn"></p><p class="ng-say" aria-live="polite"></p><div class="ng-beasts"></div><div class="ng-row"><button class="ng-b" data-s="call"></button><button class="ng-b" data-s="wake"></button></div><button class="ng-go" data-s="go"></button></div></div>';
+    host.innerHTML = '<div class="ng-st"><div class="ng-stpic"><button class="ng-ib ng-out" data-s="out" aria-label="Leave the stand"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><canvas aria-hidden="true"></canvas><div class="ng-lanes"></div><p class="ng-chg"></p></div><div class="ng-side ng-stside"><p class="ng-lampn"></p><p class="ng-say" aria-live="polite"></p><div class="ng-beasts"></div><div class="ng-row"><button class="ng-b" data-s="call"></button><button class="ng-b" data-s="wake"></button></div><button class="ng-go" data-s="go"></button></div></div>';
     var $ = function (c) { return host.querySelector(c); }, bd = board($('canvas'), T.img, still);
     function wait(ms) { return new Promise(function (r) { timers.push(setTimeout(r, still ? 60 : ms)); }); }
     function free(a) { return q.tired.indexOf(a) < 0; }
@@ -99,13 +99,14 @@
       var b = e.target.closest && e.target.closest('button'); if (!b || b.disabled) return; var a = b.getAttribute('data-a'), l = b.getAttribute('data-l'), s = b.getAttribute('data-s');
       if (a) { if (q.at[a]) { delete q.at[a]; lay(); } q.pick = a; o.sfx('tap'); draw(); }
       else if (l) send(l); else if (s === 'go') { if (q.phase === 'end') done(q.lamps); else if (q.phase === 'plan') charge(); }
+      else if (s === 'out') { if (o.out) o.out(); }
       else if (s === 'call') { q.call = q.called = true; q.tired = []; bd.set({ call: 1 }); N.forEach(function (x) { bd.beast(x, { to: { glow: 1 } }); }); lay(); next(); say('Pashupati is here. For this one charge all four animals stand at full strength.'); o.sfx('unlock'); draw(); }
       else if (s === 'wake') { var x = q.tired.pop(); q.woke = true; q.pick = x; bd.beast(x, { to: { glow: 1 } }); lay(); say(WHO[x][0] + ' wakes.'); o.sfx('medal'); draw(); }
     }
     function send(l) { if (q.phase !== 'plan' || !q.pick || !WAVES[q.i][l]) return; q.at[q.pick] = l; o.sfx('sab-road'); lay(); next(); draw(); }
     host.addEventListener('click', click);
     q = { i: 0, n: o.easy ? 2 : 3, at: {}, tired: [], lamps: 9, call: false, called: false, woke: false, cubes: o.cubes, phase: 'plan', pick: 'elephant' }; N.forEach(function (a) { bd.beast(a, { jump: { x: HOME[a], y: 15.5, a: 1, glow: 0 } }); }); open();
-    return { get q() { return q; }, key: function (e) { var i = '1234'.indexOf(e.key), l = { ArrowLeft: 's', ArrowUp: 'g', ArrowDown: 'g', ArrowRight: 'w' }[e.key]; if (i >= 0 && e.key) { var b = host.querySelector('[data-a="' + N[i] + '"]'); if (b && !b.disabled) b.click(); return true; } if (l) { send(l); return true; } return false; }, destroy: function () { dead = true; timers.forEach(clearTimeout); bd.destroy(); host.removeEventListener('click', click); } };
+    return { get q() { return q; }, out: o.out, key: function (e) { var i = '1234'.indexOf(e.key), l = { ArrowLeft: 's', ArrowUp: 'g', ArrowDown: 'g', ArrowRight: 'w' }[e.key]; if (i >= 0 && e.key) { var b = host.querySelector('[data-a="' + N[i] + '"]'); if (b && !b.disabled) b.click(); return true; } if (l) { send(l); return true; } return false; }, destroy: function () { dead = true; timers.forEach(clearTimeout); bd.destroy(); host.removeEventListener('click', click); } };
   }
   W.IND_NAGAR_STAND = { make: Stand, left: left, WAVES: WAVES, POW: POW };
 })(window);

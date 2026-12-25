@@ -110,10 +110,32 @@ Nothing is random. When the rain stops everybody walks out first, and then the h
 the end of age two, and it is age two's battle in the long game. Its first and last page say that nobody who reads the Puranas has checked it. `needs_review` stays
 true until somebody signs, by name; take `open` away and the doors shut, and the night watch stands there instead. `check-nagar rain` plays the week eight ways; `check-nagar play` holds the door and plays it by touch and by keys.
 
+## Age three: five hundred elephants
+
+Rules `nagar-line.js` (plays in Node), screen `nagar-stand3.js`, words `data-nagar.js` `STANDS[3]`, pictures `art/nagar/n3/`.
+
+**The story.** Seleucus has crossed the Indus. Chandragupta stands in his road with Chanakya beside him, and after three days the two of them sit down
+and agree: land for five hundred elephants. The crossing, the peace, the marriage, the land and the elephants are in Appian and Strabo; what happened in between
+nobody wrote down, so the days, the field and the talk are ours and the last page says so. Megasthenes is only said to have visited (Arrian 5.6), never to have been sent.
+
+**What a child does.** Moves the king, two elephants and a company of archers on a field five wide and five deep, with nine grain stores behind them. **What every
+company will do is drawn before you press Go**, and changes as you move: white, on; gold, home; red, to a store. Three rules, each out of an old book:
+riders will not stay next to an elephant (Arrian); long spears push whatever is in front and give way only at the side; and whoever gives way needs **a road home**, so
+shut somebody in and they run straight through you. Archers hold the first company in front of them still. *Ask Chanakya* shows a move; any day can be begun again.
+
+**How it ends.** Not by winning. After two good days Chanakya says to ask for peace while you are strong, and the king rides out alone. At the table the child works out
+what Seleucus needs (something that stops horses) and what is worth asking for. A wrong answer says why and stays. Nobody is ever hit and nobody falls: every company that comes over goes home.
+
+**How hard it is**, measured: Chanakya's advice keeps nine of nine; a child who only takes care to lose no store this turn keeps about seven; standing still, none.
+
+**Its door.** Shut to children until a historian signs `needs_review`, or the owner opens it (`open`). A tester meets it on the Battles list, at the end of age three and in
+the long game; everybody else meets the night watch there. `check-nagar line` plays the days; `check-nagar play` holds the door, plays it by touch and by keys, and holds
+the page to its word: what it says will happen is what happens. `check-sabhyata march` opens the door for itself and meets it in the long game.
+
 ## The battles, each with a link
 
 Owner, 25 Dec 2026: "give me the link to play battle 1 then 2 then 3". **Battles** on Sabhyata's first page lists every one whose door is open, and each has an
-address of its own: `#/game/sabhyata|battle1`, `battle2`, `battle4` (the number is the age). Played from there a battle never uses up the one at the end of its age.
+address of its own: `#/game/sabhyata|battle1`, `battle2`, `battle3`, `battle4` (the number is the age). Played from there a battle never uses up the one at the end of its age.
 An address whose battle is not built, or whose door is shut, opens the list. `check-nagar play` types each address.
 
 ## The long game's cities are this city
@@ -157,8 +179,9 @@ A save already in its second age that never met the gate meets it first.
 |---|---|
 | 1 | the Grey Army at the gate (`nagar-stand.js`) |
 | 2 | the seven days of rain (`nagar-stand2.js`) |
+| 3 | five hundred elephants (`nagar-stand3.js`) when its door is open; until then the watch |
 | 4 | the night of the lake (`nagar-stand4.js`) |
-| 3, 5 to 13 | the night watch |
+| 5 to 13 | the night watch |
 | small ones | a hungry herd, or a few grey scouts |
 
 **The night watch (both games; rules `nagar-watch.js`, screen `nagar-night.js`).** Fought on the streets of the child's own city, drawn by the city's
@@ -179,6 +202,7 @@ this game → Who made the models* (`CREDITS`). CC BY asks for that; `check-naga
 
 - A historian for the building names and drawings; a character artist for faces.
 - A battle of their own, with a known hero, for ages three and five to thirteen. Until then they have the night watch.
+- A historian for five hundred elephants (age three). Its door is shut to children until one signs, or the owner opens it.
 - A reader of the Puranas for the seven days of rain. It is open to every child by the owner's decision, and says on its first and last page that nobody has checked it.
 - A historian for the night of the lake (below). It is open to every child by the owner's decision, and says on its first and last page that no
   historian has checked it. A signature takes the line away.

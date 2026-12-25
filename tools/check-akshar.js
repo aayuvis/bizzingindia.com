@@ -456,10 +456,13 @@ check('fits', 'every level asked, answered and missed at four sizes: no scroll, 
 
 /* one look at a screen proves one deal. In about one Telugu deal in 100 every tile is wide and no gap is left where the hand used to
    look; the first five here are such deals, found on 25 Dec 2026 and covered then. Every deal is numbered, so a failure can be dealt again. */
-check('hand', 'the hint covers no letter: every script, spelling and signs, deal after deal on the smallest phone', async ({ p }) => {
+check('hand', 'the hint covers no letter: every script, spelling and signs, deal after deal on the smallest phone, and on a desk', async ({ p }) => {
   await p.setViewportSize({ width: 360, height: 640 }); let seen = 0; const bad = [], deals = [178, 223, 231, 366, 450].map(n => ['te', 5, n]);
   ['te', 'kn', 'ta', 'bn', 'gu', 'pa', 'mr', 'ur', 'hi'].forEach((pk, i) => [1, 4, 5, 5, 5, 5].forEach((L, n) => deals.push([pk, L, 1000 + i * 10 + n])));
+  /* and on a wide screen, where a letter is so tall that a guess at its height was 4px out: one Urdu deal in four, 25 Dec 2026 */
+  const small = deals.length; [4, 9, 10, 13].forEach(n => deals.push(['ur', 3, n])); ['hi', 'ta', 'te'].forEach((pk, i) => deals.push([pk, 3, 2000 + i]));
   for (const [pk, L, seed] of deals) {
+    if (deals.indexOf(deals.find(d => d[0] === pk && d[1] === L && d[2] === seed)) === small) await p.setViewportSize({ width: 1280, height: 800 });
     await p.evaluate(([L, pk, v]) => { Math.random = () => { v = (v + 0x6D2B79F5) | 0; let t = Math.imul(v ^ v >>> 15, 1 | v); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; const S = window.BI.S; S.lvlok = {}; S.gset = { akshar: { lang: pk } }; S.lvl = Object.assign(S.lvl || {}, { akshar: L }); window.BI.go('play'); window.BI.go('game', 'akshar'); }, [L, pk, seed]);
     await p.waitForSelector('[data-gmh="start"]'); await p.click('[data-gmh="start"]'); await start(p);
     const r = await p.evaluate(() => { const ak = document.querySelector('.ak'), h = ak.querySelector('.ak-hand'), at = h && /translate\(([-\d.]+)px, ?([-\d.]+)px/.exec(h.style.transform); if (!at) return null; ak.querySelectorAll('.ak-tile').forEach(e => e.getAnimations().forEach(a => a.finish())); const a = ak.getBoundingClientRect(), x = a.left + +at[1], y = a.top + +at[2], z = h.offsetWidth;

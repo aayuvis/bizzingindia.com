@@ -6096,7 +6096,14 @@
     /* a save that is already in its second age and never met the gate meets it first */
     function bigEra() { var m = march(); return G.era === 1 && m.done[0] == null ? 0 : G.era; }
     function standOpen(a) { var d = (NG.STANDS || {})[a]; return !!d && (!d.needs_review || !!d.open || !!(W.IND_STORE && W.IND_STORE.loadDevice && W.IND_STORE.loadDevice('tester', false) === true)); }
-    function kindOfFoe(big) { var e = bigEra(); return !big ? ((march().n + G.era) % 2 ? 'scout' : 'herd') : e === 0 ? 'gate' : e === 1 && standOpen(2) ? 'rain' : e === 3 && standOpen(4) ? 'lake' : 'watch'; }
+    /* the ages with a battle of their own: which stand in data-nagar.js, and what the long game says round it */
+    var OWN = {
+      rain: { a: 2, make: 'IND_NAGAR_STAND2', name: 'The great rain', card: 'n2/storm', after: 'n2/morning', to: 'A storm is coming to {c}', p: 'Seven days of it, the old people say, like the rain in the story of Braj. You will be the one who digs.', no: 'Not today', left: 'You listened to the rain from indoors', kept: ' in, and dry', won: 'these seven days', icon: '⛈️' },
+      river: { a: 3, make: 'IND_NAGAR_STAND3', name: 'An army from the west', card: 'n3/river', after: 'n3/west', to: 'An army is coming to the river', p: 'Seleucus has marched it a very long way. You will stand in its road with the king, and then the two of you will talk.', no: 'Not today', left: 'The king stood at the river without you', kept: ' stores full', won: 'these three days', icon: '🐘' },
+      lake: { a: 4, make: 'IND_NAGAR_STAND4', iron: 1, name: 'Grey Army', card: 'n4/king', after: 'n4/lake', no: 'Not tonight', left: 'The king rode without you', kept: ' lamps kept', won: 'this night' }
+    };
+    function own(f) { return OWN[f.k] || null; }
+    function kindOfFoe(big) { var e = bigEra(); return !big ? ((march().n + G.era) % 2 ? 'scout' : 'herd') : e === 0 ? 'gate' : e === 1 && standOpen(2) ? 'rain' : e === 2 && standOpen(3) ? 'river' : e === 3 && standOpen(4) ? 'lake' : 'watch'; }
     function raise(big, lead) {
       var m = march(), k = kindOfFoe(big), to = marchTo(big ? null : m.where); if (!to) return null;
       m.foe = { id: to.id, k: k, big: big ? 1 : 0, era: big ? bigEra() : G.era, at: G.t + lead, lead: Math.max(1, lead) }; m.where = to.id; return m.foe;
@@ -6104,10 +6111,11 @@
     var OMEN = {
       herd: ['Broken branches at the edge of the forest. A hungry herd is on its way to {c}.', 'Big round footprints in the wheat near {c}.', 'The herd is one night away from {c}.'],
       rain: ['The sky over {c} is the wrong colour.', 'The cows of {c} will not lie down.', 'Tomorrow it will rain on {c}, and it will not stop.'],
+      river: ['Traders say an army has come over the mountains. It is a long way from {c}, for now.', 'The ferrymen of the great river have pulled their boats up on our side.', 'There are tents on the far bank. The king has sent to {c} for elephants.'],
       grey: ['Travellers say the lamps are going out along the road to {c}.', 'Grey shapes were seen from the roofs of {c} at dusk.', 'One more year. The grey is at the fields of {c}.']
     };
     function omen(f) { var L = OMEN[f.k] || OMEN.grey, i = Math.max(0, Math.min(2, L.length - (f.at - G.t))); return L[i].replace('{c}', nameOf(byId[f.id])); }
-    function foeName(f) { return f.k === 'herd' ? 'Elephants' : f.k === 'rain' ? 'The great rain' : f.k === 'scout' ? 'Grey scouts' : 'Grey Army'; }
+    function foeName(f) { return own(f) ? own(f).name : f.k === 'herd' ? 'Elephants' : f.k === 'scout' ? 'Grey scouts' : 'Grey Army'; }
     function foeLeft(f) { var n = Math.max(0, f.at - G.t); return n === 0 ? 'here' : n === 1 ? 'next year' : 'in ' + n + ' years'; }
     /* once a turn */
     function marchTick() {
@@ -6121,29 +6129,29 @@
     /* what the child has done that will matter tonight, and what it does there */
     function readyFor(f) {
       var id = f.id, L = [], guard = sysOn('jobs') && jobsOf(id).rakshak + jobsOf(id).dwarpal + jobsOf(id).dhanurdhar > 0, road = connected(id) && G.routes.length > 0, yards = liveKit(id).filter(function (b) { return b.p === 'kiln'; }).length, gate = f.k === 'gate';
-      if (f.k === 'rain' || f.k === 'lake') return { n: 0, list: [] };
+      if (own(f)) return { n: 0, list: [] };
       if (sysOn('jobs')) L.push([guard, 'Somebody on watch', (gate ? 'wakes one tired animal' : 'one more lantern') + (guard ? '' : '. In the city, press People')]);
       if (sysOn('road')) L.push([road, 'A road to a neighbour', gate ? 'help on every side' : 'one more lantern']);
       if (!gate && f.k !== 'herd') L.push([yards > 0, yards > 1 ? yards + ' yards' : 'A yard', 'stops one soldier who walks past']);
       return { n: 3 + (guard ? 1 : 0) + (road ? 1 : 0), guard: guard, road: road, list: L };
     }
     function readyHTML(f) { var r = readyFor(f); return r.list.length ? '<ul class="sab-ready">' + r.list.map(function (x) { return '<li class="' + (x[0] ? 'ok' : '') + '"><i aria-hidden="true">' + (x[0] ? '✓' : '') + '</i><span><b>' + esc(x[1]) + '</b> ' + esc(x[2]) + '</span></li>'; }).join('') + '</ul>' : ''; }
-    function foeArt(f) { return '<img class="sab-cardart" src="art/nagar/' + (f.k === 'lake' ? 'n4/king' : f.k === 'rain' ? 'n2/storm' : f.k === 'herd' ? 'herd' : 'watch') + '.webp" alt="">'; }
+    function foeArt(f) { return '<img class="sab-cardart" src="art/nagar/' + (own(f) ? own(f).card : f.k === 'herd' ? 'herd' : 'watch') + '.webp" alt="">'; }
     /* the bell on the map and in the city: how far, and what would help */
     function foeCard() {
       var f = foe(); if (!f || fight) return; var n = nameOf(byId[f.id]);
-      showOverlay(foeArt(f) + '<div class="mono">' + esc(foeName(f) + ' · ' + foeLeft(f)) + '</div><h3>' + (f.k === 'herd' ? 'A herd is coming to ' + esc(n) : f.k === 'rain' ? 'A storm is coming to ' + esc(n) : 'The Forgetting is coming to ' + esc(n)) + '</h3><p>' + esc(f.k === 'herd' ? 'They want the grain. Drums and lanterns turn them round, and nobody is hurt.' : f.k === 'rain' ? 'Seven days of it, the old people say, like the rain in the story of Braj. You will be the one who digs.' : f.k === 'gate' ? 'Grey soldiers, with nobody inside the armour. You will meet them at the gate.' : 'Grey soldiers, with nobody inside the armour. You will meet them in your own streets.') + '</p>' + (readyFor(f).list.length ? '<p><b>What will help</b></p>' + readyHTML(f) : '') +
+      showOverlay(foeArt(f) + '<div class="mono">' + esc(foeName(f) + ' · ' + foeLeft(f)) + '</div><h3>' + (f.k === 'herd' ? 'A herd is coming to ' + esc(n) : own(f) && own(f).to ? esc(own(f).to.replace('{c}', n)) : 'The Forgetting is coming to ' + esc(n)) + '</h3><p>' + esc(f.k === 'herd' ? 'They want the grain. Drums and lanterns turn them round, and nobody is hurt.' : own(f) && own(f).p ? own(f).p : f.k === 'gate' ? 'Grey soldiers, with nobody inside the armour. You will meet them at the gate.' : 'Grey soldiers, with nobody inside the armour. You will meet them in your own streets.') + '</p>' + (readyFor(f).list.length ? '<p><b>What will help</b></p>' + readyHTML(f) : '') +
         '<div class="row"><button class="sab-btn go" data-sab-act="foego">' + (city === f.id ? 'Get ready' : 'Go to ' + esc(n)) + '</button><button class="sab-btn" data-sab-act="ovclose">Back</button></div>');
     }
     /* it is here. `adv`: the child was turning the age, and the age waits for this */
     function arrive(adv) {
       var f = foe(); if (fight || overlay || dead) return false;
       if (adv && (!f || !f.big)) f = raise(true, 0); if (!f || !adv && f.at > G.t) return false; if (adv) f.adv = adv === 2 ? 2 : 1;
-      var n = nameOf(byId[f.id]), D0 = f.k === 'lake' ? NG.STANDS[4] : f.k === 'rain' ? NG.STANDS[2] : null; hold = null; blip('turn');
+      var n = nameOf(byId[f.id]), D0 = own(f) ? NG.STANDS[own(f).a] : null; hold = null; blip('turn');
       showOverlay(foeArt(f) + '<div class="mono">' + esc(D0 ? D0.badge : f.k === 'herd' ? 'Tonight at ' + n : NG.WATCH.badge) + '</div><h3>' + esc(D0 ? D0.h : f.k === 'herd' ? 'The herd is at the fields' : f.k === 'gate' ? 'The Grey Army is at the gate of ' + n : f.k === 'scout' ? 'Grey scouts in the streets of ' + n : 'The Forgetting comes to ' + n) + '</h3>' +
         (D0 ? D0.p : f.k === 'herd' ? ['Hungry elephants have smelled the grain of ' + n + '. Put your drummers where they will meet them.'] : f.k === 'gate' ? ['It is the Forgetting, in the shape of an army. There is nobody inside the armour. If it passes the gate, people will forget what this city knew.'] : [(f.adv === 2 ? 'One last night. ' : f.adv ? 'The age cannot turn until this night is over. ' : '') + 'They walk the streets to the middle of the city, and every lamp they pass goes out.', 'Put your lantern bearers on the right corners.']).map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + readyHTML(f) +
         (D0 && D0.needs_review ? '<p class="tiny">' + esc(D0.note + (D0.open ? ' The family who made this app opened it anyway.' : ' Only testers can see this.')) + '</p>' : '') +
-        '<div class="row"><button class="sab-btn go" data-sab-act="fightgo">' + (f.k === 'herd' ? 'Take the drums' : f.k === 'gate' ? 'Stand at the gate' : f.k === 'rain' ? esc(D0.go0) : f.k === 'lake' ? 'Ride with the king' : 'Take the watch') + '</button><button class="sab-btn" data-sab-act="fightno">' + (f.k === 'rain' ? 'Not today' : 'Not tonight') + '</button></div>', 'sab-foecard');
+        '<div class="row"><button class="sab-btn go" data-sab-act="fightgo">' + (f.k === 'herd' ? 'Take the drums' : f.k === 'gate' ? 'Stand at the gate' : D0 ? esc(D0.go0) : 'Take the watch') + '</button><button class="sab-btn" data-sab-act="fightno">' + (D0 ? own(f).no : 'Not tonight') + '</button></div>', 'sab-foecard');
       return true;
     }
     function bigWaits() { return marchOn() && march().done[bigEra()] == null && !!marchTo(); }
@@ -6152,8 +6160,7 @@
       el.className = 'ng sab-fight'; el.setAttribute('data-keep', '1'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', foeName(f) + ' at ' + o.where); var fl = D.getElementById('sab-floats'); if (fl) fl.textContent = ''; D.getElementById('sabwrap').appendChild(el); dropTown();
       var end = function (n, m) { fightOver(n, m); }, nine = function (n) { fightOver(n, 9); }, s;
       if (f.k === 'gate') { o.seal = r.guard; o.cubes = r.road; s = W.IND_NAGAR_STAND.make(el, o, nine); }
-      else if (f.k === 'lake') { o.iron = true; o.D = NG.STANDS[4]; s = W.IND_NAGAR_STAND4.make(el, o, nine); }
-      else if (f.k === 'rain') { o.D = NG.STANDS[2]; s = W.IND_NAGAR_STAND2.make(el, o, nine); }
+      else if (own(f)) { o.iron = !!own(f).iron; o.D = NG.STANDS[own(f).a]; s = W[own(f).make].make(el, o, nine); }
       else { o.st = st; o.n = f.k === 'herd' ? Math.max(2, r.n - 1) : r.n; o.herd = f.k === 'herd'; o.waves = f.k === 'watch' ? 0 : 1; o.seed = G.t; o.paint = { opts: { rules: TOWN_RULES }, show: function (v) { v.show(st, { last: 'winter' }); } }; s = W.IND_NAGAR_NIGHT.make(el, o, function (x) { end(x.lit, x.all); }); }
       fight = { el: el, s: s, f: f };
     }
@@ -6162,11 +6169,11 @@
       var share = left ? 0 : n / all, pay2 = left ? 0 : Math.round(((ERAS[f.era].katha || 750) * (f.big ? .14 : .05) + 5) * share), eaten = f.k === 'herd' && !left ? Math.min(Math.floor(G.res.anna * .3), (all - n) * 2) : f.k === 'herd' ? Math.floor(G.res.anna * .15) : 0, nm = nameOf(byId[f.id]);
       m.foe = null; m.n++; m.last = G.t; if (f.big) m.done[f.era] = share; if (share === 1) { m.held++; G.sites[f.id].held = (G.sites[f.id].held || 0) + 1; }
       G.res.katha += pay2; G.score += Math.round((f.big ? 30 : 12) * share); G.res.anna = Math.max(0, G.res.anna - eaten); saveSoon();
-      var D0 = f.k === 'lake' ? NG.STANDS[4] : f.k === 'rain' ? NG.STANDS[2] : null, go = '<div class="row"><button class="sab-btn go" data-sab-act="' + (f.adv === 1 ? 'fightadv' : 'ovclose') + '">' + (f.adv === 1 ? 'Turn the age' : 'Go on') + '</button></div>';
-      if (left) showOverlay('<h3>' + (f.k === 'herd' ? 'The herd ate and went home' : f.k === 'rain' ? 'You listened to the rain from indoors' : f.k === 'lake' ? 'The king rode without you' : 'The city kept its doors shut') + '</h3><p>' + (f.k === 'herd' ? eaten + ' grain is gone. They will be back one day.' : D0 ? 'The story is there whenever you want it, on the first page of the short game.' : 'Grey went up and down the streets until dawn. In the morning people lit the lamps again, one from another.') + '</p>' + go);
-      else showOverlay((D0 ? '<img class="sab-cardart" src="art/nagar/' + (f.k === 'lake' ? 'n4/lake' : 'n2/morning') + '.webp" alt="">' : '') + '<div class="sab-kept"><b>' + n + '</b> of ' + all + (f.k === 'herd' ? ' plots safe' : f.k === 'rain' ? ' in, and dry' : ' lamps kept') + '</div><h3>' + esc(D0 ? D0.morning.h : share === 1 ? nm + ' held. All of it.' : share > .5 ? nm + ' stands' : nm + ' is still here') + '</h3>' +
+      var D0 = own(f) ? NG.STANDS[own(f).a] : null, go = '<div class="row"><button class="sab-btn go" data-sab-act="' + (f.adv === 1 ? 'fightadv' : 'ovclose') + '">' + (f.adv === 1 ? 'Turn the age' : 'Go on') + '</button></div>';
+      if (left) showOverlay('<h3>' + (f.k === 'herd' ? 'The herd ate and went home' : D0 ? own(f).left : 'The city kept its doors shut') + '</h3><p>' + (f.k === 'herd' ? eaten + ' grain is gone. They will be back one day.' : D0 ? 'The story is there whenever you want it, on the first page of the short game.' : 'Grey went up and down the streets until dawn. In the morning people lit the lamps again, one from another.') + '</p>' + go);
+      else showOverlay((D0 ? '<img class="sab-cardart" src="art/nagar/' + own(f).after + '.webp" alt="">' : '') + '<div class="sab-kept"><b>' + n + '</b> of ' + all + (f.k === 'herd' ? ' plots safe' : D0 ? own(f).kept : ' lamps kept') + '</div><h3>' + esc(D0 ? D0.morning.h : share === 1 ? nm + ' held. All of it.' : share > .5 ? nm + ' stands' : nm + ' is still here') + '</h3>' +
         (D0 ? D0.morning.p : [f.k === 'herd' ? (eaten ? 'They ate ' + eaten + ' grain. ' : '') + 'The herd is back in the forest, and nobody is hurt.' : share === 1 ? 'Not one lamp went out. They will tell this story for years.' : 'The lamps that went out are lit again, one from another. That is how a city remembers.']).map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') +
-        (pay2 ? '<p class="sab-won">+' + pay2 + ' ' + ICON.katha + (f.k === 'rain' ? ' for the story of these seven days</p>' : ' for the story of this night</p>') : '') + (D0 ? '<ul class="sab-ready">' + D0.truth.yes.map(function (x) { return '<li class="ok"><i aria-hidden="true">✓</i><span>' + esc(x) + '</span></li>'; }).join('') + '</ul><p><b>Ours:</b> ' + esc(D0.truth.no) + '</p><p class="tiny">Source: ' + esc(D0.sources.join('; ')) + '. ' + (D0.needs_review ? esc(D0.note + (D0.open ? ' The family who made this app opened it anyway.' : '')) : '') + '</p>' : f.k === 'herd' ? '' : '<p class="tiny">' + esc(NG.WATCH.truth) + '</p>') + go, 'sab-foedone');
+        (pay2 ? '<p class="sab-won">+' + pay2 + ' ' + ICON.katha + ' for the story of ' + (D0 ? own(f).won : 'this night') + '</p>' : '') + (D0 ? '<ul class="sab-ready">' + D0.truth.yes.map(function (x) { return '<li class="ok"><i aria-hidden="true">✓</i><span>' + esc(x) + '</span></li>'; }).join('') + '</ul><p><b>Ours:</b> ' + esc(D0.truth.no) + '</p><p class="tiny">Source: ' + esc(D0.sources.join('; ')) + '. ' + (D0.needs_review ? esc(D0.note + (D0.open ? ' The family who made this app opened it anyway.' : '')) : '') + '</p>' : f.k === 'herd' ? '' : '<p class="tiny">' + esc(NG.WATCH.truth) + '</p>') + go, 'sab-foedone');
       if (share > .5) { fxAt(byId[f.id].x, byId[f.id].y, 'utsav'); blip('utsav'); } paintAll(); if (city) paintCity();
     }
     /* from whichever side is emptiest, so they never stand on a neighbour; and a map that is fitted is fitted round them too */
@@ -6181,7 +6188,7 @@
       var s = byId[f.id], k = pxUnit(), herd = f.k === 'herd', P = 'art/nagar/w/', z0 = foeSpot(f), x = z0[1], y = z0[2], flip = z0[3] < 0 ? 1 : -1;
       var L = herd ? [['ele0_f', -34, 0, 68, 51], ['ele1_f', 20, 16, 56, 42]] : [['spear_f', -56, -6, 44, 61], ['spear_f', 20, -10, 44, 61], ['banner_f', -8, -10, 62, 89], ['shield_f', -26, 10, 47, 63]];
       patch(g, '<path d="M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'L' + s.x + ' ' + s.y + '" class="sab-foeway" style="stroke-width:' + (3 * k).toFixed(2) + ';stroke-dasharray:' + (3 * k).toFixed(2) + ' ' + (8 * k).toFixed(2) + '"/>' +
-        '<g class="sab-exwalk" data-key="foe" style="transition:transform .9s ease;transform:translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)"><g class="k" transform="scale(' + k.toFixed(3) + ')" data-sab-act="foe" role="button" aria-label="' + esc(foeName(f) + ', ' + foeLeft(f)) + '"><ellipse cy="4" rx="96" ry="44" class="sab-foemist"/>' + (f.k === 'rain' ? '<text class="sab-foet" y="2" text-anchor="middle" style="font-size:34px">⛈️</text>' : '<g' + (herd ? '' : ' class="sab-foeis"') + ' transform="scale(' + flip + ',1)">' + L.map(function (z) { return '<image href="' + P + z[0] + '.webp" x="' + z[1] + '" y="' + (z[2] - z[4] + 12) + '" width="' + z[3] + '" height="' + z[4] + '"/>'; }).join('') + '</g>') +
+        '<g class="sab-exwalk" data-key="foe" style="transition:transform .9s ease;transform:translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)"><g class="k" transform="scale(' + k.toFixed(3) + ')" data-sab-act="foe" role="button" aria-label="' + esc(foeName(f) + ', ' + foeLeft(f)) + '"><ellipse cy="4" rx="96" ry="44" class="sab-foemist"/>' + (own(f) && own(f).icon ? '<text class="sab-foet" y="2" text-anchor="middle" style="font-size:34px">' + own(f).icon + '</text>' : '<g' + (herd ? '' : ' class="sab-foeis"') + ' transform="scale(' + flip + ',1)">' + L.map(function (z) { return '<image href="' + P + z[0] + '.webp" x="' + z[1] + '" y="' + (z[2] - z[4] + 12) + '" width="' + z[3] + '" height="' + z[4] + '"/>'; }).join('') + '</g>') +
         '<g transform="translate(0,48)"><rect x="-52" y="-13" width="104" height="26" rx="13" class="sab-foepill"/><text class="sab-foet" y="5" text-anchor="middle">' + esc(foeLeft(f)) + '</text></g></g></g>');
     }
 

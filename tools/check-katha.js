@@ -28,6 +28,7 @@
      levels     every level plays to done() with a perfect bot, one answer() per item
      fits       five screens, every level, asked, answered and the box open: nothing cut, nothing over
                 anything else, targets ≥ 44px, words ≥ 13px, no scrolling
+     captions   five screens: the words under every picture of every tale are whole, whichever a round deals
      gate       review: true, opened by the owner (9 Oct 2026): every child plays, the page says so;
                 take `open` away and the reviewer's wait returns
      shots      desktop and phone, day and night (KC_SHOTS)
@@ -440,6 +441,29 @@ check('levels', 'every level plays to done() with a perfect bot, one answer() pe
   }
 });
 
+/* a round deals six tales of thirty-eight, so `fits` sees a long caption only now and then (part 5 of CI went red one
+   run in three on it). This one deals until it has seen nearly every picture there is with words under it */
+check('captions', 'five screens: the words under every picture of every tale are whole, whichever a round deals', async ({ p }) => {
+  let bad = [], all = 0; await mount(p, { level: 1 });
+  for (const [w, h] of [[844, 390], [360, 640], [390, 844], [820, 1180], [1280, 800]]) {
+    await p.setViewportSize({ width: w, height: h });
+    const r = await p.evaluate(async () => {
+      const e = window.IND_GAMES.find(x => x.id === 'katha').engine, T = e.tales(), want = 2 * T.reduce((n, t) => n + e.board(t).length, 0), seen = {}, cut = [], frame = () => new Promise(r => requestAnimationFrame(r)), t0 = Date.now(); let n = 0;
+      for (let rep = 0; n < want * .95 && Date.now() - t0 < 40000; rep++) for (const t of T) {
+        const L = rep % 2 ? 3 : 1; if (e.board(t).every(b => seen[L + b.uid])) continue;
+        try { window.__td(); } catch (x) {} const old = document.getElementById('gamehost'), g = old.cloneNode(false); old.replaceWith(g);
+        window.__td = e(g, { level: L, band: '8-10', scope: [t.id], calm: true, answer() {} }, () => {}); for (let i = 0; i < 99 && g.__kcState.phase !== 'ask'; i++) await new Promise(r => setTimeout(r, 10)); await frame();
+        g.querySelectorAll('.kc-panel:not(.gone):not(.wee)').forEach(x => {
+          const R = q => q.getBoundingClientRect(), c = x.querySelector('.kc-cap'), a = R(x), k = R(c), y = x.querySelector('.kc-say'), z = y && getComputedStyle(y).display !== 'none' && R(y), pic = R(x.querySelector('.kc-pic')), id = x.__p.uid; if (!k.width || seen[L + id]) return; seen[L + id] = 1; n++;   /* a card is another shape at another level */
+          if (k.bottom > a.bottom + 1 || k.top < a.top || k.right > a.right + 1 || c.scrollWidth > c.clientWidth + 2) cut.push('words cut: ' + id + ' ' + Math.round(a.width) + '×' + Math.round(a.height));
+          if (z && z.bottom > a.bottom + 1) cut.push('the ear is cut: ' + id); if (pic.width < 56) cut.push('no picture left: ' + id + ' ' + Math.round(pic.width)); });
+      }
+      return { n, want, cut };
+    });
+    all += r.n; if (r.n < r.want * .9) bad.push(`${w}×${h}: only ${r.n} of ${r.want} captions were seen`); bad = bad.concat(r.cut.map(x => `${w}×${h}: ${x}`));
+  }
+  console.log(`         ${all} captions measured`); if (bad.length) throw new Error(bad.length + ' faults: ' + bad.slice(0, 6).join(' · '));
+});
 check('fits', 'five screens (a phone on its side among them), every level: nothing cut, nothing over anything else, targets ≥ 44px, words ≥ 13px', async ({ p }) => {
   const look = tag => p.evaluate(tag => {
     const out = [], R = e => e.getBoundingClientRect(), shown = e => { const s = getComputedStyle(e); return s.display !== 'none' && s.visibility !== 'hidden' && s.opacity > .2; };

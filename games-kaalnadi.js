@@ -439,11 +439,13 @@
       }
       /* the zones are filled in turn, so three moments never all go the same way */
       function side(marks) {
-        var want = shuffle(marks.length === 2 ? [0, 1, 2] : [0, 1, Math.random() < .5 ? 0 : 1]), skipped = 0;
+        var want = shuffle(marks.length === 2 ? [0, 1, 2] : [0, 1, Math.random() < .5 ? 0 : 1]);
+        function zoneOf(c) { return marks.filter(function (m) { return before(m, c); }).length; }
         return function (f) {
           if (!fits(f, marks)) return null;
-          var z = marks.filter(function (m) { return before(m, f); }).length, at = want.indexOf(z);
-          if (at < 0 && skipped++ < 40) { d.push(f); used[f.id] = 0; return null; }
+          var z = zoneOf(f), at = want.indexOf(z);
+          /* not the side that is wanted: this one waits at the front of the deck, and one that is on that side is looked for by name */
+          if (at < 0) { var ok = function (c) { return c !== f && !used[c.id] && fits(c, marks) && want.indexOf(zoneOf(c)) >= 0; }, g = d.filter(ok)[0] || shuffle(POOL).filter(ok)[0]; if (g) { used[f.id] = 0; d.unshift(f); f = g; used[f.id] = 1; z = zoneOf(f); at = want.indexOf(z); } }
           if (at >= 0) want.splice(at, 1);
           return { kind: 'side', focus: f, key: f, marks: marks, zone: z, order: inTime(marks.concat([f])), id: 'kn4:' + f.id + '@' + marks.map(function (m) { return m.id; }).join('|') };
         };

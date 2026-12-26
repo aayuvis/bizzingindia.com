@@ -34,6 +34,13 @@ const play = s => { while (!R.over(s)) { for (let i = 0, t; i < 5 && (t = R.tip(
 function rules() {
   const e = []; let s = R.start({});
   if (/Math\.random|Date\b/.test(fs.readFileSync(path.join(APP, 'nagar-rules.js'), 'utf8'))) e.push('the rules use chance or the clock');
+  /* the first year, by Mithu's word alone, whatever the first road gave or took: nobody leaves, and no season is sat out */
+  for (const easy of [0, 1]) for (const when of [1, 2]) for (const G of [-2, 0, 3]) for (const B of [-3, 0, 3]) for (const W of [-2, 0, 2]) {
+    let y = R.start({ age: 1, easy }); const at = `year one${easy ? ', the gentle way' : ''}, a road before season ${when + 1} that brings ${G} grain, ${B} bricks, ${W} water: `;
+    for (let t = 0; t < 3; t++) { if (t === when) { y.G = Math.max(0, y.G + G); y.B = Math.max(0, y.B + B); y.W = Math.max(0, y.W + W); }
+      let did = 0; for (let i = 0; i < 6 && y.hands > 0; i++) { const m = R.tip(y); if (m) { y = { ...y, b: y.b.slice() }; R.put(y, m.p, m.at); did++; } else if (y.B < 2 && R.canFetch(y)) { y = R.fetch({ ...y }); did++; } else break; }
+      if (!did) e.push(at + `Mithu has nothing for a child to do in season ${t + 1}`); y = R.step(y).s; if (y.gone) e.push(at + `following Mithu, ${y.gone} leave in season ${t + 1}`); }
+  }
   for (let a = 1; a <= 13; a++) {
     if (a > 1) s = R.start({ age: a, b: s.b, F: s.F });
     const one = play(s), two = play(s); if (JSON.stringify(one) !== JSON.stringify(two)) e.push(`age ${a}: the same choices gave two different cities`);

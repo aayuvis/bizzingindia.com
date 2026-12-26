@@ -334,6 +334,8 @@ Owner, 25 and 26 Dec 2026: "I don't understand what is happening". The same rule
   name that is on the button (a phone's shelf uses short names) and what the thing is for. At year two it says "now you choose", and the
   finger goes. If nothing is pressed for 20 seconds after that, Mithu points once and does nothing for them. `coach()`, `lead()`, `rest()`
   in `nagar.js`; the finger on a plot is drawn by `nagar-town.js` (`hint(c, 1)`).
+- **Mithu opens with the reservoir and the kiln**, so the first rains fill something a child has just built. Followed to the letter, year
+  one loses no family and sits out no season, whatever the first road gave or took (`check-nagar rules`, 108 first roads).
 - **In the long game, what Mithu asks for leaves him on the screen.** Sending the explorer used to open the city's panel over him, the
   goals and the year's button. A panel he opened is put away, and leaving a city goes back to the whole map.
 - **An explorer is out three years at most**, and Mithu says how many are left.

@@ -336,6 +336,14 @@ Owner, 25 and 26 Dec 2026: "I don't understand what is happening". The same rule
   in `nagar.js`; the finger on a plot is drawn by `nagar-town.js` (`hint(c, 1)`).
 - **Mithu opens with the reservoir and the kiln**, so the first rains fill something a child has just built. Followed to the letter, year
   one loses no family and sits out no season, whatever the first road gave or took (`check-nagar rules`, 108 first roads).
+- **After the finger, a look ahead.** When a season turns and families would have to leave before the age is over, the page says how
+  many, when, and whether from thirst or hunger ("Build nothing more, and 2 families would leave next summer, thirsty"), and a building
+  says so when it changes that ("But now…", "That helps. Now…", "Now nobody would have to leave"). It is the rules played on with
+  nothing more built (`rest()` in `nagar-rules.js`), never a guess. Two or three seasons off, one building can usually still stop it; one
+  season off, hardly ever, so then it says "As it stands" and promises nothing.
+- **A goal is earned.** A child who followed Mithu for a year and then built nothing for two used to light as many lamps as one who
+  built. The first age asks for 12 families (8 came by themselves), later ages for families *in the new homes*, and the dry year counts
+  every season of it, not only the summer. Doing nothing lights one lamp at most, in any age (`check-nagar rules`; `play`, `ahead: `).
 - **In the long game, what Mithu asks for leaves him on the screen.** Sending the explorer used to open the city's panel over him, the
   goals and the year's button. A panel he opened is put away, and leaving a city goes back to the whole map.
 - **An explorer is out three years at most**, and Mithu says how many are left.

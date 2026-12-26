@@ -63,6 +63,22 @@
     } catch (e) { dead = true; }
     return true;
   }
+  /* a hand on a drum: L is the deep skin, H a pair of small cymbals, S a foot on the road. `a` is how loud. Made here, like the rest, and
+     through the same bus and the same mute. The music steps back while somebody is playing */
+  var hiss = null;
+  function drum(kind, a) {
+    if (W.IND_SFX_MUTED && W.IND_SFX_MUTED()) return false;
+    api.played.push('drum-' + kind); if (api.played.length > 50) api.played.shift(); if (!armed || dead || !W.IND_AUDIO) return true;
+    try {
+      var AC = W.IND_AUDIO.ctx(), out = W.IND_AUDIO.fxOut(), t0, i, d; if (!AC || !out) return true; t0 = AC.currentTime; a = a == null ? 1 : a;
+      if (!hiss) { hiss = AC.createBuffer(1, AC.sampleRate / 2, AC.sampleRate); d = hiss.getChannelData(0); for (i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      var tone = function (f0, f1, len, v, type) { var o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f1, t0 + len * .6); g.gain.setValueAtTime(v * a, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + len); o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + len + .02); };
+      var noise = function (type, f, len, v) { var n = AC.createBufferSource(), b = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = hiss; b.type = type; b.frequency.value = f; g.gain.setValueAtTime(v * a, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + len); n.connect(b); b.connect(g); g.connect(out); n.start(t0); n.stop(t0 + len + .02); };
+      if (kind === 'L') { tone(168, 66, .34, .5); tone(330, 140, .09, .12, 'triangle'); noise('lowpass', 900, .05, .16); } else if (kind === 'H') { tone(2637, 2600, .42, .055); tone(3951, 3920, .30, .04); tone(5480, 5450, .16, .022); noise('highpass', 6500, .10, .10); } else noise('lowpass', 420, .07, .16);
+      W.IND_AUDIO.duck(true, 1400);
+    } catch (e) { dead = true; }
+    return true;
+  }
   /* rain, for a picture that has rain in it: soft noise, made here, as loud as asked (0 to 1; 0 stops it). It goes
      through the same bus as everything else, so the one mute and the one volume reach it. Calm mode never asks */
   var wet = null, soft = 0;
@@ -80,6 +96,6 @@
     } catch (e) { wet = null; }
     function level() { if (wet) wet.g.gain.setTargetAtTime(W.IND_SFX_MUTED && W.IND_SFX_MUTED() ? 0.0001 : 0.045 * soft + 0.0001, W.IND_AUDIO.ctx().currentTime, 0.6); }
   }
-  var api = { play: play, rain: rain, KINDS: Object.keys(SET), played: [] };
+  var api = { play: play, rain: rain, drum: drum, KINDS: Object.keys(SET), played: [] };
   W.IND_SFX = api;
 })(window);

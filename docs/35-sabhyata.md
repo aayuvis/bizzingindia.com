@@ -56,6 +56,7 @@ through all of it on the same street.
 | `nagar-stand.js` | its screen, pictures `art/nagar/n1/` |
 | `nagar-stand4.js` | the night of the lake, age four. Its rules run in Node |
 | `nagar-herd.js`, `nagar-stand5.js` | the herd in the rice, age five: the rules (run in Node), and the screen. The one that is live |
+| `nagar-walk.js`, `nagar-stand11.js` | the walk to the sea, age eleven: the rules (run in Node), and the screen |
 | `nagar-wheat.js`, `nagar-stand12.js` | the wheat that stands, age twelve: the rules (run in Node), and the screen |
 | `nagar-land.js`, `nagar-stand13.js` | down to the Moon, age thirteen: the rules (run in Node), and the screen. The second battle that is live |
 | `nagar-roll.js`, `nagar-stand7.js` | the king's lake, age seven: the rules (run in Node), and the screen. The five days were found by `tools/find-roll.js` |
@@ -219,6 +220,25 @@ the lines without thinking of the bell keeps about four and a half; lamps anywhe
 long game. `check-nagar lights` plays every night; `check-nagar play` holds the door and plays it by touch and by keys (`--only play --play lights` runs that one alone).
 All of this is the same for Khusrau's song (`song`) and Ahilyabai's wells (`wells`).
 
+## Age eleven: the walk to the sea
+
+Rules `nagar-walk.js` (runs in Node), screen `nagar-stand11.js`, words `STANDS[11]`, sounds `drum()` in `sfx.js` (made in code, no recording), pictures `art/nagar/n11/` (the people and the five stretches of road are drawn; the skies are public-domain
+photographs from Poly Haven). A stretch of road is 18 metres long and joins itself.
+
+**The story.** The sea leaves salt on the beach for nothing, and the law of the time says that nobody may gather it. In 1930 Gandhi and 78 others walk about 385 km to the sea to pick some up, in 24 days. In every village they are met with drums
+and cymbals, and thousands join. The child has the drum. **Nobody pushes, nobody hits back, and there is nobody to fight in it:** no police and no soldier is drawn, and what happened to the people who did the same later (more than 60,000 in prison,
+hundreds beaten at Dharasana) is said once, in words, on the last page. The drummer, the five parts, the beats and the lamps are ours. No line of any song is written down and no tune is played from memory.
+
+**What a child does.** Keep in step. The road plays eight steps, and on the gold cloth the child plays the same eight with two hands, drum and cymbals. **Every village that joins adds one beat to what was there**, so a round is always the last one
+and a little more. In the first two parts every beat lies on the road; in the third only its place does; in the last two nothing does, and it has to be remembered. In the middle of the fifth the song changes and gets quicker, and nobody stops.
+
+**Fair to a slow telephone.** A hand that is always late is measured from its own hits and allowed for, up to 140 ms. One slip in a round is forgiven, playing along while the road plays costs nothing, and *Walk slower* is always there. It needs no sound:
+everything that is heard is also seen.
+
+**How hard it is.** Every beat in its place keeps 9 of 9 lamps; a steady hand with a good memory 8.4, with a middling one 7.0; a shaky and forgetful one 4, or 6.3 with every beat shown; a telephone 160 ms late 8.0. Hammering keeps none.
+
+**Who signs it.** A historian of the freedom movement (docs/05, rule 6: colonial rule). Until then the door is shut to children.
+
 ## Age twelve: the wheat that stands
 
 Rules `nagar-wheat.js` (runs in Node), screen `nagar-stand12.js`, words `STANDS[12]`, pictures `art/nagar/n12/` (the plants are one drawing in five pieces; the skies behind them are public-domain photographs from Poly Haven).
@@ -288,7 +308,7 @@ time, keeps one; wells anywhere, none.
 ## The battles, each with a link
 
 Owner, 25 Dec 2026: "give me the link to play battle 1 then 2 then 3". **Battles** on Sabhyata's first page lists every one whose door is open, and each has an
-address of its own: `#/game/sabhyata|battle1`, `battle2`, `battle3`, `battle4` to `battle9`, `battle12` and `battle13` (the number is the age). Played from there a battle never uses up the one at the end of its age.
+address of its own: `#/game/sabhyata|battle1`, `battle2`, `battle3`, `battle4` to `battle9`, and `battle11` to `battle13` (the number is the age). Played from there a battle never uses up the one at the end of its age.
 An address whose battle is not built, or whose door is shut, opens the list. `check-nagar play` types each address.
 
 ## The long game's cities are this city
@@ -336,8 +356,9 @@ A save already in its second age that never met the gate meets it first.
 | 4 | the night of the lake (`nagar-stand4.js`) |
 | 5 to 9 | the herd in the rice, Khusrau's song, the king's lake, Shivaji's lights, Ahilyabai's wells, each when its door is open; until then the watch |
 | 13 | down to the Moon, when its door is open; until then the watch |
+| 11 | the walk to the sea, when its door is open; until then the watch |
 | 12 | the wheat that stands, when its door is open; until then the watch |
-| 10 and 11 | the night watch |
+| 10 | the night watch |
 | small ones | a hungry herd, or a few grey scouts |
 
 **The night watch (both games; rules `nagar-watch.js`, screen `nagar-night.js`).** Fought on the streets of the child's own city, drawn by the city's
@@ -349,7 +370,7 @@ again. Mithu helps once. A herd is the same page with drums, and nobody is hurt.
 What is kept pays stories (up to about a seventh of what the age asks); what is lost is relit, and a herd eats some grain. Nothing is ever lost for good.
 `check-nagar watch` plays eighteen cities; `check-nagar play` and `check-sabhyata march, march-fight` play it by touch and by keys.
 
-## The next nine battles (a design; 5 to 9, 12 and 13 are built)
+## The next nine battles (a design; all but 10 are built)
 
 Owner, 25 Dec 2026: "Think of other battles like this but make them more diverse in gameplay." So ages 5 to 13 do not get the three roads again.
 **No two battles ask for the same kind of thinking.** What they share is what worked in the stand at the gate: one rule a child can say in a sentence;
@@ -363,14 +384,14 @@ the field shows what will happen before it does; five rounds, one new thing each
 | 8 | Shivaji's lights, Sindhudurg | **lure** | every ship sails to the nearest light: grey ones on to the rocks, friends home | the friends come in among them |
 | 9 | Ahilyabai's wells | **connect** | a traveller can walk three squares without water | four parties on the road, and only four wells |
 | 10 | Lakshmibai rides out, Jhansi | **slip past** | a lantern sees straight ahead; you move, then they do | somebody small to bring with you |
-| 11 | The walk to Dandi | **keep in step** (rhythm) | every village that joins makes the line longer and the step harder | the song changes, and nobody stops |
+| 11 | The walk to Dandi | **keep in step** (rhythm and memory; built) | every village that joins makes the line longer and the step harder | the song changes, and nobody stops |
 | 12 | Swaminathan's wheat | **find out** (built) | cross two plants, look at the new one before it is grown, work out which belong together | rust, drought, wind and deer in one season |
 | 13 | The landing | **land it** (live) | every push costs fuel; after a crash you change one thing | the engine that gave out last time |
 
 With the four that exist (put in their road · turn the water · read their next move · be in two places) that is thirteen battles and thirteen ways to think.
 
 **Tried as bare rules** (25 Dec 2026, no pictures): the lights, 1,296 ways to light the posts and on a good map one is right, while chance brings home
-under 2 ships of 6. The song and the wells were tried the same way and are built (above). The herd was tried with riders of six kinds and is built too, and so are the boulders. The wheat was tried by counting every way to cross, and is built. The other two have not been tried.
+under 2 ships of 6. The song and the wells were tried the same way and are built (above). The herd was tried with riders of six kinds and is built too, and so are the boulders. The wheat was tried by counting every way to cross, and is built. The walk was tried with nine kinds of hand and memory, and is built. The tenth has not been tried.
 
 **What binds them.** All are Katha, our own story round a real person; none may say the person did this. No enemy is a people: in 6 and 8 it is the mist and
 grey ships with nobody aboard. The walk to Dandi (11) never lets anybody strike back. **Lakshmibai (10) waits for a historian before a child sees it.**
@@ -378,7 +399,7 @@ Before writing words, find a source for each of these or leave it out: that Sind
 in Delhi in 1303 (a scholar says his own books leave the siege out); elephants moving stone for the Hampi tank (reported of another dam).
 The engine count and causes of the 2019 crash differ between reports, so battle 13 uses only the changes ISRO's chairman named.
 
-**Order.** 8, 6 and 9 first, because their rules were tried (done, 25 Dec 2026); then 5, 7, 13 and 12 (done); then 11; 10 when a historian has read it.
+**Order.** 8, 6 and 9 first, because their rules were tried (done, 25 Dec 2026); then 5, 7, 13, 12 and 11 (done, 26 Dec 2026); 10 when a historian has read it.
 
 ## Pictures and models
 
@@ -388,7 +409,7 @@ this game → Who made the models* (`CREDITS`). CC BY asks for that; `check-naga
 ## Open
 
 - A historian for the building names and drawings; a character artist for faces.
-- A battle of their own, with a known hero, for ages ten and eleven (*The next nine battles*). Until then they have the night watch.
+- A battle of its own, with a known hero, for age ten (*The next nine battles*). Until then it has the night watch.
 - A historian for the herd in the rice (age five), Khusrau's song (six), the king's lake (seven, and the passage in Paes named there), Shivaji's lights (eight) and Ahilyabai's wells (nine). Their doors are shut to children until one signs, or the owner opens them.
 - A historian for five hundred elephants (age three). Its door is shut to children until one signs, or the owner opens it.
 - A reader of the Puranas for the seven days of rain. It is open to every child by the owner's decision, and says on its first and last page that nobody has checked it.

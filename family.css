@@ -220,8 +220,9 @@ html[data-hidden] *, html[data-hidden] *::before, html[data-hidden] *::after { a
 /* the map (D8, J6): remembered places painted in, the child's own face on the next place */
 .mapsvg .terrg.lit .terr { opacity: .66; }
 .mapwrap { position: relative; }
-.mapyou { position: absolute; transform: translate(-50%, -100%); pointer-events: none; z-index: 2;
-  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50% 50% 50% 4px; rotate: -45deg;
+/* moved first and turned second, in one line: as two properties the turn came first, and the pin stood 25 px to the left of its place */
+.mapyou { position: absolute; transform: translate(-22px, -52px) rotate(-45deg); pointer-events: none; z-index: 2;
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50% 50% 50% 4px;
   background: var(--card); border: 3px solid var(--accent); box-shadow: 0 4px 10px rgba(20, 12, 40, .3); }
 .mapyou > span { rotate: 45deg; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; }
 .mapyou img, .mapyou svg { width: 34px; height: 34px; }

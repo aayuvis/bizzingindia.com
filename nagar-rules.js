@@ -78,7 +78,7 @@
 
   function start(o) {
     o = o || {};
-    if (!o.age || o.age === 1) return { age: 1, t: 0, W: 2, G: 6 + (o.easy ? 4 : 0), B: 12 + (o.easy ? 4 : 0), K: 0, S: 0, F: 2, hands: 3, left: 0, dry: 0, held: null, easy: !!o.easy,
+    if (!o.age || o.age === 1) return { age: 1, t: 0, W: 2, G: 6 + (o.easy ? 4 : 0), B: 12 + (o.easy ? 4 : 0), K: 0, S: 0, F: 2, hands: 3, left: 0, dry: 0, held: null, easy: !!o.easy, fam: 12,
       b: [{ p: 'home', at: [2, 1], f: 1 }, { p: 'field', at: [3, 0], f: 1 }] };
     /* the plan comes along: everything but the great work, which stays where it was raised */
     var b = (o.b || []).filter(function (x) { return x.p !== 'gate'; }).map(function (x) { return { p: x.p, at: x.at.slice(), f: x.f || 1, keep: x.keep || 0 }; });
@@ -189,7 +189,7 @@
     var eat = Math.ceil(s.F / 2); if (s.G < eat) gone += eat - s.G; s.G = Math.max(0, s.G - eat);
     s.spoil = Math.max(0, s.G - gcap(s)); s.G = Math.min(s.G, gcap(s));
     s.thirst = k === 'summer' && gone > 0 && s.W === 0; gone += s.tLost || 0; s.tLost = 0;
-    gone = Math.min(gone, s.F - 1); s.F -= gone; s.left += gone; s.gone = gone; if (s.age === 1 && k === 'summer' && y === 3) s.dry = gone;
+    gone = Math.min(gone, s.F - 1); s.F -= gone; s.left += gone; s.gone = gone; if (s.age === 1 && y === 3) s.dry += gone;
     s.came = 0;
     if (!gone && s.G > 0) { s.came = Math.max(0, Math.min(room(s) - s.F, 1 + (of(s, 'tree').some(isOn) ? 1 : 0) + (has(s, 'joy') ? 1 : 0))); s.F += s.came; }
     /* the neighbours copy whatever has been learned */
@@ -198,11 +198,14 @@
     s.t++; s.hands = 3; return { s: s, ev: ev, k: k, y: y, dry: dry };
   }
 
-  /* families to reach: every home that came along, full, in its new form */
+  /* the town as it will be at the end of the age if nothing more is built, and the first loss on the way there */
+  function rest(s) { var first = null, n = 0, sum = 0; while (!over(s)) { var r = step(s), g = r.s.gone - (r.s.trial && !r.s.trial.held && AGE[s.age].t.lose.F ? AGE[s.age].t.lose.F : 0); if (!first && g > 0) first = { n: r.s.gone, k: r.k, in: n, dry: r.dry, y: r.y, thirst: r.s.thirst }; sum += g; s = r.s; n++; } return { F: s.F, lamps: lamps(s), loss: first, gone: sum }; }
+  /* families to reach. In the first age, more than would come if a child built nothing after the year Mithu shows; later, the homes that came along, full, and in their
+     new form (a town that arrives with its homes fills them by itself) */
   function fam(s) { return Math.max(4, (s.fam || AGE[s.age].fam) - (s.easy ? 2 : 0)); }
   /* the lamps of an age. The first age's fourth is won at the gate, at night (nagar-stand.js) */
   function lamps(s) {
-    var g = of(s, 'gate').length > 0, f = s.F >= fam(s);
+    var g = of(s, 'gate').length > 0, f = s.F >= fam(s) && learned(s, 'home');
     return s.age === 1 ? [g, f, over(s) && s.dry === 0] : [s.b.length > 0 && !old(s).length, f, g, s.held === true];
   }
 
@@ -227,6 +230,6 @@
     return best;
   }
   var api = { P: P, KINDS: KINDS, NEXT: NEXT, AGE: AGE, WATER: WATER, start: start, can: can, put: put, canClear: canClear, canFetch: canFetch, fetch: fetch, HAND: HAND, clear: clear, worth: worth, step: step, lamps: lamps, tip: tip, value: value,
-    of: of, at: at, near: near, room: room, rooms: rooms, wcap: wcap, gcap: gcap, working: working, kind: kind, year: year, dryYear: dryYear, over: over, len: len, now: now, old: old, learned: learned, change: change, IDEAS: IDEAS, ready: ready, fam: fam, able: able, give: give, high: high, bank: bank, water: water };
+    of: of, at: at, near: near, room: room, rooms: rooms, wcap: wcap, gcap: gcap, working: working, kind: kind, year: year, dryYear: dryYear, over: over, len: len, now: now, old: old, learned: learned, change: change, IDEAS: IDEAS, ready: ready, fam: fam, rest: rest, able: able, give: give, high: high, bank: bank, water: water };
   W.IND_NAGAR_RULES = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

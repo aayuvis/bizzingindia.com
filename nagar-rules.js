@@ -67,7 +67,12 @@
   function room(s) { return of(s, 'home').reduce(function (n, h) { return n + rooms(s, h); }, 0); }
   function wcap(s) { return 2 + of(s, 'tank').reduce(function (n, x) { return n + 6 + (now(s, x) ? water(s).keep || 0 : 0); }, 0); }
   function gcap(s) { return 8 + of(s, 'store').reduce(function (n, x) { return n + 10 + (now(s, x) ? 4 : 0); }, 0); }
-  function working(s) { var n = s.F, r = []; s.b.forEach(function (x) { if (P[x.p].w && n > 0) { r.push(x); n--; } }); return r; }
+  /* who has a family to work it. After the first age enough fields to feed everybody come first, then the order things were built in: a child
+     who plants a field because the town is hungry must not see it stand empty while families leave */
+  function working(s) {
+    var n = s.F, r = [], f = s.age > 1 ? Math.ceil(s.F * 3 / 8) : 0; if (f) s.b.forEach(function (x) { if (x.p === 'field' && f > 0 && n > 0) { r.push(x); f--; n--; } });
+    s.b.forEach(function (x) { if (P[x.p].w && n > 0 && r.indexOf(x) < 0) { r.push(x); n--; } }); return r;
+  }
   /* the kinds whose new form this town has learned (one stands), and those still built the old way */
   function learned(s, p) { return s.age === 1 || s.b.some(function (x) { return x.p === p && now(s, x) && !x.keep; }); }
   function old(s) { return s.age === 1 ? [] : s.b.filter(function (x) { return x.p !== 'gate' && x.f !== s.age && !x.keep; }); }
@@ -84,7 +89,7 @@
     var b = (o.b || []).filter(function (x) { return x.p !== 'gate'; }).map(function (x) { return { p: x.p, at: x.at.slice(), f: x.f || 1, keep: x.keep || 0 }; });
     if (!b.some(function (x) { return x.p === 'home'; })) b.push({ p: 'home', at: free(b), f: o.age - 1, keep: 0 });
     if (!b.some(function (x) { return x.p === 'field'; })) b.push({ p: 'field', at: free(b), f: o.age - 1, keep: 0 });
-    var s = { age: o.age, gift: o.gift || '', idea: o.idea || '', iron: o.iron ? 1 : 0, t: 0, W: 0, G: 8 + (o.easy ? 4 : 0), B: 12 + (o.easy ? 4 : 0), K: 1, S: 2, F: 0, hands: 3, left: 0, dry: 0, held: null, easy: !!o.easy, b: b };
+    var s = { age: o.age, gift: o.gift || '', idea: o.idea || '', iron: o.iron ? 1 : 0, t: 0, W: 0, G: 8 + (o.easy ? 4 : 0), B: 12 + (o.easy ? 4 : 0), K: 1, S: 2, F: 0, hands: 3, left: 0, dry: 0, held: null, easy: !!o.easy, plan: 1, b: b };
     s.fam = Math.min(WATER[o.age].joy ? 18 : 15, Math.max(AGE[o.age].fam, 3 * of(s, 'home').length)); s.W = Math.min(wcap(s), 6); s.F = Math.min(6, Math.max(3, Math.min(o.F || 4, room(s)))); return s;
   }
   function free(b) { for (var i = 0; i < 25; i++) { var c = [(i * 7 + 12) % 25 / 5 | 0, (i * 7 + 12) % 5]; if (!b.some(function (x) { return x.at[0] === c[0] && x.at[1] === c[1]; })) return c; } return [2, 2]; }
@@ -101,6 +106,7 @@
     if (s.hands < 1) return 'hands';
     if (re) return s.B < change(p, s) ? 'B' : '';
     if (p === 'gate' && of(s, 'gate').length) return 'one';
+    if (p === 'gate' && s.plan && !plan(Object.assign({}, s, { b: s.b.concat({ p: 'gate', at: c, f: s.age }) }))) return 'plan';
     if (s.B < q.c) return 'B'; if (s.K < (q.k || 0)) return 'K'; if (s.S < (q.s || 0)) return 'S';
     return '';
   }
@@ -124,6 +130,7 @@
   function worth(s, p, c) {
     var o = [], x = at(s, c), re = x && x.p === p;
     if (s.age > 1 && p !== 'gate') { if (re) o.push(['+new', p]); else if (!learned(s, p)) o.push(['+first', p]); }
+    if (s.plan && (!x || re && old(s).indexOf(x) >= 0) && wants(s, p, c)) o.push(['+plan']);
     if (p === 'tank') { if (bank(s, c)) o.push(['+W2']); if (near(s, c, 'field')) o.push(['+Gtank']); }
     if (p === 'field') { if (near(s, c, 'tank')) o.push(['+Gfield']); if (bank(s, c)) o.push(['+Gbank']); }
     if (p === 'store' && s.age === 1) o.push([high(s, c) ? '+safe' : '-flood']);
@@ -203,17 +210,71 @@
   /* families to reach. In the first age, more than would come if a child built nothing after the year Mithu shows; later, the homes that came along, full, and in their
      new form (a town that arrives with its homes fills them by itself) */
   function fam(s) { return Math.max(4, (s.fam || AGE[s.age].fam) - (s.easy ? 2 : 0)); }
+  /* THE PLAN OF AN AGE (26 Dec 2026). Every later age was won with the same eight buildings in its first year, and its second had nothing
+     in it: so each age asks for a shape of its own on the ground, one the arriving town does not have, and a building can be picked up and
+     put somewhere else. Twelve shapes, twelve different ways to look at the same twenty-five plots. A shape is a list of [plot, the kinds
+     that will do]; `e` is a plot that must stay empty. They are this game's, and claim nothing about the city */
+  var F5 = [0, 1, 2, 3, 4], ANY = KINDS;
+  function some(n, L) { if (!n) return [[]]; return L.reduce(function (o, x, i) { return o.concat(some(n - 1, L.slice(i + 1)).map(function (r) { return [x].concat(r); })); }, []); }
+  function orders(L) { return L.length < 2 ? [L] : L.reduce(function (o, x, i) { return o.concat(orders(L.slice(0, i).concat(L.slice(i + 1))).map(function (r) { return [x].concat(r); })); }, []); }
+  function grid(f) { var o = []; F5.forEach(function (r) { F5.forEach(function (c) { var x = f(r, c); if (x) o = o.concat(x); }); }); return o; }
+  function sides(r, c) { return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(function (q) { return q[0] >= 0 && q[1] >= 0 && q[0] < 5 && q[1] < 5; }); }
+  function inside(r, c) { return r > 0 && c > 0 && r < 4 && c < 4; }
+  function with_(k, L) { return L.map(function (c) { return [c, [k]]; }); }
+  var SHAPE = {
+    2: function () { return grid(function (r, c) { return some(3, sides(r, c)).map(function (t) { return { n: [[[r, c], ['tree']]].concat(with_('home', t)) }; }); }); },
+    3: function () { return some(3, [[0, 0], [0, 4], [4, 0], [4, 4]]).map(function (t) { return { n: with_('tree', t) }; }); },
+    4: function () { var seen = {}, O = orders(['home', 'home', 'tree', 'store']).filter(function (q) { return seen[q] ? 0 : seen[q] = 1; }); return grid(function (r, c) { return r < 4 && c < 4 && O.map(function (q) { return { n: q.map(function (k, i) { return [[r + (i >> 1), c + (i & 1)], [k]]; }) }; }); }); },
+    5: function () { return F5.map(function (r) { return { n: with_('field', [[r, 4], [r, 3], [r, 2], [r, 1]]) }; }); },
+    6: function () { return grid(function (r, c) { return inside(r, c) && [{ e: [r, c], n: grid(function (a, b) { return Math.max(Math.abs(a - r), Math.abs(b - c)) === 1 && [[[a, b], ANY]]; }) }]; }); },
+    7: function () { var K = ['market', 'home', 'market', 'home', 'market']; return F5.reduce(function (o, i) { return o.concat([{ n: K.map(function (k, j) { return [[i, j], [k]]; }) }, { n: K.map(function (k, j) { return [[j, i], [k]]; }) }]); }, []); },
+    8: function () { return grid(function (r, c) { return inside(r, c) && [{ n: [[[r, c], ['tank']]].concat(with_('field', sides(r, c))) }]; }); },
+    9: function () { return some(3, F5).reduce(function (o, t) { return o.concat(orders(['store', 'beads', 'market']).map(function (q) { return { n: q.map(function (k, i) { return [[t[i], 4], [k]]; }) }; })); }, []); },
+    10: function () { return grid(function (r, c) { return [[2, 3], [3, 2]].filter(function (z) { return r + z[0] <= 5 && c + z[1] <= 5; }).map(function (z) { return { n: with_('home', F5.slice(0, z[0]).reduce(function (o, a) { return o.concat(F5.slice(0, z[1]).map(function (b) { return [r + a, c + b]; })); }, [])) }; }); }); },
+    11: function () { var K = ['field', 'beads', 'home', 'market'], o = []; F5.forEach(function (i) { [0, 1].forEach(function (z) { [K, K.slice().reverse()].forEach(function (q) { o.push({ n: q.map(function (k, j) { return [[i, z + j], [k]]; }) }, { n: q.map(function (k, j) { return [[z + j, i], [k]]; }) }); }); }); }); return o; },
+    12: function () { return grid(function (r, c) { return r < 3 && c < 3 && [{ n: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return [[r + (i / 3 | 0), c + i % 3], [i % 2 ? 'field' : 'home']]; }) }]; }); },
+    13: function () { return grid(function (r, c) { return some(2, sides(r, c)).map(function (t) { return { n: with_('tank', [[r, c]].concat(t)) }; }); }); }
+  }, MADE = {};
+  function shapes(a) { return MADE[a] || (MADE[a] = SHAPE[a] ? SHAPE[a]() : []); }
+  /* how near the town is to its plan: of all the places the shape could lie, the one that takes least to finish. Only the new way counts,
+     or a building kept from long ago; the great work never moves, so a shape cannot want its plot for something else */
+  var memo = { b: null };
+  function plan(s) { if (memo.b !== s.b || memo.n !== s.b.length || memo.a !== s.age || memo.p !== s.plan) memo = { b: s.b, n: s.b.length, a: s.age, p: s.plan, q: nearest(s) }; return memo.q; }
+  /* does the plan want this kind here? */
+  function wants(s, p, c) { var q = plan(s); return !!q && q.need.some(function (n) { return n[0][0] === c[0] && n[0][1] === c[1] && n[1].indexOf(p) >= 0; }); }
+  function nearest(s) {
+    var L = s.plan ? shapes(s.age) : [], G = {}, best = null; if (!L.length) return null; s.b.forEach(function (x) { G[x.at[0] * 5 + x.at[1]] = x; });
+    L.forEach(function (q) {
+      var w = 0, n = 0, i, x, c; if (q.e) { x = G[q.e[0] * 5 + q.e[1]]; if (!x) n++; else if (x.p === 'gate') return; else w += 1; }
+      for (i = 0; i < q.n.length; i++) { c = q.n[i]; x = G[c[0][0] * 5 + c[0][1]]; if (!x) w += 1; else if (c[1].indexOf(x.p) >= 0) { if (now(s, x) || x.keep || x.p === 'gate') n++; else w += .4; } else if (x.p === 'gate') return; else w += 1.1; if (best && w >= best.w) return; }
+      best = { w: w, n: n, of: q.n.length + (q.e ? 1 : 0), need: q.n, e: q.e || null };
+    });
+    if (best) best.done = best.n === best.of; return best;
+  }
+  /* pick one up and put it somewhere else, for one work and nothing more; onto another, and the two change places */
+  function canMove(s, a, c) { var x = at(s, a), y = c && at(s, c); return over(s) ? 'over' : s.age < 2 || !x || x.p === 'gate' ? 'no' : s.hands < 1 ? 'hands' : c && (x === y || y && y.p === 'gate') ? 'taken' : ''; }
+  function move(s, a, c) { var x = at(s, a), y = at(s, c); s.hands--; s.b = s.b.map(function (z) { return z === x ? Object.assign({}, x, { at: c.slice() }) : z === y ? Object.assign({}, y, { at: a.slice() }) : z; }); return at(s, c); }
+
+  /* what the new place would be worth to it, as if it were not standing in the old one */
+  function fits(s, a, c) { var x = at(s, a), y = at(s, c), z = Object.assign({}, s, { plan: 0, b: s.b.filter(function (b) { return b !== x && b !== y; }) }); return (wants(s, x.p, c) ? [['+plan']] : []).concat(worth(z, x.p, c).filter(function (w) { return w[0] !== '+first'; })); }
+  /* do what the advice says, on a copy: build, move or take down */
+  function act(s, m) { s = Object.assign({}, s, { b: s.b.slice() }); if (m.clear) clear(s, m.at); else if (m.from) move(s, m.from, m.at); else put(s, m.p, m.at); return s; }
+
   /* the lamps of an age. The first age's fourth is won at the gate, at night (nagar-stand.js) */
   function lamps(s) {
-    var g = of(s, 'gate').length > 0, f = s.F >= fam(s) && learned(s, 'home');
-    return s.age === 1 ? [g, f, over(s) && s.dry === 0] : [s.b.length > 0 && !old(s).length, f, g, s.held === true];
+    var g = of(s, 'gate').length > 0, f = s.F >= fam(s), q = plan(s);
+    if (s.age === 1) return [g, f, over(s) && s.dry === 0]; var n = s.b.length > 0 && !old(s).length;
+    return q ? [n && f, q.done, g, s.held === true] : [n, f && learned(s, 'home'), g, s.held === true];   /* a game saved before there were plans keeps the lamps it had */
   }
 
   /* WHAT NEXT? Mithu's advice, and the solver check-nagar plays every age with: look one work ahead, play the
      seasons out, keep the best. Deterministic; nothing the page would not show. */
+  var SRC = 15;
   function value(s0) {
-    var s = s0, A = AGE[s.age], T = A.t, tgt = fam(s), bad = 0, v; while (!over(s)) { s = step(s).s; bad += s.gone; if (s.t - s0.t > 5) break; }
-    var g = of(s, 'gate').length; v = Math.min(s.F, tgt) * 9 + Math.max(0, s.F - tgt) - bad * 9 + (g ? 60 : Math.min(s.K, 3) * 4 + Math.min(s.S, 6) * 2.5 + Math.min(s.B, 14) * 1.2) + Math.min(room(s), tgt + 1) * 2.2;
+    var s = s0, A = AGE[s.age], T = A.t, tgt = fam(s), bad = 0, can8 = 0, v; while (!over(s)) { if (s.age > 1 && !can8 && s.hands > 0 && s.B >= P.gate.c && s.K >= P.gate.k && s.S >= P.gate.s) can8 = 1; s = step(s).s; bad += s.gone; if (s.t - s0.t > 5) break; }
+    var g = of(s, 'gate').length; v = Math.min(s.F, tgt) * 9 + Math.max(0, s.F - tgt) - bad * 9 + (g ? 60 : can8 ? 50 : Math.min(s.K, 3) * 4 + Math.min(s.S, 6) * 2.5 + Math.min(s.B, 14) * 1.2) + Math.min(room(s), tgt + 1) * 2.2;
+    /* until the great work stands: somebody making each of the three things it is built from */
+    if (s.age > 1) { var on = working(s0); v += SRC * (g ? 3 : ['kiln', 'beads', 'tree'].filter(function (p) { return on.some(function (x) { return x.p === p; }); }).length); }
     v += Math.min(s.W, 10) * .5 + Math.min(s.G, 14) * .3;
     if (s.age > 1) v -= old(s).length * 1.5 + KINDS.filter(function (p) { return p !== 'gate' && of(s, p).length && !learned(s, p); }).length * 9;
     if (T && s0.t <= T.at) v += s.held === true ? 40 : s.held === false ? -30 : 0;
@@ -225,11 +286,40 @@
     /* before the first rains there are two things to do in Dholavira: something to keep them in, and something to make
        bricks with. (Told to begin with the story tree, a child who did everything Mithu said watched the water go by
        and a family leave, thirsty.) */
-    var first = s.age === 1 && s.t === 0 && ['tank', 'kiln'].filter(function (p) { return !of(s, p).length && s.B >= P[p].c; })[0], only = first ? [first] : KINDS, base = value(s), best = null, bv = first ? -1e9 : base + (s.age === 1 && s.t < 3 ? .3 : .8)   /* in the first year anything that helps is worth a child's while: no season is sat out */;
-    only.forEach(function (p) { for (var i = 0; i < 25; i++) { var c = [i / 5 | 0, i % 5]; if (can(s, p, c)) continue; var z = Object.assign({}, s, { b: s.b.slice() }); put(z, p, c); var v = value(z) + worth(s, p, c).filter(function (w) { return w[0][0] === '+'; }).length * .4; if (v > bv) { bv = v; best = { p: p, at: c }; } } });
+    var first = s.t === 0 && (s.age === 1 ? ['tank', 'kiln'] : ['tank']).filter(function (p) { return !of(s, p).length && s.B >= P[p].c; })[0], only = first ? [first] : KINDS, base = value(s), Q = plan(s), raised = of(s, 'gate').length > 0, room1 = 25 - s.b.length - (Q && Q.e && !at(s, Q.e) ? 1 : 0)   /* a middle that must stay empty is no plot */, last = !raised && room1 === 1   /* the last plot is the great work's */, best = null, bv = first ? -1e9 : base + (s.age === 1 && s.t < 3 ? .3 : .8)   /* in the first year anything that helps is worth a child's while: no season is sat out */;
+    only.forEach(function (p) { for (var i = 0; i < 25; i++) { var c = [i / 5 | 0, i % 5]; if (can(s, p, c) || p !== 'gate' && (last || !raised && room1 < 1) && !at(s, c)) continue; var z = Object.assign({}, s, { b: s.b.slice() }); put(z, p, c); var v = value(z) + worth(s, p, c).filter(function (w) { return w[0][0] === '+'; }).length * .4; if (Q) { var q = plan(z); if (!q) continue; v += (Q.w - q.w) * 1.5 - (Q.done && !q.done ? 40 : 0); } if (v > bv) { bv = v; best = { p: p, at: c }; } } });
+    return best || (!room1 && !raised ? spare(s, Q) : null) || (s.age > 1 && room1 === (raised ? 0 : 1) ? swap(s, Q, base) : null) || toward(s, Q);
+  }
+  /* no plot left, and one is needed: the one building the town would miss least comes down (it costs no work) */
+  function spare(s, Q) {
+    var want = {}, best = null, bv = -1e9, g = rest(s).gone; if (Q) Q.need.forEach(function (q) { want[q[0]] = q[1]; });
+    s.b.forEach(function (x) { if (x.keep || canClear(s, x.at) || want[x.at] && want[x.at].indexOf(x.p) >= 0 || of(s, x.p).length < 2) return; var z = Object.assign({}, s, { b: s.b.slice() }), v; clear(z, x.at); v = value(z) - (rest(z).gone > g ? 50 : 0); if (v > bv) { bv = v; best = { p: x.p, at: x.at, clear: 1 }; } });
     return best;
   }
+  /* a full town that will go hungry, or stay small: is there one building it would do better with another in place of? */
+  function swap(s, Q, base) {
+    var t = spare(s, Q), ok = false; if (!t) return null; var z = Object.assign({}, s, { b: s.b.slice() }); clear(z, t.at);
+    KINDS.forEach(function (p) { if (ok || p === 'gate' || p === t.p || can(z, p, t.at)) return; var y = Object.assign({}, z, { b: z.b.slice() }); put(y, p, t.at); if (value(y) > base + 3) ok = true; });
+    return ok ? t : null;
+  }
+  /* the next step to the plan: what is already standing is moved before anything is bought, and the great work is never starved for it */
+  function toward(s, Q) {
+    if (!Q || Q.done) return null; var raised = of(s, 'gate').length > 0, i, j, c, x, y, z, k, v, best, bv, want = {}, free = [], gone = rest(s).gone;
+    Q.need.forEach(function (q) { want[q[0]] = q[1]; }); var placed = function (b) { return want[b.at] && want[b.at].indexOf(b.p) >= 0; };
+    for (i = 0; i < 25; i++) { c = [i / 5 | 0, i % 5]; if (!at(s, c) && !want[c] && String(c) !== String(Q.e)) free.push(c); }
+    var safe = function (t) { var w = Object.assign({}, s, { b: s.b.slice() }); if (t.from) move(w, t.from, t.at); else put(w, t.p, t.at); return rest(w).gone <= gone ? t : null; };
+    for (i = 0; i < Q.need.length; i++) {
+      c = Q.need[i][0]; k = Q.need[i][1]; x = at(s, c); if (x && k.indexOf(x.p) >= 0) continue;
+      y = s.b.filter(function (b) { return b.p !== 'gate' && k.indexOf(b.p) >= 0 && !placed(b); }); y = y.filter(function (b) { return String(b.at) === String(Q.e); })[0] || y.filter(function (b) { return now(s, b) || b.keep; })[0] || y[0];
+      if (y && !canMove(s, y.at, c)) { z = safe({ p: y.p, from: y.at, at: c }); if (z) return z; }
+      if (!x) { best = null; bv = -1e9; for (j = 0; j < k.length; j++) if (k[j] !== 'gate' && !can(s, k[j], c) && (raised || s.B - P[k[j]].c >= P.gate.c)) { z = safe({ p: k[j], at: c }); if (!z) continue; y = Object.assign({}, s, { b: s.b.slice() }); put(y, k[j], c); v = value(y); if (v > bv) { bv = v; best = z; } } if (best) return best; }
+      else if (free.length && !canMove(s, c, free[0])) { z = safe({ p: x.p, from: c, at: free[0] }); if (z) return z; }
+      else if (!free.length) return spare(s, Q);
+    }
+    if (Q.e && (x = at(s, Q.e))) return free.length && !canMove(s, Q.e, free[0]) ? safe({ p: x.p, from: Q.e, at: free[0] }) : canClear(s, Q.e) ? null : { p: x.p, at: Q.e, clear: 1 };
+    return null;
+  }
   var api = { P: P, KINDS: KINDS, NEXT: NEXT, AGE: AGE, WATER: WATER, start: start, can: can, put: put, canClear: canClear, canFetch: canFetch, fetch: fetch, HAND: HAND, clear: clear, worth: worth, step: step, lamps: lamps, tip: tip, value: value,
-    of: of, at: at, near: near, room: room, rooms: rooms, wcap: wcap, gcap: gcap, working: working, kind: kind, year: year, dryYear: dryYear, over: over, len: len, now: now, old: old, learned: learned, change: change, IDEAS: IDEAS, ready: ready, fam: fam, rest: rest, able: able, give: give, high: high, bank: bank, water: water };
+    of: of, at: at, near: near, room: room, rooms: rooms, wcap: wcap, gcap: gcap, working: working, kind: kind, year: year, dryYear: dryYear, over: over, len: len, now: now, old: old, learned: learned, change: change, IDEAS: IDEAS, ready: ready, fam: fam, rest: rest, plan: plan, shapes: shapes, canMove: canMove, move: move, fits: fits, wants: wants, act: act, able: able, give: give, high: high, bank: bank, water: water };
   W.IND_NAGAR_RULES = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

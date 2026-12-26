@@ -331,5 +331,21 @@
     truth: 'The Grey Army is our own story. No real army is meant.'
   };
 
-  W.IND_NAGAR = { needs_review: true, KIND: KIND, AGES: A, TROUBLE: TROUBLE, MAP: MAP, SEAL: SEAL, IDEAS: IDEAS, IRON: IRON, STANDS: STANDS, WATCH: WATCH, CREDITS: CREDITS };
+  /* the plan each age asks for (docs/35): the lamp's name, and the shape in one line. The shapes are in nagar-rules.js (SHAPE). They are this
+     game's own puzzles, made of the age's buildings: nothing here says a real city was laid out so */
+  var PLAN = {
+    2: ['Homes round the grove', 'Put homes on three sides of one teacher\u2019s grove.'],
+    3: ['Rocks at the corners', 'Put a written rock in three corners of the town.'],
+    4: ['A square of four', 'Put two row houses, a lecture court and the brick vaults together in one square.'],
+    5: ['Fields from the river', 'Put four fields in a row, starting at the river.'],
+    6: ['An open court', 'Leave one plot empty, and build on all eight plots round it.'],
+    7: ['A street right across', 'Make a line across the whole town: bazaar, house, bazaar, house, bazaar.'],
+    8: ['Water in the middle', 'Put garden channels in the middle, and an orchard on each of the four sides.'],
+    9: ['Three on the water', 'Put a warehouse, a shipyard and cloth merchants along the river.'],
+    10: ['A block of chawls', 'Put six chawls close together, two rows of three.'],
+    11: ['From field to market', 'Make a line of four, in this order: field, spinning shed, cottage, market.'],
+    12: ['House, field, house', 'Make a square of nine, three by three. Houses and fields take turns, like a chessboard, with houses at the corners.'],
+    13: ['Three lakes that touch', 'Bring back three lakes, side by side or round a corner.']
+  };
+  W.IND_NAGAR = { needs_review: true, PLAN: PLAN, KIND: KIND, AGES: A, TROUBLE: TROUBLE, MAP: MAP, SEAL: SEAL, IDEAS: IDEAS, IRON: IRON, STANDS: STANDS, WATCH: WATCH, CREDITS: CREDITS };
 })(window);

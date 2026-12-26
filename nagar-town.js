@@ -31,7 +31,7 @@
   function shelf(p, age) { return PATH + 't/' + pic({ p: p, f: age, at: [0, 1] }, null, 'winter') + '.webp'; }
 
   function Town(cv, o) {
-    o = o || {}; var R = o.rules || R0, g = cv.getContext('2d'), still = !!o.still, s = null, ground = 'dry', last = 'summer', hold = null, cur = null, hint = null, point = false, choose = false, PAW = null;
+    o = o || {}; var R = o.rules || R0, g = cv.getContext('2d'), still = !!o.still, s = null, ground = 'dry', last = 'summer', hold = null, lift = null, cur = null, hint = null, point = false, choose = false, PAW = null;
     var fl = [], puffs = [], ppl = [], late = [], glow = [], born = {}, clock = 0, t = 0, wet = .1, wetTo = .1, tint = [0, 0, 0], tintTo = [0, 0, 0], dusk = 0, duskTo = 0, raf = 0, dead = false, lastT = 0, ease = null, draws = 0, V = { k: 1, x: 0, y: 0, d: 1 }, CW = 1, CH = 1;
     var DUST = soft(214, 178, 140), SMOKE = soft(120, 108, 112), GOLD = soft(255, 214, 120);
     var kid = 'c' + (cv.id || ''), key = function (c) { return c[0] + ',' + c[1]; };
@@ -75,21 +75,37 @@
       g.globalAlpha = 1;
     }
     function lay(c, a, m) { if (a > .01) { g.globalCompositeOperation = m; g.globalAlpha = a; g.fillStyle = c; g.fillRect(-V.x / V.k, -V.y / V.k, CW / V.k, CH / V.k); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } }
-    function good(p, c) { return R.worth(s, p, c).some(function (w) { return w[0].charAt(0) === '+' && w[0] !== '+first'; }); }
+    /* what may go where, and what it is worth there: for a building to be put up, or for one picked up to be put somewhere else */
+    function no(c) { return lift ? R.canMove(s, lift, c) : R.can(s, hold, c); }
+    function val(p, c) { return lift ? no(c) ? [] : R.fits(s, lift, c) : R.worth(s, p, c); }
+    /* THE PLAN, drawn on the ground it asks for: gold where the right building stands, a pale one where it is still wanted. Over the
+       roofs a gold tick for each one done, and, where the wrong building stands, the right one in a round window */
+    function plan(over) {
+      if (o.bare || !s.plan || choose) return; var q = R.plan(s); if (!q) return;
+      (q.e ? [[q.e, null]] : []).concat(q.need).forEach(function (n) {
+        var c = n[0], x = R.at(s, c), ok = n[1] ? x && n[1].indexOf(x.p) >= 0 : !x, fresh = ok && (!x || x.keep || x.p === 'gate' || x.f === s.age), p = at(c), id = n[1] && n[1].length < 5 ? pic({ p: n[1][0], f: s.age, at: c }, s, last) : null;
+        if (!over) { dia(c, .9); if (fresh) { g.fillStyle = 'rgba(255,194,51,.3)'; g.fill(); } g.lineWidth = px(fresh ? 3 : 2.5); g.strokeStyle = ok ? '#FFC233' : '#fff'; g.setLineDash(fresh ? [] : [px(8), px(6)]); g.stroke(); g.setLineDash([]); if (!x && id && !(cur && String(cur) === String(c))) spr(id, p[0], p[1], 1, .42); }
+        else if (fresh && x && !hold && !q.done) { var k = Math.max(17, px(9.5)), h = p[1] - 104; g.fillStyle = '#FFC233'; g.beginPath(); g.arc(p[0], h, k, 0, 7); g.fill(); g.lineWidth = px(1.8); g.strokeStyle = '#14161A'; g.stroke(); g.lineWidth = k * .26; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(p[0] - k * .42, h + k * .04); g.lineTo(p[0] - k * .1, h + k * .36); g.lineTo(p[0] + k * .46, h - k * .32); g.stroke(); g.lineCap = 'butt'; }
+        else if (!ok && x && id && (!hold || lift && n[1].indexOf(hold) >= 0) && !q.done) { var r = Math.max(34, px(17)), y = p[1] - 104; if (lift) { g.fillStyle = '#14161A'; g.beginPath(); g.arc(p[0], y, r + px(6), 0, 7); g.fill(); g.fillStyle = '#FFC233'; g.beginPath(); g.arc(p[0], y, r + px(4.5), 0, 7); g.fill(); } g.fillStyle = '#fff'; g.beginPath(); g.arc(p[0], y, r, 0, 7); g.fill(); g.lineWidth = px(2); g.strokeStyle = '#14161A'; g.stroke(); g.save(); g.translate(p[0], y + r * .5); g.scale(r / 118, r / 118); spr(id, 0, 0, 1, 1); g.restore(); }
+      });
+    }
+    function good(p, c) { return val(p, c).some(function (w) { return w[0].charAt(0) === '+' && w[0] !== '+first'; }); }
     function draw() {
       if (dead || !s) return; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#a9785a'; g.fillRect(0, 0, CW, CH); g.setTransform(V.k, 0, 0, V.k, V.x, V.y);
       var q0 = rect(); if (s.rect) { wide(img('l-' + s.land)); quarter(q0, img('q-' + s.pave)); } else { land(img('g-' + ground), 1); if (ground === 'dry') land(img('g-wet'), wet); }
       var i, j, c, p;
+      plan();
       if (hold) for (i = q0[0]; i <= q0[2]; i++) for (j = q0[1]; j <= q0[3]; j++) {
-        c = [i, j]; if (R.can(s, hold, c) && R.can(s, hold, c) !== 'hands' && R.can(s, hold, c) !== hold && R.at(s, c)) continue; if (R.at(s, c) && R.can(s, hold, c)) continue;
-        var gd = good(hold, c), bad = !gd && R.worth(s, hold, c).some(function (w) { return w[0].charAt(0) === '-'; });
+        c = [i, j]; if (R.at(s, c) && no(c)) continue;
+        var gd = good(hold, c), bad = !gd && val(hold, c).some(function (w) { return w[0].charAt(0) === '-'; });
         dia(c, .93); g.fillStyle = gd ? 'rgba(255,205,96,.46)' : bad ? 'rgba(60,40,60,.36)' : 'rgba(255,240,225,.24)'; g.fill(); if (gd) { g.lineWidth = 3; g.strokeStyle = 'rgba(255,222,140,.95)'; g.stroke(); }
       }
       glow = glow.filter(function (w) { return w[1] > clock; }); glow.forEach(function (w) { dia(w[0], .93); g.globalAlpha = Math.min(1, w[1] - clock); g.fillStyle = 'rgba(255,205,96,.5)'; g.fill(); g.lineWidth = 3; g.strokeStyle = 'rgba(255,240,200,.95)'; g.stroke(); g.globalAlpha = 1; });
       if (choose) s.b.forEach(function (x) { if (x.p !== 'gate') { dia(x.at, .95); g.fillStyle = 'rgba(255,205,96,.34)'; g.fill(); g.lineWidth = 3; g.strokeStyle = 'rgba(255,222,140,.95)'; g.stroke(); } });
       if (hint) { dia(hint, .98); g.lineWidth = px(3.5); g.strokeStyle = '#fff'; g.globalAlpha = still ? 1 : .62 + .38 * Math.sin(t * 4); g.stroke(); g.globalAlpha = 1; }
-      if (cur) { dia(cur, .97); var no = hold && R.can(s, hold, cur); g.fillStyle = no ? 'rgba(170,50,40,.5)' : 'rgba(255,226,150,.62)'; g.fill(); g.lineWidth = 5; g.strokeStyle = no ? '#ffb3a3' : '#fff3d0'; g.stroke(); }
-      var Q = [], ghost = cur && hold && !R.can(s, hold, cur);
+      if (cur) { dia(cur, .97); var bar = hold && no(cur); g.fillStyle = bar ? 'rgba(170,50,40,.5)' : 'rgba(255,226,150,.62)'; g.fill(); g.lineWidth = 5; g.strokeStyle = bar ? '#ffb3a3' : '#fff3d0'; g.stroke(); }
+      if (lift) { dia(lift, .97); g.lineWidth = px(3); g.strokeStyle = '#fff'; g.setLineDash([px(5), px(5)]); g.stroke(); g.setLineDash([]); }
+      var Q = [], ghost = cur && hold && !no(cur);
       s.b.forEach(function (x) {
         Q.push([x.at[0] + x.at[1] + x.at[1] * .001, function () {
           var q = at(x.at), b = born[key(x.at)], e = still || b == null ? 1 : Math.max(0, Math.min(1, (clock - b) / .46)), f = e < 1 ? 1 - Math.pow(1 - e, 3) : 1, id = pic(x, s, last), was = b != null && x.was != null && clock < b;
@@ -99,10 +115,10 @@
           if (x.idle) return spr(id, q[0], q[1], 1, .42);            /* ground the mist has taken back: it waits */
           if (x.under) spr(x.under, q[0], q[1], 1, 1);
           if (x.cut != null) { var aq = ART.s[id]; if (aq && x.cut > 0) { var yb = q[1] + (aq[1] - aq[3]) * K, yt = yb - aq[1] * K * x.cut; g.save(); g.beginPath(); g.rect(q[0] - 400, yt, 800, yb - yt + 2); g.clip(); spr(id, q[0], q[1], 1, 1); g.restore(); } if (x.over) spr(x.over, q[0], q[1], 1, 1); return; }
-          spr(id, q[0], q[1], e < 1 ? .12 + .88 * f * (1 + .16 * Math.sin(e * 3.14)) : 1, (ghost && x.at[0] === cur[0] && x.at[1] === cur[1] ? .25 : choose && cur && String(x.at) !== String(cur) ? .32 : 1) * Math.min(1, e * 2.5));
+          spr(id, q[0], q[1], e < 1 ? .12 + .88 * f * (1 + .16 * Math.sin(e * 3.14)) : 1, (ghost && x.at[0] === cur[0] && x.at[1] === cur[1] ? .25 : lift && x.at[0] === lift[0] && x.at[1] === lift[1] ? .4 : choose && cur && String(x.at) !== String(cur) ? .32 : 1) * Math.min(1, e * 2.5));
         }]);
       });
-      if (ghost) Q.push([cur[0] + cur[1] + .01, function () { var q = at(cur); spr(pic({ p: hold, f: s.age, at: cur }, s, last), q[0], q[1], 1, .78); }]);
+      if (ghost) Q.push([cur[0] + cur[1] + .01, function () { var q = at(cur); var up = lift && R.at(s, lift); spr(pic({ p: hold, f: up ? up.f : s.age, at: cur }, s, last), q[0], q[1], 1, .78); }]);
       ppl.forEach(function (w) { Q.push([w.x + w.y, function () { var q = at([Math.max(s.rect ? -.5 : s.age === 1 ? .6 : -.5, w.x), w.y]); spr(w.i, q[0], q[1] + (still ? 0 : -Math.abs(Math.sin(w.w)) * 2.2), 1, 1); }]); });
       if (o.extra) o.extra(Q, PEN);      /* the night watch puts its own people on these streets (nagar-night.js) */
       Q.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (q) { q[1](); });
@@ -111,6 +127,7 @@
       if (tint[0] > .05 && !still) { g.strokeStyle = 'rgba(226,236,255,' + .42 * tint[0] + ')'; g.lineWidth = 1.7; g.beginPath(); for (i = 0; i < 260; i++) { var rx = (i * 137.5 + t * 210) % (WW + 200) - 100, ry = (i * 263.1 + t * (1250 + i % 5 * 90)) % (HH + 80) - 40; g.moveTo(rx, ry); g.lineTo(rx + 7, ry + 34); } g.stroke(); }
       /* a workplace with nobody to work in it says so, on itself */
       if (!o.bare) { var on = R.working(s); s.b.forEach(function (x) { if (!R.P[x.p].w || on.indexOf(x) >= 0) return; var q = at(x.at), r = Math.max(24, px(14)); g.fillStyle = '#14161A'; g.beginPath(); g.arc(q[0], q[1] - 6, r, 0, 7); g.fill(); var m = img('i-family'); if (m.ok) g.drawImage(m, q[0] - r * .95, q[1] - 6 - r * .8, r * 1.6, r * 1.6); g.fillStyle = '#FFC233'; font(r * 1.15); g.textAlign = 'center'; g.fillText('?', q[0] + r * .52, q[1] - 4); }); }
+      plan(1);
       /* the one a child has pointed at, marked over the roofs: a pin, never only a line on the ground */
       if (cur && !hold && R.at(s, cur)) { p = at(cur); var pt = p[1] - 138 - (still ? 0 : Math.abs(Math.sin(t * 2.6)) * 8), pr = Math.max(17, px(11)); g.fillStyle = '#14161A'; g.beginPath(); g.moveTo(p[0], pt + pr * 2.4); g.lineTo(p[0] - pr * 1.12, pt); g.lineTo(p[0] + pr * 1.12, pt); g.closePath(); g.fill(); g.beginPath(); g.arc(p[0], pt - pr * .2, pr * 1.2, 0, 7); g.fill(); g.fillStyle = '#FFC233'; g.beginPath(); g.arc(p[0], pt - pr * .2, pr * .72, 0, 7); g.fill(); }
       /* the finger on the plot to tap: over the roofs, because the ground it points at is behind them */
@@ -154,7 +171,9 @@
       /* where a plot is on the page, for a tap that is not a finger's: checks, and the coach */
       spot: function (c) { var r = cv.getBoundingClientRect(), q = at(c); return [r.left + (q[0] * V.k + V.x) / V.d, r.top + (q[1] * V.k + V.y) / V.d]; },
       show: function (st, q) { q = q || {}; draws = !still && !q.fresh && s && s.rect && st.rect && String(s.rect) !== String(st.rect); s = st; if (q.ground) ground = q.ground; if (q.last) last = q.last; if (q.fresh) { ppl = []; born = {}; fl = []; puffs = []; late = []; tint = [0, 0, 0]; tintTo = q.last === 'rains' ? [.3, 0, 0] : [0, q.last === 'summer' ? .2 : .06, 0]; wet = wetTo = q.last === 'rains' ? 1 : q.last === 'winter' ? .4 : .05; } crowd(); size(); },
-      hold: function (h, c, t2) { hold = h; cur = c || null; hint = t2 === undefined ? hint : t2; kick(); }, hint: function (c, f) { hint = c; point = !!f; kick(); }, choose: function (v) { choose = v; hold = cur = hint = null; kick(); }, cur: function () { return cur; },
+      /* pick one up: `hold` then says where it would go */
+      lift: function (c) { lift = c || null; }, get lifted() { return lift; },
+      hold: function (h, c, t2) { hold = h; if (!h) lift = null; cur = c || null; hint = t2 === undefined ? hint : t2; kick(); }, hint: function (c, f) { hint = c; point = !!f; kick(); }, choose: function (v) { choose = v; hold = cur = hint = lift = null; kick(); }, cur: function () { return cur; },
       /* ground that has just opened shows itself for a moment */
       lit: function (list) { glow = still ? [] : list.map(function (c) { return [c, clock + 2.6]; }); kick(); },
       grew: function (c) { born[key(c)] = clock; dust(c, 16); kick(); },

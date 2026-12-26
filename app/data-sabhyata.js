@@ -103,11 +103,11 @@ window.IND_SABHYATA = {
      because the same coins also want to be roads, growth and peace. */
   buildings: {
     granary:  { name: 'Granary',  icon: '🏺', era: 0, cost: { anna: 30 },
-                what: '+1 🌾 each turn, and the town forgets hunger slower.' },
+                what: '+1 🌾 each year, and the town forgets hunger slower.' },
     workshop: { name: 'Workshop', icon: '🧱', era: 0, cost: { anna: 20, kala: 20 },
-                what: '+1 🛠️ each turn.' },
+                what: '+1 🛠️ each year.' },
     gurukul:  { name: 'Gurukul',  icon: '🪔', era: 1, cost: { anna: 20, katha: 15 },
-                what: '+1 📜 each turn, and the teacher will take questions here.' },
+                what: '+1 📜 each year, and the teacher will take questions here.' },
     bazaar:   { name: 'Bazaar',   icon: '⚖️', era: 1, cost: { kala: 35 },
                 what: '+1 of everything while the city is on a route.' },
     stepwell: { name: 'Stepwell', icon: '💧', era: 2, cost: { kala: 30, anna: 15 },
@@ -116,9 +116,9 @@ window.IND_SABHYATA = {
        a fort worth four, and the fort also shelters a monument still rising —
        which is why the great cities of every age put one up first. */
     prakara:  { name: 'Prakara', icon: '🧱', era: 1, cost: { kala: 40, anna: 20 },
-                what: 'A rampart: worth two more rakshaks when something comes.' },
+                what: 'A rampart: worth two more guards when something comes.' },
     durg:     { name: 'Durg',    icon: '🏰', era: 3, cost: { kala: 60, anna: 30 },
-                what: 'A fort: worth four more rakshaks, and it shelters a monument being raised.' }
+                what: 'A fort: worth four more guards, and it shelters a monument being raised.' }
   },
 
   /* Techs: two choices an era, and the coins rarely stretch to both at once —
@@ -202,7 +202,7 @@ window.IND_SABHYATA = {
     { id: 'charkha',  era: 6,  name: 'The Charkha',         cost: { katha: 70, anna: 35 }, needs: ['paper'], boost: { of: 'work', n: 10, by: 0.4 },
       what: 'A spinning wheel in every home: +1 🛠️ from every craft city.' },
     { id: 'chahbagh', era: 7,  name: 'The Char Bagh',       cost: { katha: 75, kala: 40 }, needs: ['reservoir'], boost: { of: 'water', n: 5, by: 0.4 },
-      what: 'Gardens of four quarters: an utsav costs half — the whole town is already outdoors.' },
+      what: 'Gardens of four quarters: a festival costs half — the whole town is already outdoors.' },
     { id: 'ship',     era: 8,  name: 'The Shipyards',       cost: { katha: 75, kala: 40 }, needs: ['monsoon'], boost: { of: 'ports', n: 5, by: 0.4 },
       what: 'Ocean-going hulls from Indian yards: +1 of everything from every port on a route.' },
     { id: 'railway',  era: 9,  name: 'The Railway',         cost: { katha: 80, kala: 45 }, needs: ['roads'], boost: { of: 'routes', n: 10, by: 0.4 },
@@ -285,7 +285,7 @@ window.IND_SABHYATA = {
     { id: 'freeschool',name: 'Free Learning',  what: 'Handed on for nothing: research finishes a fifth sooner.', eff: { techCut: 0.8 } },
     { id: 'granarycap',name: 'The Full Kosh',  what: 'Something kept back: no city fades while the stores hold.', eff: { noFade: true } },
     { id: 'quarter',   name: 'The Quarter',    what: 'Workshops planned together: +1 🛠️ in every city on a route.', eff: { kalaRouted: 1 } },
-    { id: 'gardens',   name: 'Public Gardens', what: 'Somewhere to sit: an utsav costs a third less.',         eff: { utsavCut: 0.67 } },
+    { id: 'gardens',   name: 'Public Gardens', what: 'Somewhere to sit: a festival costs a third less.',         eff: { utsavCut: 0.67 } },
     { id: 'harbour',   name: 'The Front Door', what: 'The port kept properly: +2 of everything from every port on a route.', eff: { port: 2 } },
     { id: 'post',      name: 'The Dak',        what: 'Word outruns the walker: a warning comes twice as early.', eff: { warn: 2 } },
     { id: 'voice',     name: 'A Say in It',    what: 'The people are asked: settling a quarrel pays double 📜.', eff: { peace: 2 } },
@@ -403,7 +403,7 @@ window.IND_SABHYATA = {
     { id: 'penseverance',  name: 'Perseverance',  what: 'No place fades this age, whatever the mist tries.' },
     { id: 'exodus',        name: 'Exodus',        what: 'Explorers walk twice as far, and finding pays double.' },
     { id: 'freeinquiry',   name: 'Free Inquiry',  what: 'Learning finishes a third sooner.' },
-    { id: 'pilgrimage',    name: 'Pilgrimage',    what: 'Every road pays +1 📜 a turn.' }
+    { id: 'pilgrimage',    name: 'Pilgrimage',    what: 'Every road pays +1 📜 a year.' }
   ],
 
   /* ==================================================================
@@ -417,7 +417,7 @@ window.IND_SABHYATA = {
   victories: [
     { id: 'memory',   name: 'India Remembers',
       what: 'Every lamp lit, from Dholavira to Sriharikota.' },
-    { id: 'learning', name: 'The Whole Vidya',
+    { id: 'learning', name: 'Every Idea Learned',
       what: 'Every door in both trees opened.' },
     { id: 'sea',      name: 'The Sea Roads',
       what: 'Every port on a road, and a quarter of your own in every partner’s city.' },
@@ -493,15 +493,15 @@ window.IND_SABHYATA = {
      roster in data-kit-build.js. Kisan are ungated everywhere, deliberately:
      a city that cannot farm is a city that cannot start. */
   jobs: {
-    kisan:   { name: 'Kisan',   icon: '🌾', guard: 0, what: 'farms — feeds everyone, earns anna' },
-    karigar: { name: 'Karigar', icon: '🛠️', guard: 0, what: 'crafts — earns kala' },
-    kathakar:{ name: 'Kathakar',icon: '📜', guard: 0, what: 'tells and teaches — earns katha' },
-    rakshak: { name: 'Rakshak', icon: '🛡️', guard: 1, what: 'keeps watch — drives raids off, earns nothing' },
+    kisan:   { name: 'Farmer', hi: 'kisan', icon: '🌾', guard: 0, what: 'Grows the food everyone eats.' },
+    karigar: { name: 'Maker', hi: 'karigar', icon: '🛠️', guard: 0, what: 'Makes craft, which builds things.' },
+    kathakar:{ name: 'Teller', hi: 'kathakar', icon: '📜', guard: 0, what: 'Tells and teaches, and earns stories.' },
+    rakshak: { name: 'Guard', hi: 'rakshak', icon: '🛡️', guard: 1, what: 'Keeps watch, and earns nothing.' },
     /* A DOORKEEPER IS NOT A SOLDIER. What the Harappan walls were for is
        argued about and nothing in docs/19 settles it, so the earliest city
        gets somebody who keeps a door, not somebody who fights a war. */
-    dwarpal: { name: 'Dwarpal', icon: '🚪', guard: 1, what: 'keeps the gate — counts who comes and goes, and holds it when the dust rises' },
-    dhanurdhar: { name: 'Dhanurdhar', icon: '🏹', guard: 2, what: 'keeps the bow from the tower — worth two on the wall' }
+    dwarpal: { name: 'Doorkeeper', hi: 'dwarpal', icon: '🚪', guard: 1, what: 'Keeps the gate, and counts who comes and goes.' },
+    dhanurdhar: { name: 'Archer', hi: 'dhanurdhar', icon: '🏹', guard: 2, what: 'Watches from the tower. Worth two guards.' }
   },
 
   /* RAIDS — the wilds test the granaries, never people. Real, era-honest hazards a
@@ -521,10 +521,10 @@ window.IND_SABHYATA = {
     /* — the first ages — */
     { id: 'boar',    era: [0, 2], hits: 'anna', str: 2, kind: 'beast',
       what: 'Wild boar are in the wheat at night', warn: 'Something is moving in the fields',
-      fended: 'the rakshaks drum and wave torches till the boar trot back to the forest' },
+      fended: 'the guards drum and wave torches till the boar trot back to the forest' },
     { id: 'elephant',era: [0, 4], hits: 'anna', str: 3, kind: 'beast',
       what: 'A wild elephant herd has found the grain stores', warn: 'The forest edge is crashing',
-      fended: 'the rakshaks guide the herd away with lanterns, drums and a clear path out' },
+      fended: 'the guards guide the herd away with lanterns, drums and a clear path out' },
     { id: 'dryriver',era: [0, 1], hits: 'anna', str: 3, kind: 'nature',
       what: 'The river is running thin and the fields are cracking',
       warn: 'The water is falling at the ghats',
@@ -532,10 +532,10 @@ window.IND_SABHYATA = {
     { id: 'flood',   era: [0, 3], hits: 'kala', str: 3, kind: 'nature',
       what: 'The river has come over its banks into the lanes',
       warn: 'The river is rising fast',
-      fended: 'the rakshaks raise the bunds and carry the stores to high ground in time' },
+      fended: 'the guards raise the bunds and carry the stores to high ground in time' },
     { id: 'locust',  era: [1, 7], hits: 'anna', str: 3, kind: 'beast',
       what: 'A locust cloud is settling on the fields', warn: 'A brown cloud is coming over the fields',
-      fended: 'everyone under the rakshaks\u2019 lead beats pans and smokes the swarm onward' },
+      fended: 'everyone under the guards\u2019 lead beats pans and smokes the swarm onward' },
     /* WEATHER, NOTHING MORE (master F, E3): a rising tower wants a storm. It names no year, no
        strike and no town: a thunderstorm, which every age has had. */
     { id: 'storm',   era: [5, 7], hits: 'kala', str: 5, kind: 'nature',
@@ -545,7 +545,7 @@ window.IND_SABHYATA = {
     { id: 'fire',    era: [8, 9], hits: 'kala', str: 6, kind: 'nature',
       what: 'Fire has taken hold in the warehouses by the water',
       warn: 'Smoke over the warehouse quarter',
-      fended: 'the rakshaks form the bucket line and the fire is out before the roofs go' },
+      fended: 'the guards form the bucket line and the fire is out before the roofs go' },
     { id: 'cyclone', era: [8, 11], hits: 'kala', str: 7, kind: 'nature',
       what: 'A cyclone is coming up the coast', warn: 'The sea is wrong — a cyclone is coming',
       fended: 'the boats are hauled up, the roofs lashed, and everyone is inside before it lands' },
@@ -560,11 +560,11 @@ window.IND_SABHYATA = {
     /* — the mist, the one antagonist this game allows itself — */
     { id: 'mist',    era: [0, 10], hits: 'fade', str: 5, kind: 'mist',
       what: 'Vismriti itself pushes at the lamps', warn: 'The grey is thickening at the edges',
-      fended: 'the rakshaks walk the lanes all night relighting every lamp that gutters' },
+      fended: 'the guards walk the lanes all night relighting every lamp that gutters' },
     { id: 'forget',  era: [10, 12], hits: 'katha', str: 6, kind: 'mist',
       what: 'Nobody under thirty knows what this place is for',
       warn: 'The old stories are going quiet here',
-      fended: 'the kathakars hold a telling in the square and the whole quarter comes' },
+      fended: 'the storytellers hold a telling in the square and the whole quarter comes' },
     /* — the ages of the Republic — */
     { id: 'drought', era: [11, 12], hits: 'anna', str: 7, kind: 'nature',
       what: 'A hard drought is on the district', warn: 'Three months and no rain',
@@ -587,14 +587,14 @@ window.IND_SABHYATA = {
      quiet gift while they stay. */
   heroes: {
     kheti:  { name: 'The Annadata', icon: '🌾',
-              deed: 'The Golden Harvest', deedWhat: 'a year of plenty: +120 anna, and every dusty town shakes itself proud again',
-              gift: '+2 anna each turn while they stay' },
+              deed: 'The Golden Harvest', deedWhat: 'a year of plenty: +120 grain, and every dusty town shakes itself proud again',
+              gift: '+2 grain each year while they stay' },
     shilpa: { name: 'The Sthapati', icon: '🛠️',
               deed: 'The Master Work', deedWhat: 'raises this city\u2019s monument in a single season, free',
-              gift: '+2 kala each turn while they stay' },
+              gift: '+2 craft each year while they stay' },
     vidya:  { name: 'The Acharya',  icon: '📜',
               deed: 'The Great Teaching', deedWhat: 'one learning of this age comes to everyone, free',
-              gift: '+2 katha each turn while they stay' }
+              gift: '+2 stories each year while they stay' }
   },
 
   /* Quarrels between neighbours — real kinds of dispute, no armies, no winners.

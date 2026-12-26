@@ -325,6 +325,24 @@ address of its own: `#/game/sabhyata|battle1`, `battle2`, `battle3`, `battle4` t
 **The owner opened battles 3, 5, 6, 7, 8, 9, 12 and 13 on 26 Dec 2026**, before their reviewers had read them, and kept 11 shut. That is the owner's decision, never a sign-off: each still has `needs_review`, says who opened it, when, and who has still to read it
 (`open`), and says on its first and last page that nobody has checked it. An address whose battle is not built, or whose door is shut, opens the list. `check-nagar play` types each address.
 
+## The first minutes of the city
+
+Owner, 25 and 26 Dec 2026: "I don't understand what is happening". The same rule as a battle's first minute, for the city itself.
+
+- **The short game's first year is shown.** The first card lists the four lamps a child is there to light. Then a finger stands on the
+  button to press, then on the plot, then on the dark button (or on "Get 2 bricks by hand" when there are no bricks). The words say the
+  name that is on the button (a phone's shelf uses short names) and what the thing is for. At year two it says "now you choose", and the
+  finger goes. If nothing is pressed for 20 seconds after that, Mithu points once and does nothing for them. `coach()`, `lead()`, `rest()`
+  in `nagar.js`; the finger on a plot is drawn by `nagar-town.js` (`hint(c, 1)`).
+- **In the long game, what Mithu asks for leaves him on the screen.** Sending the explorer used to open the city's panel over him, the
+  goals and the year's button. A panel he opened is put away, and leaving a city goes back to the whole map.
+- **An explorer is out three years at most**, and Mithu says how many are left.
+- **A thing to press has a name the child knows.** Next year, farmer, maker, teller, guard, festival, grain, craft, stories, ideas,
+  treasure. A Hindi word is taught beside its meaning ("In Hindi: kisan"), never the only name a thing has. A press of the button is one
+  year, so everything is counted in years, not turns. The page behind "The long game" is called that, and offers three ages or thirteen.
+- `check-nagar play` (`year: `) walks the first year by the finger alone, on a phone and on a desk, and reads every button's name in all
+  thirteen ages. `check-sabhyata firststeps` follows Mithu through both long games and reads every line for a word nobody has explained.
+
 ## The long game's cities are this city
 
 Owner, 25 Dec 2026: "the cities should look like the short game cities with fixed areas for buildings… cities can expand…

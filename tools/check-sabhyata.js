@@ -2145,6 +2145,42 @@ check('mithu', 'S2: a new child following only Mithu wakes a city within 10 turn
 /* the check above follows him for ten turns; this one follows him to the end. On 24 Dec 2026 he was
    found sending the child from Sanchi to Ajanta and back for ever on turn 36, and, past that, beginning
    a monument already rising, opening the same shelf, founding a village where there was no land. */
+/* THE LONG GAME'S FIRST MINUTES (owner, 26 Dec 2026). Mithu said "Send an explorer", the child did it, and the
+   city's panel opened over Mithu, the goals and the year's button: the first thing anybody did left them with no
+   next step. And the biggest button said "Agla Saal", the food was "anna", the people "kisan" and "rakshak": words
+   a child abroad has never met, on things they have to press. A Hindi word may be taught beside its meaning
+   (the badge, "Learning is vidya in Hindi"); it may not be the only name a thing has. */
+const UNTOLD = /\b(agla saal|rakshaks?|karigars?|kathakars?|kisans?|utsavs?|khazana|anna|kala|akal|praja eat|aage)\b/i, TOLD = /In Hindi: [a-z]+\./g;
+check('firststeps', 'the long game\'s first minutes: whatever Mithu asks for leaves him and the year on the screen, he never says the same thing three times, and no button or line uses a word nobody has explained', async ({ browser, port }) => {
+  const bad = [];
+  { global.window = global.window || {}; const w = global.window; ['data-sabhyata.js', 'data-sabhyata-campaign.js', 'data-kit-build.js'].forEach(f => { delete require.cache[require.resolve('../app/' + f)]; require('../app/' + f); });
+    const walk = (o, at, d) => { if (typeof o === 'string') { if (/ /.test(o) && UNTOLD.test(o.replace(/^🪔 .*/, '')) && !/sing of Krishna/i.test(o) && !/sources|src|from|review|note/i.test(at)) bad.push(`${at}: "${o.slice(0, 70)}"`); } else if (o && typeof o === 'object' && d < 9) Object.keys(o).forEach(k => walk(o[k], at + '.' + k, d + 1)); };
+    ['IND_SABHYATA', 'IND_SABHYATA_CAMPAIGN', 'IND_KIT_BUILD'].forEach(k => walk(w[k], k.replace('IND_', ''), 0)); }
+  await Promise.all([['long', 390, 844], ['camp', 390, 844], ['long', 1280, 800]].map(async ([mode, w, h]) => {
+    const { ctx, p, errs } = await bootBare(browser, port, w, h), at = `${mode} at ${w}: `;
+    try {
+      const head = await p.evaluate(() => document.querySelector('#sab-ovhost').innerText); if (!/The long game/.test(head) || /Short game|Long game/.test(head)) bad.push(at + 'the page behind "The long game" does not call itself that, or offers a second short game');
+      await p.click(`#sab-ovhost [data-m="${mode}"]`); await p.waitForTimeout(500); let last = '', same = 0, steps = 0;
+      for (let i = 0; i < 46 && steps < 16; i++) {
+        const v = await p.evaluate(() => { const vis = e => { if (!e || e.hidden) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }, T = e => vis(e) ? e.innerText.replace(/\s+/g, ' ') : '', $ = q => document.querySelector(q), o = [...document.querySelectorAll('#sab-ovhost .sab-over')].find(vis);
+          return { card: !!o, city: vis($('#sab-cityhost .ng')), adv: T($('#sab-advise')), turn: vis($('#sab-turn')), sheet: vis($('#sab-sheet')), text: o ? T(o) : ['#sab-goal', '#sab-advise', '#sab-turn', '#sab-feed', '#sab-report', '#sab-next', '#sab-cityhost'].map(q => T($(q))).join(' ') }; });
+        const u = v.text.replace(TOLD, '').match(UNTOLD); if (u) bad.push(`${at}"${u[0]}" with nothing to say what it is: "${v.text.slice(Math.max(0, u.index - 30), u.index + 40)}"`);
+        if (v.card) { await p.evaluate(() => { const o = [...document.querySelectorAll('#sab-ovhost .sab-over')].pop(), b = o.querySelector('[data-sab-act=fightno]') || o.querySelector('.go:not([disabled])') || o.querySelector('.sab-opt:not([disabled]), [data-sab-act]:not([disabled])'); b.click(); }); await p.waitForTimeout(140); continue; }
+        if (!v.city) { if (!v.adv || !v.turn) { bad.push(`${at}after "${last}", ${v.adv ? '' : 'Mithu '}${v.turn ? '' : 'the year '}is not on the screen${v.sheet ? ', under a city\'s panel' : ''}`); break; } same = v.adv === last ? same + 1 : 0; if (same >= 2) { bad.push(`${at}Mithu says the same thing three times: "${v.adv}"`); break; } last = v.adv; }
+        steps++; await p.evaluate(() => { const c = document.querySelector('#sab-cityhost .ng'), b = c && c.getBoundingClientRect().width ? c.querySelector('[data-sab-act=advise]') : document.querySelector('#sab-advise'); (b || document.querySelector('[data-sab-act=leave]')).click(); }); await p.waitForTimeout(180);
+      }
+      if (steps < 8 && !bad.length) bad.push(`${at}only ${steps} steps could be taken`);
+      /* the inside of a city: its people, its buildings, its list, and the page of ideas */
+      if (mode === 'long') { await p.evaluate(() => { const D = window.__SABDO, G = window.__SABG(); const o = document.querySelector('#sab-ovhost [data-sab-act=ovclose]'); if (o) o.click(); G.res.anna = G.res.kala = G.res.katha = 900; D.act('dholavira', 'city'); }); await p.waitForTimeout(500);
+        const read = async n => { const t = (await p.evaluate(() => ['#sab-cityhost', '#sab-ovhost', '#sab-techhost'].map(q => { const e = document.querySelector(q); return e ? e.innerText + ' ' + [...e.querySelectorAll('[aria-label]')].map(b => b.getAttribute('aria-label')).join(' ') : ''; }).join(' ').replace(/\s+/g, ' '))).replace(TOLD, ''), u = t.match(UNTOLD); if (u) bad.push(`${at}${n}: "${t.slice(Math.max(0, u.index - 30), u.index + 40)}"`); return t; };
+        await read('the city'); const pb = await p.$('.ng [data-sab-act=people]'); if (pb) { await pb.click(); await p.waitForTimeout(200); const t = await read('its people'); if (!/Farmer/.test(t)) bad.push(at + 'the people of a city are not called farmers'); } else bad.push(at + 'there is no People button');
+        await p.evaluate(() => { const b = document.querySelector('[data-sab-act=leave]'); if (b) b.click(); }); await p.waitForTimeout(200); await p.evaluate(() => { const b = [...document.querySelectorAll('#sab-tabtech, #sab-tech')].find(e => e.getClientRects().length); if (b) b.click(); }); await p.waitForTimeout(300); const t = await p.evaluate(() => document.querySelector('.sab-city.vidya') ? document.querySelector('.sab-city.vidya').innerText : ''); if (!/Ideas/.test(t) || !/vidya in Hindi/.test(t)) bad.push(at + 'the page of ideas does not open under that name, with its Hindi word taught'); if (UNTOLD.test(t)) bad.push(at + 'the page of ideas: "' + t.match(UNTOLD)[0] + '"'); }
+      errs.forEach(x => bad.push(at + x));
+    } finally { await ctx.close(); }
+  }));
+  if (bad.length) throw new Error([...new Set(bad)].slice(0, 9).join('\n         '));
+});
+
 check('mithu-long', 'a child following only Mithu through the long game is never sent round in circles, and reaches the thirteenth age and an ending, with a battle in every age', async ({ browser, port }) => {
   const { ctx, p, errs } = await bootBare(browser, port);
   try {
@@ -2823,7 +2859,7 @@ check('age-goal', 'each age names its pressure and goal on a calm clock in the g
     return out;
   });
   if (!r.goal || r.goal.due - r.goal.start !== 50) throw new Error('the first age has no 50-turn goal: ' + JSON.stringify(r.goal));
-  if (!/⏳/.test(r.strip) || !/long drying/i.test(r.strip) || !/turns/.test(r.strip)) throw new Error('the goal strip shows no clock: "' + r.strip + '"');
+  if (!/⏳/.test(r.strip) || !/long drying/i.test(r.strip) || !/years/.test(r.strip)) throw new Error('the goal strip shows no clock: "' + r.strip + '"');
   if (/sarasvati|saraswati/i.test(r.strip + r.card)) throw new Error('the contested river is named');
   if (!/archaeologists read its end as a long drying/.test(r.card)) throw new Error('the pressure is not told in the data\'s own sourced words: ' + r.card);
   if (r.lv.lothal !== 2) throw new Error('the ready city did not hold');
@@ -3275,7 +3311,7 @@ check('look-map', 'the map: few large controls, one filled button that says what
     await lookSeed(p); await p.waitForTimeout(500);
     const HUD = '.sab-bar, .sab-coach, #sab-turn, #sab-tabs, .sab-realm, #sab-next, #sab-adv';
     const s = await judge('the map', HUD);
-    if (s.filled.length !== 1 || !/Agla Saal/.test(s.filled[0])) F('the filled buttons are ' + JSON.stringify(s.filled) + ', not Agla Saal alone');
+    if (s.filled.length !== 1 || !/Next year/.test(s.filled[0])) F('the filled buttons are ' + JSON.stringify(s.filled) + ', not Next year alone');
     const m = await p.evaluate(() => {
       const lum = c => { const v = c.match(/[\d.]+/g).slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
       const names = [...document.querySelectorAll('#sab-sites .sab-lab')].filter(g => g.getBoundingClientRect().width && getComputedStyle(g).display !== 'none').map(g => {

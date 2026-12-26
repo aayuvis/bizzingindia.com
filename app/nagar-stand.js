@@ -173,6 +173,7 @@
       /* what the child is told: who got through, and the one thing that would have stopped them */
       function why(b) { var w = Object.keys(q.at).filter(function (a) { return R.isWall(a) && q.at[a][0] === b.l && m.down[a] === 1; })[0]; return b.j && w && b.t !== 'runner' && b.t !== 'shadow' ? FOE[b.t][1] + ' got through at ' + ROAD[b.l] + '. The first group had already knocked the wall down. Stop the first group before they reach it.' : WHY[b.t].replace('{r}', ROAD[b.l]); }
       function wall() {
+        if (!m) return;   /* the charge was left for another while it ran (a tester's jump) */
         var L = {}, sum = 0, big = null; R.LANES.forEach(function (l) { L[l] = Math.min(q.lamps[l], m.n[l].reduce(function (a, b) { return a + b; }, 0)); sum += L[l]; }); each(function (l, j, c) { bd.walk(l + j, 1.1 + j * 2, 6.5); if (!big || c > big.n) big = { l: l, j: j, n: c, t: F[l][j][0] }; }); bd.settle();
         wait(sum || big ? 650 : 200).then(function () {
           if (dead) return; var k = R.LANES.map(function (l) { return L[l]; }); gone = gone.map(function (v, i) { if (v && k[Math.floor(i / 3)] > 0) { k[Math.floor(i / 3)]--; return 0; } return v; }); R.LANES.forEach(function (l) { q.lamps[l] -= L[l]; }); each(function (l, j, c) { bd.fall(l + j, c); }); bd.lamps(gone); morning.lost = sum; sfx(sum ? 'sab-no' : 'sab-wake'); phase = 'after'; bd.set({ call: 0 });

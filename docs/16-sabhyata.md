@@ -167,7 +167,7 @@ answered it. The diagnosis was three things, and everything else followed:
    constant in seconds. A world that moves on its own can only be *reacted* to, so every
    quarrel, raid and lean season arrived as an interruption nobody chose and the game
    became firefighting. **Sochna** — thinking — is now the default: nothing happens until
-   *Agla Saal* is pressed. The live speeds remain, and on those a timed decision stops the
+   *Next year* is pressed. The live speeds remain, and on those a timed decision stops the
    clock itself rather than letting it answer on the player's behalf.
 2. **Placement was legality, not strategy.** `kitYield()` summed every piece's `give` and
    never read its coordinates; `canPlace()` only asked whether a thing *fit*. Ten adjacency
@@ -249,7 +249,7 @@ Five passes, each with a check that fails before it passes.
   scroller. `position: sticky` pins to the nearest *scrolling* ancestor, and the first
   version of this pinned to the document and therefore to nothing; the check now measures
   the header's position after a scroll rather than asserting the rule exists. The city got
-  its own *Agla Saal*, so a year can be spent without leaving the city you are spending it
+  its own *Next year*, so a year can be spent without leaving the city you are spending it
   on.
 - **E — feedback.** Anna, kala and katha announce what moved. The delta belongs to the
   **turn**, not to the painter: `paintHud` runs twice per turn and the second run wiped the
@@ -307,7 +307,7 @@ Five passes, each with a check that fails before it passes.
   without cropping: at a given height India's own shape fixes the width, and a taller
   board than this no longer fits under the site's sticky topbar. Which is why the HUD is
   now **pinned** below that topbar: the board is deliberately taller than the space under
-  it, so scrolling to the south of India was carrying Agla Saal, the resources and the
+  it, so scrolling to the south of India was carrying Next year, the resources and the
   turn count away with it. **The one button that moves the world must never be the thing
   that scrolls away.**
 
@@ -440,7 +440,7 @@ brass are arranged for a thumb:
 - **Top:** the way out, the age and the turn, the menu; under it the four stores; then
   Mithu's one line and anything live. One column, *measured* — the map is fitted below it.
 - **Middle:** India, edge to edge. Zoom is a brass rail on the right edge.
-- **Bottom:** the dock — the three books on the left, Agla Saal on the right, where a right
+- **Bottom:** the dock — the three books on the left, Next year on the right, where a right
   thumb rests. A chosen place's **sheet rises over the map and never pushes it**.
 - **The door.** On a phone the sheet leads with *Enter Dholavira*, full width. (The desktop
   keeps its rule that the city itself is the button — where there is a mouse.)
@@ -450,7 +450,7 @@ brass are arranged for a thumb:
 - **The chosen town stays in sight.** If its own sheet would cover it, the map glides it
   into the clear ground — after the double-tap window, so the second tap still lands.
 - **Inside the city** the same arrangement: the way out and the name on top, zoom on the
-  right edge, Build bottom-left, and bottom-right the stores with Agla Saal under them and
+  right edge, Build bottom-left, and bottom-right the stores with Next year under them and
   Grow above.
 - A phone on its side keeps one line of everything and a strip for a sheet. A portrait
   tablet gets the phone's arrangement at the phone's widths.
@@ -460,15 +460,15 @@ coordinates:
 
 | check | holds |
 |---|---|
-| `phone-window` | at 390, 360 and 320 wide: the map is the window, the beam, books and Agla Saal are on it, nothing scrolls sideways, every control ≥ 44px |
+| `phone-window` | at 390, 360 and 320 wide: the map is the window, the beam, books and Next year are on it, nothing scrolls sideways, every control ≥ 44px |
 | `phone-enter` | a tap a fingertip off the town chooses it; choosing it moves the town ≤ 2px; a slow second tap goes in; the door is ≥ 240×52 and opens the city |
 | `phone-thumb` | a resting, wobbling thumb is a tap; a town under its own sheet is brought above it |
-| `phone-city` | inside, Agla Saal is in the bottom-right thumb zone and ≥ 48px tall, and no control sits on another |
+| `phone-city` | inside, Next year is in the bottom-right thumb zone and ≥ 48px tall, and no control sits on another |
 | `phone-side` | on its side: the window, the turn and the door on screen; the sheet ≤ 45% of the height |
 
 Each was watched to fail by breaking what it holds — the old page layout on a phone; choosing a
 town refitting the map (it moved 112px); the fingertip snap removed; tap-again removed; the door
-removed; the wobble summed again; the reveal removed; the city's Agla Saal back top-left; the
+removed; the wobble summed again; the reveal removed; the city's Next year back top-left; the
 landscape arrangement removed (the sheet took 61% of the height). Two of them passed vacuously
 the first time and were made to prove something: Chromium's mobile emulation nudges a tap onto
 the nearest target by itself (Safari does not), so the snap is tested with raw touch events at
@@ -487,7 +487,7 @@ family's look (docs/33, docs/34). Where this section and §9, §10 disagree abou
 short and the long game are two quieter rows under it with their honest lengths.
 
 **The map** is the whole window, and the bar lies on it. In the bar: the way out, the age, three
-stores, sound, menu. Mithu says the one next thing, and his line is the door to it. *Agla Saal* is
+stores, sound, menu. Mithu says the one next thing, and his line is the door to it. *Next year* is
 the only filled button, and under its name is what the year will bring — the same arithmetic that
 pays. A chosen town's sheet has one filled button, *Enter*, and what each verb costs. Everything
 that is looked up rather than played (the works, the log, the thirteen ages) is in the menu.

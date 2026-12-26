@@ -219,8 +219,11 @@
   function tip(s) {
     if (over(s) || s.hands < 1) return null;
     var T = AGE[s.age].t; if (T && s.t === T.at && T.need.hands && s.hands <= T.need.hands && !s.held) return null;
-    var base = value(s), best = null, bv = base + .8, sp = base;
-    KINDS.forEach(function (p) { for (var i = 0; i < 25; i++) { var c = [i / 5 | 0, i % 5]; if (can(s, p, c)) continue; var z = Object.assign({}, s, { b: s.b.slice() }); put(z, p, c); var v = value(z) + worth(s, p, c).filter(function (w) { return w[0][0] === '+'; }).length * .4; if (v > bv) { bv = v; best = { p: p, at: c }; } } });
+    /* before the first rains there are two things to do in Dholavira: something to keep them in, and something to make
+       bricks with. (Told to begin with the story tree, a child who did everything Mithu said watched the water go by
+       and a family leave, thirsty.) */
+    var first = s.age === 1 && s.t === 0 && ['tank', 'kiln'].filter(function (p) { return !of(s, p).length && s.B >= P[p].c; })[0], only = first ? [first] : KINDS, base = value(s), best = null, bv = first ? -1e9 : base + .8;
+    only.forEach(function (p) { for (var i = 0; i < 25; i++) { var c = [i / 5 | 0, i % 5]; if (can(s, p, c)) continue; var z = Object.assign({}, s, { b: s.b.slice() }); put(z, p, c); var v = value(z) + worth(s, p, c).filter(function (w) { return w[0][0] === '+'; }).length * .4; if (v > bv) { bv = v; best = { p: p, at: c }; } } });
     return best;
   }
   var api = { P: P, KINDS: KINDS, NEXT: NEXT, AGE: AGE, WATER: WATER, start: start, can: can, put: put, canClear: canClear, canFetch: canFetch, fetch: fetch, HAND: HAND, clear: clear, worth: worth, step: step, lamps: lamps, tip: tip, value: value,

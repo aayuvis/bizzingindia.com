@@ -54,9 +54,9 @@
      old three seconds is still one of them. */
   var SPEEDS = [
     { id: 'sochna',   name: 'Sochna',   ms: 0,    what: 'the world waits for you' },
-    { id: 'slow',     name: 'Slow',     ms: 4500, what: 'a turn every 4.5 seconds' },
-    { id: 'standard', name: 'Standard', ms: 3000, what: 'a turn every 3 seconds' },
-    { id: 'quick',    name: 'Quick',    ms: 1800, what: 'a turn every 1.8 seconds' }
+    { id: 'slow',     name: 'Slow',     ms: 4500, what: 'a year every 4.5 seconds' },
+    { id: 'standard', name: 'Standard', ms: 3000, what: 'a year every 3 seconds' },
+    { id: 'quick',    name: 'Quick',    ms: 1800, what: 'a year every 1.8 seconds' }
   ];
   var SPEED_BY = {}; SPEEDS.forEach(function (x) { SPEED_BY[x.id] = x; });
   var SPEED_DEFAULT = 'sochna';
@@ -448,7 +448,7 @@
     '.sab-otop{position:absolute;top:14px;right:16px;left:16px;z-index:3;display:flex;justify-content:space-between;pointer-events:none}',
     '.sab-otop>*{pointer-events:auto}',
     '.sab-ot{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:84px clamp(24px,4.5vw,72px) 32px}',
-    '.sab-ot h1{margin:0;font-weight:900;font-size:clamp(56px,7.4vw,104px);line-height:.86;letter-spacing:-.055em}',
+    '.sab-ot h1{margin:0;font-weight:900;font-size:clamp(48px,5.6vw,84px);line-height:.9;letter-spacing:-.055em}',
     '.sab-ot .one{margin:0 0 6px;font-weight:700;font-size:20px;line-height:1.35;color:var(--gi)}',
     '.sab-modes{display:grid;gap:12px;margin:0}',
     '.sab-modebtn{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 14px;width:100%;min-height:76px;padding:14px 20px;border-radius:24px;border-bottom:6px solid var(--edge);background:var(--block);text-align:left}',
@@ -736,7 +736,7 @@
     '.gm .sab-opic{min-height:0}',
     '.gm .sab-opic .mithu{width:clamp(120px,32vw,210px);right:3%}',
     '.gm .sab-ot{justify-content:flex-start;gap:12px;padding:18px 16px calc(20px + var(--safe));width:100%;max-width:640px;margin:0 auto}',
-    '.gm .sab-ot h1{font-size:clamp(54px,17.5vw,104px)}',
+    '.gm .sab-ot h1{font-size:clamp(42px,12.4vw,84px)}',
     '.gm .sab-ot .one{font-size:18px;margin:0}',
     '.gm .sab-modebtn{min-height:72px;padding:12px 16px}',
     '.gm .sab-modebtn.go{min-height:104px;padding:16px 18px}',
@@ -759,7 +759,7 @@
     '.gm .vidya .chead{min-height:72px}',
     '.gm .vidya .chead .sab-gap{display:block}',
     '@media (max-height:700px) and (max-width:599px){.gm .sab-over.lit .sab-card{padding-top:14px}.gm .sab-over.lit .sab-flame{width:92px}.gm .sab-over.lit .sab-tally{font-size:15px;margin-bottom:8px}.gm .sab-over.lit .sab-lamps{margin:0 0 10px}.gm .sab-over.lit .sab-souv{gap:12px;padding:12px 14px}.gm .sab-over.lit .sab-souv p{font-size:15px;line-height:1.32}.gm .sab-over.lit .row{margin-top:8px}}',
-    '@media (max-width:374px){.gm .sab-chip small{display:none}.gm .sab-ot h1{font-size:58px}}',
+    '@media (max-width:374px){.gm .sab-chip small{display:none}.gm .sab-ot h1{font-size:44px}}',
     '@media (min-width:600px){.gm .sab-zoom{position:fixed;right:16px;bottom:calc(var(--dock) + 14px)}.gm .sab-goal{flex-wrap:wrap}.gm .sab-coach{right:auto;width:min(520px,calc(100% - 20px))}.gm .sab-over{align-items:center;padding:24px}.gm .sab-card{margin:auto;border-radius:30px;padding:28px}.gm .sab-cardart,.gm .sab-panelart{width:calc(100% + 56px);margin:-28px -28px 20px;height:230px}.gm #sab-turn{width:300px}.gm.novidya #sab-turn{width:300px}.gm .sab-over.open .sab-card{grid-template-rows:minmax(280px,42vh) auto}.gm .sab-ot h1{font-size:104px}.gm .sab-lampmap{grid-template-columns:1fr 1.2fr}.gm .sab-lamps i{width:32px;height:32px}}',
     '@media (max-height:520px){.sab-wrap.gm{--bar:62px;--dock:calc(72px + var(--safe))}.gm .sab-bar{flex-wrap:nowrap;align-content:center;padding:7px 10px}.gm .sab-bar .sab-res{order:0;flex:0 0 auto;display:flex}.gm .sab-chip small{display:none}.gm .sab-coach{right:auto;width:360px;bottom:calc(10px + var(--safe))}.gm .sab-goal{display:none}.gm #sab-turn{width:210px;min-height:62px}.gm.novidya #sab-turn{width:210px}.gm .sab-tabs{left:auto;right:228px}.gm .sab-tab{min-height:62px}.gm .sab-advisebtn{min-height:62px}.gm .sab-zoom{position:fixed;right:10px;bottom:auto;top:calc(var(--bar) + 10px)}.gm .sab-over{padding:14px}.gm .sab-card.pic{display:flex;max-width:780px;padding:0;overflow:hidden}.gm .sab-card.pic .sab-cbody{flex:1;min-width:0;overflow:auto;scrollbar-width:none;padding:22px}.gm .sab-card.pic .sab-cardart,.gm .sab-card.pic .sab-panelart{flex:0 0 36%;width:36%;height:auto;min-height:0;margin:0;border-radius:0}.gm .sab-over.lit .sab-card{display:grid;grid-template-columns:minmax(250px,.8fr) 1fr;grid-template-rows:auto auto auto auto;gap:0 26px;align-content:center;align-items:center;max-width:820px}.gm .sab-over.lit .sab-card>*{grid-column:1;margin-bottom:6px}.gm .sab-over.lit .sab-flame{width:120px;margin:0 auto 6px}.gm .sab-over.lit h3{font-size:40px}.gm .sab-over.lit .sab-card>.sab-souv{grid-column:2;grid-row:1/span 2;margin:0}.gm .sab-over.lit .sab-card>.row{grid-column:2;grid-row:3;margin:10px 0 0}.gm .sab-over.lit .sab-card>.sab-coinline{grid-column:2;grid-row:4;margin:8px 0 0}.gm .sab-over.lit .sab-card>.sab-know{grid-column:2;margin:0}.gm .sab-over.open .sab-card{grid-template-columns:.8fr 1fr;grid-template-rows:auto}.gm .sab-ot h1{font-size:60px}.gm .sab-tray{right:232px;padding:10px 12px calc(10px + var(--safe));border-radius:0 28px 0 0}.gm .sab-now{position:fixed;right:10px;bottom:calc(92px + var(--safe))}.gm .sab-over.open .sab-lamps{flex-wrap:nowrap;gap:4px}.gm .sab-over.open .sab-lamps i{width:26px;height:26px}.gm .sab-over .sab-miss{display:grid;grid-template-columns:1fr 150px;column-gap:18px;align-items:start;padding:16px 18px}.gm .sab-over .sab-miss>*{grid-column:1}.gm .sab-over .sab-miss>.sab-btn{grid-column:2;grid-row:1/span 3;width:100%;margin:0}.gm .sab-tray .sab-who{display:flex;align-items:center;gap:12px;min-height:46px;padding-right:52px}.gm .sab-tray .sab-who b{font-size:24px}.gm .sab-tray .sab-who span{margin:0;font-size:14px;white-space:nowrap}.gm .sab-tray .sab-enter{order:0;flex:2 1 220px;min-height:64px;padding:6px 12px 6px 6px;font-size:18px}.gm .sab-tray .sab-act{min-height:64px;padding:6px 4px;flex:1 1 74px}.gm .sab-tray .sab-act .sab-tico{display:none}.gm .sab-tray .sab-act.sq{top:6px;right:8px;flex:none}.gm.picked #sab-turn{display:block}}',
     '@media (max-width:1180px){.sab-wrap:not(.gm) .sab-tab span{display:none}.sab-wrap:not(.gm) .sab-tab{padding:0 12px}.sab-wrap:not(.gm) .sab-chip small{display:none}}',
@@ -1293,11 +1293,10 @@
       }).filter(Boolean).join('');
       var appetite = Math.round(popOf(id) * T.eat * (polEff('eat') || 1) * 10) / 10;
       showOverlay('<div class="mono">Where the numbers come from</div>' +
-        '<h3>' + esc(nameOf(x)) + ' — every turn</h3>' +
+        '<h3>' + esc(nameOf(x)) + ' — every year</h3>' +
         rows +
-        '<p class="tiny">And ' + popOf(id) + ' praja eat ' + appetite +
-        ' 🌾 a turn. Everything above is one pass of the same arithmetic the city is paid by — ' +
-        'if this card and the coins ever disagree, the card is the bug.</p>' +
+        '<p class="tiny">And ' + popOf(id) + ' people eat ' + appetite +
+        ' 🌾 a year. This is exactly what the city is paid.</p>' +
         '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">I see</button></div>');
     }
 
@@ -1351,14 +1350,14 @@
             { label: 'Go in', short: 'a watch at ' + wn });
           /* only while a hand is left to move: a gate that has every hand on it already is done
              asking, and the year comes (a tap that changed nothing was a loop, not a step) */
-          if (jobOpen(wid, 'rakshak') && spareHand(wid)) return A('Put a rakshak on the gate — ' + have + ' of ' + need + ' so far.', 'watch', wid,
-            { label: 'Add a rakshak', short: 'a rakshak at ' + wn });
+          if (jobOpen(wid, 'rakshak') && spareHand(wid)) return A('Put a guard on the gate — ' + have + ' of ' + need + ' so far.', 'watch', wid,
+            { label: 'Add a guard', short: 'a guard at ' + wn });
           if (yard) return ADplace(A, wid, 'kiln', 'Every hand in ' + wn + ' is busy. ' + cap1(withAn(kindName('kiln'))) + ' is worth 2 more on watch.', 'a wall at ' + wn);
         }
         /* nothing can be done this minute: say what would help and what it still needs, not something else */
         var kc = costOf(BY_PART.kiln.cost, 'building');
         if (have < need && !canHelp && sysOn('buildings') && bestFor(wid, 'kiln') && !canPay(kc)) return A('Something is coming to ' + wn + ': the gate needs ' + need + ' and has ' + have + '. ' + cap1(withAn(kindName('kiln'))) + ' would help. It ' + shortOf(kc) + ': spend a year.', 'turn', wid,
-          { label: 'Agla Saal', short: 'a watch at ' + wn });
+          { label: 'Next year', short: 'a watch at ' + wn });
       }
       /* ground paid for and not yet pointed at: the arrows are on the picture, and he can point too */
       if (city && G.sites[city].ask) { var wy = waysOf(city), w9 = wy.filter(function (d) { return d.id === 's'; })[0] || wy[0]; return A('Which way should ' + nameOf(byId[city]) + ' grow? Press an arrow, or ask me.', 'way', city, { d: w9.id, label: 'You choose, Mithu', short: 'which way ' + nameOf(byId[city]) + ' grows' }); }
@@ -1383,7 +1382,7 @@
           { saw: city + ':' + hj.name, label: 'Ask the teacher', short: 'the teacher’s question' });
         if (hk && !(openCall && openCall.id === city && openCall.k === hk && G.callAt)) return A(
           hk === 'quest' ? 'Somebody in ' + nameOf(byId[city]) + ' is asking you something.' : hk === 'hero' ? 'A great one has come to ' + nameOf(byId[city]) + '.' : 'A quarrel is waiting for you in ' + nameOf(byId[city]) + '.',
-          'call', city, { saw: city + ':' + hj.name, k: hk, label: hk === 'quest' ? 'Hear them' : hk === 'hero' ? 'Meet them' : 'Sit the panchayat', short: hj.name.toLowerCase() + ' in ' + nameOf(byId[city]) });
+          'call', city, { saw: city + ':' + hj.name, k: hk, label: hk === 'quest' ? 'Hear them' : hk === 'hero' ? 'Meet them' : 'Settle the quarrel', short: hj.name.toLowerCase() + ' in ' + nameOf(byId[city]) });
       }
       var L = decisionList().filter(function (x) { return !(city && x.id === city) && !(G.warn && x.id === G.warn.id) && mSaw[x.id + ':go'] !== G.t; });
       if (L.length && !G.camp) return A(nameOf(byId[L[0].id]) + ' wants you — ' + L[0].why + '.',
@@ -1396,7 +1395,7 @@
       if (fading && sysOn('road')) {
         var ff = nearAwake(fading.id);
         if (ff) return A('The mist is thickening over ' + nameOf(fading) + ' — a road holds it (' + costStr(rc) + ').',
-          canPay(rc) ? 'road' : 'turn', fading.id, { from: ff.id, to: fading.id, label: canPay(rc) ? 'Build the road' : 'Agla Saal',
+          canPay(rc) ? 'road' : 'turn', fading.id, { from: ff.id, to: fading.id, label: canPay(rc) ? 'Build the road' : 'Next year',
             short: 'road to ' + nameOf(fading) });
       }
       var zz = SITES.filter(function (x) { return onMap(x) && !awake(x.id) && !needsRoad(x.id); })[0];
@@ -1407,28 +1406,28 @@
                                         ' Wake it and its story is yours.', 'wake', zz.id,
           { label: 'Wake ' + nameOf(zz), short: 'wake ' + nameOf(zz) });
         return A('Waking ' + nameOf(zz) + ' takes ' + wc + ' 📜 and you have ' + Math.floor(G.res.katha) +
-          ' — spend a year, and the tellers earn more.', 'turn', zz.id, { label: 'Agla Saal', short: 'katha to wake ' + nameOf(zz) });
+          ' — spend a year, and the tellers earn more.', 'turn', zz.id, { label: 'Next year', short: 'stories to wake ' + nameOf(zz) });
       }
       var far = SITES.filter(function (x) { return onMap(x) && !awake(x.id) && !isHer(x.id); })[0];
       if (far && sysOn('road')) {
         var fr = nearAwake(far.id);
         if (fr && canPay(rc)) return A(nameOf(far) + ' is found but unreached — a road from ' + nameOf(fr) + ' (' + costStr(rc) + ') lets you wake it.',
           'road', far.id, { from: fr.id, to: far.id, label: 'Build the road', short: 'road to ' + nameOf(far) });
-        if (fr) return A('A road to ' + nameOf(far) + ' needs ' + costStr(rc) + ' — spend a year, and the karigars make more.',
-          'turn', far.id, { label: 'Agla Saal', short: 'kala for the road to ' + nameOf(far) });
+        if (fr) return A('A road to ' + nameOf(far) + ' needs ' + costStr(rc) + ' — spend a year, and the makers make more.',
+          'turn', far.id, { label: 'Next year', short: 'craft for the road to ' + nameOf(far) });
       }
       var gap = netGap();
       if (gap && sysOn('road')) return A(nameOf(byId[gap[1]]) + ' is awake but on no road of yours — join it to ' + nameOf(byId[gap[0]]) + ' (' + costStr(rc) + ').',
-        canPay(rc) ? 'road' : 'turn', gap[1], { from: gap[0], to: gap[1], label: canPay(rc) ? 'Build the road' : 'Agla Saal',
+        canPay(rc) ? 'road' : 'turn', gap[1], { from: gap[0], to: gap[1], label: canPay(rc) ? 'Build the road' : 'Next year',
           short: 'road to ' + nameOf(byId[gap[1]]) });
       if (hiddenSites().length && sysOn('explore')) {
-        if (G.explorers.length) return A('Your explorer is out in the mist, lamp in hand — spend a year and they walk on.', 'turn', null,
-          { label: 'Agla Saal', short: 'the explorer walks' });
+        if (G.explorers.length) return A('Your explorer is out in the mist, and will find somewhere new ' + walkLeft() + '.', 'turn', null,
+          { label: 'Next year', short: 'the explorer walks' });
         var from = explorerFrom();
         if (from && G.res.anna >= T.exploreCost) return A('There is country nobody has walked yet. Send an explorer from ' + nameOf(from) +
           ' (' + T.exploreCost + ' 🌾).', 'explore', from.id, { from: from.id, label: 'Send an explorer', short: 'send an explorer' });
         if (from) return A('An explorer needs ' + T.exploreCost + ' 🌾 for the road — spend a year and the fields fill.', 'turn', null,
-          { label: 'Agla Saal', short: 'grain for an explorer' });
+          { label: 'Next year', short: 'grain for an explorer' });
       }
       /* 3¼ — THE CHAPTER'S GOAL, part by part (E5): the first part not yet true, as a thing to do */
       var cr = G.camp ? campAdvise(A, 'rest') : null;
@@ -1439,32 +1438,32 @@
         if (gneed.water && ghave.water < gneed.water && sysOn('buildings') && mSaw['goal:water'] !== G.t) {
           var wc = city && !isHer(city) && placeable(city, 'tank') ? byId[city] : SITES.filter(function (x) { return onMap(x) && awake(x.id) && !isHer(x.id) && placeable(x.id, 'tank'); })[0];
           if (wc) {
-            if (city === wc.id) return ADplace(A, wc.id, 'tank', 'The age’s goal needs water (' + ghave.water + ' of ' + gneed.water + '). Build ' + withAn(kindName('tank')) + '.', 'water in ' + nameOf(wc) + ' · ' + left + ' turns');
-            return A(gd.title + ' comes in ' + left + ' turns — the realm needs water kept in ' + gneed.water + ' places. Build ' + withAn(kindName('tank')) + ' in ' + nameOf(wc) + '.', 'city', wc.id,
-              { label: 'Go in', short: 'water in ' + nameOf(wc) + ' · ' + left + ' turns' });
+            if (city === wc.id) return ADplace(A, wc.id, 'tank', 'The age’s goal needs water (' + ghave.water + ' of ' + gneed.water + '). Build ' + withAn(kindName('tank')) + '.', 'water in ' + nameOf(wc) + ' · ' + left + ' years');
+            return A(gd.title + ' comes in ' + left + ' years — the realm needs water kept in ' + gneed.water + ' places. Build ' + withAn(kindName('tank')) + ' in ' + nameOf(wc) + '.', 'city', wc.id,
+              { label: 'Go in', short: 'water in ' + nameOf(wc) + ' · ' + left + ' years' });
           }
         }
         /* the goal asks for more grain than the stores can hold: the lid has to rise first */
         if (gneed.grain && gneed.grain > storeCap() && sysOn('buildings') && mSaw['goal:grain'] !== G.t) {
           if (sysOn('vidya') && !G.tech.plough && !G.proj && TECH_BY.plough && techOpenFor(TECH_BY.plough)) return A('The stores hold ' + storeCap() + ' 🌾 and ' + gd.title.toLowerCase() + ' needs ' + gneed.grain +
             ' — learn the Plough (' + costStr(techCost(TECH_BY.plough)) + '), and a granary can be built.', canPay(techCost(TECH_BY.plough)) ? 'learn' : 'turn', null,
-            { t: 'plough', label: canPay(techCost(TECH_BY.plough)) ? 'Begin the Plough' : 'Agla Saal', short: 'a granary · ' + left + ' turns' });
+            { t: 'plough', label: canPay(techCost(TECH_BY.plough)) ? 'Begin the Plough' : 'Next year', short: 'a granary · ' + left + ' years' });
           var gcity = SITES.filter(function (x) { return onMap(x) && awake(x.id) && !isHer(x.id) && !G.sites[x.id].bld.granary && placeable(x.id, 'store'); })[0];
-          if (gcity) return city === gcity.id ? ADplace(A, gcity.id, 'store', 'The stores hold ' + storeCap() + ' 🌾 and the goal needs ' + gneed.grain + '. Build ' + withAn(kindName('store')) + '.', 'a store · ' + left + ' turns')
-            : A('The stores hold ' + storeCap() + ' 🌾 and the goal needs ' + gneed.grain + ' — build ' + withAn(kindName('store')) + ' in ' + nameOf(gcity) + '.', 'city', gcity.id, { label: 'Go in', short: 'a store · ' + left + ' turns' });
+          if (gcity) return city === gcity.id ? ADplace(A, gcity.id, 'store', 'The stores hold ' + storeCap() + ' 🌾 and the goal needs ' + gneed.grain + '. Build ' + withAn(kindName('store')) + '.', 'a store · ' + left + ' years')
+            : A('The stores hold ' + storeCap() + ' 🌾 and the goal needs ' + gneed.grain + ' — build ' + withAn(kindName('store')) + ' in ' + nameOf(gcity) + '.', 'city', gcity.id, { label: 'Go in', short: 'a store · ' + left + ' years' });
         }
         if (gneed.guard && ghave.guard < gneed.guard && sysOn('jobs')) {
           var gc0 = SITES.filter(function (x) { return onMap(x) && awake(x.id) && !isHer(x.id) && jobOpen(x.id, 'rakshak'); })[0];
           if (gc0) {
-            if (city === gc0.id) return A('The age’s goal needs watchers (' + ghave.guard + ' of ' + gneed.guard + ') — put a rakshak on the gate.', 'watch', gc0.id,
-              { label: 'Add a rakshak', short: 'a watch in ' + nameOf(gc0) });
-            return A(gd.title + ' comes in ' + left + ' turns — set a watch in ' + nameOf(gc0) + '.', 'city', gc0.id, { label: 'Go in', short: 'a watch in ' + nameOf(gc0) });
+            if (city === gc0.id) return A('The age’s goal needs watchers (' + ghave.guard + ' of ' + gneed.guard + ') — put a guard on the gate.', 'watch', gc0.id,
+              { label: 'Add a guard', short: 'a watch in ' + nameOf(gc0) });
+            return A(gd.title + ' comes in ' + left + ' years — set a watch in ' + nameOf(gc0) + '.', 'city', gc0.id, { label: 'Go in', short: 'a watch in ' + nameOf(gc0) });
           }
         }
       }
       /* 4 — the economy, once the lamps of the age are all reached */
       if (restless()) return A('The realm is restless — reach somewhere unlike home and it lifts.', 'turn', null,
-        { label: 'Agla Saal', short: 'somewhere unlike home' });
+        { label: 'Next year', short: 'somewhere unlike home' });
       var growable = SITES.filter(function (x) {
         var q = G.sites[x.id];
         return inEra(x) && awake(x.id) && !isHer(x.id) && q.lv < T.maxLevel && canPay(growCostOf(x.id));
@@ -1484,14 +1483,14 @@
       /* the school's doors are the child's to choose from; asked again with them open, he begins one */
       if (open && !G.proj && sysOn('vidya')) return techOpen
         ? A('Begin ' + open.name + ' (' + costStr(techCost(open)) + ').', 'learn', null, { t: open.id, label: 'Begin ' + open.name, short: open.name })
-        : A('The school could begin ' + open.name + '.', 'vidya', null, { label: 'Open Vidya', short: open.name });
+        : A('The school could begin ' + open.name + '.', 'vidya', null, { label: 'Open Ideas', short: open.name });
       var ask = Object.keys(G.req || {})[0];
       if (ask && canSupply(G.req[ask].want) && sysOn('sea')) return A('Somebody overseas is waiting on a road you already have.', 'world', null,
         { label: 'The sea roads', short: 'a ship is waiting' });
       if (G.era < maxEra() && !G.camp) return A(Math.max(0, ERAS[G.era].katha - Math.floor(G.res.katha)) + ' more 📜 turns the age — spend a year, and every teller earns.',
-        'turn', null, { label: 'Agla Saal', short: '📜 for the next age' });
+        'turn', null, { label: 'Next year', short: '📜 for the next age' });
       return A('Nothing needs you this minute — spend a year and let the stores fill.', 'turn', null,
-        { label: 'Agla Saal', short: 'Agla Saal' });
+        { label: 'Next year', short: 'next year' });
     }
     function cap1(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
     /* can this kind be built, or an old one changed, in this city today? the plot, or null */
@@ -1531,8 +1530,8 @@
         if (G.disp && sysOn('quarrels')) {
           var fi = G.tech.panchayat ? -1 : -2;
           if (fi === -2) G.disp.fix.forEach(function (fx, i) { if (fi === -2 && canPay(costOf(fx.cost, 'peace'))) fi = i; });
-          if (fi > -2) return A(nm(G.disp.a) + ' and ' + nm(G.disp.b) + ' have quarrelled — sit the panchayat.', 'peace', G.disp.a,
-            { i: fi, label: 'Sit the panchayat', short: 'the panchayat' });
+          if (fi > -2) return A(nm(G.disp.a) + ' and ' + nm(G.disp.b) + ' have quarrelled. Go in and settle it.', 'peace', G.disp.a,
+            { i: fi, label: 'Settle the quarrel', short: 'the quarrel' });
         }
         var open = Object.keys(G.req || {}).filter(function (pid) { return canSupply(G.req[pid].want); })[0];
         if (open && sysOn('sea')) return A(partnerName(open) + ' is asking for ' + G.req[open].want + ', and a road of yours reaches it — send it.',
@@ -1540,7 +1539,7 @@
         for (var i = 0; i < P.length; i++) {
           var p = P[i];
           if (p.k === 'tech' && sysOn('vidya') && !G.proj && techOpenFor(TECH_BY[p.id]) && canPay(techCost(TECH_BY[p.id])))
-            return A('Begin ' + p.label + ' in Vidya (' + costStr(techCost(TECH_BY[p.id])) + ') — the school works while you do everything else.',
+            return A('Begin ' + p.label + ' in Ideas (' + costStr(techCost(TECH_BY[p.id])) + ') — the school works while you do everything else.',
               'learn', null, { t: p.id, label: 'Begin ' + p.label, short: p.label });
           if (p.k === 'mon' && live(p.at) && G.sites[p.at].lv >= 3 && !G.sites[p.at].monB && monAllowed(p.at) &&
               worksRunning() < worksCap() && canPay(costOf(T.monCost[byId[p.at].era], 'monument')))
@@ -1554,7 +1553,7 @@
         if (bestFor(id, kind) || G.sites[id].lv >= T.maxLevel) return false;
         var g0 = growCostOf(id);
         ADD(canPay(g0) ? A('Every plot in ' + nm(id) + ' is taken. Grow it (' + costStr(g0) + '), and there is room.', 'grow', id, { label: 'Grow ' + nm(id), short: 'grow ' + nm(id) })
-          : A('Every plot in ' + nm(id) + ' is taken, and growing it ' + shortOf(g0) + '. Spend a year.', 'turn', id, { label: 'Agla Saal', short: 'grow ' + nm(id) }));
+          : A('Every plot in ' + nm(id) + ' is taken, and growing it ' + shortOf(g0) + '. Spend a year.', 'turn', id, { label: 'Next year', short: 'grow ' + nm(id) }));
         return true;
       };
       P.forEach(function (p) {
@@ -1562,16 +1561,16 @@
         if (p.k === 'tech') {
           var td = TECH_BY[p.id]; if (!td || !sysOn('vidya')) return;
           if (G.proj) { ADD(A('The school is at work on ' + ((TECH_BY[G.proj.id] || {}).name || 'its lesson') + ' — spend a year, and it gets closer.',
-            'turn', null, { label: 'Agla Saal', short: 'the school is at work' })); return; }
+            'turn', null, { label: 'Next year', short: 'the school is at work' })); return; }
           if (!techOpenFor(td)) return;
           var tc = techCost(td);
-          ADD(canPay(tc) ? A('Begin ' + td.name + ' in Vidya (' + costStr(tc) + ').', 'learn', null, { t: p.id, label: 'Begin ' + td.name, short: td.name })
-                         : A(td.name + ' ' + shortOf(tc) + ' — spend a year, and the tellers earn it.', 'turn', null, { label: 'Agla Saal', short: td.name }));
+          ADD(canPay(tc) ? A('Begin ' + td.name + ' in Ideas (' + costStr(tc) + ').', 'learn', null, { t: p.id, label: 'Begin ' + td.name, short: td.name })
+                         : A(td.name + ' ' + shortOf(tc) + ' — spend a year, and the tellers earn it.', 'turn', null, { label: 'Next year', short: td.name }));
         } else if (p.k === 'riti') {
           var rd = RITI_BY[p.id]; if (!rd || !ritiOpenFor(rd)) return;
           var rc2 = costOf(rd.cost, 'riti');
           ADD(canPay(rc2) ? A('Take up ' + rd.name + ' in Riti (' + costStr(rc2) + ').', 'adopt', null, { r: p.id, label: 'Take up ' + rd.name, short: rd.name })
-                          : A(rd.name + ' ' + shortOf(rc2) + ' — spend a year.', 'turn', null, { label: 'Agla Saal', short: rd.name }));
+                          : A(rd.name + ' ' + shortOf(rc2) + ' — spend a year.', 'turn', null, { label: 'Next year', short: rd.name }));
         } else if (p.k === 'pol') {
           if (polOpen().indexOf(p.id) >= 0) ADD(A('Put ' + p.label + ' — it is one tap in the Riti slots.', 'slot', null,
             { p: p.id, label: 'Put it in force', short: p.label }));
@@ -1582,22 +1581,22 @@
           ADD(canPay(bc) ? A('Build ' + withAn(bldName(p.id)) + ' in ' + nm(p.at) + ' (' + costStr(bc) + ').', 'build', p.at,
                              { b: p.id, label: 'Build the ' + bldName(p.id).toLowerCase(), short: bldName(p.id) + ' in ' + nm(p.at) })
                          : A('The ' + bldName(p.id).toLowerCase() + ' in ' + nm(p.at) + ' ' + shortOf(bc) + ' — spend a year.', 'turn', p.at,
-                             { label: 'Agla Saal', short: bldName(p.id) + ' in ' + nm(p.at) }));
+                             { label: 'Next year', short: bldName(p.id) + ' in ' + nm(p.at) }));
         } else if (p.k === 'lv' || (p.k === 'mon' && q && q.lv < 3)) {
           if (!live(p.at) || q.lv >= T.maxLevel) return;
           var gc = growCostOf(p.at);
           ADD(canPay(gc) ? A('Grow ' + nm(p.at) + ' to level ' + (q.lv + 1) + ' (' + costStr(gc) + ').', 'grow', p.at,
                              { label: 'Grow ' + nm(p.at), short: 'grow ' + nm(p.at) })
-                         : A('Growing ' + nm(p.at) + ' ' + shortOf(gc) + ' — spend a year, and the kisan bring it in.', 'turn', p.at,
-                             { label: 'Agla Saal', short: 'grow ' + nm(p.at) }));
+                         : A('Growing ' + nm(p.at) + ' ' + shortOf(gc) + ' — spend a year, and the farmers bring it in.', 'turn', p.at,
+                             { label: 'Next year', short: 'grow ' + nm(p.at) }));
         } else if (p.k === 'mon') {
           if (!live(p.at) || !monAllowed(p.at)) return;
           if (q.monB) { ADD(A(byId[p.at].works[2].charAt(0).toUpperCase() + byId[p.at].works[2].slice(1) + ' is rising — stage ' + monStage(p.at) +
-            ' of ' + T.monStages + '. Spend a year; karigars in ' + nm(p.at) + ' make it faster.', 'turn', p.at, { label: 'Agla Saal', short: 'the monument rises' })); return; }
+            ' of ' + T.monStages + '. Spend a year; makers in ' + nm(p.at) + ' make it faster.', 'turn', p.at, { label: 'Next year', short: 'the monument rises' })); return; }
           var mc = costOf(T.monCost[byId[p.at].era], 'monument');
-          if (worksRunning() >= worksCap()) { ADD(A('The masons are all out on another great work — spend a year.', 'turn', null, { label: 'Agla Saal', short: 'the masons' })); return; }
+          if (worksRunning() >= worksCap()) { ADD(A('The masons are all out on another great work — spend a year.', 'turn', null, { label: 'Next year', short: 'the masons' })); return; }
           ADD(canPay(mc) ? A('Lay the foundation at ' + nm(p.at) + ' (' + costStr(mc) + ').', 'mon', p.at, { label: 'Begin the monument', short: 'the monument' })
-                         : A('The monument at ' + nm(p.at) + ' ' + shortOf(mc) + ' — spend a year.', 'turn', p.at, { label: 'Agla Saal', short: 'the monument' }));
+                         : A('The monument at ' + nm(p.at) + ' ' + shortOf(mc) + ' — spend a year.', 'turn', p.at, { label: 'Next year', short: 'the monument' }));
         } else if (p.k === 'teacher') {
           if (!live(p.at)) return;
           if (!G.sites[p.at].bld.gurukul) {
@@ -1605,14 +1604,14 @@
             var gk = bldCost(p.at, 'gurukul');
             ADD(canPay(gk) ? A('A teacher needs a school: build ' + withAn(kindName('tree')) + ' in ' + nm(p.at) + ' (' + costStr(gk) + ').', 'build', p.at,
                                { b: 'gurukul', label: 'Build ' + withAn(kindName('tree')), short: kindName('tree').toLowerCase() + ' in ' + nm(p.at) })
-                           : A('The ' + kindName('tree').toLowerCase() + ' in ' + nm(p.at) + ' ' + shortOf(gk) + ' — spend a year.', 'turn', p.at, { label: 'Agla Saal', short: 'a school' }));
+                           : A('The ' + kindName('tree').toLowerCase() + ' in ' + nm(p.at) + ' ' + shortOf(gk) + ' — spend a year.', 'turn', p.at, { label: 'Next year', short: 'a school' }));
             return;
           }
           var cd = (G.quizAt[p.at] || -999) + quizCdNow() - G.t;
           if (quiz && quiz.at === p.at) { ADD(A('The teacher in ' + nm(p.at) + ' is waiting for your answer.', 'quiz', p.at,
             { label: 'Answer the teacher', short: 'the teacher waits' })); return; }
-          ADD(cd > 0 ? A('The teacher in ' + nm(p.at) + ' rests ' + cd + (cd === 1 ? ' turn' : ' turns') + ' — spend a year.', 'turn', p.at,
-                         { label: 'Agla Saal', short: 'the teacher rests' })
+          ADD(cd > 0 ? A('The teacher in ' + nm(p.at) + ' rests ' + cd + (cd === 1 ? ' year' : ' years') + ' — spend a year.', 'turn', p.at,
+                         { label: 'Next year', short: 'the teacher rests' })
                      : A('Ask the teacher in ' + nm(p.at) + ' a question — about any city you have woken.', 'quiz', p.at,
                          { label: 'Ask the teacher', short: 'the teacher in ' + nm(p.at) }));
         } else if (p.k === 'fill') {
@@ -1620,8 +1619,8 @@
           var asking = want.filter(function (pid) { return (G.req || {})[pid]; })[0];
           if (asking && canSupply(G.req[asking].want)) ADD(A(partnerName(asking) + ' is asking — send it.', 'fill', null, { p: asking, label: 'Send it', short: partnerName(asking) }));
           else if (asking) ADD(A(partnerName(asking) + ' wants ' + G.req[asking].want + ' — and no road of yours reaches it yet.', 'turn', null,
-            { label: 'Agla Saal', short: G.req[asking].want }));
-          else ADD(A('The next ship will come — spend a year.', 'turn', null, { label: 'Agla Saal', short: 'the next ship' }));
+            { label: 'Next year', short: G.req[asking].want }));
+          else ADD(A('The next ship will come — spend a year.', 'turn', null, { label: 'Next year', short: 'the next ship' }));
         } else if (p.k === 'goods' || (p.k === 'calm' && restless())) {
           var have = goodsReached(), cand = null;
           SITES.forEach(function (x) {
@@ -1632,21 +1631,21 @@
           if (cand && fromC && fromC.id !== cand.id) ADD(canPay(rcost)
             ? A('A road to ' + nm(cand.id) + ' reaches ' + goodOf(cand.id) + ' — something your realm has none of.', 'road', cand.id,
                 { from: fromC.id, to: cand.id, label: 'Build the road', short: 'road to ' + nm(cand.id) })
-            : A('A road to ' + nm(cand.id) + ' needs ' + costStr(rcost) + ' — spend a year.', 'turn', cand.id, { label: 'Agla Saal', short: 'kala for a road' }));
+            : A('A road to ' + nm(cand.id) + ' needs ' + costStr(rcost) + ' — spend a year.', 'turn', cand.id, { label: 'Next year', short: 'craft for a road' }));
         } else if (p.k === 'calm') {
           if (live(p.at) && dusty(p.at)) ADD(A(nm(p.at) + ' is gathering dust — step inside and tend it.', 'city', p.at, { label: 'Go in', short: 'tend ' + nm(p.at) }));
         } else if (p.k === 'utsav') {
           if (!live(p.at) || !sysOn('utsav')) return;
-          if (G.utsav > 0) { ADD(A('The last utsav is still being talked about — spend a year, then hold one in ' + nm(p.at) + '.', 'turn', p.at,
-            { label: 'Agla Saal', short: 'an utsav soon' })); return; }
+          if (G.utsav > 0) { ADD(A('The last festival is still being talked about — spend a year, then hold one in ' + nm(p.at) + '.', 'turn', p.at,
+            { label: 'Next year', short: 'a festival soon' })); return; }
           var uc = utsavCost();
-          ADD(canPay(uc) ? A('Hold an utsav in ' + nm(p.at) + ' (' + costStr(uc) + ').', 'utsav', p.at, { label: 'Hold the utsav', short: 'an utsav in ' + nm(p.at) })
-                         : A('An utsav in ' + nm(p.at) + ' ' + shortOf(uc) + ' — spend a year.', 'turn', p.at, { label: 'Agla Saal', short: 'an utsav' }));
+          ADD(canPay(uc) ? A('Hold a festival in ' + nm(p.at) + ' (' + costStr(uc) + ').', 'utsav', p.at, { label: 'Hold the festival', short: 'a festival in ' + nm(p.at) })
+                         : A('A festival in ' + nm(p.at) + ' ' + shortOf(uc) + ' — spend a year.', 'turn', p.at, { label: 'Next year', short: 'a festival' }));
         } else if (p.k === 'told') {
           ADD(A('Mithu has more of this age to tell — spend a year, and the story goes on.', 'turn', null,
-            { label: 'Agla Saal', short: 'the story goes on' }));
+            { label: 'Next year', short: 'the story goes on' }));
         } else if (p.k === 'settled') {
-          ADD(A('A quarrel will come — when it does, sit the panchayat. Spend a year.', 'turn', null, { label: 'Agla Saal', short: 'the panchayat' }));
+          ADD(A('A quarrel will come. When it does, go in and settle it. Spend a year.', 'turn', null, { label: 'Next year', short: 'the quarrel' }));
         } else if (p.k === 'fed') {
           var last = (G.camp.anna || []).slice(-1)[0];
           var feedAt = null, most = 0;
@@ -1656,9 +1655,9 @@
             if (spare > most) { most = spare; feedAt = x.id; }
           });
           if (last < 0 && feedAt) ADD(A('The stores fell last year — put one more pair of hands to farming in ' + nm(feedAt) + '. Everyone eats.', 'feed', feedAt,
-            { label: 'One more kisan', short: 'feed the builders' }));
+            { label: 'One more farmer', short: 'feed the builders' }));
           else ADD(A('Keep the stores rising — ' + fedRun() + ' of ' + p.n + ' years so far. Spend a year.', 'turn', null,
-            { label: 'Agla Saal', short: 'the stores rising' }));
+            { label: 'Next year', short: 'the stores rising' }));
         }
       });
       return doable[0] || waiting[0] || null;
@@ -1729,10 +1728,20 @@
        a decision only the child can make inside a city, takes them through the door. */
     /* NEVER A DEAD TAP, whatever he advises: if his step left the whole game exactly as it was, the
        year itself goes by — so following him always moves the story on */
+    /* AN EXPLORER IS NEVER OUT FOR MORE THAN THREE YEARS (26 Dec 2026). Lothal to Kalibangan was five, and a child
+       pressed the same button five times under the same words. Now he says how long, and the number comes down. */
+    function walkSpeed(ex) { return Math.max(T.exploreSpeed, ex.sp || 0) * (G.tech.satellite ? 2 : 1) * (dedEff('exodus') ? 2 : 1); }
+    function walkLeft() {
+      var n = Math.min.apply(0, G.explorers.map(function (ex) { var t = byId[ex.target]; return t ? Math.max(1, Math.ceil(Math.hypot(t.x - ex.x, t.y - ex.y) / walkSpeed(ex) - .001)) : 1; }));
+      return n === 1 ? 'next year' : 'in ' + n + ' years';
+    }
     function doAdvice() {
       var look = function () { return [JSON.stringify(G), city, sel, techOpen, !!overlay, openCall && openCall.id + openCall.k, quiz && quiz.at].join('|'); };
-      var was = look(), ad = adviceStep();
+      var was = look(), had = sel && !city, ad = adviceStep();
       if (!dead && ad.act !== 'turn' && ad.act !== 'advance' && look() === was) stepTurn();
+      /* THE PANEL HE USED IS PUT AWAY (26 Dec 2026). Sending the explorer opened the city's panel, which covers
+         Mithu, the goals and the year's button, so the very first thing a child did left them with no next step. */
+      if (!had && sel && !city && /^(explore|road|wake|utsav|grow)$/.test(ad.act)) { sel = null; targeting = false; paintAll(); }
       return ad;
     }
     function adviceStep() {
@@ -1753,7 +1762,7 @@
           else if (jw.karigar > 0) { jw.karigar--; jw.rakshak++; }
           else if (jw.kathakar > 0) { jw.kathakar--; jw.rakshak++; }
           touch(ad.go); saveSoon(); paintCity(); paintAll();
-          say('A rakshak takes the gate at ' + nameOf(at) + ' — drums and a torch, ready.', 'sab-good');
+          say('A guard takes the gate at ' + nameOf(at) + ' — drums and a torch, ready.', 'sab-good');
           return ad;
         }
         case 'call': showCall(ad.go, ad.k); paintCity(); return ad;
@@ -1801,7 +1810,7 @@
           var jf = jobsOf(ad.go);
           if (jf.karigar > 0) jf.karigar--; else if (jf.kathakar > 0) jf.kathakar--; else return ad;
           jf.kisan++; touch(ad.go); saveSoon(); paintAll(); if (city) paintCity();
-          say('One more kisan in ' + nameOf(byId[ad.go]) + ' — everyone eats, and the builders most of all.', 'sab-good');
+          say('One more farmer in ' + nameOf(byId[ad.go]) + ' — everyone eats, and the builders most of all.', 'sab-good');
           return ad;
         }
         default: stepTurn(); return ad;
@@ -1815,7 +1824,7 @@
       var want = ch ? ((ch.win || {}).awake || []).map(function (id) { return byId[id]; }).filter(Boolean)
                     : SITES.filter(function (x) { return x.era === G.era && inScope(x); });
       var lit = want.filter(function (x) { return awake(x.id) && !isHer(x.id); }).length;
-      var out = { head: ch ? 'Lamp ' + ch.n + ' · ' + ch.title : (G.mode === 'short' ? 'Short game · ' : 'This age · ') + ERAS[G.era].name,
+      var out = { head: ch ? 'Lamp ' + ch.n + ' · ' + ch.title : (G.mode === 'short' ? 'Three ages · ' : 'This age · ') + ERAS[G.era].name,
                   lamps: lit + '/' + want.length, katha: null, roads: null, next: ad.short || ad.label };
       if (!ch && G.era < maxEra()) out.katha = Math.floor(G.res.katha) + '/' + ERAS[G.era].katha;
       if (ch && (ch.win.routed || ch.win.network)) {
@@ -1831,7 +1840,7 @@
       return '<span class="sab-ghead">' + esc(g.head) + '</span>' +
         (foe() ? '<button class="sab-gchip sab-foechip" data-sab-act="foe"><b>' + esc(foeName(foe())) + '</b>&nbsp;' + esc(foeLeft(foe())) + '</button>' : '') +
         '<span class="sab-gchip' + (l[0] === l[1] ? ' ok' : '') + '" title="places of this age awake">' + (l[0] === l[1] ? '✓ ' : '🪔') + '<span><b>' + l[0] + '</b> of ' + l[1] + ' lamps</span></span>' +
-        (g.katha ? '<span class="sab-gchip" title="katha this age asks before it can turn">📜<b>' + g.katha + '</b></span>' : '') +
+        (g.katha ? '<span class="sab-gchip" title="stories this age asks before it can turn">📜<b>' + g.katha + '</b></span>' : '') +
         (g.roads ? '<span class="sab-gchip" title="places on a road">🛤<span><b>' + g.roads + '</b> on roads</span></span>' : '') +
         (g.parts || []).filter(function (p) { return !p.ok; }).slice(0, 2).map(function (p) { return '<span class="sab-gchip pad">' + esc(p.label) + '</span>'; }).join('') +
         goalStripExtra() +
@@ -2078,7 +2087,7 @@
         '<h3>' + esc(pd ? pd.name : '') + ' makes room</h3>' +
         '<p>Traders from your roads have been coming so long that ' + esc(pd ? pd.name : 'they') +
         ' has given them a quarter of their own — a street where your language is spoken and ' +
-        'your festivals are kept. Nothing was taken to get it. It sends something home every few turns, ' +
+        'your festivals are kept. Nothing was taken to get it. It sends something home every few years, ' +
         'for as long as it stands.</p>' +
         '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Good</button></div>');
     }
@@ -2429,7 +2438,7 @@
       G = fresh(); G.mode = m === 'short' ? 'short' : 'long'; goalInit(true);
       showOverlay(null);
       shell(); bindHud(); zlevel = 1; openFraming(); armClock();
-      say(G.mode === 'short' ? 'The short game: three ages, from Dholavira to the Great Sabha.'
+      say(G.mode === 'short' ? 'Three ages, from Dholavira to the Great Sabha.'
                              : 'A new dawn at Dholavira — all thirteen ages ahead.', 'warm');
     }
     /* THE PRESET (E1). `awake` wakes free with its card still to read (chapters 1–2); `live` is
@@ -2504,7 +2513,7 @@
           '<p>' + esc(ch.guide.who) + '.</p></div></div>' +
         '<div class="row"><button class="sab-btn go" data-sab-act="campgo">Light the lamp</button><button class="sab-btn" data-sab-act="lampmap">The lamp-map</button></div>' +
         '<details class="sab-know"><summary>Know more</summary><p class="tiny">' + esc(badgeOf(ch.badge)) + '</p><p class="tiny">' + esc(ch.guide.note) + '</p>' +
-          '<p class="tiny">About ' + esc(ch.minutes) + ' minutes · ' + ch.turns + ' turns is good time, and more is fine.</p></details>', 'story');
+          '<p class="tiny">About ' + esc(ch.minutes) + ' minutes · ' + ch.turns + ' years is good time, and more is fine.</p></details>', 'story');
       return true;
     }
     /* Mithu's hook: its opening said large, the rest of it one tap away */
@@ -2608,7 +2617,7 @@
         }
       }
       if (w.goods) P.push({ k: 'goods', n: w.goods, ok: khushiHave() >= w.goods, label: 'kinds of thing ' + Math.min(khushiHave(), w.goods) + '/' + w.goods });
-      (w.utsav || []).forEach(function (at) { P.push({ k: 'utsav', at: at, ok: !!G.camp.utsav[at], label: 'an utsav in ' + nm(at) }); });
+      (w.utsav || []).forEach(function (at) { P.push({ k: 'utsav', at: at, ok: !!G.camp.utsav[at], label: 'a festival in ' + nm(at) }); });
       (w.calm || []).forEach(function (at) { P.push({ k: 'calm', at: at, ok: awake(at) && !isHer(at) && !dusty(at) && !restless(), label: nm(at) + ' content' }); });
       if (w.settled) P.push({ k: 'settled', n: w.settled, ok: G.camp.settled >= w.settled, label: 'quarrels settled ' + Math.min(G.camp.settled, w.settled) + '/' + w.settled });
       if (w.fed) P.push({ k: 'fed', n: w.fed, ok: fedRun() >= w.fed, label: 'stores rising ' + Math.min(fedRun(), w.fed) + '/' + w.fed + ' years' });
@@ -2690,7 +2699,7 @@
       G.disp = { a: a, b: b, over: tpl.over, fix: tpl.fix, left: T.dispGrace, scripted: 1 };
       G.lastd = G.t;
       say(nameOf(byId[a]) + ' and ' + nameOf(byId[b]) + ' have quarrelled over ' + tpl.over +
-          ' — sit the panchayat.', 'mist');
+          '. Go in and settle it.', 'mist');
     }
     function fireBeat(b) {
       G.camp.fired[b.id] = G.t + 1;
@@ -2715,7 +2724,7 @@
       if (b.akal && G.sites[b.akal.at] && awake(b.akal.at)) {
         G.sites[b.akal.at].dry = b.akal.len || T.akalLen; G.lastakal = G.t;
         fxAt(byId[b.akal.at].x, byId[b.akal.at].y, 'mist');
-        say('The rains hold off over ' + nameOf(byId[b.akal.at]) + ' — an akal. The fields bring in half until the clouds return.', 'mist');
+        say('The rains hold off over ' + nameOf(byId[b.akal.at]) + ' — a drought. The fields bring in half until the clouds return.', 'mist');
       }
       if (b.quarrel && sysOn('quarrels')) campQuarrel(b.quarrel);
       G.camp.q.push('beat:' + b.id);
@@ -2734,7 +2743,7 @@
       /* SOFT DEADLINES (master F, Length): missing one never loses the chapter */
       if (G.t >= ch.turns + G.camp.extra * 10 && !G.camp.saidLate) {
         G.camp.saidLate = 1; G.camp.extra++;
-        say('The mist is patient, and so are we — ten more turns. The lamp will still light.', 'sab-good');
+        say('The mist is patient, and so are we — ten more years. The lamp will still light.', 'sab-good');
       }
     }
     function showCampItem(item) {
@@ -2802,7 +2811,7 @@
       if (right) {
         showOverlay('<div class="sab-yes">' + mithuFace(84) + '<div><b>Yes — ' + esc(r.a) + '.</b><span>+' + T.reward.riddle + ' 📜 stories</span></div></div>' +
           factBox(r.aRef) +
-          '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Aage →</button></div>', 'ask');
+          '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Go on →</button></div>', 'ask');
         if (W.IND_SFX && !(opts && typeof opts.answer === 'function')) W.IND_SFX.play('right');
       } else {
         showOverlay('<div class="sab-beat">' + mithuFace(84) + '<div><div class="mono">Mithu asks · one try</div>' +
@@ -2810,7 +2819,7 @@
           '<div class="gm-miss sab-miss" role="status"><b>Not quite.</b> The answer: <span class="gm-ans">' + esc(r.a) + '</span>' +
           (chose && chose.why ? '<p class="gm-teach">“' + esc(pick) + '” — ' + esc(chose.why) + '.</p>' : '') +
           (teach ? '<p class="gm-teach">' + esc(teach.t) + '</p><p class="gm-teach sab-csrc">From ' + esc(teach.src) + '</p>' : '') +
-          '<button class="sab-btn go gm-aage" data-sab-act="ovclose" data-gm="aage">Aage →</button></div>', 'ask');
+          '<button class="sab-btn go gm-aage" data-sab-act="ovclose" data-gm="aage">Go on →</button></div>', 'ask');
       }
       saveSoon();
     }
@@ -2858,7 +2867,7 @@
       showOverlay(flameSVG() +
         '<h3>The lamp is lit</h3>' +
         '<p class="sab-tally"><b>' + esc(ch.title) + '</b> · lamp ' + ch.n + ' of ' + CAMP.chapters.length + (good ? ' · <span style="white-space:nowrap">☆ in good time</span>' : '') +
-          '<br>' + right + ' of ' + rset.length + ' riddles right first time · ' + (G.t + 1) + ' turns</p>' +
+          '<br>' + right + ' of ' + rset.length + ' riddles right first time · ' + (G.t + 1) + ' years</p>' +
         lampRow(ch.n) +
         (sv ? '<div class="sab-souv"><div class="sab-souvart" aria-hidden="true"><img src="' + (artOf(sv.site) || '') + '" alt=""></div><div>' +
           '<div class="mono">Your keepsake from ' + esc(nameOf(byId[sv.site])) + '</div>' +
@@ -3037,8 +3046,8 @@
       qm.monB = { at: G.rt, dur: monDur(id) };
       var hands = jobsOf(id).karigar;
       say('The foundation is laid at ' + nameOf(sm) + '. ' +
-        (hands ? hands + ' karigar' + (hands > 1 ? 's' : '') + ' on the work — put more hands here and it rises faster.'
-               : 'No karigars here yet — assign some and the work speeds up.'), 'warm');
+        (hands ? hands + ' maker' + (hands > 1 ? 's' : '') + ' on the work — put more hands here and it rises faster.'
+               : 'No makers here yet — assign some and the work speeds up.'), 'warm');
       return true;
     }
     /* the panchayat: -1 is the five who sit together (free with the Panchayat), else a fix */
@@ -3084,22 +3093,22 @@
           '<b>Mithu’s Lamps</b><span>' + (nx ? 'Chapter ' + nx.n + ', ' + esc(nx.title) + ' · ' : '') + 'about 15–20 minutes a chapter</span>' + ar + '</button>';
       var cont = resume ? '<button class="sab-btn go sab-modebtn" data-sab-act="mode" data-m="resume"><b>Carry on</b><span>' +
           esc(resume.camp ? 'Mithu’s Lamps · chapter ' + resume.camp.ch
-            : (resume.mode === 'short' ? 'Your short game' : 'Your long game') + ' · ' + ERAS[resume.era || 0].name) +
-          ' · turn ' + ((resume.t || 0) + 1) + '</span>' + ar + '</button>' : '';
+            : (resume.mode === 'short' ? 'Three ages' : 'All thirteen ages') + ' · ' + ERAS[resume.era || 0].name) +
+          ' · year ' + ((resume.t || 0) + 1) + '</span>' + ar + '</button>' : '';
       showOverlay('<div class="sab-otop">' +
           '<button class="sab-ib" data-act="go" data-v="play" aria-label="Leave Sabhyata for Play">' + ic('close', 22) + '</button>' +
           '<button class="sab-ib gx-snd" data-bz-act="sound" aria-label="' + (snd ? 'Turn sound off' : 'Turn sound on') + '">' + (si ? si[snd ? 'on' : 'off'] : ic(snd ? 'sound' : 'mute', 22)) + '</button></div>' +
         '<div class="sab-opic"><img class="pic" src="' + (artOf(goes) || artOf(FIRST) || '') + '" alt=""><img class="mithu" src="art/mithu.webp" alt=""></div>' +
-        '<div class="sab-ot"><h1>Sabhyata</h1>' +
+        '<div class="sab-ot"><h1>The long game</h1>' +
         '<p class="one">India sleeps under a grey mist that makes the land forget. Wake it, lamp by lamp. Nothing is ever conquered here — only reached.</p>' +
         '<div class="sab-modes">' + cont + camp + '</div>' +
         '<div class="sab-lampline">' + lampRow(0) + '<b>' + n + ' of ' + (CAMP.chapters || []).length + ' lamps lit</b></div>' +
         '<div class="sab-modes2' + (short ? ' one' : '') + '">' +
-          '<button class="sab-btn sab-modebtn q" data-sab-act="mode" data-m="short"><b>Short game</b><span>Three ages · about an hour</span></button>' +
-          (short ? '' : '<button class="sab-btn sab-modebtn q" data-sab-act="mode" data-m="long"><b>Long game</b><span>All thirteen ages · many hours</span></button>') +
+          '<button class="sab-btn sab-modebtn q" data-sab-act="mode" data-m="short"><b>Three ages</b><span>About an hour</span></button>' +
+          (short ? '' : '<button class="sab-btn sab-modebtn q" data-sab-act="mode" data-m="long"><b>All thirteen ages</b><span>Many hours</span></button>') +
         '</div>' +
         '<p class="tiny sab-bandline">Set for ' + esc(BAND_NAME[BAND]) + (BAND === '11-12' ? '. Everything is on.' :
-          BAND === '8-10' ? '. Buildings, quests and Vidya are on; the rest waits.' : '. Exploring, roads and waking; the world waits for you.') + '</p></div>', 'open');
+          BAND === '8-10' ? '. Buildings, quests and ideas are on; the rest waits.' : '. Exploring, roads and waking; the world waits for you.') + '</p></div>', 'open');
     }
     /* ==================================================================
        THE CITY — the short game's city, on fixed plots, and it grows
@@ -3519,7 +3528,7 @@
           '<p>' + (held.length ? '<b>' + esc(held.join(', ')) + '</b> ' + (held.length === 1 ? 'was' : 'were') + ' ready and held. ' : '') +
           (shrank.length ? '<b>' + esc(shrank.join(', ')) + '</b> ' + (sysOn('grow') ? 'grew smaller' : 'had a hard season') + '. ' : '') +
           'The stores lost ' + lostA + ' 🌾 and ' + lostK + ' 🛠️.</p>' +
-          '<p><b>Nothing is lost for good.</b> The goal is offered again: ' + (G.goal.due - G.t) + ' turns.</p>' +
+          '<p><b>Nothing is lost for good.</b> The goal is offered again: ' + (G.goal.due - G.t) + ' years.</p>' +
           '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Try again</button></div>');
       }
     }
@@ -3538,7 +3547,7 @@
       var d = ageGoalDef(G.goal.era); if (!d) return '';
       if (G.goal.met) return '<span class="sab-gchip ok">✓ ' + esc(d.title) + ': ready — the age can turn</span>';
       var left = Math.max(0, G.goal.due - G.t);
-      return '<span class="sab-gchip sab-gclock' + (left <= 10 ? ' near' : '') + '" title="' + esc(d.title) + '">⏳ ' + esc(d.title) + ' in <b>' + left + '</b> turns</span>' +
+      return '<span class="sab-gchip sab-gclock' + (left <= 10 ? ' near' : '') + '" title="' + esc(d.title) + '">⏳ ' + esc(d.title) + ' in <b>' + left + '</b> years</span>' +
         goalLine(d);
     }
     /* a scroll that serves the goal: the next part of it, at a city that can do it */
@@ -3644,7 +3653,7 @@
           '<div class="ng-sayr" data-key="sayr"><p class="ng-say" aria-live="polite">' + esc(saying) + '</p>' + (hold ? '<button class="ng-b" data-sab-act="kitdrop">Put away</button>' : canUndo() ? '<button class="ng-b" data-sab-act="undo">Undo</button>' : '<span></span>') + '</div>' +
           (q.zzz ? '<div class="ng-shelf" data-key="none"></div>' : people && crew ? crewHTML(id) : sysOn('buildings') ? shelfHTML(id) : '<div class="ng-ops sab-here" data-key="here">' + callRows(id) + '</div>') +
           '<div class="ng-act' + (!sysOn('buildings') || !crew ? (sysOn('grow') && q.lv < T.maxLevel ? ' n2' : ' n1') : q.lv >= T.maxLevel || !sysOn('grow') ? ' n2' : '') + '" data-key="act">' + (crew && sysOn('buildings') ? '<button class="ng-b sab-ppl" data-key="ppl" data-sab-act="people" aria-pressed="' + people + '"><span>' + (people ? 'Build' : 'People') + '</span></button>' : '') + growBtn(id) +
-            '<button class="ng-go sab-agla" data-key="go" data-sab-act="turn"' + (G.won || overlay ? ' disabled' : '') + ' aria-label="Agla Saal: spend a year, without leaving this city">Agla Saal<small>One more year</small></button></div>' +
+            '<button class="ng-go sab-agla" data-key="go" data-sab-act="turn"' + (G.won || overlay ? ' disabled' : '') + ' aria-label="Next year: spend a year, without leaving this city">Next year<small>Stay in this city</small></button></div>' +
         '</div></div>' + kitCalls(id) + '</div>';
     }
 
@@ -3727,7 +3736,7 @@
       var row = function (y, w) { return '<div class="ng-gain"><b>' + Object.keys(y).filter(function (k3) { return y[k3]; }).map(function (k3) { return '+' + y[k3] + nic(k3) + '<span class="sr-only">' + WORD9[k3] + '</span>'; }).join(' ') + '</b><span>' + esc(w) + '</span></div>'; };
       var crew = !sysOn('jobs') ? '' : NC.JOBS.filter(function (r) { return r.at.indexOf(b.p) >= 0 && spOf(r.j); }).slice(0, 2).map(function (r) {
         var jd = DATA.jobs[r.j], op = jobOpen(id, r.j), up = op && (busy < pop || (jt.kisan > 0 && r.j !== 'kisan')); if (!op) return '';
-        return '<div class="sab-pcrew"><img src="' + spOf(r.j) + '" alt=""><span><b>' + esc(jd.name) + '</b><i>' + esc(jd.what) + '</i></span><span class="pmrow"><button class="pm" data-sab-act="job" data-j="' + r.j + '" data-d="-1"' + (jt[r.j] ? '' : ' disabled') + ' aria-label="One fewer ' + esc(jd.name) + '">−</button><em>' + jt[r.j] + '</em>' +
+        return '<div class="sab-pcrew"><img src="' + spOf(r.j) + '" alt=""><span><b>' + esc(jd.name) + '</b><i>' + esc(jd.what) + (jd.hi ? ' In Hindi: ' + esc(jd.hi) + '.' : '') + '</i></span><span class="pmrow"><button class="pm" data-sab-act="job" data-j="' + r.j + '" data-d="-1"' + (jt[r.j] ? '' : ' disabled') + ' aria-label="One fewer ' + esc(jd.name) + '">−</button><em>' + jt[r.j] + '</em>' +
           '<button class="pm" data-sab-act="job" data-j="' + r.j + '" data-d="1"' + (up ? '' : ' disabled') + ' aria-label="One more ' + esc(jd.name) + '">+</button></span></div>';
       }).join('');
       var can = sysOn('buildings') && !G.sites[id].zzz, old = older(b), nc = priceOf(id, b.p, b.x, b.y), fee = moveFee(b.p);
@@ -3829,7 +3838,7 @@
     }
     function callQuarrel(id) {
       var s2 = byId[id], other = byId[G.disp.a === id ? G.disp.b : G.disp.a];
-      return { t: 'The panchayat sits · ' + G.disp.left + (G.disp.left === 1 ? ' turn' : ' turns'),
+      return { t: 'The panchayat sits · ' + G.disp.left + (G.disp.left === 1 ? ' year' : ' years'),
         h: '<p>' + esc(s2.name) + ' and ' + esc(other.name) + ' have quarrelled over ' + esc(G.disp.over) +
           '. The road between them carries nothing until it is settled.</p>' +
           (G.tech.panchayat
@@ -3850,7 +3859,7 @@
             }).join(''))
           : '<p>The teacher will take a question' + (G.tech.script ? ' about any woken city' : '') + '.</p>' +
             '<button class="sab-btn" data-sab-act="quizstart"' + (cd > 0 ? ' disabled' : '') + '>' +
-            (cd > 0 ? 'The teacher rests (' + cd + (cd === 1 ? ' turn)' : ' turns)') : 'Ask me one (+' +
+            (cd > 0 ? 'The teacher rests (' + cd + (cd === 1 ? ' year)' : ' years)') : 'Ask me one (+' +
               ((G.tech.script ? T.quizFarPay : T.quizPay) * (G.tech.press ? 2 : 1)) + ' 📜)') + '</button>') };
     }
     function callQuest(id) {
@@ -3863,7 +3872,7 @@
       } else if (qq2.kind === 'utsav') {
         h2 += '<button class="sab-btn go" data-sab-act="qutsav"' +
           (G.utsav <= 0 && G.res.anna >= utsavCost().anna && G.res.kala >= utsavCost().kala ? '' : ' disabled') +
-          '>Hold the utsav here (' + utsavCost().anna + ' 🌾 + ' + utsavCost().kala + ' 🛠️)</button>';
+          '>Hold the festival here (' + utsavCost().anna + ' 🌾 + ' + utsavCost().kala + ' 🛠️)</button>';
       } else if (qq2.kind === 'riddle') {
         h2 += '<p class="sab-riddleq"><b>' + esc(askList(s2)[0].q) + '</b></p>' +
           (riddleMiss ? missCard(riddleMiss, 'qriddleaage') : riddleOptions(s2).map(function (o, oi) {
@@ -3874,7 +3883,7 @@
         h2 += '<button class="sab-btn go" data-sab-act="kitwater">Build ' + withAn(kindName('tank')) + '</button>' +
           '<p class="tiny sab-note">Water anywhere in this city closes the scroll (+' + T.reward.water + ' 📜).</p>';
       } else if (qq2.kind === 'store') {
-        h2 += '<p class="tiny sab-note">' + Math.floor(G.res.anna) + ' of ' + qq2.n + ' 🌾 so far — farms and kisan fill it; the scroll closes itself (+' + T.reward.store + ' 📜).</p>';
+        h2 += '<p class="tiny sab-note">' + Math.floor(G.res.anna) + ' of ' + qq2.n + ' 🌾 so far — farms and farmers fill it; the scroll closes itself (+' + T.reward.store + ' 📜).</p>';
       } else {
         h2 += '<p class="tiny sab-note">This one is done out on the map — the scroll will close itself.</p>';
       }
@@ -3893,7 +3902,7 @@
           '<span class="mch' + (q2.mon ? ' star' : (q2.lv >= 3 ? ' next' : '')) + '">★ ' +
           esc(s2.works[2]) + '</span></div>' +
           (q2.mon
-            ? '<p class="tiny sab-note">The monument stands — +2 📜 every turn, and the mist can never touch this town.</p>'
+            ? '<p class="tiny sab-note">The monument stands — +2 📜 every year, and the mist can never touch this town.</p>'
             : !monAllowed(id)
               ? '<p class="tiny sab-note">A place to wake and to tell — in this story it is never a monument to build.</p>'
             : q2.lv >= 3
@@ -3939,7 +3948,7 @@
       if (q2.bld.gurukul) {
         var cd2 = (G.quizAt[id] || -999) + quizCdNow() - G.t;
         out.push({ k: 'guru', t: 'Ask the teacher',
-                   s: cd2 > 0 ? 'resting for ' + cd2 + (cd2 === 1 ? ' turn' : ' turns') : 'earn \ud83d\udcdc by answering',
+                   s: cd2 > 0 ? 'resting for ' + cd2 + (cd2 === 1 ? ' year' : ' years') : 'earn \ud83d\udcdc by answering',
                    i: 'scroll', hot: !!(quiz && quiz.at === id) || cd2 <= 0 });
       }
       if (G.capital !== id && sysOn('capital') && !q2.zzz)
@@ -4263,9 +4272,9 @@
       var kB = j.karigar * (spec === 'karigar' ? 2 : 1);
       var kC = j.kathakar * (spec === 'kathakar' ? 2 : 1);
       out.anna += kA; out.kala += kB; out.katha += kC;
-      note('anna', kA, j.kisan + ' kisan' + (spec === 'kisan' ? ' \u00d72, this city\u2019s own trade' : ''));
-      note('kala', kB, j.karigar + ' karigar' + (spec === 'karigar' ? ' \u00d72, this city\u2019s own trade' : ''));
-      note('katha', kC, j.kathakar + ' kathakar' + (spec === 'kathakar' ? ' \u00d72, this city\u2019s own trade' : ''));
+      note('anna', kA, j.kisan + (j.kisan === 1 ? ' farmer' : ' farmers') + (spec === 'kisan' ? ' \u00d72, this city\u2019s own trade' : ''));
+      note('kala', kB, j.karigar + (j.karigar === 1 ? ' maker' : ' makers') + (spec === 'karigar' ? ' \u00d72, this city\u2019s own trade' : ''));
+      note('katha', kC, j.kathakar + (j.kathakar === 1 ? ' storyteller' : ' storytellers') + (spec === 'kathakar' ? ' \u00d72, this city\u2019s own trade' : ''));
       if (conn) ['anna', 'kala', 'katha'].forEach(function (k) {
         if (out[k]) { out[k] += 1; note(k, 1, 'on a road'); }
       });
@@ -4349,8 +4358,8 @@
       var t = qq.target ? byId[qq.target] : null;
       if (qq.kind === 'road')   return 'Our traders ask for a road between ' + here.name + ' and ' + t.name + '.';
       if (qq.kind === 'wake')   return 'They say ' + t.name + ' sleeps under the mist. Reach it, and tell its story again.';
-      if (qq.kind === 'carry')  return 'We need ' + T.eventAsk + ' kala of good craft brought in along the roads.';
-      if (qq.kind === 'utsav')  return 'The season has been long. Hold an utsav here, in ' + here.name + ' itself.';
+      if (qq.kind === 'carry')  return 'We need ' + T.eventAsk + ' 🛠️ of good craft, brought in along the roads.';
+      if (qq.kind === 'utsav')  return 'The season has been long. Hold a festival here, in ' + here.name + ' itself.';
       if (qq.kind === 'riddle') return 'A question, traveller — answer it and the telling is yours to keep.';
       if (qq.kind === 'water')  return 'The dry years are coming. Dig us a well or a tank here, in ' + here.name + ' — the age’s goal needs water.';
       if (qq.kind === 'store')  return 'Fill the granaries: ' + qq.n + ' 🌾 in store before the trouble comes.';
@@ -4409,9 +4418,9 @@
     /* ---- the guide line: the game always says what it would do next ---- */
     function hint() {
       if (G.disp) return '<b>' + esc(byId[G.disp.a].name) + '</b> and <b>' + esc(byId[G.disp.b].name) +
-        '</b> are quarrelling — enter either town and sit the panchayat (' + G.disp.left + (G.disp.left === 1 ? ' turn' : ' turns') + ' left).';
+        '</b> are quarrelling — enter either town and settle it (' + G.disp.left + (G.disp.left === 1 ? ' year' : ' years') + ' left).';
       var fading = SITES.filter(function (x) { return inEra(x) && G.sites[x.id].fade >= 0; })[0];
-      if (fading) return 'The mist is over <b>' + esc(fading.name) + '</b> — route it, or hold an utsav.';
+      if (fading) return 'The mist is over <b>' + esc(fading.name) + '</b> — route it, or hold a festival.';
       if (G.ev) return '<b>' + esc(byId[G.ev.id].name) + '</b> asks for grain — tap it (or press H) to help.';
       var dust = SITES.filter(function (x) { return inEra(x) && dusty(x.id); })[0];
       if (dust) return '<b>' + esc(dust.name) + '</b> is dusty and earning half — visit it, grow it, or build there.';
@@ -4432,13 +4441,13 @@
         if (needsRoad(zz.id)) return 'Build a road toward <b>' + esc(zz.name) + '</b> — it sleeps under the mist.';
         if (G.res.katha >= wakeCost(zz.id)) return '<b>' + esc(zz.name) + '</b> ' + (connected(zz.id) ? 'is reached' : 'needs no road') +
           ' — wake it (' + (wakeCost(zz.id) ? wakeCost(zz.id) + ' \ud83d\udcdc' : 'free') + ').';
-        return 'Earn katha to wake <b>' + esc(zz.name) + '</b> — quests and lean-season help pay best.';
+        return 'Earn stories to wake <b>' + esc(zz.name) + '</b> — quests and lean-season help pay best.';
       }
       var m3 = SITES.filter(function (x) { return inEra(x) && awake(x.id) && !isHer(x.id) && G.sites[x.id].lv >= 3 && !G.sites[x.id].mon; })[0];
       if (m3 && canPay(costOf(T.monCost[m3.era], 'monument')))
         return '<b>' + esc(m3.name) + '</b> could raise its monument — enter the city. Stone remembers.';
       var un = TECHS.filter(function (t) { return t.era <= G.era && !G.tech[t.id] && canPay(costOf(t.cost, 'tech')); })[0];
-      if (un) return 'The age has learning to buy — open <b>Vidya</b> (' + esc(un.name) + ' is affordable).';
+      if (un) return 'This age has ideas to learn. Open <b>Ideas</b> (' + esc(un.name) + ' is affordable).';
       if (canAdvance()) return 'The age is complete — press <b>Turn the age</b>.';
       if (G.era < ERAS.length - 1)
         return (ERAS[G.era].katha - Math.floor(G.res.katha)) + ' more \ud83d\udcdc to the next age — quest scrolls are the fastest way.';
@@ -4904,12 +4913,12 @@
           '<button class="sab-exit" data-act="go" data-v="play" aria-label="Leave Sabhyata for Play">' + ic('close', 22) + '</button>' +
           /* TIME, SAID. Dates stay RANGES (docs/16 §3) — an interpolated single year would be a
              precision the evidence does not have — so the turn count carries the passing time. */
-          '<div class="sab-era"><b id="sab-eraname"></b><span><i id="sab-eradate"></i><i class="tn"> · turn <i id="sab-turnno">1</i></i></span></div>' +
+          '<div class="sab-era"><b id="sab-eraname"></b><span><i id="sab-eradate"></i><i class="tn"> · year <i id="sab-turnno">1</i></i></span></div>' +
           '<div class="sab-ages" id="sab-ages" role="img"></div>' +
           '<div class="sab-res" id="sab-res" aria-live="off"></div>' +
           '<span class="sab-gap"></span>' +
           '<div class="sab-tabs" id="sab-tabs">' +
-            '<button class="sab-tab" data-sab-act="tabtech" id="sab-tabtech" aria-pressed="false" aria-label="Vidya — what this age can learn">' + ic('book', 24) + '<span>Vidya</span></button>' +
+            '<button class="sab-tab" data-sab-act="tabtech" id="sab-tabtech" aria-pressed="false" aria-label="Ideas — what this age can learn">' + ic('book', 24) + '<span>Ideas</span></button>' +
           '</div>' +
           '<div class="sab-globals">' +
             '<button class="sab-ib gx-snd" data-bz-act="sound" aria-label="' + (snd ? 'Turn sound off' : 'Turn sound on') + '">' + (si ? si[snd ? 'on' : 'off'] : ic(snd ? 'sound' : 'mute', 22)) + '</button>' +
@@ -4917,7 +4926,7 @@
           '</div>' +
           /* the rest, folded away: opened by the menu, closed by anything else */
           '<div class="sab-more" id="sab-more" hidden>' +
-            '<button class="sab-act txt" id="sab-tech">' + ic('book', 22) + 'Vidya</button>' +
+            '<button class="sab-act txt" id="sab-tech">' + ic('book', 22) + 'Ideas</button>' +
             '<button class="sab-act txt" id="sab-world">' + ic('anchor', 22) + 'Sea roads</button>' +
             '<button class="sab-act txt" data-sab-act="digest">' + ic('list', 22) + 'Happenings</button>' +
             '<button class="sab-act txt" data-sab-act="timeline">' + ic('scroll', 22) + 'The ages</button>' +
@@ -5024,10 +5033,10 @@
       var tb = D.getElementById('sab-turn');
       if (tb) {
         var waiting = decisionList().length;
-        patch(tb, '<span class="lbl">Agla Saal<em>' + turnWill() + '</em></span>');
-        tb.setAttribute('aria-label', 'Agla Saal — the next year. It should bring ' + words(turnWill().replace(/<[^>]*>/g, '')).trim() + (waiting ? '. ' + waiting + ' waiting for you first' : ''));
+        patch(tb, '<span class="lbl">Next year<em>' + turnWill() + '</em></span>');
+        tb.setAttribute('aria-label', 'Next year. It should bring ' + words(turnWill().replace(/<[^>]*>/g, '')).trim() + (waiting ? '. ' + waiting + ' waiting for you first' : ''));
         tb.disabled = !!(G.won || overlay);
-        tb.title = turnMs() ? 'Take the next turn now' : 'The world waits — press to spend a year';
+        tb.title = turnMs() ? 'Go to the next year now' : 'The world waits — press to spend a year';
       }
       var sp = D.getElementById('sab-speed');
       if (sp && sp.value !== G.speed) sp.value = G.speed;
@@ -5051,10 +5060,10 @@
              row at all: it costs the board its space and still does not say the thing. */
           items.push({ p: 0, k: 'warn', go: G.warn.id,
             t: '⚠ ' + nameOf(byId[G.warn.id]) + ' · ' +
-               Math.max(0, G.warn.at - G.t) + ' turns · gate ' + dw.total });
+               Math.max(0, G.warn.at - G.t) + ' years · gate ' + dw.total });
         }
         if (G.disp) items.push({ p: 1, k: 'disp', go: G.disp.a,
-          t: '⚡ ' + nameOf(byId[G.disp.a]) + ' & ' + nameOf(byId[G.disp.b]) + ' · panchayat' });
+          t: '⚡ ' + nameOf(byId[G.disp.a]) + ' & ' + nameOf(byId[G.disp.b]) + ' · a quarrel' });
         if (G.ev && byId[G.ev.id]) items.push({ p: 2, k: 'ev', go: G.ev.id,
           t: '🌾 ' + nameOf(byId[G.ev.id]) + ' · asking for grain' });
         Object.keys(G.req || {}).forEach(function (pid) {
@@ -5160,7 +5169,7 @@
         var d = aYear(net[k]), now = Math.floor(G.res[k]), moved = dl ? dl[k] : 0;
         var full = k === 'anna' && now >= storeCap();
         return '<button class="sab-chip' + (moved ? ' sab-moved' : '') + (full ? ' full' : '') + '" data-key="' + k + '" data-sab-act="resmean" data-k="' + k + '" aria-label="' + RES_NAME[k] + ': ' + now +
-          ', ' + (d >= 0 ? '+' : '') + d + ' a turn. What it is for">' + ICON[k] + now +
+          ', ' + (d >= 0 ? '+' : '') + d + ' a year. What it is for">' + ICON[k] + now +
           '<small' + (d < 0 ? ' class="neg"' : '') + '>' + (d >= 0 ? '+' : '') + d + '</small>' +
           (k === 'anna' ? '<small class="cap">of ' + storeCap() + '</small>' : '') +
           (moved ? '<b class="sab-delta' + (moved > 0 ? '' : ' down') + '" data-key="d' + G.t + '">' + (moved > 0 ? '+' : '') + moved + '</b>' : '') + '</button>';
@@ -5524,7 +5533,7 @@
                  (G.capital === sel ? ' · the capital' : '') +
                  (q.mon ? ' · \u2605 its monument stands: this city never fades' : q.monB ? ' · its monument is rising' : '') +
                  (connected(sel) ? ' · on a route' : ' · alone') +
-                 (q.dry > 0 ? ' · AKAL — the rains hold off' : '') +
+                 (q.dry > 0 ? ' · drought, the rains hold off' : '') +
                  (dusty(sel) ? ' · dusty' : '') +
                  (inDispute(sel) ? ' · in a quarrel' : '')) +
         (targeting ? ' — now choose the other end of the road' : '') + '</span></div>');
@@ -5539,9 +5548,9 @@
         b.push(tile('wake', 'sun', 'Wake', needsRoad(sel) ? 'needs a road' : wakeCost(sel) ? wakeCost(sel) + ' 📜' : 'free',
           { go: true, disabled: needsRoad(sel) }));
       } else {
-        if (sysOn('road')) b.push(tile('route', 'road', 'Route', costStr(costOf({ kala: T.routeCost }, 'route'))));
-        if (sysOn('utsav')) b.push(tile('utsav', 'lamp', 'Utsav',
-          G.utsav > 0 ? G.utsav + (G.utsav === 1 ? ' turn' : ' turns') : utsavCost().anna + ' \ud83c\udf3e + ' + utsavCost().kala + ' \ud83d\udee0\ufe0f',
+        if (sysOn('road')) b.push(tile('route', 'road', 'Road', costStr(costOf({ kala: T.routeCost }, 'route'))));
+        if (sysOn('utsav')) b.push(tile('utsav', 'lamp', 'Festival',
+          G.utsav > 0 ? G.utsav + (G.utsav === 1 ? ' year' : ' years') : utsavCost().anna + ' \ud83c\udf3e + ' + utsavCost().kala + ' \ud83d\udee0\ufe0f',
           { disabled: G.utsav > 0 }));
         /* No Enter-city button ON A DESKTOP: the city itself is the button. Double-click
            it, or press Enter with it selected. A tile that says "enter the thing you
@@ -5648,12 +5657,12 @@
       /* no coin here: one pay door, for learning (games spec §1.2) */
       var tzs = byId[city];
       fxAt(tzs.x, tzs.y, 'glory');
-      showOverlay('<div class="mono">Khazana \u2014 found</div>' +
+      showOverlay('<div class="mono">A treasure, found</div>' +
         '<h3>' + esc(tz.name) + '</h3><p>' + esc(tz.what) + '</p>' +
         '<p class="sab-gain">+20 \ud83d\udcdc</p>' +
         '<details class="sab-know"><summary>Know more</summary><p>' + esc(tz.src) + '</p></details>' +
         '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Into the pothi</button></div>');
-      say('Khazana! ' + tz.name + ' found at ' + nameOf(tzs) + '.', 'warm');
+      say('Treasure! ' + tz.name + ' found at ' + nameOf(tzs) + '.', 'warm');
       paintCity();
     }
 
@@ -5748,10 +5757,10 @@
           '<span class="sab-beads">' + t3.beats.map(function (_, bi) { return '<i' + (G.sutra[t3.id + ':' + bi] ? ' class="on"' : '') + '></i>'; }).join('') + '</span>', '');
       }).join('');
       var H = function (t, sub) { return '<h4 class="sab-vh">' + t + '</h4>' + (sub ? '<p class="sab-vsub">' + sub + '</p>' : ''); };
-      return '<div class="sab-city vidya" data-key="vidya" role="dialog" aria-label="Vidya — what the age knows">' +
-        '<div class="chead"><button class="sab-leave" data-sab-act="techclose" aria-label="Back to the map">' + ic('back', 24) + '</button><h3>Vidya</h3>' +
+      return '<div class="sab-city vidya" data-key="vidya" role="dialog" aria-label="Ideas — what the age knows">' +
+        '<div class="chead"><button class="sab-leave" data-sab-act="techclose" aria-label="Back to the map">' + ic('back', 24) + '</button><h3>Ideas</h3>' +
         '<span class="sab-gap"></span><span class="sab-chip" data-key="ck">' + ICON.katha + Math.floor(G.res.katha) + '</span></div>' +
-        H('What the age knows how to do', 'Build the thing first and the learning comes quicker.') +
+        H('What the age knows how to do', 'Learning is vidya in Hindi. Build the thing first and the idea comes quicker.') +
         '<div class="sab-works">' + rows + '</div>' +
         /* a chapter that has not opened Riti shows only its Vidya doors (E2) */
         (campOff('riti') ? '' :
@@ -5763,7 +5772,7 @@
         (function () {
           var tot = Object.keys(DATA.treasures || {}).length;
           if (!tot || campOff('khazana')) return '';   /* the khazana hunt is free play's (master F) */
-          return H('Khazana — ' + Object.keys(G.tre || {}).length + ' of ' + tot + ' treasures found', 'Every living city hides one real thing. A patient eye catches the glint.');
+          return H('Treasures: ' + Object.keys(G.tre || {}).length + ' of ' + tot + ' treasures found', 'Every living city hides one real thing. A patient eye catches the glint.');
         })() + '</div>';
     }
     function workCard(cls, shut, mark, name, what, extra, foot) {
@@ -5837,7 +5846,7 @@
           (artOf(sel) ? '<img class="sab-cardart" src="' + artOf(sel) + '" alt="">' : '') +
           '<p>' + esc(factFor(s)) + '</p>' +
           '<p class="tiny">The ages turned and its people walked on — but ' +
-          (q.mon ? 'its monument still stands, and stone remembers: +1 📜 each turn, forever.'
+          (q.mon ? 'its monument still stands, and stone remembers: +1 📜 each year, forever.'
                  : 'its stones still hold the story.') + '</p>' +
           '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Leave a lamp</button></div>');
         return;
@@ -5851,7 +5860,7 @@
       if (name === 'explore' && !q.zzz) {
         var hid = hiddenSites();
         if (!hid.length) return say('There is nothing left unfound in this age.', '');
-        if (G.res.anna < T.exploreCost) return say('An explorer needs provisions — ' + T.exploreCost + ' anna for the road.', '');
+        if (G.res.anna < T.exploreCost) return say('An explorer needs provisions — ' + T.exploreCost + ' grain for the road.', '');
         /* the explorer walks toward the NEAREST unfound place; where they arrive is
            discovered, and the fog opens along their path as they go */
         var near = null, best = 1e9;
@@ -5860,13 +5869,13 @@
           if (d2 < best) { best = d2; near = t2; }
         });
         pay({ anna: T.exploreCost }); G.score += 10; touch(sel);
-        G.explorers.push({ from: sel, target: near.id, x: s.x, y: s.y });
+        G.explorers.push({ from: sel, target: near.id, x: s.x, y: s.y, sp: Math.sqrt(best) / 3 });
         say('An explorer sets out from ' + s.name + ', lamp in hand, into the mist.', 'warm');
       }
       if (name === 'grow' && !q.zzz && !q.ask && q.lv < T.maxLevel) {
         kitOf(sel);
         var gcost = growCostOf(sel), cost = gcost.anna || 0, earned = prosFull(sel);
-        if (G.res.anna < cost) return say('Not enough anna yet — ' + shortOf(gcost) + '. Or build: a full prosperity meter grows the city for free.', '');
+        if (G.res.anna < cost) return say('Not enough grain yet — ' + shortOf(gcost) + '. Or build: a full prosperity meter grows the city for free.', '');
         undoPoint(); if (cost) pay({ anna: cost });
         blip('grow'); q.lv++; G.score += 10; touch(sel);
         if (earned) say(nameOf(s) + ' earned its growth — everything built here made it prosper.', 'warm');
@@ -5878,25 +5887,25 @@
         if (city === sel) paintCity();
       }
       if (name === 'route') {
-        if (!canPay(costOf({ kala: T.routeCost }, 'route'))) return say('Routes take kala — grow a craft town, or wait for the workshops.', '');
+        if (!canPay(costOf({ kala: T.routeCost }, 'route'))) return say('Roads take craft. Grow a craft town, or wait for the workshops.', '');
         targeting = true; say('Choose where the road from ' + s.name + ' should go.', '');
       }
       if (name === 'utsav' && G.utsav <= 0) {
         if (G.res.anna < utsavCost().anna || G.res.kala < utsavCost().kala)
-          return say('An utsav needs both grain and craft — the whole village brings something.', '');
+          return say('A festival needs both grain and craft — the whole village brings something.', '');
         pay(utsavCost());
         G.res.katha += T.utsavKatha; G.utsav = utsavCdNow(); G.score += 15; touch(sel);
         if (G.camp) (G.camp.utsav || (G.camp.utsav = {}))[sel] = G.t + 1;   /* where the chapter's festival was held */
         SITES.forEach(function (t) { var w = G.sites[t.id]; if (w.fade >= 0) { w.fade = -1; w.idle = 0; } });
         fxAt(s.x, s.y, 'utsav');
-        say('Utsav at ' + s.name + '! Songs carry far — the mist pulls back from every fading lamp.', 'warm');
+        say('Festival at ' + s.name + '! Songs carry far — the mist pulls back from every fading lamp.', 'warm');
         var uq = G.quests[sel];
         if (uq && uq.kind === 'utsav') finishQuest(sel, 'The whole town danced.');
       }
       if (name === 'wake' && q.zzz) {
         if (needsRoad(sel)) return say(s.name + ' needs a road first — a story has to travel to be heard.', '');
         if (G.res.katha < wakeCost(sel)) return say((G.sites[sel].deep ? 'This one has slept through an age and asks more — ' : '') +
-          'not enough katha yet. Stories are earned by helping and holding utsavs.', '');
+          'Not enough stories yet. Helping a town earns them, and so does a festival.', '');
         pay({ katha: wakeCost(sel) }); deed('wake'); G.sites[sel].deep = 0;
         G.sites[sel].litAt = G.t; blip('wake');    /* for the replay */ q.zzz = false; kitOf(sel); q.fade = -1; q.idle = 0; q.neg = 0; G.score += 25;
         fxAt(s.x, s.y, 'utsav');
@@ -5918,7 +5927,7 @@
       if (!a || a === b || !onMap(byId[b])) return;
       if (routed(a, b)) { targeting = false; return say('That road is already walked.', ''); }
       var rc = costOf({ kala: T.routeCost }, 'route');
-      if (!canPay(rc)) { targeting = false; return say('Not enough kala for this road.', ''); }
+      if (!canPay(rc)) { targeting = false; return say('Not enough craft for this road.', ''); }
       pay(rc); deed('road'); blip('road'); G.routes.push([a, b]); G.score += 15;
       targeting = false; touch(a); touch(b);
       var q = G.sites[a]; q.idle = 0; if (q.fade >= 0) q.fade = -1;
@@ -6223,11 +6232,11 @@
         if (bigWaits()) { arrive(2); return; }
         G.won = true; G.roads = ['short']; wipe();
         showOverlay(mascot('mithu', 'happy', 100) +
-          '<div class="mono">The short game · three ages lit</div>' +
+          '<div class="mono">Three ages lit</div>' +
           '<h3>From Dholavira to the Great Sabha</h3>' +
           '<p>Three ages of India reached and woken — the first cities, the river towns, and one vast realm ' +
           'joined by roads. Not one place was conquered: every one was reached.</p>' +
-          '<p class="tiny">The long game goes on for ten more ages, and Mithu’s Lamps tells them one chapter at a time.</p>' +
+          '<p class="tiny">There are ten more ages after these, and Mithu’s Lamps tells them one chapter at a time.</p>' +
           '<div class="row"><button class="sab-btn go" data-sab-act="finish">Take a bow</button></div>');
         return;
       }
@@ -6332,7 +6341,7 @@
       G.lastraid = G.t;
       fxAt(tgt.x, tgt.y, 'mist');
       say('\u26a0 ' + raid.warn + ' \u2014 ' + nameOf(tgt) + ' has a little time. ' +
-          'Put rakshaks on the gate, or raise a wall.', 'mist');
+          'Put guards on the gate, or raise a wall.', 'mist');
       paintAll();
     }
     /* THE BLOW. Held, and the city has a story worth telling; not held, and
@@ -6394,7 +6403,7 @@
       } else {
         say(raid.what + ' at ' + nameOf(tgt) + ' \u2014 ' + hurt.join(', ') +
             '. It needed ' + str + ' on the gate and had ' + d.total +
-            '. Rakshaks, a prakara, a road from a neighbour \u2014 any of them would have held it.', 'mist');
+            '. Guards, a wall, a road from a neighbour \u2014 any of them would have held it.', 'mist');
       }
       paintAll(); if (city === w.id) paintCity();
     }
@@ -6413,9 +6422,9 @@
     var WONDER_GIFT = { anna: 'anna', kala: 'kala', katha: 'katha', akal: 'akal', watch: 'watch',
                         beast: 'beast' };
     var WONDER_SAY = {
-      anna: '+2 \ud83c\udf3e to the nearest city, every turn',
-      kala: '+2 \ud83d\udee0\ufe0f to the nearest city, every turn',
-      katha: '+2 \ud83d\udcdc to the nearest city, every turn',
+      anna: '+2 \ud83c\udf3e to the nearest city, every year',
+      kala: '+2 \ud83d\udee0\ufe0f to the nearest city, every year',
+      katha: '+2 \ud83d\udcdc to the nearest city, every year',
       akal: 'the nearest city never thirsts again',
       watch: 'a watchtower \u2014 the dust is seen twice as early'
     };
@@ -6693,8 +6702,8 @@
           var t2 = byId[ex.target];
           if (!t2 || found(ex.target)) { ex.done = true; return; }
           var dx = t2.x - ex.x, dy = t2.y - ex.y, d = Math.sqrt(dx * dx + dy * dy);
-          var spd = T.exploreSpeed * (G.tech.satellite ? 2 : 1) * (dedEff('exodus') ? 2 : 1);
-          if (d <= spd) { ex.x = t2.x; ex.y = t2.y; ex.done = true; arrived.push(ex.target); }
+          var spd = walkSpeed(ex);
+          if (d <= spd + .01) { ex.x = t2.x; ex.y = t2.y; ex.done = true; arrived.push(ex.target); }
           else { ex.x += dx / d * spd; ex.y += dy / d * spd; }
           if (!found2) found2 = scoutLook(ex);      /* one wonder a turn, at most */
         });
@@ -6739,14 +6748,14 @@
           G.sites[dt.id].dry = T.akalLen;
           G.lastakal = G.t;
           fxAt(dt.x, dt.y, 'mist');
-          say('The rains hold off over ' + nameOf(dt) + ' — an akal. The fields bring in half until the clouds return; a stepwell would have held water.', 'mist');
+          say('The rains hold off over ' + nameOf(dt) + ' — a drought. The fields bring in half until the clouds return; a stepwell would have held water.', 'mist');
         } else G.lastakal = G.t;
       }
       SITES.forEach(function (s) {
         var qd = G.sites[s.id];
         if (qd && qd.dry > 0) {
           qd.dry--;
-          if (qd.dry === 0) say('The clouds break over ' + nameOf(s) + ' — the akal ends and the fields drink.', 'warm');
+          if (qd.dry === 0) say('The clouds break over ' + nameOf(s) + ' — the drought ends and the fields drink.', 'warm');
         }
       });
 
@@ -6846,7 +6855,7 @@
           G.disp = { a: pr[0], b: pr[1], over: tpl.over, fix: tpl.fix, left: T.dispGrace };
           G.lastd = G.t;
           say(byId[pr[0]].name + ' and ' + byId[pr[1]].name + ' have quarrelled over ' + tpl.over +
-              ' — enter either town and sit the panchayat.', 'mist');
+              ' — enter either town and settle it.', 'mist');
         }
       }
       if (G.disp) {
@@ -7092,7 +7101,8 @@
           return;
         }
         if (a === 'callshut') { G.callAt = null; openCall = null; G.callsOpen = false; paintCity(); return; }
-        if (a === 'leave') { city = null; riddleWrong = false; riddleMiss = null; quiz = null; paintCity(); paintAll(); return; }
+        if (a === 'leave') { city = null; sel = null;   /* back to the whole map, with Mithu and the year on it, not to the panel they came in by */
+          riddleWrong = false; riddleMiss = null; quiz = null; paintCity(); paintAll(); return; }
         if (a === 'khazana' && city && !G.tre[city]) {
           findKhazana();
           return;
@@ -7223,14 +7233,14 @@
         if (a === 'advise') { doAdvice(); return; }
         if (a === 'digest') {
           var lg = (G.log || []).slice(0, 12).map(function (l) {
-            return '<li><b>turn ' + (l.t + 1) + '</b> ' + esc(l.s) + '</li>';
+            return '<li><b>year ' + (l.t + 1) + '</b> ' + esc(l.s) + '</li>';
           }).join('');
           /* AND THE REPLAY: which lamp lit when, which is the emotional payoff of a
              game that spans five thousand years and was nowhere on screen. */
           var lit = SITES.filter(function (x) { return G.sites[x.id].litAt != null; })
             .sort(function (a8, b8) { return G.sites[a8.id].litAt - G.sites[b8.id].litAt; })
             .map(function (x) {
-              return '<li><b>turn ' + (G.sites[x.id].litAt + 1) + '</b> ' + esc(nameOf(x)) + ' woke</li>';
+              return '<li><b>year ' + (G.sites[x.id].litAt + 1) + '</b> ' + esc(nameOf(x)) + ' woke</li>';
             }).join('');
           showOverlay('<div class="mono">What has been happening</div>' +
             '<h3>The last dozen things</h3>' +
@@ -7243,7 +7253,7 @@
         if (a === 'resmean') {
           var rk = actEl.getAttribute('data-k'), rn = netOf()[rk], rd = aYear(rn);
           showOverlay('<div class="sab-resface">' + ICON[rk] + '</div><h3>' + RES_NAME[rk] + '</h3>' +
-            '<p class="sab-say">' + { anna: 'Feeds your people. Every one of them eats, every year.', kala: 'Builds: homes, workshops, wells and roads.', katha: 'Lights lamps, learns Vidya and turns the age.' }[rk] + '</p>' +
+            '<p class="sab-say">' + { anna: 'Feeds your people. Every one of them eats, every year.', kala: 'Builds: homes, workshops, wells and roads.', katha: 'Lights lamps, pays for ideas and turns the age.' }[rk] + '</p>' +
             '<div class="sab-ledger"><div><span>You have</span><b>' + Math.floor(G.res[rk]) + '</b></div><div><span>Next year</span><b>' + (rd > 0 ? '+' : '') + rd + '</b></div>' +
             (rk === 'anna' ? '<div><span>The stores hold</span><b>' + storeCap() + '</b></div>' : '') + '</div>' +
             '<div class="row"><button class="sab-btn go" data-sab-act="ovclose">Good</button><button class="sab-btn" data-sab-act="yields">Where it comes from</button></div>');
@@ -7285,7 +7295,7 @@
             var pr = Math.round(marketPrice(pd2.wants) * 100);
             return workCard(r3 ? 'now' : '', false, '<span class="mk">' + (G.diaspora && G.diaspora[pd2.id] ? '⚑' : favour(pd2.id) ? '★' : '○') + '</span>', pd2.name, pd2.blurb,
               '<span class="sab-opens">wants ' + esc(pd2.wants) + (campOff('favour') ? '' : ' · paying ' + pr + '% · favour ' + favour(pd2.id)) + '</span>' +
-              (r3 ? '<span class="sab-need">asking now — ' + Math.max(0, r3.due - G.t) + ' turns left</span>' : ''),
+              (r3 ? '<span class="sab-need">asking now — ' + Math.max(0, r3.due - G.t) + ' years left</span>' : ''),
               r3 ? (can ? '<button class="sab-btn go" data-sab-act="fill" data-p="' + pd2.id + '">Send it</button>'
                         : '<span class="sab-need">no road reaches it</span>')
                 : campOff('favour') ? '<span class="sab-need">not asking now</span>'
@@ -7523,7 +7533,7 @@
         }
         if (e.key === 'Escape' && G.callsOpen) { eat(); G.callsOpen = false; paintCity(); return; }
         if (e.key === 'Escape' && (hold || curs)) { eat(); hold = null; curs = null; paintCity(); return; }
-        if (e.key === 'Escape') { eat(); city = null; riddleWrong = false; riddleMiss = null; quiz = null; paintCity(); paintAll(); return; }
+        if (e.key === 'Escape') { eat(); city = null; sel = null; riddleWrong = false; riddleMiss = null; quiz = null; paintCity(); paintAll(); return; }
         if (overlay) { if (e.key === 'Enter') { var f7 = D.activeElement; if (!f7 || !f7.closest || !f7.closest('#sab-ovhost')) { eat(); var g7 = D.querySelector('#sab-ovhost [data-sab-act]'); if (g7) g7.click(); } } return; }
         /* A GROWTH IS POINTED WITH THE SAME ARROWS THAT ARE ON THE PICTURE */
         if (G.sites[city].ask) { var gd7 = { ArrowUp: 'n', ArrowDown: 's', ArrowLeft: 'w', ArrowRight: 'e' }[e.key]; if (gd7) { eat(); if (waysOf(city).some(function (d) { return d.id === gd7; })) { growTo(city, gd7); paintAll(); paintCity(); } } return; }
@@ -7642,7 +7652,7 @@
        things the running clock used to decide on the player's behalf. */
     function pendingDecision() {
       if (G.ev) return 'a neighbour is asking for grain';
-      if (G.disp) return 'a quarrel wants your panchayat';
+      if (G.disp) return 'a quarrel to settle';
       if (G.warn) return 'something is coming to ' + nameOf(byId[G.warn.id]);
       return null;
     }

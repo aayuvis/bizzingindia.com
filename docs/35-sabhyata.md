@@ -344,6 +344,25 @@ Owner, 25 and 26 Dec 2026: "I don't understand what is happening". The same rule
 - **A goal is earned.** A child who followed Mithu for a year and then built nothing for two used to light as many lamps as one who
   built. The first age asks for 12 families (8 came by themselves), later ages for families *in the new homes*, and the dry year counts
   every season of it, not only the summer. Doing nothing lights one lamp at most, in any age (`check-nagar rules`; `play`, `ahead: `).
+- **A second year with something in it: the plan of an age** (26 Dec 2026). Played out by the rules, every age after the first was won
+  with the same eight buildings in its first three seasons, and the last three had nothing to do. So each of the twelve asks for a shape
+  of its own on the ground, one the arriving town does not have: homes on three sides of a grove, rocks in three corners, a square of
+  four, a row of fields from the river, a court left open, a street right across, water with an orchard on each side, three on the
+  water, a block of six, a line in order, a chessboard of nine, three lakes that touch. The words are `PLAN` in `data-nagar.js`, the
+  shapes `SHAPE` in `nagar-rules.js`. They are the game's own puzzles and claim nothing about how a real city was laid out.
+  - It is the second lamp. The first now asks for the new way *and* the families, so there are still four. A game saved before plans
+    keeps the lamps it had until its next age (`s.plan`).
+  - The ground shows it: gold where the right building stands, a pale one where one is wanted, and over the roofs a gold tick or a round
+    picture of what belongs there. `plan()` finds the place in the town that takes least to finish, so it follows what the child does.
+  - **A building can be picked up and put somewhere else**, for one work and nothing more; onto another, and the two change places.
+    Never the great work, and not in the first age.
+  - The great work cannot be put where it would make the plan impossible (the middle, in age twelve); the page says why.
+- **A full town still gets its great work.** A child who asked Mithu half the time and built the rest by whim filled all twenty-five
+  plots, and then he had nowhere to put it: 163 towns in 168. Now he keeps the last plot for it, says which building he would take down,
+  and saves up for it. He lights all four lamps in about seven crowded towns in ten (`check-nagar plan`).
+- **The food comes first.** Families used to work in the order things were built, so a field planted because the town was hungry stood
+  empty while people left. After the first age, enough fields to feed everybody are worked before anything else (`working()`).
+- **Four lamps lit, and the age can end.** Nobody has to sit out the seasons that are left; the age's battle still comes.
 - **In the long game, what Mithu asks for leaves him on the screen.** Sending the explorer used to open the city's panel over him, the
   goals and the year's button. A panel he opened is put away, and leaving a city goes back to the whole map.
 - **An explorer is out three years at most**, and Mithu says how many are left.

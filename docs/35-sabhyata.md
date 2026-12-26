@@ -161,8 +161,8 @@ what Seleucus needs (something that stops horses) and what is worth asking for. 
 
 **How hard it is**, measured: Chanakya's advice keeps nine of nine; a child who only takes care to lose no store this turn keeps about seven; standing still, none.
 
-**Its door.** Shut to children until a historian signs `needs_review`, or the owner opens it (`open`). A tester meets it on the Battles list, at the end of age three and in
-the long game; everybody else meets the night watch there. `check-nagar line` plays the days; `check-nagar play` holds the door, plays it by touch and by keys, and holds
+**Its door.** The owner opened it on 26 Dec 2026 (*Battles by address*, below): every child meets it on the Battles list, at the end of age three and in
+the long game, and its first and last page say that no historian has checked it. With `open` taken away the night watch stands there. `check-nagar line` plays the days; `check-nagar play` holds the door, plays it by touch and by keys, and holds
 the page to its word: what it says will happen is what happens. `check-sabhyata march` opens the door for itself and meets it in the long game.
 
 ## Age five: the herd in the rice
@@ -216,8 +216,8 @@ friend home whatever the lamps say, once. *Show me one* names a lamp; on the las
 **How hard it is**, measured by counting every arrangement: the nights are held by 1 of 4, 1 of 5, 1 of 16, 3 of 484 and 3 of 4,096. Shown each lamp, a child keeps nine; reading
 the lines without thinking of the bell keeps about four and a half; lamps anywhere, none. The last night cannot be held without changing a lamp at the bell.
 
-**Its door.** Shut to children until a historian signs `needs_review`, or the owner opens it (`open`); a tester meets it on the Battles list, at the end of age eight and in the
-long game. `check-nagar lights` plays every night; `check-nagar play` holds the door and plays it by touch and by keys (`--only play --play lights` runs that one alone).
+**Its door.** The owner opened it on 26 Dec 2026 (*Battles by address*, below); every child meets it on the Battles list, at the end of age eight and in the
+long game, and it says that no historian has checked it. `check-nagar lights` plays every night; `check-nagar play` holds the door and plays it by touch and by keys (`--only play --play lights` runs that one alone).
 All of this is the same for Khusrau's song (`song`) and Ahilyabai's wells (`wells`).
 
 ## Age eleven: the walk to the sea
@@ -237,7 +237,7 @@ everything that is heard is also seen.
 
 **How hard it is.** Every beat in its place keeps 9 of 9 lamps; a steady hand with a good memory 8.4, with a middling one 7.0; a shaky and forgetful one 4, or 6.3 with every beat shown; a telephone 160 ms late 8.0. Hammering keeps none.
 
-**Who signs it.** A historian of the freedom movement (docs/05, rule 6: colonial rule). Until then the door is shut to children.
+**Who signs it.** A historian of the freedom movement (docs/05, rule 6: colonial rule). Until then the door is shut to children. When the owner opened eight others on 26 Dec 2026, this one was kept shut on purpose.
 
 ## Age twelve: the wheat that stands
 
@@ -309,7 +309,8 @@ time, keeps one; wells anywhere, none.
 
 Owner, 25 Dec 2026: "give me the link to play battle 1 then 2 then 3". **Battles** on Sabhyata's first page lists every one whose door is open, and each has an
 address of its own: `#/game/sabhyata|battle1`, `battle2`, `battle3`, `battle4` to `battle9`, and `battle11` to `battle13` (the number is the age). Played from there a battle never uses up the one at the end of its age.
-An address whose battle is not built, or whose door is shut, opens the list. `check-nagar play` types each address.
+**The owner opened battles 3, 5, 6, 7, 8, 9, 12 and 13 on 26 Dec 2026**, before their reviewers had read them, and kept 11 shut. That is the owner's decision, never a sign-off: each still has `needs_review`, says who opened it, when, and who has still to read it
+(`open`), and says on its first and last page that nobody has checked it. An address whose battle is not built, or whose door is shut, opens the list. `check-nagar play` types each address.
 
 ## The long game's cities are this city
 
@@ -352,12 +353,12 @@ A save already in its second age that never met the gate meets it first.
 |---|---|
 | 1 | the Grey Army at the gate (`nagar-stand.js`) |
 | 2 | the seven days of rain (`nagar-stand2.js`) |
-| 3 | five hundred elephants (`nagar-stand3.js`) when its door is open; until then the watch |
+| 3 | five hundred elephants (`nagar-stand3.js`) |
 | 4 | the night of the lake (`nagar-stand4.js`) |
-| 5 to 9 | the herd in the rice, Khusrau's song, the king's lake, Shivaji's lights, Ahilyabai's wells, each when its door is open; until then the watch |
-| 13 | down to the Moon, when its door is open; until then the watch |
+| 5 to 9 | the herd in the rice, Khusrau's song, the king's lake, Shivaji's lights, Ahilyabai's wells |
+| 13 | down to the Moon |
 | 11 | the walk to the sea, when its door is open; until then the watch |
-| 12 | the wheat that stands, when its door is open; until then the watch |
+| 12 | the wheat that stands |
 | 10 | the night watch |
 | small ones | a hungry herd, or a few grey scouts |
 
@@ -410,8 +411,9 @@ this game → Who made the models* (`CREDITS`). CC BY asks for that; `check-naga
 
 - A historian for the building names and drawings; a character artist for faces.
 - A battle of its own, with a known hero, for age ten (*The next nine battles*). Until then it has the night watch.
-- A historian for the herd in the rice (age five), Khusrau's song (six), the king's lake (seven, and the passage in Paes named there), Shivaji's lights (eight) and Ahilyabai's wells (nine). Their doors are shut to children until one signs, or the owner opens them.
-- A historian for five hundred elephants (age three). Its door is shut to children until one signs, or the owner opens it.
+- A historian for the herd in the rice (age five), Khusrau's song (six), the king's lake (seven, and the passage in Paes named there), Shivaji's lights (eight) and Ahilyabai's wells (nine). A plant scientist for the wheat (twelve) and a space scientist for the Moon (thirteen). All are open to every child by the owner's decision (26 Dec 2026), and say that nobody has checked them.
+- A historian of the freedom movement for the walk to the sea (eleven). **Its door is shut to children until one signs, or the owner opens it.**
+- A historian for five hundred elephants (age three). Open by the owner's decision, 26 Dec 2026, and says so.
 - A reader of the Puranas for the seven days of rain. It is open to every child by the owner's decision, and says on its first and last page that nobody has checked it.
 - A historian for the night of the lake (below). It is open to every child by the owner's decision, and says on its first and last page that no
   historian has checked it. A signature takes the line away.

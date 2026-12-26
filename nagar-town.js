@@ -31,7 +31,7 @@
   function shelf(p, age) { return PATH + 't/' + pic({ p: p, f: age, at: [0, 1] }, null, 'winter') + '.webp'; }
 
   function Town(cv, o) {
-    o = o || {}; var R = o.rules || R0, g = cv.getContext('2d'), still = !!o.still, s = null, ground = 'dry', last = 'summer', hold = null, cur = null, hint = null, choose = false;
+    o = o || {}; var R = o.rules || R0, g = cv.getContext('2d'), still = !!o.still, s = null, ground = 'dry', last = 'summer', hold = null, cur = null, hint = null, point = false, choose = false, PAW = null;
     var fl = [], puffs = [], ppl = [], late = [], glow = [], born = {}, clock = 0, t = 0, wet = .1, wetTo = .1, tint = [0, 0, 0], tintTo = [0, 0, 0], dusk = 0, duskTo = 0, raf = 0, dead = false, lastT = 0, ease = null, draws = 0, V = { k: 1, x: 0, y: 0, d: 1 }, CW = 1, CH = 1;
     var DUST = soft(214, 178, 140), SMOKE = soft(120, 108, 112), GOLD = soft(255, 214, 120);
     var kid = 'c' + (cv.id || ''), key = function (c) { return c[0] + ',' + c[1]; };
@@ -113,6 +113,8 @@
       if (!o.bare) { var on = R.working(s); s.b.forEach(function (x) { if (!R.P[x.p].w || on.indexOf(x) >= 0) return; var q = at(x.at), r = Math.max(24, px(14)); g.fillStyle = '#14161A'; g.beginPath(); g.arc(q[0], q[1] - 6, r, 0, 7); g.fill(); var m = img('i-family'); if (m.ok) g.drawImage(m, q[0] - r * .95, q[1] - 6 - r * .8, r * 1.6, r * 1.6); g.fillStyle = '#FFC233'; font(r * 1.15); g.textAlign = 'center'; g.fillText('?', q[0] + r * .52, q[1] - 4); }); }
       /* the one a child has pointed at, marked over the roofs: a pin, never only a line on the ground */
       if (cur && !hold && R.at(s, cur)) { p = at(cur); var pt = p[1] - 138 - (still ? 0 : Math.abs(Math.sin(t * 2.6)) * 8), pr = Math.max(17, px(11)); g.fillStyle = '#14161A'; g.beginPath(); g.moveTo(p[0], pt + pr * 2.4); g.lineTo(p[0] - pr * 1.12, pt); g.lineTo(p[0] + pr * 1.12, pt); g.closePath(); g.fill(); g.beginPath(); g.arc(p[0], pt - pr * .2, pr * 1.2, 0, 7); g.fill(); g.fillStyle = '#FFC233'; g.beginPath(); g.arc(p[0], pt - pr * .2, pr * .72, 0, 7); g.fill(); }
+      /* the finger on the plot to tap: over the roofs, because the ground it points at is behind them */
+      if (hint && point && !cur) { PAW = PAW || W.Path2D && W.IND_NAGAR_STAND && new W.Path2D(W.IND_NAGAR_STAND.HAND.match(/ d="([^"]+)"/)[1]); if (PAW) { p = at(hint); var pz = px(1) * 1.05; g.save(); g.translate(p[0] - 20 * pz, p[1] - 4 * pz + (still ? 0 : Math.abs(Math.sin(t * 2.6)) * 9 * pz)); g.scale(pz, pz); g.lineJoin = 'round'; g.lineWidth = 3.2; g.fillStyle = '#fff'; g.strokeStyle = '#14161A'; g.fill(PAW); g.stroke(PAW); g.restore(); } }
       if (cur && hold && o.words) { p = at(cur); var ws = o.words(hold, cur), y = p[1] + 66 + px(12), hh = px(27); ws.forEach(function (w, n) { font(px(14.5)); var tw = g.measureText(w[0]).width + px(20), x = Math.max((px(6) - V.x / V.k) + tw / 2, Math.min((CW - V.x) / V.k - px(6) - tw / 2, p[0])); g.fillStyle = w[1] ? '#8C2F1C' : '#14161A'; round(x - tw / 2, y + n * hh * 1.12 - hh / 2, tw, hh, hh * .42); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(w[0], x, y + n * hh * 1.12 + px(.6)); }); }
       fl.forEach(function (f) {
         if (f.t <= 0) return; var e = Math.min(1, f.t / .3), z = Math.min(1, (f.l - f.t) / .5), y = f.y - 60 - px(30) * (1 - Math.pow(1 - Math.min(1, f.t / f.l), 2)), h = Math.max(48, px(32)), tx = (f.n > 0 ? '+' : '−') + Math.abs(f.n), m = img(f.i); g.globalAlpha = Math.max(0, Math.min(e, z)); font(h * .62);
@@ -152,7 +154,7 @@
       /* where a plot is on the page, for a tap that is not a finger's: checks, and the coach */
       spot: function (c) { var r = cv.getBoundingClientRect(), q = at(c); return [r.left + (q[0] * V.k + V.x) / V.d, r.top + (q[1] * V.k + V.y) / V.d]; },
       show: function (st, q) { q = q || {}; draws = !still && !q.fresh && s && s.rect && st.rect && String(s.rect) !== String(st.rect); s = st; if (q.ground) ground = q.ground; if (q.last) last = q.last; if (q.fresh) { ppl = []; born = {}; fl = []; puffs = []; late = []; tint = [0, 0, 0]; tintTo = q.last === 'rains' ? [.3, 0, 0] : [0, q.last === 'summer' ? .2 : .06, 0]; wet = wetTo = q.last === 'rains' ? 1 : q.last === 'winter' ? .4 : .05; } crowd(); size(); },
-      hold: function (h, c, t2) { hold = h; cur = c || null; hint = t2 === undefined ? hint : t2; kick(); }, hint: function (c) { hint = c; kick(); }, choose: function (v) { choose = v; hold = cur = hint = null; kick(); }, cur: function () { return cur; },
+      hold: function (h, c, t2) { hold = h; cur = c || null; hint = t2 === undefined ? hint : t2; kick(); }, hint: function (c, f) { hint = c; point = !!f; kick(); }, choose: function (v) { choose = v; hold = cur = hint = null; kick(); }, cur: function () { return cur; },
       /* ground that has just opened shows itself for a moment */
       lit: function (list) { glow = still ? [] : list.map(function (c) { return [c, clock + 2.6]; }); kick(); },
       grew: function (c) { born[key(c)] = clock; dust(c, 16); kick(); },

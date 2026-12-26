@@ -530,12 +530,13 @@
       return cfg;
     }
     var m = i - Math.floor(i / 4);                          /* 0..74 memory steps */
-    var n = Math.min(9, 4 + Math.floor(m / 9));
+    /* folded four ways, a 4 by 4 board has four places to choose and a guess finishes it one time in thirty: it starts at 5 */
+    var n = Math.min(9, Math.max(m < 6 ? 4 : 5, 4 + Math.floor(m / 9)));
     return {
       kind: 'mem', n: n,
       mode: m < 6 ? 'v' : 'vh',
       colors: Math.min(4, 2 + Math.floor(m / 10)),
-      seeds: Math.max(3, Math.min(Math.floor(n * n / 6), 3 + Math.floor(m / 4))),
+      seeds: m < 9 ? 3 : Math.max(3, Math.min(Math.floor(n * n / 6), 3 + Math.floor(m / 4))),
       label: RG_MEM_TAG[Math.floor(m / 11) % RG_MEM_TAG.length]
     };
   }
@@ -1231,7 +1232,7 @@
 
     function teardown() { finished = true; stopClock(); sc.kill(); if (ownST) ST.destroy(); }
     /* test handle for tools/check-rangoli.js: what the board holds, never shown */
-    host.__rangoli = { get phase() { return phase; }, get pattern() { return pattern; }, get mine() { return mine; }, get cfg() { return cfg; }, get lvl() { return lvl; }, get slot() { return slot; }, get attempt() { return attempt; },
+    host.__rangoli = { rules: { level: rgLevel, pattern: rangoliPattern, orbit: rgOrbit, clear: RG_CLEAR }, get phase() { return phase; }, get pattern() { return pattern; }, get mine() { return mine; }, get cfg() { return cfg; }, get lvl() { return lvl; }, get slot() { return slot; }, get attempt() { return attempt; },
       get kolam() { return kol; }, orbit: function (k) { return rgOrbit(cfg, k); }, jump: function (i) { lvl = home = i; reported = {}; ST.shut(); startLevel(); } };
     if (queue.length) lvl = queue.shift();
     ST.onRoom(function (r) { layout(r); });

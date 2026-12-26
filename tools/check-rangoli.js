@@ -4,6 +4,7 @@
      r1         "I've got it" pressed early, then ten seconds of waiting, never changes a checked
                 result — nor wipes a drawing in progress, nor a second look; in calm nothing hurries
      r2         a random dotter clears no doorstep: memory, kolam, muggu, alpana, mandana, rangoli
+     odds       and a guess finishes none of the hundred more than one time in a hundred
      perfect    a child who draws it back exactly clears every kind, and the engine reports ONE answer
                 a doorstep — {id:'level-N', right, firstTry, skill:'memory.pattern', label} — and
                 done({win, asked, firstTryRight, level})
@@ -151,16 +152,53 @@ check('r1', "R1: \"I've got it\" early, then ten seconds, never changes a checke
 
 check('r2', 'R2: a random dotter clears no doorstep, of any kind', async ({ p }) => {
   await p.evaluate(() => mount('rangoli', { band: '8-10' }));
-  let clears = 0, tried = 0;
+  let clears = 0, tried = 0, wrong = 0;
   for (let round = 0; round < 3; round++) for (const i of LEVELS) {
     await jump(p, i); await lay(p, 'random'); tried++;
-    if (await cleared(p)) clears++;
+    if (!await cleared(p)) continue;
+    clears++;
+    /* a guess can be lucky (`odds` says how seldom); what may never happen is a drawing called right that is not */
+    const r = await RG(p); if (r.kind === 'kolam') { wrong++; continue; }
+    const need = Object.keys(r.pattern).filter(k => !isGiven(r, k)), got = Object.keys(r.mine), hit = got.filter(k => r.mine[k] === r.pattern[k]).length;
+    if (hit / (need.length + got.length - hit) < 0.8) wrong++;
   }
-  if (clears) throw new Error('a random dotter cleared ' + clears + ' of ' + tried + ' doorsteps');
+  if (wrong) throw new Error(wrong + ' of ' + tried + ' random drawings were called right and were not');
+  if (clears > 1) throw new Error('a random dotter cleared ' + clears + ' of ' + tried + ' doorsteps');
   const rights = await p.evaluate(() => window.__answers.filter(a => a.right).length);
-  if (rights) throw new Error('a random dotter was reported right ' + rights + ' times');
+  if (rights > clears) throw new Error('a random dotter was reported right ' + rights + ' times, and cleared ' + clears);
   console.log('         ' + tried + ' random attempts, ' + clears + ' cleared');
 }, { clock: true, seed: 8 });
+
+/* R2 as a number. Forty-two guesses by hand were luck: they went red on a fair doorstep once in thirty runs (26 Dec
+   2026), and never tried doorsteps 9 to 11, which a guess finished one time in thirty. So the game's own rules are
+   guessed at thousands of times, on every doorstep that is dots. */
+check('odds', 'a guess finishes no doorstep more than one time in a hundred, on any of the hundred', async ({ p }) => {
+  await p.evaluate(() => mount('rangoli', { band: '8-10' }));
+  const out = await p.evaluate(() => {
+    const X = document.getElementById('host').__rangoli.rules, N = 1500, all = [];
+    for (let i = 0; i < 100; i++) {
+      const c = X.level(i); if (c.kind === 'kolam') continue;
+      const given = k => { if (!c.given) return false; const q = k.split(','); return +q[0] < Math.floor(c.n / 2) && +q[1] < Math.ceil(c.n / 2); };
+      const board = []; for (let a = 0; a < c.n; a++) for (let b = 0; b < c.n; b++) if (!given(a + ',' + b)) board.push(a + ',' + b);
+      let won = 0;
+      for (let z = 0; z < N; z++) {
+        const P = X.pattern(c), need = Object.keys(P).filter(k => !given(k)), m = {}; let left = board.slice(), got = 0, hit = 0;
+        while (got < need.length) {
+          const k = left[Math.floor(Math.random() * left.length)], col = c.colors > 1 ? 1 + Math.floor(Math.random() * Math.min(4, c.colors)) : 1;
+          X.orbit(c, k).forEach(q => { if (given(q) || m[q]) return; m[q] = col; got++; if (P[q] === col) hit++; });
+          left = left.filter(q => !m[q]);
+        }
+        if (hit / (need.length + got - hit) >= X.clear) won++;
+      }
+      all.push([i + 1, c.kind, won / N]);
+    }
+    return all.sort((a, b) => b[2] - a[2]);
+  });
+  if (out.length < 90) throw new Error('only ' + out.length + ' doorsteps were tried');
+  const bad = out.filter(x => x[2] > 0.01);
+  if (bad.length) throw new Error('a guess is too often enough: ' + bad.slice(0, 6).map(x => 'doorstep ' + x[0] + ' (' + x[1] + ') ' + (x[2] * 100).toFixed(1) + '%').join(', '));
+  console.log('         ' + out.length + ' doorsteps, the easiest to guess is ' + out[0][0] + ' (' + out[0][1] + '): ' + (out[0][2] * 100).toFixed(1) + '% of guesses');
+}, { seed: 8 });
 
 check('perfect', 'an exact drawer clears every kind; one answer a doorstep, and done says what was asked', async ({ p }) => {
   await p.evaluate(() => mount('rangoli', { band: '8-10' }));

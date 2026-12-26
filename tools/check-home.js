@@ -199,7 +199,10 @@ check('frontier', 'the map marks the state the next story lights — by its fill
       moves: [cs, ms].filter(Boolean).some(x => (x.animationName && x.animationName !== 'none') || parseFloat(x.transitionDuration) > 0 && x.transitionProperty !== 'opacity'),
       mistMoves: !!(ms && ((ms.animationName && ms.animationName !== 'none') || parseFloat(ms.transitionDuration) > 0)),
       washed: !!(ms && ms.display !== 'none' && +ms.opacity > 0.05),
-      under: !!(yr && tr && yr.left + yr.width / 2 >= tr.left && yr.left + yr.width / 2 <= tr.right && yr.top + yr.height / 2 >= tr.top && yr.top + yr.height / 2 <= tr.bottom),
+      under: (() => { if (!yr || !one) return false;   /* the TIP of the pin is on the state's own point, whatever the size of the state */
+        const M = Object.values(window).find(x => x && x.anchors && x.viewBox), a = M.anchors[one.getAttribute('data-code')], svg = document.querySelector('.mapsvg'), q = svg.createSVGPoint(); q.x = a[0]; q.y = a[1]; const s = q.matrixTransform(svg.getScreenCTM());
+        return Math.abs(yr.left + yr.width / 2 - s.x) <= 3 && Math.abs(yr.bottom - 2 - s.y) <= 4; })(),
+      where: you && yr ? `${you.getAttribute('style') || ''} the tip at ${Math.round(yr.left + yr.width / 2)},${Math.round(yr.bottom - 2)}; the state ${tr ? [tr.left, tr.top, tr.right, tr.bottom].map(Math.round) : 'not drawn'}` : 'nowhere',
       legend: (document.querySelector('.maplegend') || {}).textContent || '', lit: Object.keys(window.BI.S.lit || {}) }; });
   const a = await look();
   if (a.n !== 1) throw new Error(`${a.n} states glow; the next one alone should`);
@@ -207,7 +210,7 @@ check('frontier', 'the map marks the state the next story lights — by its fill
   if (!a.washed) throw new Error('the next state has no wash on its fill');
   if (a.stroke !== a.plain) throw new Error(`the next state's outline is drawn differently (${a.stroke} vs ${a.plain}) — the boundary is never the mark`);
   if (a.moves || a.mistMoves) throw new Error('the glow moves — an animation or transition of its own');
-  if (!a.under) throw new Error('the glowing state is not where the companion stands');
+  if (!a.under) throw new Error(`the glowing state (${a.code}) is not where the companion stands (${a.where})`);
   if (!/glowing/.test(a.legend)) throw new Error('the legend does not say what the glow means');
   /* light it: it stops glowing */
   await p.evaluate(c => { window.BI.S.lit[c] = true; }, a.code);

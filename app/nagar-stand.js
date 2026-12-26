@@ -206,5 +206,5 @@
         b = { h: 'ask', c: 'call', n: 'go' }[String(e.key).toLowerCase()]; if (b) { b = $('[data-s="' + b + '"]'); if (!b.disabled && !b.hidden) b.click(); return true; } return false;
       }, destroy: function () { dead = true; timers.forEach(clearTimeout); bd.destroy(); host.removeEventListener('click', click); host.removeEventListener('pointerdown', down); W.removeEventListener('pointermove', move, { passive: false }); W.removeEventListener('pointerup', up); W.removeEventListener('pointercancel', up); } };
   }
-  W.IND_NAGAR_STAND = { make: Stand };
+  W.IND_NAGAR_STAND = { HAND: HAND, make: Stand };
 })(window);

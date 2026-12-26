@@ -105,7 +105,7 @@ night: a mountain pass, and the burst wall of the lake Sudarshana. Three watches
 written up from the start, five companies and the king. Changing place costs a watch on the road, except for the horses. A watch
 short at the lake makes the hole wider. The king adds 2 where he stands, and once he may **trust somebody with the lake**:
 somebody who tells the truth, somebody calm, or somebody the town loves. `check-nagar lake` plays every plan there is: the king
-alone never keeps all nine lamps (the best is eight), and any of the three can.
+alone never keeps all nine lamps (the best is eight), and any of the three can. He points to the first move, and to the next when a child sits still (`tip`).
 
 What it rests on, all from Fleet's *Corpus Inscriptionum Indicarum* III (1888), and nothing from memory: the Junagadh rock (no. 14)
 for the lake that burst at night, the people awake all night, the king who thought for days and nights about whom to trust,
@@ -163,7 +163,8 @@ nobody wrote down, so the days, the field and the talk are ours and the last pag
 **What a child does.** Moves the king, two elephants and a company of archers on a field five wide and five deep, with nine grain stores behind them. **What every
 company will do is drawn before you press Go**, and changes as you move: white, on; gold, home; red, to a store. Three rules, each out of an old book:
 riders will not stay next to an elephant (Arrian); long spears push whatever is in front and give way only at the side; and whoever gives way needs **a road home**, so
-shut somebody in and they run straight through you. Archers hold the first company in front of them still. *Ask Chanakya* shows a move; any day can be begun again.
+shut somebody in and they run straight through you. Archers hold the first company in front of them still. *Ask Chanakya* shows a move, one elephant at a time
+with a hand on the field; the first move is shown without asking, and so is any other after fifteen seconds of nothing. Any day can be begun again.
 
 **How it ends.** Not by winning. After two good days Chanakya says to ask for peace while you are strong, and the king rides out alone. At the table the child works out
 what Seleucus needs (something that stops horses) and what is worth asking for. A wrong answer says why and stays. Nobody is ever hit and nobody falls: every company that comes over goes home.
@@ -315,6 +316,9 @@ ford; and on the last day four parties and four wells. Once in the battle a rest
 time, keeps one; wells anywhere, none.
 
 ## The battles, each with a link
+
+**The first minute of a battle explains itself** (owner, 26 Dec 2026, "I don't understand seven days of rain"). It says what to do in words that stay, shows the first move on the field with a hand, and nothing
+happens until the child has done something. What it shows is worked out from the field as it is, never a line written beforehand. `check-nagar play` (`first`) opens each one and leaves it alone.
 
 Owner, 25 Dec 2026: "give me the link to play battle 1 then 2 then 3". **Battles** on Sabhyata's first page lists every one whose door is open, and each has an
 address of its own: `#/game/sabhyata|battle1`, `battle2`, `battle3`, `battle4` to `battle9`, and `battle11` to `battle13` (the number is the age). Played from there a battle never uses up the one at the end of its age.

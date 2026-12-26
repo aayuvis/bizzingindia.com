@@ -131,7 +131,7 @@ The short version:
   `data-sabhyata.js`. **Every age of the long game has a danger seen coming for three years and a battle the child fights in their own city, and no
   age turns before it** (owner, 25 Dec 2026, "getting boring"; docs/35 *The march*; `check-sabhyata march`). **A battle is things put
   in their road, and the field itself says what each will do before it happens** (owner, 25 Dec 2026, "I dont understand what
-  is happening"; age one's stand is the pattern: `nagar-gate.js`, `check-nagar gate`). `check-nagar` holds the short game, `check-sabhyata` the long one's cities.
+  is happening"; and a battle's first minute explains itself: words that stay, a hand on the first move, nothing before the child has acted, 26 Dec 2026; age one's stand is the pattern: `nagar-gate.js`, `check-nagar gate`). `check-nagar` holds the short game, `check-sabhyata` the long one's cities.
 - **Medals, sound and the game frame** (docs/26): medals only from what the app saw, each
   celebrated once; the stage gives every game a how-to, sound, motion and an end page;
   `sfx.js` makes its sounds (no audio files) under the one mute; every lock says how to open.

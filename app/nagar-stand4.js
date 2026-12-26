@@ -22,6 +22,19 @@
   /* the watch goes by */
   function watch(q) { var z = Object.assign({}, q, { at: Object.assign({}, q.at) }); z.lamps -= lost(q); z.wide = q.iron ? 0 : Math.min(2, short(q, 1)); z.was = Object.assign({}, q.at); z.kingWas = q.king; z.i++; return z; }
 
+  /* what is best to do now, with the rest of the night in mind; among equals, the plan with
+     each company where it is strongest, and the fewest on the road */
+  function tip(q) {
+    var B = [{ q: q, w: 0, first: null }]; if (q.i >= q.n) return null;
+    while (B[0].q.i < q.n) {
+      var M = {}, A = []; B.forEach(function (b) { for (var m = 0; m < 32; m++) (b.q.trust ? [b.q.trust] : [''].concat(TRUST)).forEach(function (t) {
+        var P = { at: { shield: m & 1, archer: m >> 1 & 1, horse: m >> 2 & 1, eleph: m >> 3 & 1, town: 1 }, king: m >> 4, trust: t }, y = Object.assign({}, b.q, P), z = watch(y), id = [z.lamps, z.wide, m, t].join(), w = b.w + (t && !b.q.trust ? .5 : 0) + (y.king !== b.q.king ? 1 : 0) + ['shield', 'archer', 'horse', 'eleph'].reduce(function (n, a) { var p = P.at[a], o = b.q.at[a]; return n + (C[a][p] < C[a][1 - p] ? 1 : 0) + (o != null && o !== p ? 1 : 0); }, 0), v = z.lamps * 100 - z.wide * 10 - w;
+        if (M[id] && M[id].v >= v) return; if (M[id]) A.splice(A.indexOf(M[id]), 1); A.push(M[id] = { q: z, w: w, first: b.first || P, v: v });
+      }); }); B = A.sort(function (a, b) { return b.v - a.v; }).slice(0, 80);
+    }
+    return Object.assign({ ends: B[0].q.lamps }, B[0].first);
+  }
+
   /* ---- the two pictures. Each is one canvas: a still painting, and on it everything that moves ---- */
   var CAM = [
     { v: [[1, 0, 0, 0], [0, .05335, .99858, -10.7217], [0, -.99858, .05335, -33.61987]], f: .75, z: 1.12, fx: .5, fy: .8 },
@@ -89,7 +102,7 @@
   var BACK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   /* o: { still, sfx, easy, iron, D, out } → done(lamps of 9). D is the words: data-nagar.js STANDS[4] */
   function Stand(host, o, done) {
-    var D = o.D, T = W.IND_NAGAR_TOWN, q = start(o), dead = false, timers = [], still = o.still, ask = null, hole = 2;
+    var D = o.D, T = W.IND_NAGAR_TOWN, q = start(o), dead = false, timers = [], still = o.still, ask = null, hole = 2, hint = null, idle = 0;
     host.innerHTML = '<div class="ng-st ng-st4"><div class="ng-duo"><button class="ng-ib ng-out" data-s="out" aria-label="Leave the stand">' + BACK + '</button>' + [0, 1].map(function (p) { return '<div class="ng-half"><canvas aria-hidden="true"></canvas><button class="ng-place" data-k="p' + p + '" data-at="' + p + '"></button></div>'; }).join('') + '</div><div class="ng-side ng-stside"><h2 class="ng-nm">' + D.name + '</h2><div class="ng-watch"></div><p class="ng-say" aria-live="polite"></p><div class="ng-beasts"></div><div class="ng-do"><button class="ng-b" data-s="trust"></button><button class="ng-go" data-s="go"></button></div></div></div>';
     var $ = function (c) { return host.querySelector(c); }, cvs = host.querySelectorAll('canvas'), bd = [board(cvs[0], 0, T.img, still), board(cvs[1], 1, T.img, still)], ALL = N.concat(['king']);
     function wait(ms) { return new Promise(function (r) { timers.push(setTimeout(r, still ? 60 : ms)); }); }
@@ -98,21 +111,29 @@
     function lay() { ALL.forEach(function (a) { [0, 1].forEach(function (p) { if (a === 'town' && !p) return; bd[p].stand(a, where(a) === p && there(q, a)); }); }); }
     function lampw(n) { return n + (n === 1 ? ' lamp goes dark' : ' lamps go dark'); }
     function draw() {
-      var on = q.phase === 'plan', foc = document.activeElement && host.contains(document.activeElement) ? document.activeElement.getAttribute('data-k') : null, end = q.phase === 'end';
+      rest(); var on = q.phase === 'plan', foc = document.activeElement && host.contains(document.activeElement) ? document.activeElement.getAttribute('data-k') : null, end = q.phase === 'end';
       $('.ng-watch').innerHTML = '<p class="ng-lampn"><b>' + q.lamps + '</b> of 9 lamps lit</p><ol>' + q.need.map(function (n, i) { return '<li class="' + (i === q.i && !end ? 'on' : i < q.i || end ? 'was' : '') + '"><b>' + D.watch[q.n === 2 && i ? 2 : i] + '</b><span>' + D.place[0] + ' ' + n[0] + '</span><span>' + D.place[1] + ' ' + (n[1] + (i === q.i ? q.wide : 0)) + '</span></li>'; }).join('') + '</ol>';
-      [0, 1].forEach(function (p) { var b = host.querySelectorAll('.ng-place')[p], n = short(q, p); b.hidden = end; b.disabled = !on; b.className = 'ng-place' + (n ? '' : ' ok'); b.innerHTML = '<i><b>' + D.place[p] + ': needs ' + asks(q, p) + ', has ' + power(q, p) + '</b><span>' + (n ? lampw(Math.min(3, n)) + (p && !q.iron && q.i < q.n - 1 ? ', and the hole gets wider' : '') : D.held[p]) + '</span></i>'; b.setAttribute('aria-label', D.place[p] + '. Needs ' + asks(q, p) + ', has ' + power(q, p) + '. ' + (n ? lampw(Math.min(3, n)) : D.held[p]) + '. Send ' + D.who[q.pick][0].toLowerCase() + ' here'); });
+      [0, 1].forEach(function (p) { var b = host.querySelectorAll('.ng-place')[p], n = short(q, p); b.hidden = end; b.disabled = !on; b.className = 'ng-place' + (n ? '' : ' ok'); b.innerHTML = '<i><b>' + D.place[p] + ': needs ' + asks(q, p) + ', has ' + power(q, p) + '</b><span>' + (n ? lampw(Math.min(3, n)) + (p && !q.iron && q.i < q.n - 1 ? ', and the hole gets wider' : '') : D.held[p]) + '</span></i>' + (on && hint && hint.p === p ? W.IND_NAGAR_STAND.HAND : ''); b.setAttribute('aria-label', D.place[p] + '. Needs ' + asks(q, p) + ', has ' + power(q, p) + '. ' + (n ? lampw(Math.min(3, n)) : D.held[p]) + '. Send ' + D.who[q.pick][0].toLowerCase() + ' here'); });
       $('.ng-beasts').innerHTML = ALL.map(function (a, i) { var p = where(a), go = p != null && !there(q, a), fix = a === 'town'; return '<button class="ng-beast" data-k="b' + i + '" data-a="' + a + '" aria-pressed="' + (on && q.pick === a) + '"' + (on && !fix ? '' : ' disabled') + '><img src="' + T.path + 'n4/t-' + a + '.webp" alt=""><span><b>' + D.who[a][0] + '</b><small>' + (fix ? D.place[1] + ' ' + (C.town[1] + (q.trust === 'love' ? 1 : 0)) : a === 'king' ? '2 anywhere' : D.place[0] + ' ' + C[a][0] + ', ' + low(D.place[1]) + ' ' + C[a][1]) + '</small><small class="at">' + (end ? '' : p == null ? 'Waiting' : go ? 'On the road' : 'At the ' + low(D.place[p])) + '</small></span></button>'; }).join('');
-      var t = $('[data-s="trust"]'), go = $('[data-s="go"]'); t.hidden = end; t.disabled = !on || !!q.trust; t.setAttribute('data-k', 'tr'); t.innerHTML = q.trust ? '<b>' + D.trust.name + ' leads at the lake</b><small>' + D.trust.of[q.trust][1] + '</small>' : '<b>Trust somebody with the lake</b><small>Once. The king cannot be in two places</small>';
+      var t = $('[data-s="trust"]'), go = $('[data-s="go"]'); t.hidden = end; t.disabled = !on || !!q.trust; t.classList.toggle('tip', !!(on && hint && hint.t)); t.setAttribute('data-k', 'tr'); t.innerHTML = q.trust ? '<b>' + D.trust.name + ' leads at the lake</b><small>' + D.trust.of[q.trust][1] + '</small>' : '<b>Trust somebody with the lake</b><small>Once. The king cannot be in two places</small>';
       go.setAttribute('data-k', 'go'); go.innerHTML = end ? 'See the morning' : on ? 'Let the watch begin' + (lost(q) ? '<small>' + lampw(lost(q)) + '</small>' : '<small>Every lamp is safe</small>') : 'Hold on…'; go.disabled = q.phase === 'run';
       if (foc) { var f = host.querySelector('[data-k="' + foc + '"]'); if (f && !f.disabled) f.focus({ preventScroll: true }); }
     }
+    /* the king points: one company and one place, or, when everybody is out, the choice only the child can make */
+    function point(quiet) {
+      if (dead || ask || q.phase !== 'plan') return; var P = tip(q), a = N.filter(function (n) { return n !== 'town' && q.at[n] == null; })[0], x; if (!a && !lost(q)) return;
+      a = a || N.concat(['king']).filter(function (n) { return n !== 'town' && (n === 'king' ? q.king !== P.king : q.at[n] !== P.at[n]); })[0]; if (a) { q.pick = a; hint = { a: a, p: a === 'king' ? P.king : P.at[a] }; } else if (P.trust && !q.trust) hint = { t: 1 }; else return;
+      if (!quiet) { x = hint.t ? D.alone : D.point.replace('{who}', D.who[a][0]).replace('{place}', low(D.place[hint.p])); say(x); } draw();
+    }
+    /* nobody has touched anything for a while: he points without being asked */
+    function rest() { clearTimeout(idle); if (q.phase === 'plan' && !hint && !ask && !dead) idle = setTimeout(point, 15000); }
     function low(x) { return x.charAt(0).toLowerCase() + x.slice(1); }
     function next() { var w = N.filter(function (a) { return q.at[a] == null; })[0]; if (w) q.pick = w; }
-    function open() { q.phase = 'plan'; bd[0].raid(q.need[q.i][0] - 2); lay(); next(); say(D.say[q.n === 2 && q.i ? 2 : q.i]); draw(); }
-    function send(p) { var a = q.pick; if (q.phase !== 'plan' || ask || a === 'town') return; if (a === 'king') q.king = p; else q.at[a] = p; o.sfx('sab-road'); lay(); var go = !there(q, a); say(go ? D.who[a][0] + (/s$/.test(D.who[a][0]) ? ' are' : ' is') + ' on the road this watch.' + (short(q, 0) + short(q, 1) ? '' : ' Both places are held all the same.') : D.who[a][0] + ' to the ' + low(D.place[p]) + '.'); next(); draw(); }
+    function open() { q.phase = 'plan'; bd[0].raid(q.need[q.i][0] - 2); lay(); next(); say(D.say[q.n === 2 && q.i ? 2 : q.i]); hint = null; if (!q.i) point(1); draw(); }
+    function send(p) { var a = q.pick; if (q.phase !== 'plan' || ask || a === 'town') return; hint = null; if (a === 'king') q.king = p; else q.at[a] = p; o.sfx('sab-road'); lay(); var go = !there(q, a); say(go ? D.who[a][0] + (/s$/.test(D.who[a][0]) ? ' are' : ' is') + ' on the road this watch.' + (short(q, 0) + short(q, 1) ? '' : ' Both places are held all the same.') : D.who[a][0] + ' to the ' + low(D.place[p]) + '.'); next(); draw(); }
     function go() {
       var a = short(q, 0), b = short(q, 1), n = lost(q), dark = Math.min(3, a), h2 = Math.max(1, Math.min(3, hole + (b ? 1 : -1)));
-      q.phase = 'run'; draw(); say(D.go); bd[0].charge(); o.sfx('sab-turn');
+      q.phase = 'run'; hint = null; draw(); say(D.go); bd[0].charge(); o.sfx('sab-turn');
       wait(900).then(function () { if (dead) return; if (q.at.archer === 0 && there(q, 'archer')) { bd[0].arrows(); o.sfx('sab-road'); } return wait(1300); })
         .then(function () { if (dead) return; bd[0].meet(dark); o.sfx(a ? 'sab-no' : 'sab-build'); return wait(700); })
         .then(function () { if (dead) return; hole = h2; bd[1].set({ hole: h2 }); o.sfx(b ? 'sab-no' : 'sab-build'); return wait(1300); })
@@ -132,15 +153,15 @@
     function click(e) {
       var b = e.target.closest && e.target.closest('button'); if (!b || b.disabled) return; if (ask) { if (b.hasAttribute('data-t')) chosen(b.getAttribute('data-t')); return; }
       var a = b.getAttribute('data-a'), p = b.getAttribute('data-at'), s = b.getAttribute('data-s');
-      if (a) { q.pick = a; o.sfx('tap'); draw(); } else if (p) send(+p); else if (s === 'out') { if (o.out) o.out(); } else if (s === 'trust') { o.sfx('tap'); choose(); } else if (s === 'go') { if (q.phase === 'end') done(q.lamps, q); else if (q.phase === 'plan') go(); }
+      if (a) { q.pick = a; hint = null; o.sfx('tap'); draw(); } else if (p) send(+p); else if (s === 'out') { if (o.out) o.out(); } else if (s === 'trust') { hint = null; o.sfx('tap'); choose(); } else if (s === 'go') { if (q.phase === 'end') done(q.lamps, q); else if (q.phase === 'plan') go(); }
     }
     host.addEventListener('click', click); open();
-    return { get q() { return q; }, set: function (f) { f(q); lay(); draw(); }, get ask() { return ask; }, out: o.out, boards: bd,
+    return { get q() { return q; }, set: function (f) { f(q); lay(); draw(); }, get ask() { return ask; }, get hint() { return hint; }, get said() { return $('.ng-say').textContent; }, point: point, out: o.out, boards: bd,
       key: function (e) {
         var i = '123456'.indexOf(e.key), p = { ArrowUp: 0, ArrowDown: 1 }[e.key], b; if (ask) { if (e.key === 'Escape' && !q.trust) { chosen('x'); return true; } b = i >= 0 && ask.querySelectorAll('.ng-o')[i]; if (b) { b.click(); return true; } return false; }
         if (i >= 0) { b = host.querySelector('[data-a="' + ALL[i] + '"]'); if (b && !b.disabled) b.click(); return true; } if (p != null) { send(p); return true; } if ((e.key === 't' || e.key === 'T') && !$('[data-s="trust"]').disabled) { choose(); return true; } return false;
-      }, destroy: function () { dead = true; timers.forEach(clearTimeout); bd.forEach(function (x) { x.destroy(); }); host.removeEventListener('click', click); } };
+      }, destroy: function () { dead = true; clearTimeout(idle); timers.forEach(clearTimeout); bd.forEach(function (x) { x.destroy(); }); host.removeEventListener('click', click); } };
   }
-  var api = { make: Stand, start: start, there: there, power: power, asks: asks, short: short, lost: lost, watch: watch, C: C, N: N, TRUST: TRUST };
+  var api = { make: Stand, start: start, there: there, power: power, asks: asks, short: short, lost: lost, watch: watch, tip: tip, C: C, N: N, TRUST: TRUST };
   W.IND_NAGAR_STAND4 = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

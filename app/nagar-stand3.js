@@ -40,18 +40,21 @@
       if (v.how === 'pin') { for (n = 0; n < 2; n++) { g.fillStyle = 'rgba(28,20,12,.75)'; g.fillRect(e[0] + k * (1.1 + n * .55) - k * .06, e[1] - k * .96, k * .42, k * 1.42); g.fillStyle = '#FFFDF8'; g.fillRect(e[0] + k * (1.1 + n * .55), e[1] - k * .9, k * .30, k * 1.3); } }
       return id;
     }
+    var PAW = W.Path2D && W.IND_NAGAR_STAND ? new W.Path2D(W.IND_NAGAR_STAND.HAND.match(/ d="([^"]+)"/)[1]) : null;
     function draw() {
       if (dead || w < 2) return; mode('source-over'); g.fillStyle = '#7c6a48'; g.fillRect(0, 0, w, h); var m = img('field'), i, R = []; if (m.ok) g.drawImage(m, ox, oy, IW * s, IH * s);
       if (view) {
         view.can.forEach(function (c) { quad(c[0], c[1]); g.fillStyle = 'rgba(255,236,160,.34)'; g.fill(); g.strokeStyle = '#FFF3C4'; g.lineWidth = Math.max(1.5, s * 5); g.stroke(); });
         if (view.sel) { quad(view.sel[0], view.sel[1], .1); g.strokeStyle = '#14161A'; g.lineWidth = Math.max(4, s * 15); g.stroke(); g.strokeStyle = '#FFC233'; g.lineWidth = Math.max(2.5, s * 9); g.stroke(); }
         if (view.hint) view.hint.forEach(function (c) { quad(c[0], c[1], .7); g.setLineDash([s * 26, s * 18]); g.strokeStyle = '#14161A'; g.lineWidth = Math.max(4, s * 14); g.stroke(); g.strokeStyle = '#FFFDF8'; g.lineWidth = Math.max(2, s * 8); g.stroke(); g.setLineDash([]); });
+        if (view.hand) { quad(view.hand[0], view.hand[1], .1); g.fillStyle = 'rgba(255,194,51,.55)'; g.fill(); g.strokeStyle = '#14161A'; g.lineWidth = Math.max(5, s * 17); g.stroke(); g.strokeStyle = '#FFC233'; g.lineWidth = Math.max(3, s * 10); g.stroke(); }
       }
       for (i = 0; i < 9; i++) R.push([-3.0, i, function (i) { spr(full[i] ? 'store' : 'store0', sx(i), -2.9, 0, .92, 1); }]);
       Object.keys(U).forEach(function (n) { R.push([wy(U[n].y), n, function () { one(U[n]); }]); });
       R.sort(function (a, b) { return b[0] - a[0]; }).forEach(function (r) { r[2](r[1]); });
       P.forEach(function (p) { var u = p.l / p.m; if (u < 0) return; if (p.k) { var x = p.x + (p.tx - p.x) * u, y = p.y + (p.ty - p.y) * u, z = 2 + 9 * u * (1 - u), a = pj(x, y, z), b = pj(x + (p.tx - p.x) * .10, y + (p.ty - p.y) * .10, 2 + 9 * (u + .1) * (.9 - u)); g.strokeStyle = '#3a2412'; g.lineWidth = Math.max(1.4, s * 4); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } else glow(DUST, p.x, p.y, p.z, p.s * (1 + u), Math.sin(Math.PI * Math.min(1, u)) * .8); });
       if (view && view.pre) { Object.keys(view.pre.by).forEach(function (n) { path(view.pre.by[n], n); }); i = 0; Object.keys(view.pre.by).forEach(function (n) { var v = view.pre.by[n]; if (v.how !== 'grain') return; var k = near(v.p[v.p.length - 1][0], i++), p; if (k < 0) return; p = pj(sx(k), -2.9, .6); g.strokeStyle = 'rgba(28,20,12,.7)'; g.lineWidth = Math.max(4, s * 16); g.beginPath(); g.ellipse(p[0], p[1], s * 72, s * 62, 0, 0, 7); g.stroke(); g.strokeStyle = '#E8482C'; g.lineWidth = Math.max(2.5, s * 9); g.stroke(); }); }
+      if (view && view.hand && PAW) { var hp = pj(wx(view.hand[0]), wy(view.hand[1]), 0), hz = W.innerWidth < 700 ? .72 : .9, hu = still ? 0 : .5 + .5 * Math.cos(t * 4.8); hz *= Math.min(2, W.devicePixelRatio || 1); g.save(); g.translate(hp[0] + hu * 8 * hz, hp[1] + hu * 11 * hz); g.scale(hz, hz); g.lineJoin = 'round'; g.fillStyle = '#fff'; g.strokeStyle = '#14161A'; g.lineWidth = 3; g.fill(PAW); g.stroke(PAW); g.restore(); }
       if (S.night > 0) { mode('multiply'); g.fillStyle = 'rgb(' + [255 - 175 * S.night, 255 - 165 * S.night, 255 - 105 * S.night].map(Math.round).join() + ')'; g.fillRect(0, 0, w, h); mode('lighter'); for (i = 0; i < 9; i++) if (full[i]) { glow(GOLD, sx(i), -3.9, .8, 2.7, .75 * S.night); glow(GOLD, sx(i), -3.9, .8, .8, S.night); } mode('source-over'); }
       if (S.dawn > 0) { mode('soft-light'); var y0 = g.createLinearGradient(0, 0, 0, h); y0.addColorStop(0, 'rgba(255,176,120,' + .75 * S.dawn + ')'); y0.addColorStop(1, 'rgba(255,214,160,' + .35 * S.dawn + ')'); g.fillStyle = y0; g.fillRect(0, 0, w, h); mode('source-over'); }
     }
@@ -84,7 +87,7 @@
   var BACK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', ORDER = ['king', 'e1', 'e2', 'bow'];
   /* o: { still, sfx, easy, D, say, out } → done(stores of 9). D is the words: data-nagar.js STANDS[3] */
   function Stand(host, o, done) {
-    var D = o.D, T = W.IND_NAGAR_TOWN, still = o.still, days = o.easy ? 2 : 3, q = L.start(0, 9), at = [], sel = 'king', phase = 'plan', hist = [], morning = null, shutAll = 0, dead = false, timers = [], ask = null, hint = null, told = '', give = null, tall = [], bd;
+    var D = o.D, T = W.IND_NAGAR_TOWN, still = o.still, days = o.easy ? 2 : 3, q = L.start(0, 9), at = [], sel = 'king', phase = 'plan', hist = [], morning = null, shutAll = 0, dead = false, timers = [], ask = null, hint = null, told = '', give = null, tall = [], idle = 0, bd;
     host.innerHTML = '<div class="ng-st ng-st4 ng-st3"><div class="ng-rain ng-field"><canvas tabindex="0" role="application"></canvas><button class="ng-ib ng-out" data-s="out" aria-label="Leave the stand">' + BACK + '</button></div><div class="ng-side ng-stside"><h2 class="ng-nm">' + D.name + '</h2><div class="ng-watch"></div><p class="ng-say" aria-live="polite"></p><p class="ng-if"></p><div class="ng-beasts"></div><div class="ng-do"><button class="ng-b" data-s="ask" data-k="ask">Ask Chanakya</button><button class="ng-b" data-s="undo" data-k="undo">Take it back</button><button class="ng-go" data-s="go" data-k="go"></button></div></div></div>';
     var $ = function (c) { return host.querySelector(c); }, cv = $('canvas'); cv.setAttribute('aria-label', D.aria);
     function sfx(k) { o.sfx(k); } function wait(ms) { return new Promise(function (r) { timers.push(setTimeout(r, still ? 40 : ms)); }); }
@@ -98,24 +101,29 @@
       q.mine.forEach(function (a, i) { bd.put(a.id, a.k, at[i][0], at[i][1], a.k === 'E' ? { nx: .35 } : null); }); q.foes.forEach(function (f) { bd.put(f.id, f.k, f.x, f.y); });
       q.come.forEach(function (c, i) { var n = c[0] - q.turn, id = q.day * 20 + i; if (n > 0 && n < 3) bd.put(id, c[2], c[1], -1 - n * 1.12); });
     }
-    function look() { if (phase !== 'plan') { bd.look(null); return; } var i = mine(sel); bd.look({ can: can(sel).filter(function (c) { return c[0] !== at[i][0] || c[1] !== at[i][1]; }), sel: at[i], pre: preview(now()), hint: hint }); }
+    function look() { if (phase !== 'plan') { bd.look(null); return; } var i = mine(sel); bd.look({ can: can(sel).filter(function (c) { return c[0] !== at[i][0] || c[1] !== at[i][1]; }), sel: at[i], pre: preview(now()), hint: hint, hand: hand() }); }
+    /* the old counsellor's plan, shown one elephant at a time: whose turn it is to move, and where to */
+    function hand() { var i = mine(sel); return hint && phase === 'plan' && i >= 0 && (at[i][0] !== hint[i][0] || at[i][1] !== hint[i][1]) && can(sel).some(function (c) { return c[0] === hint[i][0] && c[1] === hint[i][1]; }) ? hint[i] : null; }
+    function lead() { if (!hint || hand()) return; var was = sel; for (var i = 0; i < q.mine.length; i++) { sel = q.mine[i].id; if (hand()) return; } sel = was; if (hint.every(function (p, j) { return p[0] === at[j][0] && p[1] === at[j][1]; })) hint = null; }
+    /* nobody has touched the field for a while: Chanakya shows them, without being asked */
+    function rest() { clearTimeout(idle); if (phase === 'plan' && !hint && !dead) idle = setTimeout(function () { if (!dead && phase === 'plan' && !hint && !moved()) advise(1); }, 15000); }
     function count(n, L0) { return L0[n === 1 ? 0 : 1].replace('{n}', n); }
     function sum(v) { var a = []; if (v.home) a.push(count(v.home, D.did.home)); if (v.grain) a.push(count(v.grain, D.did.grain)); if (v.shut) a.push(D.did.shut); return a.join(' '); }
     function panel() {
-      var on = phase === 'plan', foc = document.activeElement && host.contains(document.activeElement) ? document.activeElement.getAttribute('data-k') : null, v = on ? preview(now()) : null, end = phase === 'end' || phase === 'talk' || phase === 'dawn';
+      rest(); var on = phase === 'plan', foc = document.activeElement && host.contains(document.activeElement) ? document.activeElement.getAttribute('data-k') : null, v = on ? preview(now()) : null, end = phase === 'end' || phase === 'talk' || phase === 'dawn';
       $('.ng-watch').innerHTML = '<p class="ng-lampn"><b>' + q.full + '</b> of 9 stores full</p><ol>' + [0, 1, 2].slice(0, days).map(function (i) { return '<li class="' + (end || i < q.day || i === q.day && phase !== 'plan' && phase !== 'run' ? 'was' : i === q.day ? 'on' : '') + '"><b>Day ' + (i + 1) + '</b><span>' + (i === q.day && (on || phase === 'run') ? 'Move ' + Math.min(q.t, q.turn + 1) + ' of ' + q.t : end || i <= q.day ? 'Done' : L.DAYS[i].come.length + ' coming') + '</span></li>'; }).join('') + '</ol>';
       $('.ng-if').hidden = !on && phase !== 'run'; $('.ng-if').style.visibility = on ? '' : 'hidden'; if (on) $('.ng-if').innerHTML = '<span><b>If you go now:</b> ' + (sum(v) || D.did.quiet) + '</span>'; $('.ng-if').className = 'ng-if' + (on && (v.grain || v.shut) ? ' bad' : '');
       $('.ng-beasts').hidden = !on && phase !== 'run'; $('.ng-beasts').innerHTML = ORDER.filter(function (a) { return mine(a) >= 0; }).map(function (a) { var i = mine(a), go = at[i][0] !== q.mine[i].x || at[i][1] !== q.mine[i].y; return '<button class="ng-beast" data-k="b' + a + '" data-a="' + a + '" aria-pressed="' + (on && sel === a) + '"' + (on ? '' : ' disabled') + '><img src="' + T.path + 'n3/t-' + a + '.webp" alt=""><span><b>' + D.who[a] + '</b><small>' + q.mine[i].m + (q.mine[i].m === 1 ? ' field' : ' fields') + '</small><small class="at">' + (go ? 'Moving' : 'Here') + '</small></span></button>'; }).join('');
       var a = $('[data-s="ask"]'), b = $('[data-s="undo"]'), c = $('[data-s="go"]'), dn = phase === 'night'; a.hidden = !on && phase !== 'run'; a.disabled = !!hint || !on; b.hidden = !on && !dn && phase !== 'run'; b.disabled = !dn && (!on || !moved() && !hist.length); b.innerHTML = dn ? 'This day again' : 'Take it back';
-      c.disabled = phase === 'run' || phase === 'dawn'; c.innerHTML = on ? 'Go<small>' + (v.grain ? count(v.grain, ['One store will be emptied', '{n} stores will be emptied']) : 'Every store is safe') + '</small>' : dn ? (q.day + 1 < days ? 'Day ' + (q.day + 2) : 'Ask him to talk') : phase === 'offer' ? 'Ask him to talk' : phase === 'talk' ? 'Sit down with him' : phase === 'end' ? 'See the morning' : 'Hold on…';
+      c.disabled = phase === 'run' || phase === 'dawn'; c.innerHTML = on ? 'Go<small>' + (v.grain ? count(v.grain, ['One store will be emptied', '{n} stores will be emptied']) : D.now) + '</small>' : dn ? (q.day + 1 < days ? 'Day ' + (q.day + 2) : 'Ask him to talk') : phase === 'offer' ? 'Ask him to talk' : phase === 'talk' ? 'Sit down with him' : phase === 'end' ? 'See the morning' : 'Hold on…';
       if (phase === 'offer') { b.hidden = false; b.disabled = false; b.innerHTML = 'One more day'; }
       /* on an upright phone the panel only ever grows, so the field does not jump about between one page and the next */
       var sd = $('.ng-stside'), up = W.innerHeight > W.innerWidth; if (up !== tall[0] || W.innerWidth !== tall[1]) tall = [up, W.innerWidth, 0]; sd.style.minHeight = ''; if (up) { tall[2] = Math.min(W.innerHeight * .5, Math.max(tall[2], sd.offsetHeight)); sd.style.minHeight = tall[2] + 'px'; }
       if (foc) { var f = host.querySelector('[data-k="' + foc + '"]'); if (f && !f.disabled && !f.hidden) f.focus({ preventScroll: true }); }
     }
     function fresh() { at = q.mine.map(function (a) { return [a.x, a.y]; }); hint = null; if (mine(sel) < 0) sel = 'king'; }
-    function day(n, full) { q = L.start(n, full); hist = []; morning = { full: q.full, f: bd.full.slice(), shut: shutAll }; bd.clear(); fresh(); phase = 'plan'; bd.set({ night: 0 }); lay(); look(); say(D.day[n]); panel(); }
-    function to(c) { var i = mine(sel); if (phase !== 'plan' || i < 0) return false; if (!can(sel).some(function (z) { return z[0] === c[0] && z[1] === c[1]; })) return false; if (at[i][0] === c[0] && at[i][1] === c[1]) return true; at[i] = [c[0], c[1]]; sfx('sab-road'); lay(); look(); panel(); return true; }
+    function day(n, full) { q = L.start(n, full); hist = []; morning = { full: q.full, f: bd.full.slice(), shut: shutAll }; bd.clear(); fresh(); phase = 'plan'; bd.set({ night: 0 }); lay(); if (!n) { hint = L.best(q, 12).first; lead(); } look(); say(D.day[n]); panel(); }
+    function to(c) { var i = mine(sel); if (phase !== 'plan' || i < 0) return false; if (!can(sel).some(function (z) { return z[0] === c[0] && z[1] === c[1]; })) return false; if (at[i][0] === c[0] && at[i][1] === c[1]) return true; at[i] = [c[0], c[1]]; sfx('sab-road'); if (hint) { if (c[0] === hint[i][0] && c[1] === hint[i][1]) { lead(); if (!hint) say(D.ready); } else hint = null; } lay(); look(); panel(); return true; }
     function pick(a) { if (phase !== 'plan' || mine(a) < 0) return; sel = a; sfx('tap'); look(); panel(); }
     /* the turn goes by, one company after another, nearest the grain first */
     function go() {
@@ -157,7 +165,7 @@
     function finish() { phase = 'end'; var c = !shutAll && q.full < 9; if (c) { q.full++; bd.stores(q.full); } say((q.full === 9 && !shutAll ? D.end[0] : q.full > 4 ? D.end[1].replace('{n}', q.full) : D.end[2]) + (c ? ' ' + D.cart : '')); sfx(q.full > 4 ? 'win' : 'finish'); panel(); bd.draw(); $('[data-s="go"]').focus({ preventScroll: true }); }
     function undo() { if (phase === 'plan' && moved()) { fresh(); sfx('tap'); lay(); look(); panel(); return; } if (phase !== 'plan' || !hist.length) return; var x = hist.pop(); shutAll -= q.shut - x.q.shut; q = x.q; bd.clear(); bd.keep(x.f); fresh(); sfx('tap'); lay(); look(); say(D.day[q.day], 1); panel(); }
     function again() { shutAll = morning.shut; bd.keep(morning.f); day(q.day, morning.full); }
-    function advise() { var b = L.best(q, 12), same; if (!b.first) return; same = b.first.every(function (p, i) { return p[0] === at[i][0] && p[1] === at[i][1]; }); hint = b.first; sfx('tap'); say(same ? D.none : D.hint); look(); panel(); }
+    function advise(own) { var b = L.best(q, 12), same; if (!b.first) return; same = b.first.every(function (p, i) { return p[0] === at[i][0] && p[1] === at[i][1]; }); hint = same ? null : b.first; lead(); if (own !== 1) sfx('tap'); if (!same || own !== 1) say(same ? D.none : D.hint); look(); panel(); }
     function click(e) {
       var b = e.target.closest && e.target.closest('button'); if (!b || b.disabled) return; if (ask) { if (b.hasAttribute('data-t')) chose(b.getAttribute('data-t'), b); return; }
       var a = b.getAttribute('data-a'), s = b.getAttribute('data-s'); if (a) return pick(a);
@@ -176,7 +184,7 @@
         if (ask) { b = i >= 0 && ask.querySelectorAll('.ng-o')[i]; if (b) { if (!b.disabled) b.click(); return true; } return false; }
         if (i >= 0) { pick(ORDER[i]); return true; } if (v) { if (phase === 'plan') { i = mine(sel); to([at[i][0] + v[0], at[i][1] + v[1]]); } return true; }
         b = { h: 'ask', u: 'undo', n: 'go' }[String(e.key).toLowerCase()]; if (b) { b = $('[data-s="' + b + '"]'); if (!b.disabled && !b.hidden) b.click(); return true; } return false;
-      }, destroy: function () { dead = true; timers.forEach(clearTimeout); bd.destroy(); host.removeEventListener('click', click); } };
+      }, get hand() { return hand(); }, destroy: function () { dead = true; clearTimeout(idle); timers.forEach(clearTimeout); bd.destroy(); host.removeEventListener('click', click); } };
   }
   W.IND_NAGAR_STAND3 = { make: Stand, preview: preview, CAM: CAM };
 })(window);

@@ -222,7 +222,7 @@
     /* before the first rains there are two things to do in Dholavira: something to keep them in, and something to make
        bricks with. (Told to begin with the story tree, a child who did everything Mithu said watched the water go by
        and a family leave, thirsty.) */
-    var first = s.age === 1 && s.t === 0 && ['tank', 'kiln'].filter(function (p) { return !of(s, p).length && s.B >= P[p].c; })[0], only = first ? [first] : KINDS, base = value(s), best = null, bv = first ? -1e9 : base + .8;
+    var first = s.age === 1 && s.t === 0 && ['tank', 'kiln'].filter(function (p) { return !of(s, p).length && s.B >= P[p].c; })[0], only = first ? [first] : KINDS, base = value(s), best = null, bv = first ? -1e9 : base + (s.age === 1 && s.t < 3 ? .3 : .8)   /* in the first year anything that helps is worth a child's while: no season is sat out */;
     only.forEach(function (p) { for (var i = 0; i < 25; i++) { var c = [i / 5 | 0, i % 5]; if (can(s, p, c)) continue; var z = Object.assign({}, s, { b: s.b.slice() }); put(z, p, c); var v = value(z) + worth(s, p, c).filter(function (w) { return w[0][0] === '+'; }).length * .4; if (v > bv) { bv = v; best = { p: p, at: c }; } } });
     return best;
   }

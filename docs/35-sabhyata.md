@@ -131,17 +131,26 @@ Rules `nagar-rain.js` (plays in Node), screen `nagar-stand2.js`, words `data-nag
 **The story.** The cowherds of Braj thank the hill that feeds them; it rains for seven days; Krishna holds the hill up on one hand and
 everybody comes in under it. Told from the inside, as 🪔 Katha, with the Vishnu Purana's own words (Wilson, 1840) where words are quoted.
 
-**What a child does.** Calls Krishna, once. He comes, and is never steered, scored, bought or drawn: he is where the light is. Then, each day, the
-child draws ditches with a finger and real water follows them, so that nine families and herds have a dry way to the hill. One new thing each
-day (a second stream, a fallen tree, the river rising, rocks, a bank that slips). Everybody already under the hill lends a hand, so the more
-who come in, the more can be dug. The rain is the trouble and nobody is the enemy: Indra is named only on the last page, where the Purana has the two embrace.
+**What a child does.** Calls Krishna, once. He comes, and is never steered, scored, bought or drawn: he is where the light is. Then, each day, somebody
+new reaches the plain and the water is between them and the hill. The child draws a line from the water to a dry bed. The water takes the ditch, its old way dries up, and
+they walk in. One new thing each day (a second stream, a tree across a bed, a third stream, rocks, a bank that slips into the child's own ditch, and on the last day a stream and a slip
+together, where one ditch can carry both). The rain is the trouble and nobody is the enemy: Indra is named only on the last page, where the Purana has the two embrace.
 
-**What cannot go wrong.** Nobody is ever lost: whoever is cut off is fetched in the night, wet and safe. A day can be begun again. The old herder will show a way.
+**The field says it before it happens** (owner, 26 Dec 2026, "I don't understand seven days of rain"). The first version was a pool of real water: a child could not tell what a ditch would do, the cows set out
+through the water by themselves before anything was dug, day two needed nobody's help, and the old herder's lines were only right for a child who had dug every earlier ditch where he would. Now:
+
+- **One rule for the water** (`follow`): it runs down its own course until it meets a ditch, and then it takes the ditch. **One rule for the people** (`look`, `road`): never through water. Both are known before a ditch is dug (`plan`).
+- Only the people of that day are on the plain, each with a name. Their road is dotted to the hill: gold if it is dry, white with **a red cross where the water stops them** if it is not.
+- Arrows run down the dry beds. On the first morning a hand draws the first ditch, again and again, until the child does; later it comes when they ask, or after a while of nothing.
+- While the finger is down the page shows where the water would go, what would dry up, and says who could walk in then. A line that goes nowhere costs nothing, and the page says why. Two touches do the same as a line.
+- Three ditches a day. The old herder works his line out for the plain as it is (`think`), whatever was dug before.
+
+**What cannot go wrong.** Nobody is ever lost: whoever is still outside at dark is fetched that night, wet and safe, and the cowherds mend the ditches, so that no morning starts from a muddle. A day can be begun again.
 Nothing is random. When the rain stops everybody walks out first, and then the hill is put back.
 
 **Its door.** **The owner opened it on 25 Dec 2026** ("open the seven days to everyone, like the gita"): it is on Sabhyata's first page for every child, at
 the end of age two, and it is age two's battle in the long game. Its first and last page say that nobody who reads the Puranas has checked it. `needs_review` stays
-true until somebody signs, by name; take `open` away and the doors shut, and the night watch stands there instead. `check-nagar rain` plays the week eight ways; `check-nagar play` holds the door and plays it by touch and by keys.
+true until somebody signs, by name; take `open` away and the doors shut, and the night watch stands there instead. `check-nagar rain` plays the week by the book, by the old herder, idly, crookedly and carelessly, and holds the page to its word; `check-nagar play` holds the door and plays it by touch and by keys.
 
 ## Age three: five hundred elephants
 
